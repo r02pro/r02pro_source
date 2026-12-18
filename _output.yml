@@ -1,6 +1,6 @@
 bookdown::gitbook:
   includes:
-    in_header: ga.html
+    in_header: [ga.html, mathjax-config.html]
     after_body: footer.html
   css:  style.css
   split_by: section
