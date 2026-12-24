@@ -31,7 +31,7 @@ class(mix_2)
 typeof(mix_2)
 ```
 
-You can see that both `15` and `2022` are converted into strings since strings are more complex than numbers. Then, `mix_2` will be a character vector.
+You can see that both `15` and `2022` are converted into strings since strings are more general than numbers. Then, `mix_2` will be a character vector.
 
 
 The next example mixes logical values, numbers and strings. 
@@ -41,7 +41,7 @@ mix_3 <- c(16, TRUE, "pig")
 mix_3
 ```
 
-You can see in `mix_3`, both `16` and `TRUE` are converted to strings! That's because values of character type are the most complex among all values. 
+You can see in `mix_3`, both `16` and `TRUE` are converted to strings! That's because values of character type are the most general among all values. 
 
 
 Next, let's see an interesting example in which we have two layers of coercion. 
@@ -85,7 +85,7 @@ typeof(1L + 3)
 (TRUE * 30 + FALSE * 29)/2
 ```
 ::: {.infobox .caution data-latex="{caution}"}
-R is very smart in whether to apply the coercion. 
+R applies coercion only when it is needed. Adding or multiplying two integers gives an integer, but dividing them gives a double, because the result may not be a whole number.
 ```{r}
 typeof(1L + 5L)
 typeof(1L * 5L)
@@ -101,7 +101,6 @@ When comparing vectors of different types, the coercion rule also will apply. Ta
 a <- c(-1, 0, 1)
 b <- c(TRUE, FALSE, TRUE)
 a == b
-#> [1] FALSE  TRUE  TRUE
 ```
 
 In this example, `a` is a numeric vector and `b` is a logical vector. When we compare them, R will first convert `b` into a numeric vector, which results in `c(1, 0, 1)`. Then the comparison will be done between two numeric vectors.
@@ -120,7 +119,7 @@ TRUE == "TRUE"
 
 ### Explicit Coercion {#explicit-coercion}
 
-Besides the coercion rule which automatically converts all elements into the most complex type, you can also use functions to do the conversion **explicitly**. In particular, 
+Besides the coercion rule which automatically converts all elements into the most general type, you can also use functions to do the conversion **explicitly**. In particular, 
 `as.numeric()`, `as.integer()`, `as.character()`, and `as.logical()` convert its argument into numeric, integer, character, and logical, respectively.
 ```{r, results=TRUE}
 as.numeric(c(TRUE, FALSE))

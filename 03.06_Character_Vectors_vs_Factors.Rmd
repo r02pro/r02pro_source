@@ -50,7 +50,7 @@ object.size(many_animals)
 object.size(many_animals_fac)
 ```
 
-From this example, we can see that storing the information as a factor could offer substantial memory savings (about 40% in this example) compare to storing it as a character vector.
+From this example, we can see that storing the information as a factor could offer substantial memory savings (about `r round(100 * (1 - as.numeric(object.size(many_animals_fac)) / as.numeric(object.size(many_animals))))`% in this example) compared to storing it as a character vector.
 ::: 
 
 
@@ -66,7 +66,7 @@ animals_new[1] <- "Tiger"
 animals_new
 ```
 
-Since `"Tiger"` is not inside the levels set, we see a warning in the assignment process and the value of the first element is modified to `<NA>`, indicating it is "Not Available". We will cover `NA` in detail in Section \@ref(missing-values). When the same assignment is done on the vector `animals`, there is no warning and the first element of `animals` is changed to "Tigers" as instructed. This is an attractive feature of factors that can prevent input errors. 
+Since `"Tiger"` is not inside the levels set, we see a warning in the assignment process and the value of the first element is modified to `<NA>`, indicating it is "Not Available". We will cover `NA` in detail in Section \@ref(missing-values). When the same assignment is done on the vector `animals`, there is no warning and the first element of `animals` is changed to "Tiger" as instructed. This is an attractive feature of factors that can prevent input errors. 
 
 In addition to creating factors from character vectors, you can also create them from numeric vectors as well as logical vectors.
 ```{r}
@@ -128,7 +128,7 @@ We can see that there is an ordering shown in the "Levels". You can also make co
 condition_ordered_fac[1] < condition_ordered_fac[2]
 ```
 
-The result is `FALSE` since excellent > good. Let's check what would be the result if we don't specify `order = TRUE`.
+The result is `FALSE` since excellent > good. Let's check what would be the result if we don't specify `ordered = TRUE`.
 ```{r, warning=TRUE}
 condition_fac <- factor(conditions,
                         levels = c("average", "good", "excellent"))

@@ -117,7 +117,7 @@ In Section \@ref(get-help), we introduced three common ways to get help in R, wh
 
 Use any of the methods listed above to get the documentation for the function `tolower()`, and let's take a detailed look at it. 
 
-Different from the documentation of the `sign()` function, you will the title is named "Character Translation and Casefolding" (Figure \@ref(fig:help1)).
+Different from the documentation of the `sign()` function, you will see that the title is "Character Translation and Casefolding" (Figure \@ref(fig:help1)).
 
 ```{r help1, results=TRUE, echo=FALSE, fig.align = 'center', fig.cap="Help (I)", out.width = '70%'}
 knitr::include_graphics("pics/2help1.png")

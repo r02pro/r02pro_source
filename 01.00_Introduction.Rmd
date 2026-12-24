@@ -18,16 +18,16 @@ After completing this chapter, you will be able to:
 
 Welcome! In this book you will learn the essentials of the **R** language and the tidyverse workflow through a series of short, hands-on chapters, from zero to pro. To begin, we'll make sure your toolkit is ready by installing **R**, **RStudio**, and a few helper packages. Next, you will discover how R doubles as a *fancy calculator*, try out the built-in help system, and learn how to write clear, reproducible code.
 
-The opening chapter closes with your first truly *R-native* skill: **creating and assigning objects**. By the end you will know how to store results, name them sensibly, and reuse them in later computations, an idea that returns throughout the book.
+You will then meet your first truly *R-native* skill: **creating and assigning objects**. You will know how to store results, name them sensibly, and reuse them in later computations, an idea that returns throughout the book. The chapter closes with **R Markdown**, a file format that combines your code, its output, and your writing in a single reproducible report.
 
 > **At a glance – Chapter ROADMAP**
 > 
 > Section \@ref(Installation). **Installation**: Get R and RStudio running on your computer.  
 > Section \@ref(Calculator). **R as a Calculator**: Perform basic arithmetic, explore built-in functions, and query the help files.  
 > Section \@ref(Object-Assignment). **Object Assignment**: Save your work as named objects and manage them inside RStudio.  
-> Section \@ref(intro-r-markdown). **Getting Started**: Learn the structure and knit to multiple formats.  
-> Section \@ref(rmd-text-formatting). **Formatting**: Master Markdown syntax for headers, lists, links, and equations.  
-> Section \@ref(rmd-advanced-chunks). **Dynamic Content**: Control how code and output appear in your final report.
+> Section \@ref(intro-r-markdown). **Introduction to R Markdown**: Learn the structure of an R Markdown document and knit it to multiple formats.  
+> Section \@ref(rmd-text-formatting). **Text Formatting in R Markdown**: Master Markdown syntax for headers, lists, links, and equations.  
+> Section \@ref(rmd-advanced-chunks). **Advanced Code Chunks and Output**: Control how code and output appear in your final report.
 
 Each subsequent chapter builds on this foundation. Chapter 2 introduces basic atomic vectors, Chapter 3 covers advanced vector operations, and Chapter 4 dives into other object types including matrices, data frames, tibbles and lists. Later chapters tackle visualization, data wrangling, and programming patterns. 
 

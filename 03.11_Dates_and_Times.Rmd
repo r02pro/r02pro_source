@@ -34,7 +34,7 @@ today + 1
 The computation in R is done by adding or subtracting one to the number of days since Jan 1, 1970. 
 
 ::: {.infobox .caution data-latex="{caution}"}
-Although the output of `today` looks similar to a string, you will get a character vector if you assign value(s) like `"2021-09-09"` to a name. You you can verify its class by using `class()`.
+Although the output of `today` looks similar to a string, you will get a character vector if you assign value(s) like `"2021-09-09"` to a name. You can verify its class by using `class()`.
 Of course, an error will show up if you try to do addition or subtraction operations on a character vector. 
 
 ```{r, error=TRUE}
@@ -70,9 +70,8 @@ Then, for a Date class object, we can create a **format string** that contains a
 format(today, "Today is %A (%a for short), %b %d, %Y. It is also %m/%d/%Y")
 ```
 
-On the other hand, we can also convert a string back into a Date class object. To do that, you can use the `as.Date()` function with the string along with the corresponding format string in the `fomat` argument.  
+On the other hand, we can also convert a string back into a Date class object. To do that, you can use the `as.Date()` function with the string along with the corresponding format string in the `format` argument.
 
-You can also specify the `tryFormats` argument, which contains a character vector with all possible formats to try.
 ```{r, results=TRUE}
 Aug <- as.Date("08-01-2021", format = "%m-%d-%Y")
 Aug
@@ -103,7 +102,7 @@ as.Date("08/01/2021", format = "%m-%d-%Y")
 as.Date("08/01/2021", format = "%m-%d/%Y")
 ```
 
-You can try different combinations by yourself. Here are some examples！ 
+You can try different combinations by yourself. Here are some examples.
 ```{r, results=TRUE}
 as.Date("01-03-2021", format = "%m-%d-%Y")
 as.Date("01-03-2021", format = "%d-%m-%Y")
@@ -176,7 +175,7 @@ str(now)
 ```
 
 
-The object `now` is of class `POSIXct`. The second element of `class(now)` is `POSIXt`, which is a parent class for class `POSIXct` and class `PISIXlt`. This parent class `POSIXt` is used to allow operations such as subtraction to mix the two classes. 
+The object `now` is of class `POSIXct`. The second element of `class(now)` is `POSIXt`, which is a parent class for class `POSIXct` and class `POSIXlt`. This parent class `POSIXt` is used to allow operations such as subtraction to mix the two classes. 
 
 From the result of `typeof(now)`, we know that similar to dates, the `POSIXct` class used to represent times is also stored as `double`. Indeed, the class `POSIXct` represents the (signed) number of seconds since the beginning of 1970 as a numeric vector.
 
@@ -210,9 +209,9 @@ format(now, paste("Hi! The current time in %Z (Time Zone) is %A (weekday),",
 You can also display the time in a different time zone by setting the `tz` argument in the `format()` function.
 ```{r, results=TRUE}
 format(now, tz = "UTC")                 #Coordinated Universal Time
-format(now, tz = "America/Los_Angeles") #Pacific Standard Time
-format(now, tz = "America/New_York")    #Eastern Standard Time
-format(now, tz = "Europe/London")       #Greenwich Mean Time 
+format(now, tz = "America/Los_Angeles") #Pacific Time
+format(now, tz = "America/New_York")    #Eastern Time
+format(now, tz = "Europe/London")       #UK time
 ```
 
 To create a time object from a character, you can use the `as.POSIXct()` function with the optional `format` argument.

@@ -42,7 +42,7 @@ For example, you might write:
 
 > We have assigned `x <- 5`. The cube of `x` is `` `r knitr::inline_expr('x^3')` ``.
 
-This renders as: "We have assigned `x <- 5`. The cube of `x` is 125." The number updates automatically if you change the value of `x` earlier in the document.
+This renders as: "We have assigned `x <- 5`. The cube of `x` is `r 5^3`." The number updates automatically if you change the value of `x` earlier in the document.
 
 ### Setting Chunk Options for the Whole Document
 
