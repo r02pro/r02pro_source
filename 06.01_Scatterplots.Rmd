@@ -140,9 +140,9 @@ ggplot(data = gm2004) +
                            y = life_expectancy))
 ```
 
-We can see that `life_expectancy` in general increases (in a non-linear fashion) as `GDP_per_capita` increases, which is also consistent with our knowledge. From the figure, you can see that there is a pretty heavy left tail for `GDP_per_capita` — most countries are clustered near zero while a few are very high. This is a common situation for variables that span several **orders of magnitude** (here, from a few hundred to tens of thousands of dollars).
+We can see that `life_expectancy` in general increases (in a non-linear fashion) as `GDP_per_capita` increases, which is also consistent with our knowledge. From the figure, you can see that there is a pretty heavy left tail for `GDP_per_capita`: most countries are clustered near zero while a few are very high. This is a common situation for variables that span several **orders of magnitude** (here, from a few hundred to tens of thousands of dollars).
 
-A standard remedy is to apply a **log transformation** to such a variable before plotting. Log transformations compress large values and spread out small values, which makes patterns at the low end easier to see and often turns curved relationships into more nearly linear ones. You can apply the transformation directly inside the aesthetic mapping — there is no need to create a separate transformed column.
+A standard remedy is to apply a **log transformation** to such a variable before plotting. Log transformations compress large values and spread out small values, which makes patterns at the low end easier to see and often turns curved relationships into more nearly linear ones. You can apply the transformation directly inside the aesthetic mapping, so there is no need to create a separate transformed column.
 
 ```{r}
 ggplot(data = gm2004) +

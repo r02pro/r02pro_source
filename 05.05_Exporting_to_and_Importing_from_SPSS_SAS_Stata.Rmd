@@ -41,7 +41,7 @@ head(my_animals_spss)
 ```
 
 ::: {.infobox .caution data-latex="{caution}"}
-You may notice that the imported data has additional type information (e.g., `<chr>` appears as `<chr+lbl>`). This is because SPSS files can store **value labels** — metadata that maps values to descriptive labels. The **haven** package preserves this metadata using a special `labelled` class. You can convert labelled columns to regular R types using `as_factor()` (for labelled factors) or `zap_labels()` (to remove labels entirely).
+You may notice that the imported data has additional type information (e.g., `<chr>` appears as `<chr+lbl>`). This is because SPSS files can store **value labels**, which are metadata that map values to descriptive labels. The **haven** package preserves this metadata using a special `labelled` class. You can convert labelled columns to regular R types using `as_factor()` (for labelled factors) or `zap_labels()` (to remove labels entirely).
 :::
 
 

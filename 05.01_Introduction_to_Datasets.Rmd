@@ -136,9 +136,10 @@ unique(sahp$kit_qual)
 In addition to having four different quality values, they have an internal ordering among them. In particular, we know Fair \< Average \< Good \< Excellent. To reflect this intrinsic order, you can convert this variable into an *ordered factor* using the same `factor()` function, setting `ordered = TRUE` and specifying the `levels` in the ascending order of the desired ordering.
 
 ```{r, results=TRUE}
+# convert to an ordered factor
 kit_qual_ordered_factor <- factor(sahp$kit_qual, 
                                   ordered = TRUE, 
-                                  levels = c("Fair", "Average", "Good", "Excellent")) #covert to ordered factor
+                                  levels = c("Fair", "Average", "Good", "Excellent"))
 summary(kit_qual_ordered_factor)
 str(kit_qual_ordered_factor)
 ```

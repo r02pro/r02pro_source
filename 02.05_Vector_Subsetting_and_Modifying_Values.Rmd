@@ -31,7 +31,8 @@ While the equal sign method is straightforward, it is less effective when the ob
 ```{r}
 y <- c(TRUE, FALSE, TRUE, TRUE, FALSE, TRUE, TRUE, FALSE, TRUE, TRUE)
 y
-names(y) <- c("Jan 1", "Jan 2", "Jan 3", "Jan 4", "Jan 5", "Jan 6", "Jan 7", "Jan 8", "Jan 9", "Jan 10")
+names(y) <- c("Jan 1", "Jan 2", "Jan 3", "Jan 4", "Jan 5",
+              "Jan 6", "Jan 7", "Jan 8", "Jan 9", "Jan 10")
 y
 ```
 
@@ -165,7 +166,9 @@ For a named vector, we can also use character vectors consisting of the names as
 x_w_name <- c(height = 165, weight = 60, BMI = 22)
 x_w_name["height"]
 x_w_name[c("weight", "BMI")]
-x_w_name[c(2,3)] # c("weight", "BMI") and c(2, 3) refer to the same elements, so the last two lines lead to the same output
+# c("weight", "BMI") and c(2, 3) refer to the same elements,
+# so the next line gives the same output as the previous one
+x_w_name[c(2,3)]
 ```
 
 

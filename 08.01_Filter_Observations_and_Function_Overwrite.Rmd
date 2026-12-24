@@ -21,7 +21,7 @@ The following objects are masked from ‘package:stats’:
 
 The message appears because **dplyr** contains the functions `filter()` and `lag()` which are already defined and preloaded in the R package **stats**. As a result, the original functions  are masked by the new definition in **dplyr**. 
 
-In this scenario when the same function name is shared by multiple packages, we can add the package name as a prefix to the function name with *double colon* (`::`). For example, `stats::filter()` represents the `filter()` function in the **stats** package, while `dplyr::filter()` represents the `filter()` function in the **dplyr** package. You can also look at their documentations (make sure that both **stats** and **dplyr** are available — **stats** is loaded automatically with R, and **dplyr** was loaded above).
+In this scenario when the same function name is shared by multiple packages, we can add the package name as a prefix to the function name with *double colon* (`::`). For example, `stats::filter()` represents the `filter()` function in the **stats** package, while `dplyr::filter()` represents the `filter()` function in the **dplyr** package. You can also look at their documentations (make sure that both **stats** and **dplyr** are available: **stats** is loaded automatically with R, and **dplyr** was loaded above).
 
 ```{r, eval=FALSE}
 ?stats::filter

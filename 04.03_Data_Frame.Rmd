@@ -44,7 +44,8 @@ my_mat
 
 In the process of creating data frames, you can also name each column.
 ```{r, eval=FALSE}
-my_data_frame2 <- data.frame(ani = animal, y = year, w = weight, h = height, con = condition, hea = healthy)
+my_data_frame2 <- data.frame(ani = animal, y = year, w = weight, h = height,
+                             con = condition, hea = healthy)
 ```
 
 
@@ -79,7 +80,8 @@ Sometimes, you may want to add additional entries to the 1st dimension (i.e., ro
 To add additional observations, you need to put the additional observations or variables into a new data frame, and use the `rbind()` function. 
 
 ```{r, results = TRUE}
-new_obs <- data.frame(animal = "pig", year = 2018, weight = 200, height = 1.9, condition = "excellent", healthy = TRUE)
+new_obs <- data.frame(animal = "pig", year = 2018, weight = 200, height = 1.9,
+                      condition = "excellent", healthy = TRUE)
 rbind(my_data_frame, new_obs)
 ```
 

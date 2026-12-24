@@ -21,7 +21,8 @@ fib_seq <- rep(0,10)   #initialize the sequence
 fib_seq[1] <- 0        #initialize the first element
 fib_seq[2] <- 1        #initialize the second element
 for(i in 3:10){        #loop i from 3 to 10
-  fib_seq[i] <- fib_seq[i-2] + fib_seq[i-1] #compute the i-th element of fib_seq as the sum of the previous two elements
+  # compute the i-th element of fib_seq as the sum of the previous two elements
+  fib_seq[i] <- fib_seq[i-2] + fib_seq[i-1]
 }
 fib_seq                #print the sequence
 ```

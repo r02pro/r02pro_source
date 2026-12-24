@@ -16,6 +16,9 @@ jobs:
       - name: Checkout source repo
         uses: actions/checkout@v4
 
+      - name: Check the source files
+        run: bash tools/check_source.sh
+
       - name: Setup R
         uses: r-lib/actions/setup-r@v2
         with:
@@ -36,7 +39,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ env.R_LIBS_USER }}
-          key: r-${{ runner.os }}-${{ hashFiles('DESCRIPTION') }}
+          key: r-${{ runner.os }}-${{ hashFiles('.github/workflows/bookdown.yml') }}
           restore-keys: r-${{ runner.os }}-
 
       - name: Install R packages
@@ -48,7 +51,9 @@ jobs:
             # attached directly by the book. Both arrive today as dependencies
             # of tidyverse and plotly, but the book calls library() on them, so
             # declare them rather than depend on someone else's Imports.
-            "haven", "htmlwidgets"
+            "haven", "htmlwidgets",
+            # used by the second-edition chapters
+            "NHANES", "broom", "gt"
           ))
         shell: Rscript {0}
 
@@ -59,8 +64,11 @@ jobs:
 
       - name: Check for broken cross-references
         run: |
-          if grep -rq "Chapter ??" _book/ --include="*.html"; then
-            echo "::warning::Found broken cross-references (Chapter ??)"
+          # bookdown leaves an unresolved reference in the page as the
+          # literal text "@ref(label)", or as "??" for figures and tables.
+          if grep -rnE '(^|[^\\])@ref\(|<strong>\?\?</strong>' _book/ --include="*.html"; then
+            echo "::error::Found broken cross-references in the built book"
+            exit 1
           fi
 
       - name: Deploy to r02pro.github.io

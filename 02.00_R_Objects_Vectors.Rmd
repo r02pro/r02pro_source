@@ -13,7 +13,7 @@ After completing this chapter, you will be able to:
 
 Object assignment (Chapter \@ref(Object-Assignment)) gave you the power to name and reuse values. The next step is to understand what those named values actually are. In R, almost every data structure you meet ultimately reduces to an **atomic vector**: a one-dimensional sequence of values that all share the same underlying type.
 
-Chapter \@ref(basic-vectors) is about mastering the basic building blocks. You will learn how to create vectors from scratch, apply R's vectorized operations confidently, and subset them to extract specific values. Along the way you will discover how R stores different kinds of information—numbers, text, and logical flags—and how to keep those types straight as you analyze data. For more complex operations on vectors like sorting, statistics, set operations, and dates, we will cover them in Chapter \@ref(advanced-vectors).
+Chapter \@ref(basic-vectors) is about mastering the basic building blocks. You will learn how to create vectors from scratch, apply R's vectorized operations confidently, and subset them to extract specific values. Along the way you will discover how R stores different kinds of information (numbers, text, and logical flags) and how to keep those types straight as you analyze data. For more complex operations on vectors like sorting, statistics, set operations, and dates, we will cover them in Chapter \@ref(advanced-vectors).
 
 > **At a glance – Chapter ROADMAP**
 > 
