@@ -56,7 +56,8 @@ solve_24 <- function(nums, goal = 24, n_sols_max = 3){
 require(gtools)
 n_nums <- length(nums)
 
-nums_perm <- unique(permutations(n_nums, n_nums, nums, set = FALSE))  #generate all number permutations 
+# generate all number permutations
+nums_perm <- unique(permutations(n_nums, n_nums, nums, set = FALSE)) 
 
 n_ops <- 6
 op_mat <- permutations(n_ops, n_nums-1, repeats.allowed = TRUE) #generate all operator sequences

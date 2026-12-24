@@ -101,7 +101,8 @@ my_char <- c("abc","a1","2b","33c","d 2", "d f  3")
 str_view(my_char, "\\d")       # Matches strings containing a digit
 str_view(my_char, "\\s\\d")    # Matches a whitespace followed by a digit
 str_view(my_char, "[ac3]")     # Matches strings containing 'a', 'c', or '3'
-str_view(my_char, "[^abc3]")  # Matches strings containing characters other than 'a', 'b', 'c', or '3'
+# Matches strings containing characters other than 'a', 'b', 'c', or '3'
+str_view(my_char, "[^abc3]")
 ```
 
 Here, `\\d` indicates that as long as the string contains a digit, it will be matched. As a result, `"a1"`, `"2b"`, and `"33c"` are matched. Note that you need to escape the backslash `\` by using two backslashes `\\` within R strings.

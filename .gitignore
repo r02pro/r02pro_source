@@ -19,4 +19,10 @@ r02pro.pdf
 r02pro.log
 .gitignore
 r02pro.tex
-
+Rplots.pdf
+figure/
+libs/
+r02pro_files/
+tmp-pdfcrop-*.tex
+r02pro.aux
+.texpadtmp/

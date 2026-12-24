@@ -202,7 +202,8 @@ knitr::kable(d)
 Just like dates, you can format the time into characters via the `format()` function. 
 
 ```{r, results=TRUE}
-format(now, "Hi! The current time in %Z (Time Zone) is %A (weekday), year %Y, month %m, day %d, hour %H, min %M, second %S. ")
+format(now, paste("Hi! The current time in %Z (Time Zone) is %A (weekday),",
+                  "year %Y, month %m, day %d, hour %H, min %M, second %S. "))
 ```
 
 
@@ -222,7 +223,8 @@ as.POSIXct("13:14:15, Sep 21, 2021", format = "%H:%M:%S, %b %d, %Y")
 
 Similar as the difference of dates, the difference of two times is also an object of class `difftime`. You can again use the `as.difftime()` function to help with getting a time difference object in the given unit. For example, to get the time 2 days 3 hours and 4 minutes later, you can use the following.
 ```{r, results=TRUE}
-now + as.difftime(2, units = "days") + as.difftime(3, units = "hours") + as.difftime(4, units = "mins") 
+now + as.difftime(2, units = "days") + as.difftime(3, units = "hours") +
+  as.difftime(4, units = "mins")
 ```
 
 ### Exercises

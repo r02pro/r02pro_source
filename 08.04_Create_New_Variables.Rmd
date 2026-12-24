@@ -15,7 +15,8 @@ From the result, you can check that the resulting tibble has 5 columns, with the
 
 ```{r}
 gm %>% 
-  select(country, year, population, GDP_per_capita, livercancer_newcases_male, livercancer_newcases_female) %>%
+  select(country, year, population, GDP_per_capita,
+         livercancer_newcases_male, livercancer_newcases_female) %>%
   mutate(total_GDP = GDP_per_capita * population,
          livercancer_newcases = livercancer_newcases_male + 
            livercancer_newcases_female) 

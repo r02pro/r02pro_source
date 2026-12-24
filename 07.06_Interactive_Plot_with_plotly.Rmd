@@ -79,7 +79,7 @@ my_interactive <- ggplotly(my_plot)
 saveWidget(my_interactive, "my_interactive_plot.html")
 ```
 
-The saved HTML file can be opened in any web browser and shared with others — no R installation required.
+The saved HTML file can be opened in any web browser and shared with others, with no R installation required.
 
 ::: {.infobox .caution data-latex="{caution}"}
 Interactive plots created with **plotly** only work in HTML output (e.g., the gitbook format). They will not render in PDF or other static formats. If you need to include plots in a PDF document, use static **ggplot2** plots instead.

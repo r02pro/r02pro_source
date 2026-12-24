@@ -1,6 +1,6 @@
 ## Logical Vectors: Create with Repetitions and Summary Functions {#logical-patterns}
 
-Whenever you need to create repeated vectors that are of logical type, you can conveniently achieve such tasks through methods you learned in \@ref(patterned_numeric_vectors_creation) and \@ref(char-concatenate).
+Whenever you need to create repeated vectors that are of logical type, you can conveniently achieve such tasks through methods you learned in Sections \@ref(patterned-numeric-vectors-creation) and \@ref(char-concatenate).
 
 ### Create logical vectors with repetitions
 
