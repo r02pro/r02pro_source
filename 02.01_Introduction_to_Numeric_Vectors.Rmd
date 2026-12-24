@@ -230,7 +230,7 @@ typeof(my_num2)
 class(my_num2)
 ```
 
-Moreover, as you can see by running the code below, whenever you put an "L" after an decimal value, you will get the warning and the storage type will remain `double`.
+Moreover, as you can see by running the code below, whenever you put an "L" after a decimal value, you will get the warning and the storage type will remain `double`.
 
 ```{r, results=TRUE, warning=TRUE}
 my_num3 <- c(1.5L, 3L, 4L)
@@ -246,15 +246,13 @@ Despite the differences between integers and doubles, you can usually ignore the
 
 ### Printing {#printing}
 
-Now, you have learned numeric vectors along with their possible storage types. In this part, let's discuss how you can customize the output digit of a number via printing. Let's start with `pi` ($\pi$), which is a mathematical constant you may be familiar with. `pi` is also an internal numeric vector available for use in R, meaning that it will appear in the environment panel without requiring you to assign it to a name. 
+Now, you have learned numeric vectors along with their possible storage types. In this part, let's discuss how you can customize the output digit of a number via printing. Let's start with `pi` ($\pi$), which is a mathematical constant you may be familiar with. `pi` is also a built-in numeric vector in R, meaning that you can use it right away without assigning it to a name. Because it is built in, it does not appear in the environment panel. 
 
 ```{r, results=TRUE}
 pi
 ```
 
 As you can see from the output, R prints out 7 **significant digits** by default, though in fact we need infinitely many digits to faithfully represent `pi`. To print out an object with a customized significant digit number, you can use the `print()` function that contains useful argument called `digits`, which controls the number of significant digits to be printed. Let's see the following examples.
-
-You can try the following examples.
 
 ```{r, results = TRUE}
 print(pi, digits = 20)          #print pi for 20 significant digits

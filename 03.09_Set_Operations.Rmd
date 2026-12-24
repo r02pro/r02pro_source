@@ -1,7 +1,7 @@
 ## Set Operations on Vectors {#set-operations-vectors}
 
 ### Set operations on vectors
-We've spent a couple sections introducing numeric, character, and logical vectors separately. In this section, we'll continue discussing set operations between two vectors of the **same type**. However, all set operators in this section are applicable to all three types off vectors. For later convenience, let's create some numeric, character, and logical vectors now.
+We've spent a couple sections introducing numeric, character, and logical vectors separately. In this section, we'll continue discussing set operations between two vectors of the **same type**. However, all set operators in this section are applicable to all three types of vectors. For later convenience, let's create some numeric, character, and logical vectors now.
 
 ```{r}
 num1 <- c(1, 2, 1, 3, 1)
@@ -70,12 +70,12 @@ setequal(char1, char2)
 setequal(log1, log2)
 ```
 
-Of course you will get `FALSE` in each operation: `num1` has a unique value `2`, `char1` and `char1` each have their unique values, and `"F"` only appears in `log1`. However, you will get get `TRUE` in the following examples,
+Of course you will get `FALSE` in each operation: `num1` has a unique value `2`, `char1` and `char2` each have their unique values, and `FALSE` only appears in `log1`. However, you will get `TRUE` in the following examples,
 
 ```{r, results=TRUE}
 setequal(c(1, 1, 2), c(1, 2))
 setequal(c("apple", "apple", "peach"), c("apple", "peach"))
-setequal(c("TRUE", "TRUE", "FALSE", "FALSE"), c("TRUE", "FALSE"))
+setequal(c(TRUE, TRUE, FALSE, FALSE), c(TRUE, FALSE))
 ```
 
 ***e. Membership determination***
@@ -94,11 +94,11 @@ In the first example above, the output is a logical vector of length-5, the same
 
 Even if the first value of `num2` is not `1`, as long as `1` appears somewhere in `num2`, the first element of the output would still be `TRUE`. In other words, `is.element()` and `%in%` don't take the values' indices into consideration.  
 
-### Applicance of the coercion rule
+### Application of the coercion rule
 
 At the beginning of this section, we've stressed that set operations are performed on two vectors of the **same type**. What about set operations on two vectors of different types? Are such operations achievable?
 
-The answer is Yes! Remember in Section \@ref(coercion-rule), you learned the **coercion rule**, which basically indicates that R will *unify* all elements into the **most complex type**. When you apply set operations on two vectors of different types, R will coerce the simpler vector to the more complex vector's type and subsequently perform set operations of the same type. Below is how R recognize each vector type's complexity, from the simplest to the most complex.
+The answer is Yes! Remember in Section \@ref(coercion-rule), you learned the **coercion rule**, which basically indicates that R will *unify* all elements into the **most general type**. When you apply set operations on two vectors of different types, R will coerce the vector of the more specific type to the more general type and subsequently perform set operations of the same type. Below is the order of generality, from the most specific to the most general.
 $$\mbox{logical} < \mbox{numeric} < \mbox{character}$$
 Let's try some examples.
 
@@ -112,7 +112,7 @@ setequal(x, y)
 is.element(x, y)
 ```
 
-In the example above, `x` and `y` are a numeric vector and a logical vector, respectively. When they become the arguments of set operations, the vector of the simpler type, `y`, is coerced to the more complex type, numeric type in this case. Specifically, `TRUE` is coerced to `1` and `FALSE` is coerced to `0`. Since `0` isn't in `x`, `intersect(x, y)` is just `1`. This is why you get a value of `0` at the end of `union(x, y)`, since `0` is now a value that appears in the coerced `y` but not in `x`. From there, set operations are basically performed on two numeric vectors.
+In the example above, `x` and `y` are a numeric vector and a logical vector, respectively. When they become the arguments of set operations, the vector of the more specific type, `y`, is coerced to the more general type, numeric type in this case. Specifically, `TRUE` is coerced to `1` and `FALSE` is coerced to `0`. Since `0` isn't in `x`, `intersect(x, y)` is just `1`. This is why you get a value of `0` at the end of `union(x, y)`, since `0` is now a value that appears in the coerced `y` but not in `x`. From there, set operations are basically performed on two numeric vectors.
 
 
 ### Summary

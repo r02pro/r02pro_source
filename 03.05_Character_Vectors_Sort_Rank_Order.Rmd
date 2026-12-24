@@ -1,6 +1,6 @@
 ## Character Vectors: Sort, Rank, Order {#character-sort-rank-order}
 
-In Section \@ref(numeric-sort-rank-order), you learned `sort()`, `rank()``, and `order()` to sort numeric vectors and get their elements' ranks and indices. These three functions can be used in a similar manner for character vectors. Similar to numeric vectors, let's first prepare a character vector. 
+In Section \@ref(numeric-sort-rank-order), you learned `sort()`, `rank()`, and `order()` to sort numeric vectors and get their elements' ranks and indices. These three functions can be used in a similar manner for character vectors. Similar to numeric vectors, let's first prepare a character vector. 
 
 ```{r}
 char_vec <- c("a", "A", "B", "b", "aB","ac", "1c", ".a", "1a","2a",".a","&u","3","_4")
@@ -28,7 +28,8 @@ sort(syms)
 - digits are ordered in an increasing fashion: the smaller digits appear earlier than the bigger ones.
 
 ```{r, results = TRUE}
-nums <- 0:9
+nums <- as.character(9:0)
+nums
 sort(nums)
 ```
 
@@ -65,7 +66,7 @@ We have the following observations.
 - Symbols appear first, followed by digits, and letters appear last.
 - According to the ordering rule of symbols, `_4` goes first, `.a` (two of them) and `&u` follow subsequently.
 - `1a` and `1c` have the same first character. Between their second character, a goes before c, therefore `1a` goes before `1c`.
-- `aB` and `ac` have the same first character, since b goes before C (although B is an upper case while c is a lower case), `aB` goes before `ac`.
+- `aB` and `ac` have the same first character, and for their second character, b goes before c regardless of case (although `B` is an upper case letter while `c` is a lower case one). Therefore `aB` goes before `ac`.
 
 Of course, we can also have the order reversed by adding the argument `decreasing = TRUE` inside `sort()`. 
 

@@ -24,7 +24,7 @@ char4 <- rep(c("apple", "chocolate"), c(3, 3))
 
 If you feel confident creating numeric and character vectors with repetitions, the ways of creating logical vectors with repetitions are basically at your fingertips:
 
-```{r eval=FALSE}
+```{r}
 logic <- rep(c(TRUE, FALSE, NA), c(3,2,1))
 logic
 ```
@@ -43,7 +43,7 @@ logic <- rep(c(TRUE, FALSE, TRUE, NA), 4:1)
 summary(logic)
 ```
 
-Similar to character vectors, you can get the vector type, which is `logical` here. You also get a frequency table for the times `FALSE`, `TRUE`, and missing values `NA` appear in the vector.
+From the output, you can get the vector type, which is `logical` here. You also get a frequency table for the times `FALSE`, `TRUE`, and missing values `NA` appear in the vector.
 
 ***Group B: arithmetic operations***
 
@@ -55,7 +55,7 @@ sum(a)
 mean(a)
 ```
 
-Clearly, to proceed calculations, R considers `a` having three 1s and two 0s, given there are three `TRUE` and two `FALSE`. Therefore, sum(a)` equals 3 and `mean(a)` equals 0.6. You are welcome to try other functions on a logical vector. 
+Clearly, to proceed calculations, R considers `a` having three 1s and two 0s, given there are three `TRUE` and two `FALSE`. Therefore, `sum(a)` equals 3 and `mean(a)` equals 0.6. You are welcome to try other functions on a logical vector. 
 
 However, as much as `TRUE` and `FALSE` will be coerced into specific numeric values, missing values `NA` won't be coerced to an assigned value. Therefore, ordinary arithmetic involving `NA` will return `NA` as well, meaning the result is **not available**.
 

@@ -29,7 +29,7 @@ Markdown allows you to emphasize text in various ways. Here are some common styl
 |-----------------|---------------------|----------------------------------|
 | *Italics*             | `*text*` or `_text_`     | *For emphasis or scientific names*         |
 | **Bold**              | `**text**` or `__text__` | **To show strong importance**              |
-| \~\~Strikethrough\~\~ | `~~text~~`               | \~\~This idea was later disproven.\~\~     |
+| ~~Strikethrough~~     | `~~text~~`               | ~~This idea was later disproven.~~         |
 | `Code Font`           | `` `text` ``             | Use for `function_names()` or `variables`. |
 
 ### Inline Code: Displaying and Evaluating
@@ -37,9 +37,9 @@ Markdown allows you to emphasize text in various ways. Here are some common styl
 You can include code within your sentences in two ways:
 
 -   To display code as text: Wrap it in single backticks. For example, `1 + 1` renders as 1 + 1.
--   To evaluate code and show its output: Use inline R code with `` `r ` ``. For example, `` `r knitr::inline_expr('1 + 1')` `` evaluates to **2** in the output.
+-   To evaluate code and show its output: Use inline R code with `` `r ` ``. For example, `` `r knitr::inline_expr('1 + 1')` `` evaluates to **`r 1 + 1`** in the output.
 
-> **Heads‑up:** Never wrap code *inside* a code chunk with back‑ticks: `knitr()` will treat them as unmatched delimiters and throw an error when you knit.
+> **Heads‑up:** Never wrap code *inside* a code chunk with back‑ticks: **knitr** will treat them as unmatched delimiters and throw an error when you knit.
 
 ```{r incorrect-back-tick-code, results=TRUE, echo=FALSE, fig.align = 'center', fig.cap="Incorrect back-ticks in a code chunck", out.width = '90%'}
 knitr::include_graphics("pics/10code.png")
@@ -179,7 +179,7 @@ Time to get your hands dirty! Create a new `.Rmd` file and try to build the foll
 5.  **Include an inline R calculation.** For example: "A circle with a radius of 5 units has a circumference of `` `r  knitr::inline_expr('2 * pi * 5')` `` units."
 6.  **Add a footnote** with a link to a Wikipedia article about your chosen constant.
 
-Good luck, and happy formatting\!
+Good luck, and happy formatting!
 
 An example .Rmd file is below for your reference. 
 

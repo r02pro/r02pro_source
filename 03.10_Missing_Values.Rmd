@@ -1,6 +1,6 @@
 ## Missing Values (`NA`) {#missing-values}
 
-So far, we have been working with the ideal case that the vector is fully observed without any missing values. However, in most applications, you may encounter the situation, where some values like `NA` or a large value `999`, which represent **missingness** in the data set for certain variables, and such values can be resulted from one of the below situations:
+So far, we have been working with the ideal case that the vector is fully observed without any missing values. However, in most applications, you will encounter values such as `NA` or a placeholder like `999` that represent **missingness** in the data set for certain variables. Such values can result from one of the situations below:
 
 a) the observer fails to record the data, meaning the value is not available at the given position of a vector or a data frame, or 
 b) the data is impossible or undefined, meaning the value is resulted from an error or logical contradiction, such as dividing by 0.
@@ -32,11 +32,11 @@ b <- 0/0
 If you look at the environment panel, you will see that `b` has a value of `NaN`, because arithmetically you cannot divide a number by 0.
 
 ```{r}
-c <- c(NA, NA)
+two_na <- c(NA, NA)
 class(b)
 typeof(b)
-class(c)
-typeof(c)
+class(two_na)
+typeof(two_na)
 ```
 
 By running the above codes, you can notice that `NA` is stored as a logical type, whereas `NaN` is stored as a numeric type.

@@ -62,7 +62,7 @@ You can interpret the above example as "an equally-spaced numeric vector startin
 
 ::: {.infobox .caution data-latex="{caution}"}
 Now you have had four methods to create vectors with consecutive integers. 
-```{r, eval = F}
+```{r, eval = FALSE}
 c(1, 2, 3, 4, 5, 6)           #write all numbers down
 1:6                           #use colon operator
 seq(from = 1, to = 6, by = 1) #use seq()
@@ -113,6 +113,8 @@ seq(from = 5, to = -5, length.out = 9)
 seq(from = 5, to = -5, length.out = 8.9)
 ```
 
+The two lines give the same sequence: when `length.out` is not a whole number, R rounds it up, so `8.9` is treated as `9`.
+
 ::: {.infobox .caution data-latex="{caution}"}
 Unlike creating sequences with `by` argument, if you specify the `length.out` argument in `seq()`, the start value and limited end value of the sequence you get will be exactly match the input arguments. 
 ::: 
@@ -152,12 +154,15 @@ By the value assigned to the `length.out` argument, you know that the length of 
 seq_along(extend)
 ```
 
-As you can tell from the result, `seq_along()` takes a numeric vector as its argument, generating consecutive integers from 1 to the length of the input vector. The `seq_along()` function is commonly used when writing loops, which will be covered at a later time.
+As you can tell from the result, `seq_along()` takes a vector (of any type) as its argument, generating consecutive integers from 1 to the length of the input vector. The `seq_along()` function is commonly used when writing loops, which will be covered at a later time.
 
 ::: {.infobox .caution data-latex="{caution}"}
-You can also use `1:length(extend)` to get the same result as `seq_along(extend)`.  However, `seq_along()` is more efficient and safer than `1:length(extend)` when the input vector is empty. For example, if you run `1:length(extend)` with an empty vector `extend`, you will get `1:0`, which is a numeric vector with values `1 0`. In contrast, `seq_along()` will correctly return a numeric vector with no elements.
+You can also use `1:length(extend)` to get the same result as `seq_along(extend)`.  However, `seq_along()` is more efficient and safer than `1:length(extend)` when the input vector is empty. For example, if you run `1:length(empty)` with an empty vector `empty`, you will get `1:0`, which counts down from 1 to 0 and so has two elements. In contrast, `seq_along()` will correctly return a vector with no elements.
 ```{r}
-1:length(extend)
+1:length(extend)   # same as seq_along(extend) when extend is not empty
+empty <- c()
+1:length(empty)    # not what we want
+seq_along(empty)   # a vector with no elements
 ```
 :::
 
@@ -184,10 +189,10 @@ num3 <- rep(c(1, 5, 7), c(3, 2, 1))
 num3
 ```
 
-In `rep()`, when the second argument is also a numeric vector, R will do an element-repeat-operation by repeating each element in the first argument the number of times indicated in the corresponding index of the second argument and combine the repeated vectors to a single numeric vector. In this example, 1 is repeated 3 times, 4 is repeated twice, and 7 is repeated once. It is equivalent to
+In `rep()`, when the second argument is also a numeric vector, R will do an element-repeat-operation by repeating each element in the first argument the number of times indicated in the corresponding index of the second argument and combine the repeated vectors to a single numeric vector. In this example, 1 is repeated 3 times, 5 is repeated twice, and 7 is repeated once. It is equivalent to
 
 ```{r}
-c(rep(1, 3), rep(4, 2), rep(7, 1))
+c(rep(1, 3), rep(5, 2), rep(7, 1))
 ```
 
 It is important that, to assign two numeric vectors as the two arguments in `rep()`, the two numeric vectors should have the same length. Otherwise, you will see an error message telling you the second argument (a.k.a. the `times` argument) is invalid.

@@ -6,11 +6,7 @@ First, download **R** and **RStudio** using the links below. Select the installe
 
 Download R: <https://cloud.r-project.org/>
 
-Download RStudio: <https://rstudio.com/products/rstudio/download/#download>
-
-<!-- ::: {.infobox .caution data-latex="{caution}"} -->
-<!-- For a step-by-step demonstration, you can refer to the YouTube video via the following **link**. -->
-<!-- ::: -->
+Download RStudio: <https://posit.co/download/rstudio-desktop/>
 
 RStudio is an *Integrated Development Environment* for R, which is powerful yet easy to use. It places the console, a syntax-highlighting editor, a workspace browser, and many other tools in a single window.
 
@@ -96,7 +92,7 @@ Although the console may work well for some quick calculations, you need to reso
 
 ***d. Editor***
 
-The **Editor** panel is the go-to place to write complicated R codes, which you can save as R files for repeated use in the future. Several kinds of files are available in RStudio. In particular, **R script** and **R Markdown**  are the two most common file formats. We will start with R script since it is the simplest format. In Chapter \@ref(intro-r-markdown), we will introduce R Markdown in detail.
+The **Editor** panel is the go-to place to write complicated R codes, which you can save as R files for repeated use in the future. Several kinds of files are available in RStudio. In particular, **R script** and **R Markdown**  are the two most common file formats. We will start with R script since it is the simplest format. In Section \@ref(intro-r-markdown), we will introduce R Markdown in detail.
 
 In the editor panel, you may notice that RStudio has created a file by default (Figure \@ref(fig:P1)). The default file RStudio provided is **R script**.
  
@@ -139,7 +135,7 @@ knitr::include_graphics("pics/1save3.png")
 
 Now, when you close this script and open it again, you would directly see the previous three lines of codes.
 
-Lastly, if you want to create a new R script, you can click the `+` button on the menu, then select *R Script*. Note that there are quite a few other options including *R Markdown*, which will be introduced in Chapter \@ref(intro-r-markdown). 
+Lastly, if you want to create a new R script, you can click the `+` button on the menu, then select *R Script*. Note that there are quite a few other options including *R Markdown*, which will be introduced in Section \@ref(intro-r-markdown). 
 
 ```{r new, results=TRUE, echo=FALSE, fig.align = 'center', fig.cap="create a new script (I)", out.width = '70%'}
 knitr::include_graphics("pics/1new.png")
@@ -158,7 +154,7 @@ knitr::include_graphics("pics/1new2.png")
 
 ### Install and load R packages
 
-Now, you have had a basic understanding of RStudio, it is time to meet **R packages**, which greatly extend the capabilities of base R. There are a large number of publicly available R packages. As of July 2021, there are more than 17K R packages on Comprehensive R Archive Network (CRAN), with many others located in Bioconductor, GitHub, and other repositories.  
+Now, you have had a basic understanding of RStudio, it is time to meet **R packages**, which greatly extend the capabilities of base R. There are a large number of publicly available R packages. The Comprehensive R Archive Network (CRAN) alone hosts many thousands of them, with many others located in Bioconductor, GitHub, and other repositories.  
 
 To install an R package, you need to use a built-in R **function**, which is  `install.packages()`. A **function** takes in **arguments** (inputs) and performs a specific task accordingly. After the function name, we always need to put **a pair of parentheses** with the arguments inside. 
 
@@ -187,7 +183,7 @@ library(r02pro)
 Note that once a package is installed, you **don't need to** install it again on the same machine. However, when starting a new R session, you would need to load the package again.
 
 ::: {.infobox .caution data-latex="{caution}"}
-Quotation marks are necessary for installing R packages, but are not necessary for loading packages. When installing packages without quotation marks, you will see an error message, showing *object not found*.
+Quotation marks are necessary for installing R packages, but are not necessary for loading packages. When installing packages without quotation marks, you will see an error message saying that the object is *not found*, because R looks for an object named `r02pro` instead of a package with that name.
 ```{r, eval=FALSE}
 install.packages(r02pro)
 ```

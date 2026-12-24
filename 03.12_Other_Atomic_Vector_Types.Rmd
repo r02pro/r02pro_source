@@ -106,9 +106,9 @@ is.raw(my_raw)
 is.raw(200)
 ```
 
-Interesting, the integer values 0-255 has a correspondence with the **ASCII characters**. However, note that the first 32 values correspond to ASCII control characters, which are not printable. Therefore, the most useful ones are values 32-255. For more details, you can find the corresponding table of the ASCII code and the characters via https://www.ascii-code.com/.
+Interestingly, the integer values 0-127 correspond to the **ASCII characters**. However, note that the first 32 values correspond to ASCII control characters, which are not printable. Therefore, the most useful ones are values 32-126. The values 128-255 are not part of ASCII; what they represent depends on the encoding. For more details, you can find the corresponding table of the ASCII code and the characters via https://www.ascii-code.com/.
 
-You can use the function `charToRaw()` to convert a string to a raw vector. And its inverse function `rawToChar()` will decode a raw vector into the corresponding string. This pair of operations can be viewed as an interesting example of **encryption** and **decryption**. 
+You can use the function `charToRaw()` to convert a string to a raw vector. And its inverse function `rawToChar()` will decode a raw vector into the corresponding string. This pair of operations is an example of **encoding** and **decoding**. 
 ```{r, results=TRUE}
 r02pro_str <- "I love r02pro!"
 r02pro_raw <- charToRaw(r02pro_str)

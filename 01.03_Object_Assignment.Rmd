@@ -33,7 +33,7 @@ x_num <- 5
 The expression has three parts: the **object name** (`x_num`), the **assignment operator** (`<-`, written with no space between `<` and `-`), and the **value** being stored (the number `5`). Naming rules are covered in Section \@ref(Naming).
 
 ::: {.infobox .caution data-latex="{caution}"}
-Keep the two characters of `<-` together. Although R also accepts `=`, we strongly recommend reserving `=` for function arguments (to be introduced in Section \@ref(intro-num-vector)); mixing the two styles easily leads to confusing code.
+Keep the two characters of `<-` together. Although R also accepts `=`, we strongly recommend reserving `=` for function arguments (as in `round(7 / 3, digits = 3)` from Section \@ref(Calculator)); mixing the two styles easily leads to confusing code.
 :::
 
 Running the assignment prints nothing to the console (Figure \@ref(fig:noa)), unlike `1 + 2` which displays `3`. The object is created quietly in the background.
@@ -78,7 +78,7 @@ During assignment, the expression on the right-hand side is evaluated first and 
 
 Try the following examples to see a few more assignment patterns.
 
-```{r, results=FALSE}
+```{r}
 z_num1 <- floor(7 / 3)
 z_num1
 z_num2 <- 7 %/% 3
@@ -167,7 +167,7 @@ knitr::kable(d)
 
 We will focus on atomic vectors in Chapters \@ref(basic-vectors) and \@ref(advanced-vectors) and explore the remaining object types in Chapter \@ref(object-other-type).
 
-Some object types look more intuitive than others, but the next two chapters walk through each in detail. Objects are the building blocks of R programming, so the time you invest in understanding them will pay off quickly.
+Some object types look more intuitive than others, but the next three chapters walk through each in detail. Objects are the building blocks of R programming, so the time you invest in understanding them will pay off quickly.
 
 ### Exercises
 

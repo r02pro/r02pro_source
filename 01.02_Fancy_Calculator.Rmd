@@ -16,14 +16,15 @@ In general, adding comments to codes is a very good practice, as it greatly incr
 
 ### Basic calculation
 
-Now let's start to use R as a calculator. In the previous section, we introduced operations such as addition, subtraction, multiplication, division, as well as the combination of multiple basic operations. Additionally, you can also calculate the square root, absolute value and the sign of a number.
+Now let's start to use R as a calculator. R supports the basic operations of addition, subtraction, multiplication, and division, as well as combinations of them. Additionally, you can calculate the square root, the absolute value, and the sign of a number. The table below shows the code for each operation together with its result.
 
 ```{r results = TRUE, echo=FALSE}
 ops  <- c("1 + 2", "1 - 2", "2 * 4", "2 / 4", "6 - 1 / 2",
 "sqrt(100)", "abs(-3)", "sign(-3)")
 names <- c("addition", "subtraction", "multiplication", "division",
 "multiple operations", "square root", "absolute value", "sign")
-d <- data.frame(ops, names)
+results <- sapply(ops, function(op) format(eval(parse(text = op))))
+d <- data.frame(code = ops, operation = names, result = unname(results))
 knitr::kable(d)
 ```
 
@@ -78,9 +79,9 @@ Next, let's move on to the approximation in R. When computing `7 / 3`, the answe
 
 ```{r results = TRUE, echo=FALSE}
 codes  <- c("7%/%3", "7%%3")
-patterns <- c("percent,divide,percent", "percent,percent")
 names <- c("integer division", "modulus")
-d <- data.frame(codes, names)
+results <- sapply(codes, function(op) format(eval(parse(text = op))))
+d <- data.frame(code = codes, operation = names, result = unname(results))
 knitr::kable(d)
 ```
 
@@ -102,13 +103,19 @@ round(7 / 3)
 round(7 / 3, digits = 3)
 ```
 
-The `round()` function follows the **rounding principle**. By default, you will get the nearest integer to `7 / 3`, which is `2`. If you want to control the approximation accuracy, you can add a `digits` argument to specify how many digits you want after the decimal point. For example, you will get `2.333` after setting `digits = 3`.
+The `round()` function follows the **rounding principle**. By default, you will get the nearest integer to `7 / 3`, which is `r round(7 / 3)`. If you want to control the approximation accuracy, you can add a `digits` argument to specify how many digits you want after the decimal point. For example, you will get `r round(7 / 3, digits = 3)` after setting `digits = 3`.
 
 ### Power & logarithm
 
 You can also use R to do *power* and *logarithmic* operations.  
 
-Generally, you can use `^` to do power operations. For example, `10^5` will give us 10 to the power of 5. Here, 10 is the *base* value, and 5 is the *exponent*. The result is 100000, but it is shown as `1e+05` in R. That's because R uses the so-called *scientific notation*.
+Generally, you can use `^` to do power operations. For example, `10^5` will give us 10 to the power of 5. Here, 10 is the *base* value, and 5 is the *exponent*.
+
+```{r results = TRUE}
+10^5
+```
+
+The result is one hundred thousand, but R does not print it with five zeros. That's because R uses the so-called *scientific notation*.
 
 ::: {.infobox .caution data-latex="{caution}"}
 **scientific notation**: a common way to express numbers which are too large or too small to be conveniently written in decimal form.  Generally, it expresses numbers in forms of $m \times 10^n$ and R uses the **e notation**. Note that the **e notation** has nothing to do with the natural number $e$. Let's see some examples, 
@@ -121,7 +128,7 @@ Generally, you can use `^` to do power operations. For example, `10^5` will give
 Another thing to note is that we don't use commas when writing a big number in R as we do in reports and essays. For example, we need to write 1000000 for a million instead of 1,000,000.
 :::
 
-In mathematics, the *logarithmic operations* are inverse to the power operations. If **$b^y = x$** and you only know *$b$* and *$x$*, you can do logarithmic operations to solve *$y$* using the general form **$y = \log(x, b)$**, which is called the logarithm of $x$ with base $b$. 
+In mathematics, the *logarithmic operations* are inverse to the power operations. If $b^y = x$ and you only know $b$ and $x$, you can do logarithmic operations to solve $y$ using the general form $y = \log(x, b)$, which is called the logarithm of $x$ with base $b$. 
 
 In R, logarithm functions with base value of 10, 2, or the mathematical constant $e$ have shortcuts `log10()`, `log2()`, and `log()`, respectively. Let's see an example of `log10()`, the logarithm function with base *10*. Here, we have added a comment to help you have a better understanding of `log10()`.
 
@@ -137,7 +144,7 @@ Next, let's see `log2()`, the logarithm function with base *2*.
 log2(1024)  #log2(x) = log(x, 2)
 ```
 
-Before moving on to the natural logarithm, recall that R does not store the constant $e$ directly. Instead, you obtain it with `exp(1)`. The `exp()` function always returns $e$ raised to the power you provide, so `exp(3)` is $e^3$. The companion function `log()` computes logarithms, and when you omit the `base` argument it defaults to the natural logarithm (base $e$). The examples below show these ideas side by side.
+Before moving on to the natural logarithm, note that R does not store the constant $e$ directly. Instead, you obtain it with `exp(1)`. The `exp()` function always returns $e$ raised to the power you provide, so `exp(3)` is $e^3$. The companion function `log()` computes logarithms, and when you omit the `base` argument it defaults to the natural logarithm (base $e$). The examples below show these ideas side by side.
 
 ```{r results = TRUE}
 exp(1)
@@ -155,21 +162,21 @@ cos(pi)
 acos(-1)
 ```
 
-Here, `acos()` is the inverse function of `cos()`. If we set $cos(a) = b$, then we will get $acos(b) = a$.
+Here, `acos()` is the inverse function of `cos()`. If we set $\cos(a) = b$, then we will get $\arccos(b) = a$.
 
 ```{r results = TRUE}
 sin(pi/2)
 asin(1)
 ```
 
-Similarly, `asin()` is the inverse function of `sin()`. If we set $sin(a) = b$, then we will get $asin(b) = a$.
+Similarly, `asin()` is the inverse function of `sin()`. If we set $\sin(a) = b$, then we will get $\arcsin(b) = a$.
 
 ```{r results = TRUE}
 tan(pi/4)
 atan(1)
 ```
 
-Also, `atan()` is the inverse function of `tan()`. If we set $tan(a) = b$, then we will get $atan(b) = a$.
+Also, `atan()` is the inverse function of `tan()`. If we set $\tan(a) = b$, then we will get $\arctan(b) = a$.
 
 ### Exercises
 
@@ -187,4 +194,4 @@ Also, `atan()` is the inverse function of `tan()`. If we set $tan(a) = b$, then 
 
 
 
-5. Write R code to verify $sin^2(x) + cos^2(x) = 1$, for $x = 724$. 
+5. Write R code to verify $\sin^2(x) + \cos^2(x) = 1$, for $x = 724$. 

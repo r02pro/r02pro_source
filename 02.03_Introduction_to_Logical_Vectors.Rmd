@@ -1,6 +1,6 @@
 ## Introduction to Logical Vectors {#intro-logi-vector} 
 
-Having learning numeric vectors (Section \@ref(intro-num-vector)) and character vectors (Section \@ref(intro-char-vector)), it is time to master **logical vectors**, which is another important type of atomic vectors, containing only logical values. 
+Having learned numeric vectors (Section \@ref(intro-num-vector)) and character vectors (Section \@ref(intro-char-vector)), it is time to master **logical vectors**, which is another important type of atomic vectors, containing only logical values. 
 
 ### Logical vectors: creation by comparisons, class, and storage type{#create-logical-vector} 
 
@@ -78,7 +78,7 @@ logi_2
 class(logi_2)
 ```
 
-The values of logical vectors can also be `T` or `F`. You can check the class of `logi_3` by using `class()`.
+The values of logical vectors can also be written as `T` or `F`. You can check the class of `logi_3` by using `class()`.
 
 ```{r}
 logi_3 <- c(F, T, F, T)
@@ -86,6 +86,8 @@ logi_3
 class(logi_3)
 typeof(logi_3)
 ```
+
+Although the shorthands work, we recommend always writing `TRUE` and `FALSE` in full. `TRUE` and `FALSE` are reserved words whose values can never change, while `T` and `F` are ordinary names: after running `T <- 0`, every later use of `T` would mean `0`.
 
 
 ::: {.infobox .caution data-latex="{caution}"}

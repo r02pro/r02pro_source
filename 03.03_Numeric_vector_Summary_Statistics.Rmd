@@ -105,11 +105,13 @@ quantile(h)
 
 First of all, 0 percentile and 100th percentile are always the minimum and the maximum values, respectively. The 50th percentile (0.5 quantile) is the same as the median.
 
-The 25-th percentile (0.25 quantile), also called the **first quartile**, is the value such that at least 25 percent (or a quarter) of all data points are less than or equal to it. For vector `h`, the value is 2 since there are 2 numbers (out of 5) that are less than or equal to 2, and $2/5 \ge 0.25$.
+To find the other quantiles, R first sorts the values, which gives `r paste(sort(h), collapse = ", ")` for `h`. It then places the sorted values at equally spaced positions between 0 and 1: the smallest value sits at position 0, the largest at position 1, and with 5 values the ones in between sit at 0.25, 0.5, and 0.75.
 
-Similarly, the 75-th percentile, also called the **third quartile**, is the value such that at least 75 percent of all data points are less than or equal to it. For vector `h`, the value is 75 since there are 4 numbers (out of 5) that are less than or equal to 75, and $4/5 \ge 0.75$.
+The 25-th percentile (0.25 quantile), also called the **first quartile**, is the value at position 0.25. Roughly a quarter of the data points lie below it. For vector `h`, this is the second smallest value, `r unname(quantile(h, 0.25))`.
 
-You also have an important concept called **interquartile range** (IQR), defined as the difference between the 3rd quartile (75-th percentile) and the 1st quartile (25-th percentile). The interquartile range of `h` is 73, which is `75 - 2`.
+Similarly, the 75-th percentile, also called the **third quartile**, is the value at position 0.75. Roughly three quarters of the data points lie below it. For vector `h`, this is the fourth smallest value, `r unname(quantile(h, 0.75))`.
+
+You also have an important concept called **interquartile range** (IQR), defined as the difference between the 3rd quartile (75-th percentile) and the 1st quartile (25-th percentile). The interquartile range of `h` is `r IQR(h)`, which is `75 - 2`.
 
 ```{r}
 IQR(h)
@@ -121,7 +123,9 @@ In addition to the default five percentiles, the `quantile()` function can also 
 quantile(h, probs = 0.95)
 ```
 
-As before, this asks R to compute the 95th percentile, meaning at least 95 percent of all data points are less than or equal to this value. Because you only have 5 values in this vector, it may not be very intuitive. However, if you have more elements in a vector, say 1000, about 950 of them (95 percent of 1000) will be less than or equal to this value.
+Position 0.95 does not coincide with any of the five values: it falls between the fourth value (75, at position 0.75) and the fifth value (100, at position 1). In such cases, R **interpolates** between the two neighbors. Position 0.95 is 80 percent of the way from 0.75 to 1, so the result is $75 + 0.8 \times (100 - 75) = 95$. Note that 95 is not one of the values in `h`.
+
+Because you only have 5 values in this vector, the percentile may not be very intuitive. However, if you have more elements in a vector, say 1000, about 950 of them (95 percent of 1000) will be less than or equal to the 95th percentile.
 
 In addition, the second argument can be a vector of probabilities, which will produce a numeric vector of the corresponding quantiles.
 
