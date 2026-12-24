@@ -130,7 +130,7 @@ Inf > 3
 Inf < -1
 Inf + Inf
 -Inf + 1e10
-1/0 - 1/0        #it equals 0/0, hencing NaN
+1/0 - 1/0        #Inf - Inf is undefined, hence NaN
 ```
 
 Again, it is worth to look at `str()`, `typeof()` and `length()` of `Inf`.

@@ -1,10 +1,10 @@
 ## Matrix {#matrix}
 
-Having mastered atomic vectors, which are an 1-dimensional objects containing elements of the same type, we now introduce another object type, called **matrix**, which is a rectangular array (2-dimensional) that contains elements of the **same type**, arranged in rows and columns.
+Having mastered atomic vectors, which are 1-dimensional objects containing elements of the same type, we now introduce another object type, called **matrix**, which is a rectangular array (2-dimensional) that contains elements of the **same type**, arranged in rows and columns.
 
 ### Create a matrix from a vector
 
-One of most common ways to create a matrix from a vector is to use the function `matrix()`. In the `matrix()` function, the first argument is the data vector,  and the following arguments of `nrow` and `ncol` represent the desired numbers of rows and columns of the matrix.
+One of the most common ways to create a matrix from a vector is to use the function `matrix()`. In the `matrix()` function, the first argument is the data vector,  and the following arguments of `nrow` and `ncol` represent the desired numbers of rows and columns of the matrix.
 
 ```{r, results = TRUE}
 matrix(data = 1:12, nrow = 3, ncol = 4)
@@ -16,7 +16,7 @@ Note that when we supply the arguments in the default order of an R function, we
 matrix(1:12, 3, 4)
 ```
 
-Typically, the length of the supplied vector **equals** the number of rows multiplied by the number of columns. Otherwise, R will use the recycling rule we learned in Section \@ref(operation-recycling) on the vector to fill in the matrix. This recycling rule is particularly useful to create matrix consisting elements of the same value. 
+Typically, the length of the supplied vector **equals** the number of rows multiplied by the number of columns. Otherwise, R will use the recycling rule we learned in Section \@ref(operation-recycling) on the vector to fill in the matrix. This recycling rule is particularly useful to create a matrix whose elements all have the same value. 
 
 ```{r, results = TRUE}
 matrix(6, 3, 3)
@@ -54,7 +54,7 @@ str(x)
 attributes(x)
 ```
 
-We can see that `x` is of `matrix` class, and the storage type is integer. The reason is that when creating consecutive integers using the `:` operator, R will interpret it as integers. `x` has one attribute named `dim` with value `4 3`. 
+We can see that `x` is of `matrix` class, and the storage type is integer. The reason is that when creating consecutive integers using the `:` operator, R will interpret it as integers. `x` has one attribute named `dim` with value `r paste(dim(x), collapse = " ")`. 
 
 
 ::: {.infobox .caution data-latex="{caution}"}
@@ -159,7 +159,7 @@ x[, 3]       #all elements on the third column
 x[, c(2,3)]  #all elements on the second and third columns
 ```
 
-As you can see from the first two results, if the result is only one-dimensional, R will drop the other index and return a vector instead of a matrix. If you need to keep the result as a matrix, you can add a `third` "dimension", `drop = FALSE` in the subsetting operation.
+As you can see from the first two results, if the result is only one-dimensional, R will drop the other index and return a vector instead of a matrix. If you need to keep the result as a matrix, you can add the argument `drop = FALSE` after the two indices in the subsetting operation.
 
 ```{r, results=TRUE}
 x[2, , drop = FALSE]
@@ -213,7 +213,7 @@ x[x[, "y"] > 6, x["b", ] < 7]
 
 ### Modify values in sub-matrices
 
-Just as modifying values on sub-vectors (Section \@ref(subsetting-and-modify-values)), we can use the same technique for modifying values in sub-matrices. To avoid the changing the original matrix, we will modify the values on an copy of the original matrix.
+Just as modifying values on sub-vectors (Section \@ref(subsetting-and-modify-values)), we can use the same technique for modifying values in sub-matrices. To avoid changing the original matrix, we will modify the values on a copy of the original matrix.
 
 ```{r, results=TRUE}
 x_copy <- x

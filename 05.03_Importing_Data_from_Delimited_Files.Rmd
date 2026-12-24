@@ -4,7 +4,7 @@ Knowing how to export data into delimited files, let us now see how to **import*
 
 ### Import .csv Files using `read_csv()`
 
-To import .csv files, we can use the function `read_csv()` in the **readr** package, which is a sub-package of **tidyverse**. If you have already installed **tidyverse**, you can directly load the **readr** package.
+To import .csv files, we can use the function `read_csv()` in the **readr** package, which is part of the **tidyverse**. If you have already installed **tidyverse**, you can directly load the **readr** package.
 
 After loading the **readr** package, you can try to import the data from "gm_small.csv" which we created in Section \@ref(write-csv). Please make sure the .csv file is located in the folder "data" relative to the current working directory. Otherwise, you need to change the working directory accordingly using the methods introduced in Section \@ref(setwd).
 
@@ -30,12 +30,12 @@ We can see that the tibble `gm_small` is generated along with the correct column
 
 ### Read Inline .csv Files
 
-The `read_csv()` function not only can read files into R, it also accept **inline input** as its argument. While the inline input may not be commonly used in practice, it is particularly useful for learning how to use the function, and be able to handle various importing cases when dealing with real life datasets. Let's see an example.
+The `read_csv()` function not only can read files into R, it also accepts **inline input** as its argument. While the inline input may not be commonly used in practice, it is particularly useful for learning how to use the function, and be able to handle various importing cases when dealing with real life datasets. To supply inline input, wrap the string in `I()`, which tells `read_csv()` that the string is the data itself and not the path of a file. Let's see an example.
 
 ```{r, eval=TRUE}
-read_csv("x,y,z
+read_csv(I("x,y,z
           1,3,5
-          2,4,6")
+          2,4,6"))
 ```
 
 This inline input example is equivalent to reading a .csv file with contents identical to those in quotes. You can see that a tibble with size of 2 by 3 is generated with the column names being `x`, `y` and `z`. From the argument, we can see that by default, the **first row** of the input data will be interpreted as the column names.
@@ -45,9 +45,9 @@ This inline input example is equivalent to reading a .csv file with contents ide
 If the first row of the input data doesn't correspond to the variable names, you need to set `col_names = FALSE` as an additional argument in `read_csv()`.
 
 ```{r, eval=TRUE}
-read_csv("x,y,z
+read_csv(I("x,y,z
           1,3,5
-          2,4,6", col_names = FALSE)
+          2,4,6"), col_names = FALSE)
 ```
 
 Now, a tibble of 3 rows and 3 columns was generated, with the column names being `X1`, `X2`, and `X3`. Note that these are the default naming conventions in the function when you don't supply the column names in the file. Another thing worth mentioning is that all three variables are of **character** types, due to the fact that there are character values for all variables ("x", "y", and "z").
@@ -57,11 +57,11 @@ Now, a tibble of 3 rows and 3 columns was generated, with the column names being
 Sometimes, the first few lines of your data file may be descriptions of the data, which you want to skip when importing into R. We can set the `skip` argument in the `read_csv()` function to skip a certain number of lines.
 
 ```{r, eval=TRUE}
-read_csv("The first line 
+read_csv(I("The first line 
           The second line
           The third line
           x,y,z
-          1,3,5", skip = 3)
+          1,3,5"), skip = 3)
 ```
 
 It is clear from the result that the first 3 lines of the input data are skipped.
@@ -71,9 +71,9 @@ It is clear from the result that the first 3 lines of the input data are skipped
 Another useful argument in cases when we have comments in the data file is the `comment` argument, which tells R to skip all text after the string specified in the `comment` argument.
 
 ```{r, eval=TRUE}
-read_csv("x,y,z #variable names
+read_csv(I("x,y,z #variable names
          1,3,5 #the first observation
-         2,4,6 #the second observation", comment = "#")
+         2,4,6 #the second observation"), comment = "#")
 ```
 
 ### Handling Missing Values
@@ -81,18 +81,18 @@ read_csv("x,y,z #variable names
 In many real data sets, we may have missing values. You may recall that R uses `NA` to represent the missing values. If the data set was prepared by an R user, it probably already uses `NA` to represent all missing values. In this case, life is easy since `read_csv()` will automatically interpret all `NA`s as missing values.
 
 ```{r, eval=TRUE}
-read_csv("x,y,z
+read_csv(I("x,y,z
           999,3,5
-         NA,-999,6")
+         NA,-999,6"))
 ```
 
 In a typical application, however, the person who prepared the data may use other strings to represent missing values. For example, if 999 and -999 are used as the indicators for missing values, you can set the argument `na` to be the vector containing those values. Note that `NA` will still be interpreted as missing values automatically.
 
 ```{r, results=TRUE}
-read_csv("x,y,z
+read_csv(I("x,y,z
           999,3, yes
          NA,-999, no
-         12, 12, NA", na = c("999","-999"))
+         12, 12, NA"), na = c("999","-999"))
 ```
 
 You can see from the output tibble that all the missing values are now denoted as `NA`.
@@ -101,20 +101,21 @@ You can see from the output tibble that all the missing values are now denoted a
 Note that the quotation marks around 999 and -999 are necessary since the `na` argument is expecting a character vector.
 
 ```{r, error=TRUE}
-read_csv("x,y,z
+read_csv(I("x,y,z
           999,3,5
-         999,-999,6", na = c(999,-999))
+         999,-999,6"), na = c(999,-999))
 ```
 
-You can see an error message, stating that it is expecting character values, but got double values.
+You can see an error message, since the value supplied to `na` is not a character vector.
 :::
 
 ### Importing Data From a Delimited File
 
-You now know how to import data from a .csv file using the `read_csv()` function. More generally, `read_delim()` allows us to import data from a delimited file with any chosen *delimiter*. The usage of `read_delim()` is almost identical to `read_csv()`, except that it has an additional argument `delim`, which specifies the delimiter to be used. Let's see the following example with `*` as the delimiter. Note that we are using the "my_animals_star.csv" file generated in Section \@ref(write-delim).
+You now know how to import data from a .csv file using the `read_csv()` function. More generally, `read_delim()` allows us to import data from a delimited file with any chosen *delimiter*. The usage of `read_delim()` is almost identical to `read_csv()`, except that it has an additional argument `delim`, which specifies the delimiter to be used. Let's see the following example with `*` as the delimiter. Note that we are using the "gm_small_star.csv" file generated in Section \@ref(write-delim).
 
-```{r, eval=FALSE}
-my_animals <- read_delim("data/gm_small_star.csv", delim = "*")
+```{r}
+gm_small_star <- read_delim("data/gm_small_star.csv", delim = "*")
+gm_small_star
 ```
 
 Let's try to use `read_csv()` instead to check what will you get.
@@ -154,7 +155,7 @@ After a file is selected, you can see the **Data Preview** which is showing the 
 knitr::include_graphics("pics/5-import-preview-star.png")
 ```
 
-From this figure, you can see that the preview only shows one column named "country\*year\*HDI". Apparently, the separator "\*" is not properly interpreted during the process.
+From this figure, you can see that the preview only shows one column, whose name is all the variable names joined by "\*". Apparently, the separator "\*" is not properly interpreted during the process.
 
 To fix this problem, we can look at the **Import Options** in the left area.
 
@@ -184,7 +185,7 @@ Note that when you change the delimiter, the **Data Preview** window also change
 knitr::include_graphics("pics/5-import-preview-star-correct.png")
 ```
 
-After changing the delimiter to `*`, we are seeing the expected data with three columns: `dig_num`, `ani_char`, and `conditions`.
+After changing the delimiter to `*`, we are seeing the expected data, with one column for each variable.
 
 The code in the *Code Preview* window will change accordingly, which is a great way to learn on how they work. The new codes in the *Code Preview* window is as below.
 
@@ -204,9 +205,9 @@ View(gm_small_star)
 2.  First, look at the code below.
 
 ```{r, eval=FALSE}
-d1 <- read_csv("x,y,z
+d1 <- read_csv(I("x,y,z
           1,3,5
-          2,4,6", col_names = FALSE)
+          2,4,6"), col_names = FALSE)
 ```
 
 Which of the following are the column names of the `d1`?
@@ -217,11 +218,11 @@ Which of the following are the column names of the `d1`?
 3.  First, look at the code below.
 
 ```{r, eval=FALSE}
-d1 <- read_csv("The first line 
+d1 <- read_csv(I("The first line 
           The second line
           The third line
           x,y,z
-          1,3,5")
+          1,3,5"))
 ```
 
 What will be the column name(s) of the `d1`?

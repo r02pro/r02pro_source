@@ -1,6 +1,6 @@
 ## Exporting to and Importing from SPSS, SAS, and Stata Files  {#import-other}
 
-Now, you know how to export and import data from delimited files and Excel files. In this section, you will learn how to export and import data from other statistical software including SPSS, SAS, and Stata. We will use the package **haven**, another member of the **tidyverse** family.
+Now, you know how to export and import data from delimited files and Excel files. In this section, you will learn how to export and import data from other statistical software including SPSS, SAS, and Stata. We will use the package **haven**. It is installed together with **tidyverse**, but it is not loaded by `library(tidyverse)`, so you need to load it with `library(haven)`.
 
 The following table summarizes the key functions in the **haven** package.
 
@@ -27,7 +27,7 @@ my_animals <- tibble(dig_num, ani_char, conditions)
 my_animals
 ```
 
-The data frame `my_animals` will be used as in Section \@ref(export-data). You can use the function `write_sav()` to export a data frame into a SPSS .sav file.
+You can use the function `write_sav()` to export a data frame into a SPSS .sav file.
 
 ```{r}
 write_sav(my_animals, "data/my_animals.sav")
@@ -41,7 +41,7 @@ head(my_animals_spss)
 ```
 
 ::: {.infobox .caution data-latex="{caution}"}
-You may notice that the imported data has additional type information (e.g., `<chr>` appears as `<chr+lbl>`). This is because SPSS files can store **value labels**, which are metadata that map values to descriptive labels. The **haven** package preserves this metadata using a special `labelled` class. You can convert labelled columns to regular R types using `as_factor()` (for labelled factors) or `zap_labels()` (to remove labels entirely).
+Compare the imported data with `my_animals`: the missing values in the two character columns came back as empty strings `""` instead of `NA`, because SPSS stores a missing string as an empty string. The same happens for SAS and Stata files below. Also, SPSS files created in SPSS often store **value labels**, which are metadata that map values to descriptive labels. Our small example has none, but when a file has them, the column type is shown as, for example, `<dbl+lbl>`. The **haven** package preserves this metadata using a special `labelled` class. You can convert labelled columns to regular R types using `as_factor()` (for labelled factors) or `zap_labels()` (to remove labels entirely).
 :::
 
 
