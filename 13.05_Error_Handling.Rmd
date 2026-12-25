@@ -135,6 +135,6 @@ undebug(my_function) # stop debugging
 
 2. Given a list of file paths `files <- c("data/file1.csv", "data/file2.csv", "data/nonexistent.csv")`, write code using `try()` inside a `for` loop that attempts to read each file with `read.csv()` and prints a message for files that cannot be read. (You do not need actual files; just observe the error handling.)
 
-3. Write a function `divide_all(x, y)` that divides each element of vector `x` by the corresponding element of vector `y`. Use `tryCatch()` to handle cases where `y` contains zeros, returning `Inf` for those positions instead of an error.
+3. Write a function `divide_all(x, y)` that divides each element of vector `x` by the corresponding element of vector `y`. Note that dividing by zero is not an error in R (it gives `Inf`, `-Inf`, or `NaN`), but dividing by a non-numeric value is. Use `tryCatch()` to handle the case where `y` is not numeric, returning a vector of `NA` of the same length as `x` together with a message, instead of an error. Test it with `divide_all(1:3, c(2, 0, 4))` and `divide_all(1:3, c("a", "b", "c"))`.
 
 4. Use `browser()` inside a simple function to practice stepping through code. Write a function that computes the cumulative sum of a vector using a `for` loop, and use `browser()` to inspect the intermediate values.

@@ -51,7 +51,7 @@ The **chi-squared test** is used to test the association between two categorical
 
 Let's test whether kitchen quality (`kit_qual`) and house style (`house_style`) are independent in the `sahp` dataset.
 
-```{r, results=TRUE}
+```{r, results=TRUE, warning=TRUE}
 # Create a contingency table
 quality_table <- table(sahp$kit_qual, sahp$house_style)
 quality_table
@@ -60,7 +60,9 @@ quality_table
 chisq.test(quality_table)
 ```
 
-A small p-value suggests that the two variables are not independent.
+A small p-value suggests that the two variables are not independent. Here, the p-value is `r round(chisq.test(quality_table)$p.value, 2)`, which is not small, so the data provide no evidence against independence.
+
+Note the warning message "Chi-squared approximation may be incorrect". The chi-squared test relies on an approximation that works well only when the expected count in each cell is large enough (a common rule of thumb is at least 5). Here, several cells in the table have very small counts, so the p-value should be interpreted with caution.
 
 ### The Correlation Test
 
@@ -82,12 +84,12 @@ When interpreting hypothesis test results, keep these points in mind:
 
 ### Exercises
 
-1. Using the `gm2004` dataset from the **r02pro** package, perform a one-sample t-test to test whether the average `life_expectancy` across all countries is different from 70. What do you conclude at the 0.05 significance level?
+1. The `gm2004` dataset from the **r02pro** package has two rows for each country, one for each gender, and both rows have the same `life_expectancy`. Keep one row per country (for example, the rows with `gender == "female"`), and perform a one-sample t-test to test whether the average `life_expectancy` across all countries is different from 70. What do you conclude at the 0.05 significance level?
 
-2. Using the `gm2004` dataset, perform a two-sample t-test to compare the average `cholesterol` between `"male"` and `"female"` groups (the `gender` variable). Is there a statistically significant difference?
+2. In the `gm2004` dataset, the `"male"` and `"female"` rows (the `gender` variable) are paired by country, and the countries appear in the same order for both genders. Create one vector of `cholesterol` for each gender, and perform a paired t-test to compare the average `cholesterol` between the two groups. Is there a statistically significant difference?
 
-3. Create a contingency table of `continent` and `gender` from the `gm2004` dataset. Perform a chi-squared test to determine whether continent and gender are independent.
+3. Using one row per country from the `gm2004` dataset (as in Exercise 1), create a contingency table of `continent` and `HDI_category`. Perform a chi-squared test to determine whether the two variables are independent. Does R give a warning? If so, what does it tell you?
 
 4. Test whether the correlation between `BMI` and `cholesterol` in the `gm2004` dataset is statistically significant. Report the estimated correlation and the p-value.
 
-5. Using the `sahp` dataset, test whether houses with central air conditioning (`central_air == "Y"`) have a significantly higher average `sale_price` than those without. Use a two-sample t-test with `var.equal = FALSE`.
+5. Using the `sahp` dataset, test whether houses with central air conditioning (`central_air == "Y"`) have a different average `sale_price` from those without. Use a two-sample t-test with `var.equal = FALSE`.

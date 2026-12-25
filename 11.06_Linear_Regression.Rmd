@@ -89,7 +89,7 @@ These four plots help you check:
 
 1. Using the `sahp` dataset, fit a simple linear regression of `sale_price` on `lot_area`. Interpret the estimated slope coefficient.
 
-2. Using the `gm2004` dataset from the **r02pro** package, fit a simple linear regression of `life_expectancy` on `GDP_per_capita`. What is the R-squared value? What does it tell you?
+2. The `gm2004` dataset from the **r02pro** package has two rows for each country (one for each gender) with the same `life_expectancy` and `GDP_per_capita`. Keep one row per country (for example, the rows with `gender == "female"`), and fit a simple linear regression of `life_expectancy` on `GDP_per_capita`. What is the R-squared value? What does it tell you?
 
 3. Create a scatterplot of `life_expectancy` vs. `GDP_per_capita` from Exercise 2 and overlay the regression line using `geom_smooth(method = "lm")`.
 

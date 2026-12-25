@@ -25,7 +25,7 @@ $$f(x) = \frac{1}{\sqrt{2\pi} \sigma}\exp\left[-\frac{(x-\mu)^2}{2\sigma^2}\righ
 
 In R, you can use `dnorm(x, mean, sd)` to calculate the PDF of normal distribution. 
 
-- The argument `x` represent the location(s) at which to compute the pdf. 
+- The argument `x` represents the location(s) at which to compute the pdf. 
 
 - The arguments `mean` and `sd` represent the mean and standard deviation of the normal distribution, respectively. 
 
@@ -61,7 +61,7 @@ dnorm(c(-3, 2, 5), mean = 3, sd = 2)
 ```
 
 
-To get a better understanding on the shape of the normal PDF, let's visualize the PDF of $N(0,1)$. You first need to create a equal-spaced vector `x` from -5 to 5 with increment 0.1. Then, you can compute the PDF value for each element of `x` using `dnorm()`. Finally, you can visualize the PDF using `geom_line()`.
+To get a better understanding on the shape of the normal PDF, let's visualize the PDF of $N(0,1)$. You first need to create a equal-spaced vector `x` from -5 to 5 with increment 0.05. Then, you can compute the PDF value for each element of `x` using `dnorm()`. Finally, you can visualize the PDF using `geom_line()`.
 
 ```{r, results = TRUE}
 library(ggplot2)
@@ -166,7 +166,7 @@ norm_dat <- data.frame(p = p, quantile = qnorm(p))
 ggplot(norm_dat) + geom_line(aes(x = p, y = quantile))
 ```
 
-Similarly, you can visualize the quantile files of $N(0,1)$, $N(1,4)$, and $N(-1, 0.25)$.
+Similarly, you can visualize the quantile functions of $N(0,1)$, $N(1,4)$, and $N(-1, 0.25)$.
 
 ```{r, results = TRUE}
 p <- seq(from =  0.01, to = 0.99, by = 0.01)
@@ -205,7 +205,7 @@ rnorm(3)
 You can see that the exact 3 numbers are reproduced since you are using the same random seed 0. You can run these two lines of code on any machine and will get the exact same three random numbers. 
 
 ::: {.infobox .caution data-latex="{caution}"}
-Note that the code that involves randomness needs to be identical to reproduce the results. If you change the arguments in `rnorm()`, you will get totally different results. See the following example. 
+Note that the code that involves randomness needs to be identical to reproduce the results. If you split the generation into several calls, the same sequence of random numbers is used up in order: in the following example, the single number and the first two of the next three numbers reproduce the three numbers above, and the last number is new. 
 ::: 
 
 ```{r, results = TRUE}
@@ -227,16 +227,16 @@ Lastly, let's do a simple statistical exercise by checking the closeness of the 
 ```{r, results = TRUE}
 x <- rnorm(1e6, mean = 1, sd = 2)
 mean(x) #sample mean
-var(x)  #sample covariance
+var(x)  #sample variance
 sd(x)   #sample standard deviation
 ```
 
 ### Exercises
 
 1. Compute the PDF of a normal distribution with mean $\mu=1$ and standard deviation $\sigma=2$ at locations $x = -2, 0, 2$. Verify that the output agrees with the formula. 
-2. Plot the PDF of a normal distribution with mean $\mu=3$ and standard deviation $\sigma=2$ over the range $x \in [-4, 4]$.
-3. Compute the CDF for of a normal distribution with mean $\mu=1$ and standard deviation $\sigma=2$ at locations $q = -1, 0, 1$.
-4. Plot the CDF of a normal distribution with mean $\mu=3$ and standard deviation $\sigma=2$ over the range $x \in [-4, 4]$.
+2. Plot the PDF of a normal distribution with mean $\mu=3$ and standard deviation $\sigma=2$ over the range $x \in [-4, 10]$.
+3. Compute the CDF of a normal distribution with mean $\mu=1$ and standard deviation $\sigma=2$ at locations $q = -1, 0, 1$.
+4. Plot the CDF of a normal distribution with mean $\mu=3$ and standard deviation $\sigma=2$ over the range $x \in [-4, 10]$.
 5. Compute the 25th, 50th, and 75th percentiles for a normal distribution with $\mu = 2$ and $\sigma = 3$.
 6. Plot the quantile function for $p \in [0.1, 0.8]$ for a normal distribution with $\mu = 2$ and $\sigma = 3$.
 7. Generate 1000 random numbers from a standard normal distribution with $\mu = 0$ and $\sigma = 1$. Plot the histogram.

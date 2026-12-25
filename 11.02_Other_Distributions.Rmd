@@ -37,7 +37,13 @@ dbinom(5, size, prob)
 pbinom(5, size, prob)
 ```
 
-We have `pbinom(5, size, prob) - dbinom(5, size, prob)/2 = 0.5`. Is it surprising? 
+Let's compute the probability of fewer than 5 successes plus half the probability of exactly 5 successes.
+
+```{r}
+pbinom(5, size, prob) - dbinom(5, size, prob) / 2
+```
+
+Is it surprising? The $\text{Binomial}(10, 0.5)$ distribution is symmetric around 5, so the probability of fewer than 5 successes equals the probability of more than 5 successes. The two probabilities together with the probability of exactly 5 successes add up to 1, which gives the result.
 
 ### Poisson Distribution
 

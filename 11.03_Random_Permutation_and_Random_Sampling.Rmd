@@ -4,7 +4,7 @@ Now, you have learned to work with distributions in R with the four useful funct
 
 ### Random Permutation
 
-A **random permutation** rearranges the elements of a vector in a random order. This is often required in machine learning for splitting data into training and validation sets or in bootstrapping.
+A **random permutation** rearranges the elements of a vector in a random order. This is often required in machine learning for splitting data into training and validation sets, and in permutation tests.
 
 #### Example in R
 
@@ -91,7 +91,7 @@ sample(c(0, 1),
        prob = c(0.8, 0.2))
 ```
 
-Here, you will samples 100 elements with replacement from `c(0,1)` , and the probability of drawing 0 is 0.8, the probability of drawing 1 is 0.2. 
+Here, you sample 100 elements with replacement from `c(0,1)` , and the probability of drawing 0 is 0.8, the probability of drawing 1 is 0.2. 
 
 ### Exercises
 
