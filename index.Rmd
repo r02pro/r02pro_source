@@ -67,7 +67,7 @@ Most chapters follow the same structure:
 3. **Caution boxes** that highlight common pitfalls or subtle points.
 4. **Exercises** at the end of most sections, designed for active practice.
 
-Chapters 1 through 7 form a sequential foundation, so please read them in order. From Chapter 8 onward, the chapters can be read more independently, though the tidyverse chapters (8–10) are the most useful next step after the visualization chapters.
+Chapters 1 through 7 form a sequential foundation, so please read them in order. From Chapter 8 onward, the chapters can be read more independently, though the tidyverse chapters (8–10) are the most useful next step after the visualization chapters. Chapters 11 and 12 cover the core programming tools (control statements and functions), and Chapters 13 and 14 cover probability and statistics.
 
 ### Conventions {-}
 

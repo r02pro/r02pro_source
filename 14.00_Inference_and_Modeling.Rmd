@@ -1,0 +1,17 @@
+# Inference and Modeling {#inference-modeling}
+
+::: {.objectives}
+**Learning Objectives**
+
+After completing this chapter, you will be able to:
+
+- Conduct t-tests, chi-squared tests, and correlation tests
+- Fit and interpret linear regression models
+:::
+
+In Chapter \@ref(statistics), you learned how to work with probability distributions and how to generate random samples. In this chapter, you will use data to answer questions: you will test hypotheses about means and about associations between variables, and fit linear regression models to describe how one variable depends on others.
+
+> **At a glance – Chapter ROADMAP**
+> 
+> Section \@ref(hypothesis-testing). **Hypothesis Testing**: Conduct t-tests, chi-squared tests, and correlation tests.  
+> Section \@ref(linear-regression). **Regression**: Fit and interpret simple and multiple linear regression models.

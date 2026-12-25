@@ -1,6 +1,6 @@
 ## Dates and Times {#date-time}
 
-Now you have learned numeric vectors, character vectors and logical vectors which are quite intuitive. In this section, we want to introduce two special formats of vectors in R which are **dates** and **times**. Dates and times belong to vectors because they only contain values of the same type.
+You have worked with numeric, character, and logical vectors throughout the book. In this section, we want to introduce two special formats of vectors in R which are **dates** and **times**. Dates and times belong to vectors because they only contain values of the same type.
 
 ### Dates
 

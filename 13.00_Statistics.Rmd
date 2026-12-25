@@ -1,4 +1,4 @@
-# Statistics {#statistics}
+# Probability and Simulation {#statistics}
 
 ::: {.objectives}
 **Learning Objectives**
@@ -9,20 +9,16 @@ After completing this chapter, you will be able to:
 - Work with other common distributions (binomial, Poisson, exponential)
 - Generate random permutations and samples using `sample()`
 - Simulate and visualize multivariate normal data
-- Conduct t-tests, chi-squared tests, and correlation tests
-- Fit and interpret linear regression models
 :::
 
-In this chapter, you will dive into the world of statistics. As a language initially designed for statistical computing, R undoubtedly provides a wide range of functions related to all aspects of probability and statistics. You will start with functions related to normal distribution in Section \@ref(normal-distribution). 
+In this chapter, you will dive into the world of probability and statistics. As a language initially designed for statistical computing, R undoubtedly provides a wide range of functions related to all aspects of probability and statistics. You will start with functions related to normal distribution in Section \@ref(normal-distribution), and then move on to other distributions, random sampling, and the multivariate normal distribution. Chapter \@ref(inference-modeling) builds on this chapter to cover hypothesis tests and linear regression.
 
 > **At a glance – Chapter ROADMAP**
 > 
 > Section \@ref(normal-distribution). **Normal Distribution**: Work with PDF, CDF, quantiles, and random generation.  
 > Section \@ref(other-distributions). **Other Distributions**: Explore the binomial, Poisson, and exponential distributions.  
 > Section \@ref(sampling). **Sampling**: Perform random permutations and sampling with or without replacement.  
-> Section \@ref(multivariate-normal). **Multivariate Normal**: Generate and visualize multivariate data.  
-> Section \@ref(hypothesis-testing). **Hypothesis Testing**: Conduct t-tests, chi-squared tests, and correlation tests.  
-> Section \@ref(linear-regression). **Regression**: Fit and interpret simple and multiple linear regression models.
+> Section \@ref(multivariate-normal). **Multivariate Normal**: Generate and visualize multivariate data.
 
 
 
