@@ -4,7 +4,7 @@ In this section, we will introduce two datasets that will be used extensively th
 
 ### Gapminder Data Set {#intro-gapminder}
 
-We will first introduce a dataset `gm2004`, located in the R package **r02pro**, the companion package of this book. The `gm2004` dataset is created from the gapminder (<https://www.gapminder.org/>) website from a wide range of public health related topics. In particular, `gm2004` contains 472 observations and 23 health related variables collected in the year 2004. Each observation (row) corresponds to a specific country, with columns representing features like mortality, health spending, and other demographic information.
+We will first introduce a dataset `gm2004`, located in the R package **r02pro**, the companion package of this book. The `gm2004` dataset is created from the gapminder (<https://www.gapminder.org/>) website from a wide range of public health related topics. In particular, `gm2004` contains `r nrow(r02pro::gm2004)` observations and `r ncol(r02pro::gm2004)` health related variables collected in the year 2004. Each observation (row) corresponds to a specific country and gender (so each country appears twice), with columns representing features like mortality, health spending, and other demographic information.
 
 Let's begin by loading the **r02pro** and **tibble** packages since `gm2004` is in a *tibble* format.
 
@@ -19,7 +19,7 @@ After loading the two packages, you can type `gm2004` to have a quick look of th
 gm2004
 ```
 
-You can see that `gm2004` is a *tibble* with 472 observations and 23 variables. By default, the output only gives a compact view of the first 10 observations in the tibble along with the first few variables that can fit the window. To view the full dataset, you can use the `View()` function, which will open the dataset in a new window.
+You can see that `gm2004` is a *tibble* with `r nrow(gm2004)` observations and `r ncol(gm2004)` variables. By default, the output only gives a compact view of the first 10 observations in the tibble along with the first few variables that can fit the window. To view the full dataset, you can use the `View()` function, which will open the dataset in a new window.
 
 ```{r, eval=FALSE}
 View(gm2004)
@@ -56,13 +56,13 @@ Next, we will introduce the `sahp` dataset, which is part of the Ames Housing Pr
 sahp
 ```
 
-You can see that `sahp` is a *tibble* with 165 observations and 12 housing variables, including the sale date, price, and other property quality measurements. Let's again use the `summary()` function on the dataset.
+You can see that `sahp` is a *tibble* with `r nrow(sahp)` observations and `r ncol(sahp)` housing variables, including the sale date, price, and other property quality measurements. Let's again use the `summary()` function on the dataset.
 
 ```{r}
 summary(sahp)
 ```
 
-Again, we can use the `str()` function to a detailed list of each variable along with its type.
+Again, we can use the `str()` function to get a detailed list of each variable along with its type.
 
 ```{r, results=TRUE}
 str(sahp)
@@ -93,7 +93,7 @@ summary(sale_price_2)
 summary(sale_price_1)
 ```
 
-The results from the `summary()` function clearly represent that the corresponding statistics are larger for two-story houses compared to one-story ones, for all 6 measures. As a result, we can conclude that the two-story houses indeed have higher sale prices than the one-story ones.
+The results from the `summary()` function show that each of the six summary statistics is larger for two-story houses than for one-story ones. This suggests that, in this dataset, two-story houses tend to have higher sale prices. Note that the first output has an extra entry: one two-story house has a missing sale price.
 
 ### Converting Data Types
 
@@ -115,7 +115,7 @@ unique(sahp$house_style)
 table(sahp$house_style)
 ```
 
-We can see that there are five house styles along with their frequencies. It turns out to be particularly useful to convert this type of variable into a *factor* type. Let's use the function `factor()` to proceed the conversion and `as.factor()` to ensure the conversion is successfully completed.
+We can see that there are five house styles along with their frequencies. It turns out to be particularly useful to convert this type of variable into a *factor* type. Let's use the function `factor()` to do the conversion and `is.factor()` to check that the conversion was successful.
 
 ```{r, results=TRUE}
 house_style_factor <- factor(sahp$house_style)
@@ -160,13 +160,13 @@ summary(central_air_logi)
 str(central_air_logi)
 ```
 
-Another scenario would be creating an additional variable from the existing ones. For example, we know the overall quality (`oa_qual`) of the house ranges from 2 to 10.
+Another scenario would be creating an additional variable from the existing ones. For example, we know the overall quality (`oa_qual`) of the house ranges from `r min(sahp$oa_qual, na.rm = TRUE)` to `r max(sahp$oa_qual, na.rm = TRUE)`.
 
 ```{r}
 table(sahp$oa_qual)
 ```
 
-If we want to crate a new variable representing houses of good quality with a `oa_qual` greater than 5, this can be achieved by creating a new logical variable named `good_qual` as shown below.
+If we want to create a new variable representing houses of good quality with a `oa_qual` greater than 5, this can be achieved by creating a new logical variable named `good_qual` as shown below.
 
 ```{r}
 good_qual <- sahp$oa_qual > 5

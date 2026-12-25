@@ -1,6 +1,6 @@
 ## Array {#array}
 
-Having learned the 1-dimensional atomic vectors in Chapters \@ref(basic-vectors) and \@ref(advanced-vectors) and 2-dimensional matrix in Section \@ref(matrix), we will now take a look in higher dimensional space, namely **array**. Array can be viewed as an generalization of vector and matrix to a higher dimensional ($>=3$) space, and still only contains elements of the same type. 
+Having learned the 1-dimensional atomic vectors in Chapters \@ref(basic-vectors) and \@ref(advanced-vectors) and 2-dimensional matrix in Section \@ref(matrix), we will now take a look in higher dimensional space, namely **array**. Array can be viewed as a generalization of vector and matrix to a higher dimensional ($>=3$) space, and still only contains elements of the same type. 
 
 ### Create an array from a vector
 
@@ -35,12 +35,12 @@ dim(y)
 
 Like vector subsetting in Section \@ref(vector-subsetting) and matrix subsetting in Section \@ref(matrix-subsetting), we can do array subsetting as well. 
 
-To do array subsetting, you can specify the indices for each dimension separated by `,`. Since `x` is a three-dimensional array, you can specify at most 3 indices. If you leave the indices for certain dimensions empty, everything will be kept along the corresponding dimensions. You can also use negative index to dropping  specified elements. Let's see a few examples.
+To do array subsetting, you can specify the indices for each dimension separated by `,`. Since `x` is a three-dimensional array, you can specify at most 3 indices. If you leave the indices for certain dimensions empty, everything will be kept along the corresponding dimensions. You can also use negative indices to drop specified elements. Let's see a few examples.
 
 ```{r, results=TRUE}
 x[1, 2, 3]     #the (1, 2, 3)-th element of x
 x[, , 2]       #the matrix where the index of the 3rd dimension equals 2
-x[2, , 4]      #the vector whether the indices of the 1st and 3rd dimension equal 2 and 4.
+x[2, , 4]      #the vector where the indices of the 1st and 3rd dimension equal 2 and 4.
 x[-2, 3, -3]   
 ```
 

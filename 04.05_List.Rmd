@@ -110,10 +110,10 @@ my_big_list <- list(small_list = my_list,  number = dig_num)
 my_big_list
 ```
 
-If you want to extract `ani_char` from `my_list`, you need to use two layers of extraction operations. 
+If you want to extract the element named `character` (which holds the value of `ani_char`) from `my_list` inside `my_big_list`, you need to use two layers of extraction operations. 
 
 ```{r, results=TRUE}
-my_big_list$small_list$ani_char
+my_big_list$small_list$character
 my_big_list[[1]][[2]]
 ```
 
@@ -143,7 +143,7 @@ c(my_list[[1]], my_list[[2]], my_list[[3]], my_list[[4]]) #reproduce the result
 
 As you can see from the result, the unlist() function operates in the following steps:
 
-1.	It visits each element of the list sequentially, following the indices. Each element is converted into a vector using the as.vector() function.
+1.	It visits each element of the list sequentially, following the indices. Each element is flattened into a plain vector: for example, a matrix loses its dimensions and a factor is reduced to its integer codes.
 2.	The resulting vectors are then combined into a single, longer vector using the c() function. During this step, coercion rules apply.
 3.	The names of the final vector are formed by combining the name of each list element with the index of the corresponding value within that element.
 
@@ -167,7 +167,7 @@ It is often useful to apply function on each element of a list. To do that, you 
 lapply(my_list, length)
 ```
 
-You can see that the default output of `lapply()` is another list which is the result of the function applied on each element of the list. In this application, it might to better to use a vector to represent the result. To smplify this process, you can use the `sapply()` function, which is a user-friendly version and wrapper of `lapply()` which will return a vector or a matrix when appropriate. 
+You can see that the default output of `lapply()` is another list which is the result of the function applied on each element of the list. In this application, it might be better to use a vector to represent the result. To simplify this process, you can use the `sapply()` function, which is a user-friendly version and wrapper of `lapply()` which will return a vector or a matrix when appropriate. 
 
 ```{r, results=TRUE}
 sapply(my_list, length)
@@ -220,7 +220,7 @@ my_list <- list(num = dig_num, char = ani_char, mat = x_mat)
 my_list
 ```
 
-1. What's the difference between `my_list[2]` and `my_list[3]`? 
+1. What's the difference between `my_list[2]` and `my_list[[2]]`? 
 2. What's the difference between `my_list[2:3]` and `my_list[[2:3]]`? 
 3. Using the `sapply` function to get the length of each element in `my_list`.
-4. Multiple the 3rd row of `mat` in `my_list` by 10. Then, check the new value of `my_list`.  
+4. Multiply the 3rd row of `mat` in `my_list` by 10. Then, check the new value of `my_list`.  

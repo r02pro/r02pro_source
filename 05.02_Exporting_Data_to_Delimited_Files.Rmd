@@ -58,7 +58,7 @@ gm_small <- gm2004[1:5, 1:4]
 gm_small
 ```
 
-Now, let's write the data frame `gm_small` into a file called "gm_small.csv" in the currently working directory. To write an object into a .csv file, you can use the `write_csv()` function in the **readr** package. Since **readr** is a sub-package of **tidyverse**, you can load the package directly if the **tidyverse** package is installed.
+Now, let's write the data frame `gm_small` into a file called "gm_small.csv" in the "data" folder under the current working directory. To write an object into a .csv file, you can use the `write_csv()` function in the **readr** package. Since **readr** is part of the **tidyverse**, it is already installed if you have installed **tidyverse**, and `library(tidyverse)` loads it for you.
 
 ```{r}
 library(readr)

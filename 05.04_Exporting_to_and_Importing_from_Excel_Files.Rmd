@@ -1,6 +1,6 @@
 ## Exporting to and Importing from Excel Files  {#import-excel}
 
-Now, you know how to export to and import from *delimited* files. In this section, you will learn how to export to and import from Excel files with extensions .xls and .xlxs. 
+Now, you know how to export to and import from *delimited* files. In this section, you will learn how to export to and import from Excel files with extensions .xls and .xlsx. 
 
 ### Export data into Excel files
 
@@ -33,7 +33,7 @@ You can open this file with Excel and verify its contents.
 
 ### Import Excel Files (.xls and .xlsx ) using `read_excel()`
 
-After learning how to export data into an Excel file, let's see how to read an existing Excel file into R. We can use the `read_excel()` function in the `readxl` package to import Excel files. Here, `readxl` is another subpackage in the **tidyverse** package. Thus we can directly load the package if the **tidyverse** package is already installed. 
+After learning how to export data into an Excel file, let's see how to read an existing Excel file into R. We can use the `read_excel()` function in the `readxl` package to import Excel files. Here, **readxl** is installed together with **tidyverse**, so you don't need to install it separately. However, it is not loaded by `library(tidyverse)`, so you need to load it with `library(readxl)`. 
 
 Let's import the Excel file "two_data.xlsx" we just created into R. 
 
@@ -47,18 +47,18 @@ We can see from the result that although the file contains two sheets, the funct
 
 ```{r, eval=TRUE, results=TRUE}
 sahp_1 <- read_excel("data/two_data.xlsx", sheet = "sahp")
-#sahp_1 <- read_excel("two_data.xlsx", sheet = 2)     #same result as the previous line
+#sahp_1 <- read_excel("data/two_data.xlsx", sheet = 2)     #same result as the previous line
 head(sahp_1)
 ```
 
-If we only want to import a portion of the data, say the first 5 rows and the first 4 columns, then we can set the argument `range = "A1:D5"`, just like the range in an excel file. Note that the index starts with the first row, which may correspond to the column names.
+If we only want to import a portion of the data, say the first 5 rows and the first 4 columns of the sheet, then we can set the argument `range = "A1:D5"`, just like the range in an Excel file. Note that the first row of the sheet holds the column names, so this range gives the column names plus the first 4 observations.
 
 ```{r, eval=TRUE, results=TRUE}
 sahp_2 <- read_excel("data/two_data.xlsx", sheet = "sahp", range = "A1:D5")
 sahp_2
 ```
 
-Note that `read_excel()` can read both .xls and xlsx file types. 
+Note that `read_excel()` can read both .xls and .xlsx file types. 
 
 ### Import Excel file using the menu
 
