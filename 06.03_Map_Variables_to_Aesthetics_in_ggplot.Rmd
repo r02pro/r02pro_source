@@ -27,7 +27,7 @@ ggplot(data = gm2004) +
                            color = gender))
 ```
 
-From this figure, we can clearly see that different genders are shown in distinct colors. Also, for the same value of `sugar`, it appears that the value of `cholestrol` could be a bit smaller for male than that for female. In addition, `ggplot()` automatically created a legend to show the correspondence between the genders and colors.
+From this figure, we can clearly see that different genders are shown in distinct colors. Also, for the same value of `sugar`, it appears that the value of `cholesterol` could be a bit smaller for male than that for female. In addition, `ggplot()` automatically created a legend to show the correspondence between the genders and colors.
 
 Can we map a continuous variable to the color aesthetic? The answer is positive.
 
@@ -56,14 +56,14 @@ ggplot(data = gm2004) +
 You can see from the plot that the sizes of the points are now different according to the `gender`. 
 
 
-To alleviate the overplotting issue, we added a **contant-valued aesthetic** `alpha = 0.5` to the `geom_point()` function, making all points more transparent.  Please pay close attention to the location where we put the argument:
+To alleviate the overplotting issue, we added a **constant-valued aesthetic** `alpha = 0.5` to the `geom_point()` function, making all points more transparent.  Please pay close attention to the location where we put the argument:
 
-1. Contant-Valued Aesthetic: the aesthetic specification is put inside the `geom_point()` function.
+1. Constant-Valued Aesthetic: the aesthetic specification is put inside the `geom_point()` function.
 2. Local Aesthetics Mapping: the aesthetic mapping is put inside the `aes()` function, which is itself an argument of the `geom_point()` function. 
  
 
 
-There is a warning message: "Using size for a discrete variable is not advised." The reason is that different sizes may implicitly indicate a particular ordering of the groups, which are usually not clear for a discrete variable. 
+Besides the warning about missing values, there is a warning message: "Using size for a discrete variable is not advised." The reason is that different sizes may implicitly indicate a particular ordering of the groups, which are usually not clear for a discrete variable. 
 
 Now, let's try to map a continuous variable `BMI` to the size aesthetic. 
 
@@ -92,14 +92,14 @@ Now, the shape of the points are different for each continent.
 
 Can we map a continuous variable to the shape aesthetic? Let's try it out.
 
-```{r, error=TRUE, eval=FALSE}
+```{r, error=TRUE}
 ggplot(data = gm2004) + 
   geom_point(mapping = aes(x = sugar, 
                            y = cholesterol,
                            shape = BMI))
 ```
 
-You will see an error message: "A continuous variable can not be mapped to shape". This is because shape is of a discrete nature in the sense that different shapes have no natural ordering and the number of possible shapes is  finite where the continuous variable could take infinitely many different values. 
+You will see an error message, saying that a continuous variable cannot be mapped to the shape aesthetic. This is because shape is of a discrete nature in the sense that different shapes have no natural ordering and the number of possible shapes is  finite where the continuous variable could take infinitely many different values. 
 
 ***d. Multiple Aesthetic Mappings***
 
@@ -145,9 +145,9 @@ ggplot(data = gm2004) +
                            color = continent))
 ```
 
-The plot shows us the Africa countries in general have a lower value of `sugar` as well as a small value of `cholestrol`. On the other hand, the American and European countries have large values of `sugar` and `cholestrol`. 
+The plot shows us the Africa countries in general have a lower value of `sugar` as well as a small value of `cholesterol`. On the other hand, the American and European countries have large values of `sugar` and `cholesterol`. 
 
-You may noticed that this is a level `NA` for the continent due to missing values. To address this issue, you can use the `remove_missing()` function to remove observations with a missing value of `continent`. 
+You may have noticed that there is a level `NA` for the continent due to missing values. To address this issue, you can use the `remove_missing()` function to remove observations with a missing value of `continent`. 
 
 ```{r}
 ggplot(data = remove_missing(gm2004, vars = "continent")) + 

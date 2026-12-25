@@ -48,7 +48,7 @@ mean(sale_price_1_story) + sale_price_1_story_se
 mean(sale_price_1_story) - sale_price_1_story_se
 ```
 
-You may notice that we are referring the data as sample since the `sahp` dataset contains only a subset of the population with all houses in the world. An important application of error bar is to construct the 95% confidence interval of the population mean. You know that the 95% confidence interval for a normal distribution is mean $\pm$ 1.96*se. If the data follows a normal distribution, you can construct such a confidence interval by setting the multiplier of the standard error in the error bar to be 1.96.  
+You may notice that we are referring the data as sample since the `sahp` dataset contains only a sample of houses from a much larger population of houses. An important application of error bar is to construct the 95% confidence interval of the population mean. An approximate 95% confidence interval for the population mean is the sample mean $\pm$ 1.96 $\times$ se. If the data follows a normal distribution, you can construct such a confidence interval by setting the multiplier of the standard error in the error bar to be 1.96.  
 
 ```{r}
 g + geom_point(stat = "summary", 

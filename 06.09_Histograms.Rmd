@@ -68,7 +68,7 @@ The `breaks` argument is a numeric vector specifying how the bins are constructe
 sum(gm2004$cholesterol < 4, na.rm = TRUE)
 ```
 
-The number matches to the height of the first bin. Not that we need to add `na.rm = TRUE` as an argument since there are missing values.
+The number matches to the height of the first bin. Note that we need to add `na.rm = TRUE` as an argument since there are missing values.
 
 ### Aesthetics in `geom_histogram()`
 
@@ -83,7 +83,7 @@ ggplot(data = gm2004) +
 
 We can see that like the bar chart, the bar for each bin is now divided into sub-bars with different colors. The different colors in each sub-bar correspond to the values of `gender`. And the height of each sub-bar represents the count for the cases with the `cholesterol` in this particular bin and the specific value of  `gender`. We observe that while the male and female group behave similarly in the middle bins, many more countries has a small mean cholesterol value for males than those for females.
 
-Just like `geom_bar()`, we have a global aesthetic called `position`, which does position adjustment for different sub-bars. The default position value is again `"stack"` if you don't specify it. 
+Just like `geom_bar()`, we have an argument called `position`, which does position adjustment for different sub-bars. The default position value is again `"stack"` if you don't specify it. 
 
 ***a. Stacked Bars***
 
@@ -112,7 +112,7 @@ ggplot(data = gm2004) +
 
 ***c. Filled Bars***
 
-Another option for optional is `position = "fill"`. It works like stacking, but makes each set of stacked bars the same height. 
+Another option is `position = "fill"`. It works like stacking, but makes each set of stacked bars the same height. 
 
 ```{r}
 ggplot(data = gm2004) + 
@@ -128,11 +128,11 @@ Just like `geom_bar()`, the y axis may be labeled as "proportion" rather than "c
 
 ### Density Estimate Using Histograms
 
-In addition to using histograms to visualize the distribution of a discrete variable, you can also construct a density density of variable using a proper normalization. To generate such a density estimate, you can add `y = ..density..` as a mapping in the `aes()` function in `geom_historgram()`. Let's see an example as below.
+In addition to using histograms to visualize the counts of a continuous variable, you can also construct a density estimate of the variable using a proper normalization. To generate such a density estimate, you can add `y = after_stat(density)` as a mapping in the `aes()` function in `geom_histogram()`. Let's see an example as below.
 ```{r}
 ggplot(data = gm2004) + 
   geom_histogram(mapping = aes(x = cholesterol,
-                               y = ..density..),
+                               y = after_stat(density)),
                  breaks = seq(from = 3.5, 
                               to = 6, 
                               by = 0.5))

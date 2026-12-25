@@ -76,15 +76,15 @@ ggplot(data = gm2004) +
               color = "violet")
 ```
 
-***e. Size***
+***e. Line width***
 
-Similar to Scatterplot, you can also set the `size` aesthetic. While the `size` controls the size of the points in a scatterplot, the `size` aesthetic controls the **width** of the smoothline. 
+While the `size` aesthetic controls the size of the points in a scatterplot, the **width** of the smoothline is controlled by the `linewidth` aesthetic. 
 
 ```{r}
 ggplot(data = gm2004) + 
   geom_smooth(mapping = aes(x = sugar, 
                            y = cholesterol),
-              size = 3)
+              linewidth = 3)
 ```
 
 ***f. Line Type***
@@ -106,7 +106,7 @@ ggplot(data = gm2004) +
   geom_smooth(mapping = aes(x = sugar, 
                            y = cholesterol),
               color = "purple",
-              size = 2,
+              linewidth = 2,
               method = "lm",
               level = 0.99,
               linetype = 2)
@@ -159,22 +159,22 @@ ggplot(data = gm2004) +
 The plot shows a dashed line for the smoothline corresponding to `gender = "male"`, and a solid line for the smoothline corresponding to `gender == "female"`.
 
 
-***d. Size***
+***d. Line width***
 
-You can also map `gender` to the `size` aesthetic, which controls the width of each smoothline fit.
+You can also map `gender` to the `linewidth` aesthetic, which controls the width of each smoothline fit.
 
-```{r}
+```{r, warning = TRUE}
 ggplot(data = gm2004) + 
   geom_smooth(mapping = aes(x = sugar, 
                             y = cholesterol,
-                            size = gender))
+                            linewidth = gender))
 ```
 
-Note that similar to `geom_point()`, you can see a warning message: "Using size for a discrete variable is not advised." 
+Note that similar to `geom_point()`, you can see a warning message: "Using linewidth for a discrete variable is not advised." (The other warning reports the rows with missing values, as in Section \@ref(scatterplot).) 
 
 It is worth to mention that `shape` is not a valid aesthetic for `geom_smooth` as it doesn't make sense to talk about the shape of a line. 
 
-```{r, error = TRUE}
+```{r, warning = TRUE}
 ggplot(data = gm2004) + 
   geom_smooth(mapping = aes(x = sugar, 
                             y = cholesterol,
@@ -193,7 +193,7 @@ ggplot(data = gm2004) +
                             y = cholesterol,
                             color = gender,
                             linetype = gender),
-              size = 2,
+              linewidth = 2,
               se = FALSE)
 
 ```
@@ -207,7 +207,7 @@ Using the `sahp` dataset with the **ggplot2** package, answer the following ques
 
 1.	Create a smoothline fit to visualize the relationship between `lot_area` (on the x-axis) and `sale_price` (on the y-axis).
 2.  Create several smoothlines with different colors corresponding to the value of `kit_qual` to visualize the relationship between `lot_area` (on the x-axis) and `sale_price` (on the y-axis).
-2.  Create smoothlines without confidence interval around and with different linetypes to distinguish whether the house has more than 2 bedrooms to visualize the relationship between `lot_area` (on the x-axis) and `sale_price` (on the y-axis) .
+3.  Create smoothlines without confidence interval around and with different linetypes to distinguish whether the house has more than 2 bedrooms to visualize the relationship between `lot_area` (on the x-axis) and `sale_price` (on the y-axis) .
 
 
 

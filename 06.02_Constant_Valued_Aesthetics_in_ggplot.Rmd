@@ -15,7 +15,7 @@ Note that although we will introduce aesthetics via the example of scatterplot, 
 ::: 
 
 
-Let's first review the code we used to generate the scatterplot between `sugar` and `cholestrol` in the `gm2004` dataset.
+Let's first review the code we used to generate the scatterplot between `sugar` and `cholesterol` in the `gm2004` dataset.
 
 ```{r, results = TRUE}
 library(ggplot2)
@@ -73,7 +73,7 @@ By setting `alpha = 0.5`, the points become more visible and the overplotting pr
 
 ***d. Shape***
 
-Lastly, we can also change the shape of the points from the default `1` (circle) to other shapes by the `shape` argument in `geom_point()`. 
+Lastly, we can also change the shape of the points from the default (a solid circle, shape `19`) to other shapes by the `shape` argument in `geom_point()`. 
 
 ```{r, results = TRUE}
 ggplot(data = gm2004) + 
@@ -87,7 +87,7 @@ ggplot(data = gm2004) +
 
 Now, we have all points blue, size of 3, of triangle shape, and of transparency level 0.5. Recall the collection of all shapes is available in Figure \@ref(fig:all-shapes).
 
-You are welcome to try different combinations of global aesthetics.
+You are welcome to try different combinations of constant-valued aesthetics.
 
 
 ### Exercises

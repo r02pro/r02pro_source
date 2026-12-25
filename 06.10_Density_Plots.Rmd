@@ -7,7 +7,7 @@ library(ggplot2)
 library(r02pro)
 ggplot(data = gm2004) + 
   geom_histogram(mapping = aes(x = cholesterol,
-                               y = ..density..))
+                               y = after_stat(density)))
 ```
 
 There are 30 bins by default. You may notice that this density estimate is not smooth, sometimes we may prefer a smoothed estimate. Then, we can use the `geom_density()` function to achieve this. 
@@ -22,11 +22,11 @@ This plot shows the so-called "kernel density estimate", a popular way to estima
 ```{r}
 ggplot(data = gm2004, 
        aes(x = cholesterol)) +
-  geom_histogram(aes(y = ..density..)) +
-  geom_density(color = "red", size = 2)
+  geom_histogram(aes(y = after_stat(density))) +
+  geom_density(color = "red", linewidth = 2)
 ```
 
-Here, we added some global aesthetics in `geom_density()` to make the density plot red and the line width by setting `size = 2`. It is clear that the density plot is a useful alternative to the histogram for visualizing continuous data. 
+Here, we added some constant-valued aesthetics in `geom_density()` to make the density plot red and to set the line width with `linewidth = 2`. It is clear that the density plot is a useful alternative to the histogram for visualizing continuous data. 
 
 ### Aesthetics in Density Plots
 
@@ -102,11 +102,11 @@ ggplot(data = remove_missing(gm2004,
                              vars = "HDI_category")) +  
   geom_density(aes(x = cholesterol, 
                    linetype = HDI_category), 
-               size = 1, 
+               linewidth = 1, 
                color = "red")
 ```
 
-Here, the `size` controls the width of the density curve. 
+Here, `linewidth` controls the width of the density curve. 
 
 
 ### Exercises
