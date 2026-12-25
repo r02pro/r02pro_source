@@ -1,366 +1,294 @@
 ## Matrix {#matrix}
 
-Having mastered atomic vectors, which are 1-dimensional objects containing elements of the same type, we now introduce another object type, called **matrix**, which is a rectangular array (2-dimensional) that contains elements of the **same type**, arranged in rows and columns.
+A vector lines its values up in one dimension. Many datasets have two: admissions by hospital and by day, scores by student and by quiz, death rates by age group and by population. A **matrix** holds such data. It is a rectangle of values arranged in rows and columns, and, like an atomic vector, all of its values have the **same type**.
 
-### Create a matrix from a vector
+### Create and name a matrix
 
-One of the most common ways to create a matrix from a vector is to use the function `matrix()`. In the `matrix()` function, the first argument is the data vector,  and the following arguments of `nrow` and `ncol` represent the desired numbers of rows and columns of the matrix.
-
-```{r}
-matrix(data = 1:12, nrow = 3, ncol = 4)
-```
-
-Note that when we supply the arguments in the default order of an R function, we can omit the argument names. As a result, the following expression generates the same matrix.
-
-```{r, eval=FALSE}
-matrix(1:12, 3, 4)
-```
-
-Typically, the length of the supplied vector **equals** the number of rows multiplied by the number of columns. Otherwise, R will use the recycling rule we learned in Section \@ref(operation-recycling) on the vector to fill in the matrix. This recycling rule is particularly useful to create a matrix whose elements all have the same value. 
+The function `matrix()` makes a matrix from a vector. Its first argument, `data`, is the vector of values, and `nrow` and `ncol` are the numbers of rows and columns.
 
 ```{r}
-matrix(6, 3, 3)
+matrix(data = 1:6, nrow = 2, ncol = 3)
 ```
 
-As mentioned before, some arguments of the function could be omitted for simpler expression and cleaner coding. In this case, you can just specify `nrow` or `ncol` if the value of the other one can be implied, and still get the exact same matrices as shown below. 
-
-```{r, eval=FALSE}
-matrix(1:12, nrow = 3)
-matrix(1:12, ncol = 4)
-```
-
-Looking at the resulting matrix, you may notice that the matrix is created by filling the columns sequentially with the elements from the input vector. That is, it first fills the first column, then the second column, and so on. If you want to fill by rows instead, you can add the argument `byrow = TRUE`.
+R fills the matrix **column by column**: the first column from top to bottom, then the second, and so on. Add `byrow = TRUE` to fill it row by row. This matters as soon as the values have a meaning. Suppose two students each took three quizzes, and the scores were typed in student by student.
 
 ```{r}
-matrix(1:12, nrow = 4, byrow = TRUE)
+quiz_raw <- c(8, 9, 7, 6, 10, 9)        # student 1, then student 2
+matrix(quiz_raw, nrow = 2)                # wrong: the students are mixed up
+quiz <- matrix(quiz_raw, nrow = 2, byrow = TRUE)
+quiz                                      # right: one row per student
 ```
 
-After defining a matrix, we can apply various functions to it.
+Both calls run without complaint, so always print a new matrix and compare a few cells with the source. The chunk also shows that one of `nrow` and `ncol` is enough when the other follows from the length of the data. Three more things are worth knowing: the arguments can be given by position, in the order `data`, `nrow`, `ncol`; a single value is recycled (Section \@ref(operation-recycling)) to fill the whole matrix; and rows and columns can be named with `rownames()` and `colnames()`.
 
 ```{r}
-x <- matrix(1:12, nrow = 4)
-dim(x)            #the dimension        
-nrow(x)           #the number of rows
-ncol(x)           #the number of columns
-t(x)              #the transpose
+identical(matrix(1:12, 3, 4), matrix(data = 1:12, nrow = 3, ncol = 4))
+matrix(0, 3, 3)
+rownames(quiz) <- c("Ana", "Ben")
+colnames(quiz) <- c("quiz_1", "quiz_2", "quiz_3")
+quiz
 ```
 
-Now, let's check its class using `class()`, internal storage type using `typeof()`, structure using `str()`, and attributes using `attributes()`. 
+Names can also be given when the matrix is created, through the argument `dimnames`: first the row names, then the column names. The matrix below is the main example of this section. It holds the number of patients admitted to the intensive care unit (ICU, the ward for the most seriously ill patients) at three hospital sites on three days.
 
 ```{r}
-class(x)
-typeof(x)
-str(x)
-attributes(x)
+icu <- matrix(c(12, 15, 9,
+                 8, 11, 14,
+                20, 17, 22),
+              nrow = 3, byrow = TRUE,
+              dimnames = list(c("Site_1", "Site_2", "Site_3"),
+                              c("Mon", "Tue", "Wed")))
+icu
 ```
 
-We can see that `x` is of `matrix` class, and the storage type is integer. The reason is that when creating consecutive integers using the `:` operator, R will interpret it as integers. `x` has one attribute named `dim` with value `r paste(dim(x), collapse = " ")`. 
-
+Here `list()` bundles the two name vectors; lists are the subject of Section \@ref(list).
 
 ::: {.infobox .caution data-latex="{caution}"}
-Attributes are very critical in determining the class as well as the structure of an R object. You can completely change the class and structure of an R object by specifying/changing its attributes.
+What if the data do not fill the matrix exactly? R recycles them. It warns when the values do not fit a whole number of times. When the number of cells is an exact multiple of the length of the data, R recycles without a word.
 
-```{r, eval=FALSE}
-v <- rep(1:3, 2)
-class(v)
-str(v)
-attr(v, "dim") <- c(2, 3)
-v
-class(v)
-str(v)
+```{r, warning = TRUE}
+matrix(1:7, nrow = 3)              # 7 values for 3 rows: a warning
+matrix(1:3, nrow = 3, ncol = 2)    # 3 values for 6 cells: no warning
 ```
-
-In this example, you will convert a length-6 vector into a 2-by-3 matrix by setting the `"dim"` attributes. 
 :::
 
+### Look at a matrix
 
-To set the names of a matrix, you can use `rownames()` and `colnames()` to set the row names and column names, respectively.
-
-```{r}
-rownames(x) <- c("a","b","c","d")     #row names
-colnames(x) <- c("x","y","z")         #column names
-```
-
-In addition, you can use the same functions `rownames()` and `colnames()` to extract the row and column names. 
-
-```{r, eval=FALSE}
-rownames(x)
-colnames(x)
-```
-
-We can also convert a matrix to a vector, which will arrange the elements of the matrix column by column.
+`dim()` gives the number of rows and the number of columns, in that order, and `nrow()` and `ncol()` give each one alone. `t()` returns the **transpose**, in which rows and columns change places.
 
 ```{r}
-as.vector(x)      #convert matrix to a vector
+dim(icu)
+nrow(icu)
+ncol(icu)
+t(icu)
 ```
 
-In addition to numeric matrices, you can also create character matrices from a character vector.
+As for a vector (Section \@ref(vector-subsetting)), `str()` describes the structure and `attributes()` lists what is attached to the values.
 
 ```{r}
-char_mat <- matrix(letters[1:6], 2, 3)
-char_mat
+str(icu)
+attributes(icu)
+colnames(icu)
+class(icu)
+is.matrix(icu)
 ```
 
-Another way of creating matrix from a vector is to specify the desired dimensions (length-2 integer vector) to the `dim()` function. 
+In the `str()` output, `num [1:3, 1:3]` says that the values are numeric, with rows 1 to 3 and columns 1 to 3. The matrix has two attributes: `dim`, the dimensions, and `dimnames`, the row and column names; `rownames(icu)` and `colnames(icu)` return the two parts of `dimnames`. The class is printed as two words because a matrix is also an array, the subject of Section \@ref(array). To test for a matrix, use `is.matrix()`.
+
+In fact, a matrix **is** a vector with a `dim` attribute. The values are stored as one long vector, column after column, which `as.vector()` returns, and a single index picks from that vector.
 
 ```{r}
-my_vec <- 1:6
-my_vec
-dim(my_vec) <- c(2, 3)
-my_vec
+as.vector(icu)
+icu[4]                # the fourth stored value: Site_1 on Tue
+v <- 1:6
+dim(v) <- c(2, 3)     # giving a vector dimensions turns it into a matrix
+v
 ```
 
-You can see here, `my_vec` becomes a matrix after we set its dimensions.
+### Subset a matrix {#matrix-subsetting}
 
-### Combine vectors or matrices into a matrix {#combine-vectors}
-
-To combine two vectors into a matrix, you can use the `rbind()` or `cbind()` function to stack the vectors together by row or by column, respectively.
+Subsetting a matrix works like subsetting a vector (Section \@ref(vector-subsetting)), with two indices in the square brackets: `[row, column]`. An index that is left empty means "all of them".
 
 ```{r}
-z <- 1:4
-w <- 5:8
-rbind(z, w)
-cbind(z, w)
+icu[2, 3]              # row 2, column 3
+icu[1:2, 2:3]          # rows 1 and 2, columns 2 and 3
+icu[, c(1, 3)]         # all rows, columns 1 and 3
+icu[-2, ]              # all rows except the second
 ```
 
-In addition to combine two vectors, you can also use `rbind()` and `cbind()` to combine two matrices. 
+Names are safer than positions, because they still point to the right cell when rows or columns are added or reordered.
 
 ```{r}
-m1 <- matrix(1:6, 2, 3)
-m2 <- matrix(5:10, 2, 3)
-rbind(m1, m2)
-cbind(m1, m2)
+icu["Site_3", "Tue"]
+icu[c("Site_1", "Site_3"), c("Mon", "Wed")]
 ```
 
-### Matrix subsetting {#matrix-subsetting}
-
-Like vector subsetting introduced in Section \@ref(vector-subsetting), we can do matrix subsetting as well. 
-
-***a. using indices to do matrix subsetting***
-
-The first method for matrix subsetting is to specify the desired row indices and column indices, separated by `,`. For example, we can extract the (1, 1) and (2, 3) element of `x` using the following codes. 
+::: {.infobox .caution data-latex="{caution}"}
+When the result has a single row or a single column, R drops the second dimension and returns a vector (a named one, if the matrix has names). To keep a matrix, add `drop = FALSE` after the two indices.
 
 ```{r}
-x[1, 1]      #the element on the first row and first column
-x[2, 3]      #the element on the second row and third column
+icu["Site_2", ]                   # a named vector
+icu["Site_2", , drop = FALSE]     # a matrix with one row
 ```
+:::
 
-To get a submatrix with multiple rows and columns, you just need to supply the row and column indices separated by `,`. 
+An index can also be a logical vector computed from the matrix itself. To keep the sites that admitted more than 10 patients on Wednesday, compare the `Wed` column with 10 and use the result as the row index. In the same way, a condition on a row selects columns, and the two can be used together.
 
 ```{r}
-x[1:2, 2:3]   #the elements on the first & second row and second & third column
+icu[icu[, "Wed"] > 10, ]           # sites with more than 10 admissions on Wed
+icu[, icu["Site_2", ] > 10]        # days when Site_2 admitted more than 10
+icu[icu[, "Wed"] > 10, icu["Site_2", ] > 10]    # both conditions at once
 ```
 
-To keep all the rows or columns, you can leave the corresponding index location empty. 
+A condition on the **whole** matrix gives a logical matrix of the same shape. Used as a single index, it returns the values where it is `TRUE`, as a vector, and the functions for logical vectors (Section \@ref(functions-logi)) count them.
 
 ```{r}
-x[2, ]       #all elements on the second row
-x[, 3]       #all elements on the third column
-x[, c(2,3)]  #all elements on the second and third columns
+icu >= 15
+icu[icu >= 15]
+sum(icu >= 15)
 ```
 
-As you can see from the first two results, if the result is only one-dimensional, R will drop the other index and return a vector instead of a matrix. If you need to keep the result as a matrix, you can add the argument `drop = FALSE` after the two indices in the subsetting operation.
+::: {.infobox .caution data-latex="{caution}"}
+Asking a vector for a position that does not exist gives `NA` (Section \@ref(vector-subsetting)). A matrix is stricter: a row or column that does not exist stops with the error "subscript out of bounds".
+
+```{r, error = TRUE}
+icu[4, 1]
+```
+:::
+
+### Modify values
+
+Assigning to a subset changes those cells, as for vectors (Section \@ref(subsetting-and-modify-values)). We work on copies, so that `icu` and `quiz` stay as they were. Suppose the Monday count of Site_2 was mistyped, and that a quiz score below 7 earns no credit.
 
 ```{r}
-x[2, , drop = FALSE]
-x[, 3, drop = FALSE]
+icu_fixed <- icu
+icu_fixed["Site_2", "Mon"] <- 10     # one cell
+icu_fixed["Site_1", ] <- c(13, 15, 10)   # a whole row
+icu_fixed
+quiz_credit <- quiz
+quiz_credit[quiz_credit < 7] <- 0    # every cell that meets a condition
+quiz_credit
 ```
 
-Similar to vectors, you can use **negative indices** to get all the rows or columns except the specified one(s). 
+A condition can also mask cells with `NA`. Health agencies often hide small counts, so that no single patient can be identified. Here every count below 10 is hidden.
 
 ```{r}
-x[-2, 3]       #all rows except the 2nd row, the 3rd column
-x[-1, -c(2,3)] #all rows except the 1st row, except the 2nd and the 3rd column
+icu_masked <- icu
+icu_masked[icu_masked < 10] <- NA
+icu_masked
 ```
 
-***b. using row and column names to do matrix subsetting***
-
-Just like vector subsetting for named vectors (Section \@ref(vector-subsetting)), we can extract a submatrix using the row and columns names. 
-
-```{r, eval=FALSE}
-x["a", "z"]
-x[c("a", "c"), c("x", "y")]
-x["b",]
-```
-
-***c. using logical vectors to do matrix subsetting***
-
-Similar to vector subsetting, you can also use logical vectors to do matrix subsetting. Note that different from vector subsetting, you can supply two logical vectors, one for rows and another for columns. Let's see some examples.
-
-```{r, eval=FALSE}
-x[c(T, F, T, F), c(F, T, T)]
-x[c(F, T, F, T), ]
-x[, c(T, F, F)]
-```
-
-In addition to using the logical values directly, you can also create a logical vector and use it on the fly to do matrix subsetting. Let's say we want to keep the rows with the value on the `y` column that are greater than 6. To do that, you can create a logical vector `x[, "y"] > 6`, then use it to subset the corresponding rows. 
+::: {.infobox .caution data-latex="{caution}"}
+A matrix has one type. Assign a single character value, and every number in the matrix becomes a string by the coercion rule of Section \@ref(coercion-rule), so arithmetic no longer works.
 
 ```{r}
-x[, "y"] > 6       #logical vector for the rows such that the `y` column > 6
-x[x[, "y"] > 6, ]  #extract the corresponding rows
+icu_text <- icu
+icu_text["Site_1", "Mon"] <- "twelve"
+icu_text
 ```
 
-Similarly, if we want to keep the columns with the value on the `b` row less than 7. To do that, you can create a logical vector `x["b", ] < 7`, then use it to subset the corresponding columns. 
-```{r}
-x["b", ] < 7       #logical vector for the columns such that the `b` row < 7
-x[, x["b", ] < 7]  #extract the corresponding columns
-```
+A table whose columns have different types (a name, an age, a yes or no) needs a data frame, the subject of Section \@ref(dataframe).
+:::
 
-Of course, you can combine the two requirements, namely, keep the rows with the value on the `y` column greater than 6 and the columns with the value on the `b` row less than 7.
-```{r, eval=FALSE}
-x[x[, "y"] > 6, x["b", ] < 7] 
-```
+### Combine vectors or matrices {#combine-vectors}
 
-### Modify values in sub-matrices
-
-Just as modifying values on sub-vectors (Section \@ref(subsetting-and-modify-values)), we can use the same technique for modifying values in sub-matrices. To avoid changing the original matrix, we will modify the values on a copy of the original matrix.
+`rbind()` stacks vectors or matrices as rows, and `cbind()` puts them side by side as columns. The argument names become the row or column names. Below, a fourth site and then a fourth day are added to `icu`. Give a new row one value per column and a new column one value per row; a shorter vector is recycled, with a warning only when it does not fit a whole number of times.
 
 ```{r}
-x_copy <- x
-x_copy[1, 2] <- 10      #update the (1, 2) element
-x_copy
-x_copy[1:2, 3] <- c(20, 30)  #update the (1:2, 3) submatrix
-x_copy
-x_copy[, 2] <- 40     #update the 2nd column to 40
-x_copy
-x_copy[c(2, 4), c(1, 3)] <- 50
-x_copy
+rbind(Mon = c(12, 8, 20), Tue = c(15, 11, 17))    # two vectors as rows
+icu_4sites <- rbind(icu, Site_4 = c(5, 7, 6))
+icu_4sites
+cbind(icu, Thu = c(10, 12, 19))
 ```
 
-### Operators and functions on matrices
+### Arithmetic and summaries by row and column
 
-Now, let's introduce some commonly used operators and functions on matrices. First of all, if you use arithmetic operators between two matrices, the specified operation will be performed elementwisely, similar to the operation between two vectors. 
+Arithmetic between two matrices of the same shape is done **element by element**, and a single number is recycled to every cell. Suppose `icu_out` holds the number of patients who left each ICU on the same days; `dimnames(icu)` returns the row and column names of `icu`, so the new matrix gets the same names.
 
 ```{r}
-m1 <- matrix(c(2, 1, 1, 2), 2, 2)
-m2 <- matrix(c(1, 2, 2, 1), 2, 2)
-m1 + m2
-m1 * m2
-m1 / m2
+icu_out <- matrix(c(10, 12, 11,
+                     9,  9, 12,
+                    18, 19, 20),
+                  nrow = 3, byrow = TRUE, dimnames = dimnames(icu))
+icu - icu_out                       # change in occupied beds
+icu * 2                             # every cell doubled
+round(100 * icu / sum(icu), 1)      # each cell as a percent of all admissions
 ```
 
-You can also apply operations between a matrix and a number (a vector of length 1), where the recycling rule introduced in Section \@ref(operation-recycling) will apply. 
+The last line uses `sum()` on a matrix. A function for vectors treats the matrix as the vector of all its values, so `sum(icu)` is the total number of admissions, `r sum(icu)`, and `mean(icu)` is the mean of the nine counts, `r round(mean(icu), 2)`.
 
-```{r, eval=FALSE}
-m1 * 2
-```
-
-To perform the actual matrix multiplication, you can use the operator `%*%` between two matrices. 
+More often you want one summary per row or per column. `rowSums()` and `colSums()` give the totals, and `rowMeans()` and `colMeans()` the means. The last two lines use real data: base R's `VADeaths` holds death rates per 1000 people per year in Virginia in 1940, for five age groups (rows) and four populations (columns).
 
 ```{r}
-m1 %*% m2
+rowSums(icu)       # total per site
+colSums(icu)       # total per day
+rowMeans(icu)      # mean per site
+VADeaths["60-64", ]   # one age group, by name
+colMeans(VADeaths)    # mean rate of the five age groups, per population
 ```
 
-We will next introduce some functions for creating special matrices. 
-
-To create a diagonal matrix, you can use the `diag()` function on a vector. 
+Like `sum()` and `mean()`, these four functions return `NA` as soon as a value is missing, unless you add `na.rm = TRUE` (Section \@ref(missing-values)).
 
 ```{r}
-diag(1:5)
+colMeans(icu_masked)
+colMeans(icu_masked, na.rm = TRUE)
 ```
 
-The `diag()` function can also be used to extract the diagonal elements of a square matrix.
+You will meet matrices in places where you did not create one: `table()` with two vectors returns a two-way table of counts that is subset like a matrix, a set of correlations between several variables comes as a matrix, and some functions, such as the heat maps of Section \@ref(heat-map), need a table converted with `as.matrix()` first.
+
+### Apply a function to each row or column (optional) {#apply-matrix}
+
+This subsection is optional, and Section \@ref(apply-purrr) treats the topic in full. You will, however, see `apply()` in other people's code. `apply(m, 1, f)` calls the function `f` on each row of the matrix `m`, and `apply(m, 2, f)` on each column: 1 and 2 stand for the first and the second dimension. Any function that takes a vector will do, which helps when there is no ready-made function such as `rowSums()`.
 
 ```{r}
-diag(m1)
+apply(icu, 1, sum)        # same as rowSums(icu)
+apply(icu, 1, median)     # median per site
 ```
 
-For a squared matrix $A_{n\times n} = [A_{ij}]$, you can also calculate its determinant $det(A)$ using `det(A)`. If $A$ is invertible, you can compute its inverse matrix $A^{-1}$ using `solve(A)`. 
+Arguments placed after the function are passed on to it. This gives the first quartile (the 0.25 quantile, Section \@ref(numeric-vector-statistics)) of each column.
 
 ```{r}
-det(m1)
-solve(m1)
-m1 %*% solve(m1)   ##verify we are getting the inverse of m1
+apply(icu, 2, quantile, 0.25)
 ```
 
-To apply a function on all elements of a matrix, you can directly use the function on the matrix object as if it is a vector. The result is equivalent to first convert the matrix into a vector using `as.vector()` and then apply the function on the vector. 
+::: {.infobox .caution data-latex="{caution}"}
+When the function returns a vector, `apply()` over rows stores each row's result as a **column**, so the result looks turned on its side. Below, the running totals of Site_1 are in the first column. Use `t()` to get one row per site again.
 
 ```{r}
-sum(x)
-mean(x)
-quantile(x, c(0.25, 0.5, 0.75))
-cumsum(x)
+apply(icu, 1, cumsum)
+t(apply(icu, 1, cumsum))
 ```
+:::
 
-### Apply functions on each row or each column {#apply-matrix}
+### Matrix algebra (optional) {#matrix-algebra}
 
-In many applications, we may want to apply certain function on each row or column. To do this, you can use the `apply()` function, which takes three arguments by default. 
+This subsection is for readers who know linear algebra. Everyone else can skip it.
 
-- The first argument is the **matrix**.
-- The second argument is the **dimension(s)** to apply the function on.
-- The third argument is the **function** to be applied. 
-
-For example, if you want to calculate the mean and sum of each row for `x`, you can use 
+::: {.infobox .caution data-latex="{caution}"}
+Like `-` in the main text, `*` between two matrices works element by element. Matrix multiplication is written `%*%`.
 
 ```{r}
-apply(x, 1, mean)   #calculate the mean of each row
-rowMeans(x)         #calculate the mean of each row
-apply(x, 1, sum)    #calculate the sum of each row
-rowSums(x)          #calculate the sum of each row 
+A <- matrix(c(2, 1, 1, 2), 2, 2)
+B <- matrix(c(1, 2, 2, 1), 2, 2)
+A * B        # element by element
+A %*% B      # matrix product
 ```
+:::
 
-Here, `1` means the first dimension, i.e. the row. You can see that the mean for the row `a` is (1 + 5 + 9)/3 = 5, and the sum is 1 + 5 + 9 = 15. To get the mean and sum of each row, you can also use `rowMeans()` and `rowSums()`. To calculate the mean and sum of each column for `x`, you can use 
+`diag()` builds a diagonal matrix from a vector of two or more values, builds the n by n identity matrix from a single number n, and extracts the diagonal of a square matrix. `det()` computes the determinant, and `solve()` the inverse of an invertible matrix.
 
 ```{r}
-apply(x, 2, mean)   #calculate the mean of each column
-colMeans(x)
-apply(x, 2, sum)
-colSums(x)
+diag(c(1, 2, 3))
+diag(2)
+diag(A)
+det(A)
+solve(A)
+A %*% solve(A)     # check: the identity matrix
 ```
 
-Here, `2` means the second dimension, i.e. the column. You can see that the mean for the column `y` is (5 + 6 + 7 + 8)/4 = 6.5, and the sum is 5 + 6 + 7 + 8 = 26. 
-
-In addition to the mean and sum functions, you can use any function defined on a vector. Following are some other examples.
+With a second argument, `solve(A, b)` solves the linear system $Ax = b$ directly, without computing the inverse first.
 
 ```{r}
-apply(x, 2, sd)     #calculate the standard deviation of each column
-apply(x, 1, max)    #calculate the max of each row
-```
-
-In addition to the three default arguments for the `apply()` function, you can add more arguments that will be passed when applying the specified function, i.e. the original third argument. For example, to calculate the first quantile of each column, 
-
-```{r}
-apply(x, 2, quantile, 0.25)
-```
-
-If the function you apply returns a vector with more than one elements, the `apply()` function will create a higher dimensional object. Let's see an example of calculate the cumulative sum of each row. 
-
-```{r}
-apply(x, 1, cumsum) #calculate the cumulative sum of each row
-```
-
-The mechanism of the `cumsum()` function is applied on each row of `x` and the resulting vectors are combined into a matrix. The following reproduces the results using the `cbind()` function on the cumulative sum results. 
-
-```{r, eval=FALSE}
-cbind(cumsum(x[1,]), cumsum(x[2,]), cumsum(x[3,]), cumsum(x[4,]))
-```
-
-As another example, you can use the following code to calculate the (0.25, 0.5, 0.75) quantiles for each column of `x`.
-
-```{r}
-apply(x, 2, quantile, c(0.25, 0.5, 0.75))
-```
-
-Finally, let's see an example of the `apply()` function on a character matrix. We want to combine the strings in each column of the matrix with separator `_`.
-
-```{r}
-apply(char_mat, 2, paste, collapse = "_")
+b <- c(3, 3)
+solve(A, b)
 ```
 
 ### Exercises
 
-1. Use R to create the following matrix 
-```{r, echo=FALSE}
-matrix(1, 6, 6) + diag(rep(1,6))
-```
+1.  Without running the code, write down the matrices that `matrix(1:8, nrow = 2)` and `matrix(1:8, nrow = 2, byrow = TRUE)` create. Which value is in row 2, column 3 of each? Then run both to check.
 
-For matrix `X <- matrix(1:16, 4, 4) + diag(4)`, compute the following questions using R.
+2.  A health department counted the ICU admissions at three sites on three days of the following week. This time the counts were recorded day by day: `counts <- c(12, 18, 5, 24, 30, 11, 8, 15, 4)` holds Monday at Site_1, Site_2 and Site_3, then Tuesday, then Wednesday.
 
-2. Compute the column means of `X`.
+    a.  Create a 3 by 3 matrix named `icu_days` with one row per day (`"Mon"`, `"Tue"`, `"Wed"`) and one column per site (`"Site_1"`, `"Site_2"`, `"Site_3"`), with these row and column names.
+    b.  Compute the total number of admissions at each site over the three days.
+    c.  Extract the admissions on Tuesday as a named vector.
+    d.  Extract the rows of the days on which Site_2 admitted more than 15 patients.
+    e.  Extract all counts of 20 or more. How many are there?
+    f.  Create a copy named `icu_days_masked` in which every count below 10 is replaced by `NA`. Then compute the mean count per site from the remaining values.
 
-3. Create a matrix that contains the 0.4 and 0.7 quantiles for each row of `X`.
+3.  (Optional, on `apply()`.) Use the matrices `icu` and `quiz` of this section.
 
-4. Compute the cumulative sum of each row of `X`. What type of object is the result? And explain the result of the first column.
+    a.  Create a matrix that contains the 0.4 and 0.7 quantiles of each row of `icu`. Are the sites in the rows or in the columns of the result?
+    b.  Compute the running total of each student's scores in `quiz` with `apply()`. Are the students in the rows or in the columns of the result, and what does its first column contain? Rearrange it so that each student is a row.
 
-5. If `b <- 1:4`, solve `a` such that $Xa = b$. 
-
+4.  (Optional, on matrix algebra.) Let `X <- matrix(1:16, 4, 4) + diag(4)` and `rhs <- 1:4`. Find the vector `a` such that $Xa$ equals `rhs`, and check your answer with `%*%`.

@@ -1,125 +1,179 @@
-## Save and Restore Objects and Workspace  {#save-object}
+## Saving and Restoring R Objects {#save-object}
 
-Now, you know how to export and import data frames (or tibbles) to and from various types of files. In this section, you will learn how to save and restore one or more objects that can be **of any types**, and even the **whole workspace** that includes all the named objects. 
+Every file format of this chapter so far stores a **table** in a form that another program can open, and each of them drops something that R knew about the table. This section shows how to save an R object exactly as it is, so that you get back the very same object later. It works for any object (a vector, a list, a data frame, a tibble), not only for tables.
 
-To get started, let's first clear our workspace using `rm(list = ls())` and create a few objects with different types. 
-
-```{r, eval=TRUE}
-rm(list = ls())
-dig_num <- 7:1
-ani_char <- c("sheep", "pig", "monkey", "pig", "monkey", NA, "pig")
-```
-
-Recall that we can use `ls()` to get a vector of strings giving the names of the objects in the current environment.
-```{r}
-ls()
-```
-
-
-### Save and Restore Objects using .RData
-
-In R, you can use the function `save()` to save one or more objects into an .RData file. Note that you want to make sure to change the working directory as needed. Let's see the following example where we save the object `dig_num` into a file named "dig_num.RData".
+We use the small `clinic` table of Sections \@ref(import-excel) and \@ref(import-other), typed in again so that this section works on its own. Each row is one participant of a study: `arm` is the group the participant was assigned to, `health` is a self-rated answer stored as an ordered factor, and `sbp` is the systolic blood pressure (the upper number of a reading, in mmHg). The second line makes sure that the project has a `data` folder, as in Section \@ref(setwd).
 
 ```{r}
-save(dig_num, file = "data/dig_num.RData")
+library(tibble)
+if (!dir.exists("data")) dir.create("data")
+clinic <- tibble(
+  id = 1:5,
+  arm = factor(c("control", "treatment", "treatment", "control", "treatment")),
+  health = factor(c("good", "fair", "excellent", "poor", "good"),
+                  levels = c("poor", "fair", "good", "excellent"), ordered = TRUE),
+  visit = as.Date(c("2026-03-01", "2026-03-01", "2026-03-02", "2026-03-04", "2026-03-05")),
+  sbp = c(128, 141, NA, 152, 119),
+  note = c("fasting", NA, "late arrival", "fasting", "repeat reading")
+)
+clinic
 ```
 
-Before introducing how to restore objects, let's first remove `dig_num` from our workspace using the `rm()` function and check its value.
+### Why save an R object?
 
-```{r, error = TRUE}
-rm(dig_num)
-dig_num
-```
-
-You can see an error since `dig_num` has been removed from the workspace. To restore it, you can use the function `load()` with the corresponding .RData file in double quotes as its argument. 
+Suppose `clinic` is the result of an hour of cleaning, and you want to continue tomorrow. You could write it to a CSV file and read it back, as in Sections \@ref(export-data) and \@ref(import-data).
 
 ```{r}
-load("data/dig_num.RData")
-dig_num
+library(readr)
+write_csv(clinic, "data/clinic.csv")
+clinic_csv <- read_csv("data/clinic.csv", show_col_types = FALSE)
+clinic_csv
+levels(clinic$health)
+levels(clinic_csv$health)
 ```
 
-You can verify from the value of `dig_num` that we have successfully restored the object `dig_num` from the file "dig_num.RData". 
+The values look the same, but read the type under each column name. A CSV file stores text, not types, so `read_csv()` had to guess them again: `id` is no longer an integer, and the factors `arm` and `health` came back as character columns. The order of the levels of `health`, from `"poor"` to `"excellent"`, is not in the file at all, which is why the last line prints `NULL`. Tomorrow you would have to repeat part of the cleaning.
 
-To save more than one objects into a single file, you just need to enter them as additional arguments in the `save()` function.
+### One object: `saveRDS()` and `readRDS()`
+
+The function `saveRDS()` writes one R object to a file, by convention with the extension `.rds`, and `readRDS()` reads it back.
 
 ```{r}
-save(dig_num, ani_char, 
-     file = "data/dig_num_and_ani_char.RData")
+saveRDS(clinic, file = "data/clinic.rds")
+clinic_rds <- readRDS("data/clinic.rds")
+identical(clinic_rds, clinic)
+identical(clinic_csv, clinic)
 ```
 
-To save everything in the workspace, you can use the function `save.image()` with the desired file name in double quotes as the argument. 
+`identical()` (Section \@ref(intro-logi-vector)) confirms that the object read from the `.rds` file matches the original exactly: types, factor levels and their order, dates and missing values. The CSV copy does not.
+
+Two things are worth noting. First, an `.rds` file holds the value of the object but **not its name**, so you give the result of `readRDS()` a name of your choice with `<-`. Nothing that already exists in your session is touched unless you choose its name. Second, the object can be of any kind. Here are the quiz scores of three students, stored as a named vector.
 
 ```{r}
-save.image("data/all.RData")
+scores <- c(Ana = 88, Ben = 92, Chen = 79)
+saveRDS(scores, file = "data/scores.rds")
+readRDS("data/scores.rds")
 ```
 
-To verify that "all.RData" indeed contains all the named object, let's try the following. 
+`saveRDS()` takes exactly one object. To keep several objects in one file, bundle them in a named list (Section \@ref(list)) and save the list. After reading it back, `$` gives you each object.
 
 ```{r}
-rm(list = ls())        #remove everything from the workspace.
-ls()                   #confirm the workspace is empty.
-load("data/all.RData") #restore from "all.RData".
-ls()                   #check what's in the workspace.
+saveRDS(list(clinic = clinic, scores = scores), file = "data/study.rds")
+study <- readRDS("data/study.rds")
+names(study)
+study$scores
 ```
 
+If you have loaded readr, its functions `write_rds()` and `read_rds()` do the same job with the same kind of file. The price of an `.rds` file is that only R can read it, and you cannot look inside it with a text editor. To share a table with people who do not use R, pick one of the other formats (the table at the end of this section helps you choose).
 
+### Several named objects: `.RData` files
 
-### Save and Restore a Single Object using `saveRDS()` and `readRDS()`
-
-Before introducing the new functions, there is one drawback of `load()` worth noting: if the imported .RData file contains objects with the same names as in the current workspace, **all** these objects in the current workspace will be **silently overwritten** without any warning! Let's see the following example. 
+Sooner or later somebody hands you a file that ends in `.RData` (or `.rda`, the same format under a shorter extension). Such a file is written by `save()`, which stores one or more objects **together with their names**.
 
 ```{r}
-dig_num <- 3.14
-dig_num
-load("data/all.RData")
-dig_num
+save(clinic, scores, file = "data/study.RData")
 ```
 
-We can see that the value of  `dig_num` was indeed silently *overwritten* by the `load()` function, which could be sometimes dangerous. 
+To see how such a file is restored, we first remove `scores` with `rm()`. Asking for its value is then an error.
 
-To avoid this issue, another pair of functions to save and restore a single object is `saveRDS()` and `readRDS()`. The usage of `saveRDS()` is almost identical to `save()` except we usually use a file with extension ".rds" to store the object. 
+```{r, error=TRUE}
+rm(scores)
+scores
+```
+
+The function `load()` puts every object of the file back into your session under the name it was saved with. You do not assign its result. What `load()` returns is the vector of the names it restored, which `print()` shows here.
 
 ```{r}
-saveRDS(dig_num, file = "data/dig_num.rds")
+print(load("data/study.RData"))
+scores
 ```
 
-To highlight the different behaviors of `readRDS()` and `load()`, let's change the `dig_num` again. 
+::: {.infobox .caution data-latex="{caution}"}
+`load()` **silently replaces** any object in your session that has the same name as an object in the file. Suppose you corrected Ben's score after saving.
 
 ```{r}
-dig_num <- 666
-dig_num
+scores["Ben"] <- 95
+scores
+load("data/study.RData")
+scores
 ```
 
-To restore the object in an "rds" file, we use the `readRDS()` in the following way.
+The correction is gone, and R gave no warning. Before you load an `.RData` file that somebody gave you, start a new R session, and look at the names that `load()` returns. For your own work, prefer `saveRDS()` and `readRDS()`: you choose the name, so nothing is replaced by surprise.
+:::
 
-```{r}
-dig_num_new <- readRDS("data/dig_num.rds")
-dig_num_new
-dig_num
+::: {.infobox .caution data-latex="{caution}"}
+**Do not save the whole workspace.** The function `save.image()` writes every object of your session to one `.RData` file, and RStudio offers to do the same when you quit ("Save workspace image?"). It looks convenient, but objects restored that way have no code behind them: nobody, including you next month, can tell how they were made. A script or Quarto document must rebuild its objects from the data files, and save a result with `saveRDS()` only when it takes long to compute. Answer *Don't Save*, or turn the question off as described in Section \@ref(projects).
+:::
+
+::: {.infobox .caution data-latex="{caution}"}
+You will meet scripts that begin with `rm(list = ls())`. That line removes the objects of your session, but it is **not** a fresh start: the packages you loaded stay loaded and the options you changed stay changed, so the script may still depend on what you did earlier. It also deletes the work of anybody who runs your script in their own session. Leave it out of code that you share. For a clean start, restart R (in RStudio, *Session > Restart R*) and run the script from the top.
+:::
+
+### Which format when?
+
+The table collects the formats of this chapter.
+
+```{r, echo=FALSE}
+formats <- data.frame(
+  Format = c("`.csv`, `.tsv`", "`.xlsx`", "`.dta`", "`.sav`", "`.xpt`", "`.rds`", "`.RData`"),
+  Use = c("a table for anybody, in any program",
+          "a table for somebody who works in Excel",
+          "a table for a Stata user",
+          "a table for an SPSS user",
+          "a table for a SAS user; many public data files use it too",
+          "one R object, kept exactly",
+          "several R objects with their names"),
+  Read = c("`read_csv()`, `read_tsv()`", "`read_excel()`", "`read_dta()`", "`read_sav()`",
+           "`read_xpt()`", "`readRDS()`", "`load()`"),
+  Write = c("`write_csv()`, `write_tsv()`", "`write_xlsx()`", "`write_dta()`", "`write_sav()`",
+            "`write_xpt()`", "`saveRDS()`", "`save()`"),
+  Package = c("readr", "readxl, writexl", "haven", "haven", "haven", "base R", "base R"),
+  Survives = c("text and numbers; types are guessed again, factors arrive as text",
+               "text and numbers; factors arrive as text, dates as date-times",
+               "numbers and dates; factors arrive as labelled codes, a missing string as `\"\"`",
+               "numbers and dates; factors arrive as labelled codes, a missing string as `\"\"`",
+               "numbers and dates; factors arrive as bare codes, a missing string as `\"\"`",
+               "everything",
+               "everything, but `load()` replaces objects of the same name")
+)
+knitr::kable(formats,
+             col.names = c("Format", "Use it for", "Read", "Write", "Package", "What survives"),
+             caption = "File formats of this chapter and what they keep")
 ```
 
-As it is clear from this example, you need to assign the output of the `readRDS()` function to a name, which helps to prevent any objects been overwritten silently. In fact, the `saveRDS()` only saves the value of the object **without the object name**. 
-
-For this reason, you are recommended to use the function pair `saveRDS()` and `readRDS()` if you want to save and load a single R object. 
-
-While `save()` and `load()` may be simpler to use when saving and loading multiple objects, you want to be extremely careful with the overwriting issues we discussed here. In fact, you can also use `saveRDS()` and `readRDS()` for multiple objects if you create a list containing all the objects. 
-
-```{r}
-saveRDS(list(dig_num = dig_num, ani_char = ani_char), file = "data/multi.rds")
-```
-
-Now, let's try to change the value of `dig_num`, and recover its original value using `readRDS()`.
-
-```{r}
-dig_num <- 999
-dig_num
-my_list <- readRDS("data/multi.rds")
-my_list$dig_num
-```
-
+A rule of thumb: keep the raw data in the format in which you received it, save your own intermediate results as `.rds`, and export to CSV, Excel or a statistics format only when a person or a program outside R needs the table.
 
 ### Exercises
 
-1. Define a vector `my_vec <- 1:8` and a list `my_list <- list(my_num = 5:10, my_char = letters[1:5])`. Save `my_vec` and `my_list` to a single .RData file named "my_vec_list.RData". Then clear the workspace, restore these two objects from the .RData file, and verify their values.
-2. Save both `my_vec` and `my_list` in Q1 to a single .rds file named "my_vec_list.rds". Then clear the workspace, restore these two objects from the .rds file, and verify their values.
+1.  Define a vector `my_vec <- 1:8` and a list `my_list <- list(my_num = 5:10, my_char = letters[1:5])`.
 
+    a.  Save both objects to a single file named `data/my_vec_list.RData`.
+    b.  Remove them with `rm(my_vec, my_list)`, and confirm that they are gone.
+    c.  Restore the two objects from the file. What does `load()` return? Verify the values of `my_vec` and `my_list`.
+
+2.  Predict, then check. With `my_vec` and `my_list` of Exercise 1, somebody tries to save both objects in one `.rds` file.
+
+    ```{r, eval=FALSE}
+    saveRDS(my_vec, my_list, file = "data/my_vec_list.rds")
+    ```
+
+    a.  Does this line run? Decide first, then run it.
+    b.  The message you get does not say what is wrong. The reason is that `saveRDS()` saves exactly one object, and the second object lands in the next argument of the function, where a list makes no sense. Fix the line so that both objects are stored in `data/my_vec_list.rds`. Then remove `my_vec` and `my_list`, read the file, and get both values back from what you read.
+
+3.  Let `treated <- clinic[which(clinic$arm == "treatment"), ]`, the participants of the treatment arm.
+
+    a.  Save `treated` as `data/treated.rds` and as `data/treated.csv`, and read both files back under two new names.
+    b.  Which of the two copies is `identical()` to `treated`? In the other copy, which columns differ from the original, and how?
+    c.  Compare `levels(treated$arm)` with the values of `arm` in the CSV copy. What information about `arm` was in `treated` but is not in the CSV file?
+
+4.  Which file format would you choose in each situation, and why?
+
+    a.  A collaborator who works only in Excel needs the `clinic` table.
+    b.  You have finished cleaning a table that has several factors, and you will analyze it in R next week.
+    c.  A colleague who uses SAS needs the `clinic` table. Which step must come before the export, so that `arm` and `health` do not arrive as bare numbers?
+
+```{r, include=FALSE}
+# The book is knitted in one R session. Clearing the workspace here lets
+# Chapter 6 start without the objects of Chapters 1 to 5.
+rm(list = ls())
+```

@@ -1,114 +1,101 @@
-## Array {#array}
+## Array (Optional) {#array}
 
-Having learned the 1-dimensional atomic vectors in Chapters \@ref(basic-vectors) and \@ref(advanced-vectors) and 2-dimensional matrix in Section \@ref(matrix), we will now take a look in higher dimensional space, namely **array**. Array can be viewed as a generalization of vector and matrix to a higher dimensional ($>=3$) space, and still only contains elements of the same type. 
+This section is optional: nothing later in the book depends on it, so you can skip it without losing anything.
 
-### Create an array from a vector
+A vector has one dimension and a matrix (Section \@ref(matrix)) has two. An **array** can have any number of dimensions. Like a vector and a matrix, it holds values of one type only. You need an array when each value is classified in three or more ways at once, for example a count of hospital admissions by site, by day and by week.
 
-To create an array from a vector, you can use the function `array()`. Let's see an example and use `dim()` to get its dimension. 
+### Create an array
 
-```{r}
-x <- array(1:24, c(2,3,4))
-x
-dim(x)
-```
-
-You can see from the result, array has more than two dimensions. To display all elements, R will slice the array into many matrices by fixing the indices except the first two, then display one matrix at a time. 
-
-As usual, we can learn more about an array by using the `str()`, `class()`, `typeof()`, and `attributes()` functions.
+The function `array()` takes the data and a vector `dim` that gives the size of each dimension. Our example extends the matrix of Section \@ref(matrix), the number of admissions to the intensive care unit (ICU) of three hospital sites on three days, to two weeks. The argument `dimnames` takes a list with one vector of names per dimension, as it did for the matrix, and makes the printout readable.
 
 ```{r}
-str(x)
-class(x)
-typeof(x)
-attributes(x)
+icu_weeks <- array(
+  c(12,  8, 20,     # week 1, Mon: Site_1, Site_2, Site_3
+    15, 11, 17,     # week 1, Tue
+     9, 14, 22,     # week 1, Wed
+    10,  7, 18,     # week 2, Mon
+    13, 12, 21,     # week 2, Tue
+    11, 16, 19),    # week 2, Wed
+  dim = c(3, 3, 2),
+  dimnames = list(c("Site_1", "Site_2", "Site_3"),
+                  c("Mon", "Tue", "Wed"),
+                  c("Week_1", "Week_2"))
+)
+icu_weeks
+class(icu_weeks)
+dim(icu_weeks)
 ```
 
-We can see that `x` is a three-dimensional array with integers as its elements. Similarly, you can create a higher-dimensional array. The following example creates a four-dimensional array with all elements equal to 6.  
-
-```{r, eval = FALSE}
-y <- array(6, 2:5)
-y
-dim(y)
-```
+R cannot print three dimensions at once, so it prints one matrix for each value of the third dimension, under the headings `, , Week_1` and `, , Week_2`. The values fill the first column of the first matrix, then its other columns, then the second matrix: the first index moves fastest, as in a matrix. The array has `r length(dim(icu_weeks))` dimensions and `r length(icu_weeks)` values. A matrix is the two-dimensional case, which is why the class of a matrix prints as `"matrix" "array"` (Section \@ref(matrix)).
 
 ### Array subsetting
 
-Like vector subsetting in Section \@ref(vector-subsetting) and matrix subsetting in Section \@ref(matrix-subsetting), we can do array subsetting as well. 
-
-To do array subsetting, you can specify the indices for each dimension separated by `,`. Since `x` is a three-dimensional array, you can specify at most 3 indices. If you leave the indices for certain dimensions empty, everything will be kept along the corresponding dimensions. You can also use negative indices to drop specified elements. Let's see a few examples.
+Subsetting works as for a matrix (Section \@ref(matrix-subsetting)), with one index per dimension, separated by commas. An index can be a position, a name or a negative position, and an index left empty keeps everything along that dimension.
 
 ```{r}
-x[1, 2, 3]     #the (1, 2, 3)-th element of x
-x[, , 2]       #the matrix where the index of the 3rd dimension equals 2
-x[2, , 4]      #the vector where the indices of the 1st and 3rd dimension equal 2 and 4.
-x[-2, 3, -3]   
+icu_weeks["Site_2", "Tue", "Week_1"]    # one cell
+icu_weeks[, , "Week_2"]                 # one week: a matrix
+icu_weeks["Site_3", , ]                 # one site: days by weeks
+icu_weeks[-3, "Mon", ]                  # the Mondays, without the third site
 ```
 
-Just like subsetting matrices, you can also use logical vectors on each dimension, as well as using names as the indices on a named array. 
+As in a matrix, a dimension that is left with a single value is dropped, so the last three results are matrices and the first is a single number. Add `drop = FALSE` to keep all three dimensions.
+
+Since an array is a vector with a `dim` attribute, a single index also works: it counts along the values in the order in which they were filled in, so `icu_weeks[4]` is `r icu_weeks[4]`. Use one index per dimension, or a single index: two indices on a three-dimensional array, as in `icu_weeks["Site_1", "Tue"]`, stop with the error "`r tryCatch(icu_weeks["Site_1", "Tue"], error = function(e) conditionMessage(e))`".
+
+### Arithmetic and `apply()`
+
+Arithmetic and the functions `sum()`, `mean()` and the like work as for a matrix (Section \@ref(matrix)): element by element, or over all the values.
+
+::: {.infobox .caution data-latex="{caution}"}
+Two arrays in one calculation must have the same dimensions. A single number is recycled, but a smaller array is not: R stops with an error.
+
+```{r, error=TRUE}
+icu_weeks + icu_weeks[, , "Week_1"]    # an array and a matrix
+```
+:::
+
+To summarize an array along some of its dimensions, use `apply()` from Section \@ref(apply-matrix). Its second argument names the dimensions to keep, and the function in the third argument is applied to all the values that share a level of them. With `3`, we get one result for each level of the third dimension, that is, for each week.
 
 ```{r}
-x[x[, 1, 2] == 7,,]
+apply(icu_weeks, 3, sum)          # total for each week
+apply(icu_weeks, 2, mean)         # mean for each day
 ```
 
-### Operators and functions on arrays
-
-Similar to vectors and matrices, arithmetic operations between arrays are performed elementwisely, with the recycling rule applying when the two arrays are of different dimensions. Let's see the following example.
+The second argument can also be a vector of dimensions. Keeping dimensions 1 and 2 gives one total for each site and day, added over the two weeks.
 
 ```{r}
-array_1 <- array(1:8, c(2, 2, 2))
-array_2 <- array(8:1, c(2, 2, 2))
-array_1 + array_2
-array_1 * array_2
-array_1 * 3
+apply(icu_weeks, c(1, 2), sum)
 ```
 
-To apply a function on all elements of an array, you can directly use the function on the array object as if it is a vector, as we did with a matrix. The result is equivalent to first convert the array into a vector using `as.vector()` and apply the function on the vector. 
+Section \@ref(apply-purrr) covers `apply()` and its relatives in full.
+
+### A three-way table is an array
+
+You will meet arrays most often as tables of counts. `table()` from Section \@ref(numeric-vector-statistics) counts the values of one vector, and when it is given three vectors it returns a three-dimensional array of counts. R comes with one such table, `UCBAdmissions`: the applicants to the six largest graduate departments of the University of California, Berkeley, in 1973, counted by admission decision, gender and department.
 
 ```{r}
-sum(array_2)
-mean(array_2)
-quantile(array_2, c(0.25, 0.5, 0.75))
-cumsum(array_2)
+class(UCBAdmissions)
+dim(UCBAdmissions)
 ```
 
-### Apply functions along certain dimension(s)
-
-Just like when we work with matrices, it is of interest to apply functions not on the whole array, but along certain dimension(s). To do this, you can use the same function `apply()` as we did in matrices. 
+Its class is `"table"`, but it is an array of 2 by 2 by 6 counts, and everything in this section applies to it. Its dimensions have names of their own (`Admit`, `Gender` and `Dept`): the first two show in the printouts below.
 
 ```{r}
-apply(array_1, 1, mean)      #calculate the mean along the first dim
-mean(array_1[1, , ])         #verify the first element
-mean(array_1[2, , ])         #verify the second element
-apply(array_1, 2, sum)       #calculate the sum along the second dim
-apply(array_1, 3, sd)        #calculate the sd along the third dim
-```
-
-In the second argument of `apply()`, in addition to specifying one dimension, you can also supply a vector of dimensions that the function will be applied upon. For example, the following code computes the sum along the first two dimensions. 
-
-```{r}
-apply(array_1, 1:2, sum) 
-sum(array_1[1, 1, ])      #verify the [1, 1] element
-sum(array_1[1, 2, ])      #verify the [1, 2] element
-sum(array_1[2, 1, ])      #verify the [2, 1] element
-sum(array_1[2, 2, ])      #verify the [2, 2] element
-```
-
-In addition to the three arguments, you can add additional arguments that will be passed when applying the specified function as we did in Section \@ref(apply-matrix). For example, the follow code generates the 0.75 quantile along the third dimension. 
-
-```{r}
-apply(array_1, 3, quantile, 0.75) 
+UCBAdmissions[, , "A"]                  # department A
+apply(UCBAdmissions, c(1, 2), sum)      # decision by gender, over all departments
 ```
 
 ### Exercises
 
-First use R to create the following array 
+The exercises use the array `icu_weeks` of this section.
 
-```{r, echo=TRUE}
-a <- array(1:24, c(2, 3, 4))
-```
+1.  Extract the admissions of week 1 as a matrix. Then extract, by name, the number of admissions at `Site_3` on Wednesday of week 2.
 
-1. Compute the mean along the second dimension of `a`. (Hint: the result will be a vector of length 3.)
-2. Compute the first quartile along the first and third dimension of `a`. (Hint: the result will be a matrix of dimension $2\times 4$)
-3. Compute the first and third quartile along the first and third dimension of `a`. (Hint: the result will be an array of dimension $(2, 2, 4)$)
+2.  Compute the mean number of admissions per day for each site, over the three days and the two weeks. (Hint: the result is a vector of length 3.)
 
+3.  Compute the total number of admissions for each site over the three days and the two weeks. Which site had the most?
 
+4.  Without running the code, write down the dimensions of `apply(icu_weeks, c(1, 3), sum)` and say in words what its first row holds. Then run it to check.
+
+5.  As for a matrix (Section \@ref(apply-matrix)), arguments placed after the function in `apply()` are passed on to that function. Use this with `quantile()` to compute, for each site and week, the first quartile of the three daily counts. (Hint: the result is a matrix with 3 rows and 2 columns.)

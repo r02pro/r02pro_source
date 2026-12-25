@@ -5,19 +5,41 @@
 
 After completing this chapter, you will be able to:
 
-- Create and manipulate matrices and arrays for multi-dimensional data
-- Understand data frames and tibbles as the primary structures for tabular data
-- Use lists to store heterogeneous collections of objects
-- Recognize the differences between `NULL`, `NaN`, and `Inf`
+- Create a matrix, pick out and change its rows, columns, and cells, and summarize it by row and by column
+- Read and build an array with three or more dimensions (optional)
+- Store values of different kinds in a list, and choose among `$`, `[[ ]]`, and `[ ]` to get them back
+- Build a data frame, inspect it, and subset its rows and columns without picking up rows of `NA` by accident
+- Recognize a tibble and say how it differs from a data frame
+- Tell `NULL`, `NaN`, and `Inf` apart, and find them in a result
+- Choose the right object for the data you have
 :::
 
-In Chapters \@ref(basic-vectors) and \@ref(advanced-vectors), we introduced **atomic vectors**. In a typical application, we usually need a more complex object type to represent the data. In this chapter, we will introduce a few commonly used object types including matrix in Section \@ref(matrix), array in Section \@ref(array), data frame in Section \@ref(dataframe), tibble in Section \@ref(tibble), and list in Section \@ref(list).
+Chapters \@ref(basic-vectors) and \@ref(advanced-vectors) were about **atomic vectors**: values of one type, kept in a single row. Real data seldom fit that shape. A table of patients has rows and columns, and its columns are of different types: an ID is text, an age is a number, a smoking status is yes or no. This chapter introduces the objects that hold such data. They differ in two ways: whether all the values must be of one type or may be of several, and how many dimensions the object has.
+
+Here is a preview. The same blood-pressure readings of three patients are stored in four ways. Each patient has a systolic pressure (the pressure when the heart beats) and a diastolic pressure (the pressure between beats), both in mmHg. You are not expected to follow the code yet; you will be able to read every line of it by the end of the chapter.
+
+```{r}
+bp_vector <- c(120, 80, 145, 92, 118, 76)                # one type, one dimension
+bp_matrix <- matrix(bp_vector, nrow = 3, byrow = TRUE)   # one type, rows and columns
+bp_list <- list(systolic = c(120, 145, 118),             # several types, one dimension
+                diastolic = c(80, 92, 76), unit = "mmHg")
+bp_table <- data.frame(id = c("P01", "P02", "P03"),      # several types, rows and columns
+                       systolic = c(120, 145, 118),
+                       diastolic = c(80, 92, 76))
+bp_vector
+bp_matrix
+bp_list
+bp_table
+```
+
+The vector has lost track of which reading belongs to which patient. The matrix keeps one row per patient, but all its values must be of one type, here numbers. The list holds numbers and text side by side, and its pieces need not have the same length. The data frame is the table you would draw on paper, and it is the object you will use most in the rest of the book.
 
 > **At a glance – Chapter ROADMAP**
-> 
-> Section \@ref(matrix). **Matrix**: Create and manipulate 2D arrays of the same type.  
-> Section \@ref(array). **Array**: Work with higher-dimensional data structures.  
-> Section \@ref(dataframe). **Data Frame**: Store tabular data with mixed types.  
-> Section \@ref(tibble). **Tibble**: Use a modern, user-friendly version of data frames.  
-> Section \@ref(list). **List**: Create heterogeneous collections of objects.  
-> Section \@ref(null). **Special values**: Understand `NULL`, `NaN`, and `Inf`.
+>
+> Section \@ref(matrix). **Matrix**: Arrange values of one type in rows and columns.  
+> Section \@ref(array). **Array (optional)**: Add a third dimension, or more. You can skip this section.  
+> Section \@ref(list). **List**: Keep values of different types and lengths in one object, and get them back with `$`, `[[ ]]`, and `[ ]`.  
+> Section \@ref(dataframe). **Data frame**: Store a table whose columns differ in type, then inspect, subset, and change it.  
+> Section \@ref(tibble). **Tibble**: Meet the modern form of the data frame, which the datasets of this book use.  
+> Section \@ref(null). **Special values**: Tell `NULL`, `NaN`, and `Inf` apart, and find them in a result.  
+> Section \@ref(summary-r-objects). **Summary of R objects**: Compare all the objects side by side, and choose among them.

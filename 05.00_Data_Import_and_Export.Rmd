@@ -1,24 +1,31 @@
-# Data Import and Export {#import-export}
+# Import and Export {#import-export}
 
 ::: {.objectives}
 **Learning Objectives**
 
 After completing this chapter, you will be able to:
 
-- Explore and summarize datasets using `head()`, `summary()`, and `str()`
-- Export data to CSV, Excel, and other delimited file formats
-- Import data from CSV, Excel, SPSS, SAS, and Stata files
-- Save and restore R objects and workspaces using `save()` and `load()`
+- Take a first look at any dataset: say what one row is, and check its size, its column types, and its missing values
+- Write a table to a CSV file or another delimited file in your project's `data` folder
+- Read a delimited file into R, and check the column types and the missing-value codes before you use it
+- Read and write Excel workbooks, one sheet at a time
+- Read and write SPSS, SAS, and Stata files, and work with the value labels they carry
+- Save and restore R objects with `saveRDS()` and `readRDS()`, and open an `.RData` file with `load()`
 :::
 
-So far in this book, you have been creating objects by yourself. When working on real projects, you often need to **import** existing data into R, or **export** the created objects or analysis results into a file on the computer. In this chapter, you will learn how to import and export data of different file types.
+So far, almost every object in this book was typed in by hand. Real data arrive in files: a spreadsheet from a colleague, a table downloaded from a public website, an export from another statistics program. This chapter is about moving data between files and R, in both directions. To **import** is to read a file into an R object, and to **export** is to write an R object to a file.
+
+You have already seen the other way to get data: from a package. In Section \@ref(Installation) you ran `head(sahp)` on a table of houses that comes with the `r02pro` package, and in Section \@ref(dataframe) you met `gm`, the book's main health dataset. The chapter starts with those ready-made datasets, because the first thing to do with any table is the same wherever it came from: look at it before you trust it.
+
+Almost all work with data follows the same five steps: a file sits on the disk, you read it into R, you check what arrived, you do your work, and you write the result to a new file. The checking step is the one most often skipped, and this chapter gives it as much room as the reading and the writing. Section \@ref(projects) set up a project folder and promised that relative paths would be put to use. Here they are: every file in this chapter is written to, and read from, the `data` folder of your project, with a path such as `data/gm_small.csv`.
+
+**Packages in this chapter.** **readr** (with **tibble**, Section \@ref(tibble)) reads and writes delimited files, which are text files where a character such as a comma separates the values. **readxl** reads Excel files and **writexl** writes them, and **haven** handles SPSS, SAS, and Stata files. Each section loads what it uses with its own `library()` call. Install a missing package once in the Console with `install.packages()` (Section \@ref(install-packages)); writexl is not part of the tidyverse, so it always needs its own install.
 
 > **At a glance – Chapter ROADMAP**
-> 
-> Section \@ref(intro-dataset). **Introduction to Datasets**: Explore and summarize built-in and package datasets.  
-> Section \@ref(export-data). **Exporting**: Save data to delimited files like CSV.  
-> Section \@ref(import-data). **Importing**: Read data from delimited files into R.  
-> Section \@ref(import-excel). **Excel Files**: Work with `.xlsx` and `.xls` files.  
-> Section \@ref(import-other). **Other Formats**: Import from SPSS, SAS, and Stata.  
-> Section \@ref(save-object). **R Objects & Workspace**: Save and restore any R object or your entire environment.
-
+>
+> Section \@ref(intro-dataset). **Datasets**: Take a first look at a table that comes with a package, with a checklist you can reuse on any data.  
+> Section \@ref(export-data). **Exporting delimited files**: Write a table to a CSV file, and see exactly what is in the file.  
+> Section \@ref(import-data). **Importing delimited files**: Read a CSV file, then check the column types and the missing values.  
+> Section \@ref(import-excel). **Excel files**: Read and write `.xlsx` workbooks with several sheets.  
+> Section \@ref(import-other). **SPSS, SAS and Stata files**: Exchange data with other statistics programs, and handle value labels.  
+> Section \@ref(save-object). **Saving R objects**: Keep an object exactly as it is in an `.rds` file, and choose the right format for each job.

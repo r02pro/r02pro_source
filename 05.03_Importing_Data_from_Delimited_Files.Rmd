@@ -1,228 +1,336 @@
 ## Importing Data from Delimited Files {#import-data}
 
-Knowing how to export data into delimited files, let us now see how to **import** data from delimited files.
+Section \@ref(export-data) wrote small tables into delimited files. Now we go the other way and **import** a delimited file into R. Reading the file is one line of code. The real work comes right after it: checking that R understood the file the way you meant. So this section follows one pattern throughout: import, then check.
 
-### Import .csv Files using `read_csv()`
-
-To import .csv files, we can use the function `read_csv()` in the **readr** package, which is part of the **tidyverse**. If you have already installed **tidyverse**, you can directly load the **readr** package.
-
-After loading the **readr** package, you can try to import the data from "gm_small.csv" which we created in Section \@ref(write-csv). Please make sure the .csv file is located in the folder "data" relative to the current working directory. Otherwise, you need to change the working directory accordingly using the methods introduced in Section \@ref(setwd).
-
-<!-- ```{r echo = FALSE} -->
-
-<!-- knitr::opts_knit$set(root.dir = "data") -->
-
-<!-- ``` -->
+The functions come from the **readr** package. The chunk below loads it, creates the folder `data` if it does not exist yet, and writes three small files from the first five rows and four columns of `gm2004`. These are the files of Section \@ref(export-data); the chunk makes this section work on its own.
 
 ```{r}
 library(readr)
-gm_small <- read_csv("data/gm_small.csv")
+library(r02pro)
+if (!dir.exists("data")) dir.create("data")
+gm_small <- gm2004[1:5, 1:4]
+write_csv(gm_small, "data/gm_small.csv")
+write_csv(gm_small, "data/gm_small_no_colname.csv", col_names = FALSE)
+write_delim(gm_small, "data/gm_small_star.csv", delim = "*")
 ```
 
-We can see that there is a message showing the **Column specification** during the import process. In particular, we see `country`, `gender`, and `continent` are of type character, and `year` is of type double. We can also check the value of `gm_small` and its structure.
+### Read a .csv file with `read_csv()`
+
+Before you import a file, look at its first lines as plain text. `readLines()` returns the lines of a file as a character vector, and `n = 3` stops after three lines.
 
 ```{r}
-gm_small
-str(gm_small)
+readLines("data/gm_small.csv", n = 3)
 ```
 
-We can see that the tibble `gm_small` is generated along with the correct column types. In order to introduce the various options associated with `read_csv()` function, let's move on to the topic of **inline** .csv files next.
-
-### Read Inline .csv Files
-
-The `read_csv()` function not only can read files into R, it also accepts **inline input** as its argument. While the inline input may not be commonly used in practice, it is particularly useful for learning how to use the function, and be able to handle various importing cases when dealing with real life datasets. To supply inline input, wrap the string in `I()`, which tells `read_csv()` that the string is the data itself and not the path of a file. Let's see an example.
-
-```{r, eval=TRUE}
-read_csv(I("x,y,z
-          1,3,5
-          2,4,6"))
-```
-
-This inline input example is equivalent to reading a .csv file with contents identical to those in quotes. You can see that a tibble with size of 2 by 3 is generated with the column names being `x`, `y` and `z`. From the argument, we can see that by default, the **first row** of the input data will be interpreted as the column names.
-
-***a. No column names***
-
-If the first row of the input data doesn't correspond to the variable names, you need to set `col_names = FALSE` as an additional argument in `read_csv()`.
-
-```{r, eval=TRUE}
-read_csv(I("x,y,z
-          1,3,5
-          2,4,6"), col_names = FALSE)
-```
-
-Now, a tibble of 3 rows and 3 columns was generated, with the column names being `X1`, `X2`, and `X3`. Note that these are the default naming conventions in the function when you don't supply the column names in the file. Another thing worth mentioning is that all three variables are of **character** types, due to the fact that there are character values for all variables ("x", "y", and "z").
-
-***b. Skip the first few lines***
-
-Sometimes, the first few lines of your data file may be descriptions of the data, which you want to skip when importing into R. We can set the `skip` argument in the `read_csv()` function to skip a certain number of lines.
-
-```{r, eval=TRUE}
-read_csv(I("The first line 
-          The second line
-          The third line
-          x,y,z
-          1,3,5"), skip = 3)
-```
-
-It is clear from the result that the first 3 lines of the input data are skipped.
-
-***c. Skip the comments***
-
-Another useful argument in cases when we have comments in the data file is the `comment` argument, which tells R to skip all text after the string specified in the `comment` argument.
-
-```{r, eval=TRUE}
-read_csv(I("x,y,z #variable names
-         1,3,5 #the first observation
-         2,4,6 #the second observation"), comment = "#")
-```
-
-### Handling Missing Values
-
-In many real data sets, we may have missing values. You may recall that R uses `NA` to represent the missing values. If the data set was prepared by an R user, it probably already uses `NA` to represent all missing values. In this case, life is easy since `read_csv()` will automatically interpret all `NA`s as missing values.
-
-```{r, eval=TRUE}
-read_csv(I("x,y,z
-          999,3,5
-         NA,-999,6"))
-```
-
-In a typical application, however, the person who prepared the data may use other strings to represent missing values. For example, if 999 and -999 are used as the indicators for missing values, you can set the argument `na` to be the vector containing those values. Note that `NA` will still be interpreted as missing values automatically.
+The first line holds the column names, the values are separated by commas, and a missing value is written as `NA`. That is what `read_csv()` expects by default, so the path of the file is all it needs. As in Section \@ref(projects), the path is relative to the project folder.
 
 ```{r}
-read_csv(I("x,y,z
-          999,3, yes
-         NA,-999, no
-         12, 12, NA"), na = c("999","-999"))
+gm_import <- read_csv("data/gm_small.csv")
 ```
 
-You can see from the output tibble that all the missing values are now denoted as `NA`.
+`read_csv()` returns a tibble (Section \@ref(tibble)), which we stored under the name `gm_import`. Along the way it printed a message, the **column specification**. `read_csv()` is not told the type of each column. It guesses each type from the values it finds, and the message reports the guesses: three character columns (`chr`) and one double column (`dbl`).
+
+If the path is wrong, `read_csv()` stops with an error.
+
+```{r, error=TRUE}
+read_csv("data/nope.csv")
+```
+
+The folder at the end of the message is the working directory of the computer that built this book. On your computer it will be your own project folder, the one that `getwd()` returns. When you see this error, do not reach for a longer path. Ask R what is there.
+
+```{r}
+file.exists("data/nope.csv")
+list.files("data", pattern = "gm_small")
+```
+
+The pattern keeps only the files whose name contains `gm_small` (your list may be longer or shorter, depending on which files you have written so far).
+
+### Check what you imported {#import-check}
+
+A successful import only means that R could read the file. Whether it read it correctly is for you to check. Start by printing the result.
+
+```{r}
+gm_import
+```
+
+**The type under each column name is the first thing to read after every import.** A column of numbers that arrives as `<chr>` is the most common sign that something in the file was not what `read_csv()` expected. Then walk through the first-look checklist of Section \@ref(first-look). For a table this small, three lines are enough.
+
+```{r}
+dim(gm_import)
+names(gm_import)
+colSums(is.na(gm_import))
+```
+
+The table has `r nrow(gm_import)` rows and `r ncol(gm_import)` columns, as in the file, and the one missing `continent` arrived as `NA`. The function `spec()` gives the full column specification, one line per column.
+
+```{r}
+spec(gm_import)
+```
+
+Once you have read the message and it holds no surprise, you can silence it with the argument `show_col_types = FALSE`, as we do in most of the remaining examples.
+
+### Files that need more than the default: `col_names`, `skip` and `comment`
+
+Not every file starts with a line of column names. The file `data/gm_small_no_colname.csv` was written without one. Read with the defaults, its first data row is taken for the names.
+
+```{r}
+read_csv("data/gm_small_no_colname.csv", show_col_types = FALSE)
+```
+
+Albania has become a column name, and only `r nrow(read_csv("data/gm_small_no_colname.csv", show_col_types = FALSE))` of the `r nrow(gm_small)` countries are left as rows. With `col_names = FALSE`, every line is read as data and the columns are named `X1`, `X2` and so on.
+
+```{r}
+read_csv("data/gm_small_no_colname.csv", col_names = FALSE, show_col_types = FALSE)
+```
+
+To try out other arguments without creating a file each time, you can hand `read_csv()` the text itself. Wrap the text in `I()`, which says "this string is the data, not the path of a file". Without `I()`, readr now warns, and it is set to stop accepting such a string. Here is the content of a file as a clinic's front desk might export it: two title lines above a small table of visits, with the last systolic blood pressure (the upper number of a reading, in mmHg) of each patient. The argument `skip` gives the number of lines to leave out at the top.
+
+```{r}
+read_csv(I("Clinic visits, March 2026
+Exported by the front desk
+id,visits,last_sbp
+P01,3,128
+P02,1,141"), skip = 2, show_col_types = FALSE)
+```
+
+Some files carry remarks after a marker such as `#`. The argument `comment` drops everything from the marker to the end of the line.
+
+```{r}
+read_csv(I("id,visits,last_sbp # one row per patient
+P01,3,128 # measured seated
+P02,1,141"), comment = "#", show_col_types = FALSE)
+```
 
 ::: {.infobox .caution data-latex="{caution}"}
-Note that the quotation marks around 999 and -999 are necessary since the `na` argument is expecting a character vector.
+The opposite mistake is to read a header as data. Here the file does have column names, but `col_names = FALSE` says that it does not.
+
+```{r}
+read_csv(I("id,visits,last_sbp
+P01,3,128
+P02,1,141"), col_names = FALSE, show_col_types = FALSE)
+```
+
+The words `visits` and `last_sbp` now sit in the first row, and one word is enough to make a whole column text: every column is `<chr>`. A table in which all the columns are character, with names like `X1`, usually means that the header was read as data.
+:::
+
+### Missing-value codes {#import-na}
+
+Files prepared outside R rarely write a missing value as `NA`. The next file has five patients, with their age, their total cholesterol (a blood fat, in mg/dL) and whether they had fasted before the blood was drawn. `writeLines()`, given a path as its second argument, writes each element of a character vector as one line of that file. We write the file this way and look at the raw text first.
+
+```{r}
+writeLines(c("id,age,cholesterol,fasting",
+             "1049,52,188,yes",
+             "1050,67,Unknown,no",
+             "1051,45,231,Refused",
+             "1052,71,-99,yes",
+             "1053,39,204,no"), "data/lipids.csv")
+readLines("data/lipids.csv")
+```
+
+Three different codes stand for "not recorded": the words `Unknown` and `Refused`, and the number -99. `read_csv()` knows none of them.
+
+```{r}
+lipids_raw <- read_csv("data/lipids.csv", show_col_types = FALSE)
+lipids_raw
+```
+
+::: {.infobox .caution data-latex="{caution}"}
+One stray word turns a column of numbers into text. Because of the single `Unknown`, `cholesterol` is `<chr>`, and nothing numeric works on it.
+
+```{r, warning=TRUE}
+mean(lipids_raw$cholesterol)
+```
+
+The result is `NA` with a warning, not an error, so a long script would simply carry on with it.
+:::
+
+The argument `na` takes a character vector of the strings to read as missing.
+
+```{r}
+lipids <- read_csv("data/lipids.csv",
+                   na = c("", "NA", "Unknown", "Refused", "-99"),
+                   show_col_types = FALSE)
+lipids
+mean(lipids$cholesterol, na.rm = TRUE)
+```
+
+Now `cholesterol` is `<dbl>`, the three codes are `NA`, and the mean is taken over the `r sum(!is.na(lipids$cholesterol))` recorded values.
+
+::: {.infobox .caution data-latex="{caution}"}
+A numeric code is more dangerous than a word, because it changes nothing you can see. Suppose we list the two words and forget -99.
+
+```{r}
+lipids_99 <- read_csv("data/lipids.csv", na = c("", "NA", "Unknown", "Refused"),
+                      show_col_types = FALSE)
+mean(lipids_99$cholesterol, na.rm = TRUE)
+range(lipids_99$cholesterol, na.rm = TRUE)
+```
+
+The column is `<dbl>`, there is no warning, and the mean is `r round(mean(lipids_99$cholesterol, na.rm = TRUE), 1)` where it should be `r round(mean(lipids$cholesterol, na.rm = TRUE), 1)`. Only the impossible minimum gives the code away. So run `summary()` or `range()` on every numeric column after an import. A code that slipped through can still be recoded afterwards, as in Section \@ref(missing-values).
+:::
+
+Why did we list `""` and `"NA"` as well? Because the value you give to `na` **replaces** the default, which is `c("", "NA")`. It is not added to it. In the next table 999 and -999 mean missing, and some cells hold `NA` too.
+
+```{r}
+read_csv(I("x,y,z
+999,3,yes
+NA,-999,no
+12,12,NA"), na = c("999", "-999"), show_col_types = FALSE)
+```
+
+The 999 codes are gone, but `NA` is no longer a missing-value code: in `x` and `z` it was read as the two letters N and A (printed `NA`, where a real missing value in a character column prints as `<NA>`), and it made `x` a character column. Keep the defaults in the vector.
+
+```{r}
+read_csv(I("x,y,z
+999,3,yes
+NA,-999,no
+12,12,NA"), na = c("", "NA", "999", "-999"), show_col_types = FALSE)
+```
+
+::: {.infobox .caution data-latex="{caution}"}
+The quotation marks around 999 and -999 are necessary: a file is text, so `na` expects a character vector.
 
 ```{r, error=TRUE}
 read_csv(I("x,y,z
-          999,3,5
-         999,-999,6"), na = c(999,-999))
+999,3,5
+12,-999,6"), na = c(999, -999))
 ```
-
-You can see an error message, since the value supplied to `na` is not a character vector.
 :::
 
-### Importing Data From a Delimited File
+### Column types {#import-col-types}
 
-You now know how to import data from a .csv file using the `read_csv()` function. More generally, `read_delim()` allows us to import data from a delimited file with any chosen *delimiter*. The usage of `read_delim()` is almost identical to `read_csv()`, except that it has an additional argument `delim`, which specifies the delimiter to be used. Let's see the following example with `*` as the delimiter. Note that we are using the "gm_small_star.csv" file generated in Section \@ref(write-delim).
+You do not have to leave the types to guessing. The argument `col_types` states them, here with `cols()` and one entry for the column we care about (the other columns are still guessed). This time we leave out `na` on purpose.
+
+```{r, warning=TRUE}
+lipids_typed <- read_csv("data/lipids.csv",
+                         col_types = cols(cholesterol = col_double()))
+lipids_typed
+```
+
+A value that does not fit the stated type becomes `NA`, and a warning tells you to call `problems()`. (The `vroom` in the message is the package that readr uses underneath. You call `problems()` on your own result.) Its first four columns say where the trouble is. (The fifth is the path of the file on the computer that ran the code, so we leave it out.)
 
 ```{r}
-gm_small_star <- read_delim("data/gm_small_star.csv", delim = "*")
-gm_small_star
+problems(lipids_typed)[, 1:4]
 ```
 
-Let's try to use `read_csv()` instead to check what will you get.
+Row 3 counts the header line, so it is the patient with `Unknown`: a double was expected and a word was found. Stating the type turned a silent change of type into a warning you can act on. It does not replace `na`, though. The -99 is a perfectly good double and is still there, and `Refused` is still a value of `fasting`.
+
+Stating a type is also how you keep a column from being read as a number when it is not one. The patient IDs 1049 to 1053 were read as `<dbl>`, but an ID is a label: nobody wants the mean ID. `col_character()` keeps it as text. Here is the import we would keep, with types and missing-value codes together.
 
 ```{r}
-read_csv("data/gm_small_star.csv")
+lipids <- read_csv("data/lipids.csv",
+                   col_types = cols(id = col_character(),
+                                    cholesterol = col_double()),
+                   na = c("", "NA", "Unknown", "Refused", "-99"))
+lipids
 ```
 
-You will see that the imported data has only one variable named `country*year*gender*continent` since the function will interpret the whole thing as a single variable.
+Because `col_types` is given, `read_csv()` prints no column specification, and because every code is listed in `na`, no value fails to fit its type, so there is no warning. The columns `age` and `fasting` are still guessed.
 
-### Import Data Using the Menu {#import-menu}
+### Other delimiters with `read_delim()`
 
-Besides writing codes involving `read_csv()` or `read_delim()` to import data, you can also take advantage of the interactive menu RStudio provides.
+`read_delim()` reads a file with any delimiter, named in the argument `delim`. Its other arguments work as in `read_csv()`. The file `data/gm_small_star.csv` of Section \@ref(write-delim) uses `*`.
 
-To do this, you can click on the **Import Dataset** button in the **Environment** panel on the top right of RStudio shown in the following figure.
-
-```{r, echo=FALSE, fig.align = 'center', fig.cap="Import Dataset Menu", out.width = '90%'}
-knitr::include_graphics("pics/5-import.png")
+```{r}
+read_delim("data/gm_small_star.csv", delim = "*", show_col_types = FALSE)
 ```
 
-Here, you can see quite a few options which are summarized in the following table.
+::: {.infobox .caution data-latex="{caution}"}
+The extension is not the format. This file is named `.csv` but holds no comma, and `read_csv()` reads it without complaint, as one column.
 
-```{r importMenu, echo = FALSE}
-Choice  <- c("From Text (readr)","From Excel","From SPSS","From SAS","From Stata")
-Name <- c("Delimited Files (.csv, .txt, and others)", "Excel Files (.xls and .xlsx)", "SPSS Files (.sav)", "SAS Files (.sas7bdat and.sas7bcat)","Stata Files (.dta)")
-d <- data.frame(Choice, Name)
-knitr::kable(d, caption = "Import Data from Menu")
+```{r}
+read_csv("data/gm_small_star.csv", show_col_types = FALSE)
 ```
 
-We have been focusing on importing delimited files in this section. We will cover importing Excel files in Section \@ref(import-excel). Working with SPSS, SAS, and Stata files will be covered in Section \@ref(import-other).
+A single column whose name contains the names of all the others means that the delimiter is wrong. Look at the file with `readLines()` to find the right one.
+:::
 
-For importing a .csv file, .txt file, or any other file with a delimiter, you can choose the **From Text (readr)** option. Then, you can click **Browse...** and select the data file. We will select the "gm_small_star.csv" file in the "data" folder.
+### `read.csv()` in base R
 
-After a file is selected, you can see the **Data Preview** which is showing the first several rows of the data. Note that the first row shows the column names and their associate types in parentheses. For each column, you can click the drop-down menu after the type to change its type.
+Older code often uses `read.csv()`, which needs no package. It differs from `read_csv()` in ways that matter. The next file has a column name with a space, and IDs and ZIP codes (United States postal codes) that begin with a zero.
 
-```{r, echo=FALSE, fig.align = 'center', fig.cap="Import Data Preview", out.width = '90%'}
-knitr::include_graphics("pics/5-import-preview-star.png")
+```{r}
+writeLines(c("Patient ID,zip,visits",
+             "007,02134,3",
+             "012,10003,1"), "data/ids.csv")
+read.csv("data/ids.csv")
+read_csv("data/ids.csv", show_col_types = FALSE)
 ```
 
-From this figure, you can see that the preview only shows one column, whose name is all the variable names joined by "\*". Apparently, the separator "\*" is not properly interpreted during the process.
+::: {.infobox .caution data-latex="{caution}"}
+`read.csv()` returns a data frame, not a tibble, and it changed two things without a message. The name `Patient ID` became `Patient.ID`. And the **leading zeros are lost**: the ID `007` is now the number 7 and the ZIP code `02134` is 2134, while `read_csv()` kept both as text. Two more differences: the argument for missing-value codes is called `na.strings`, and the unnamed column of row numbers that `write.csv()` adds to a file is named `X` by `read.csv()`, where `read_csv()` named it `...1` (Section \@ref(write-delim)).
 
-To fix this problem, we can look at the **Import Options** in the left area.
-
-```{r, echo=FALSE, fig.align = 'center', fig.cap="Import Options", out.width = '90%'}
-knitr::include_graphics("pics/5-import-options.png")
+```{r}
+write.csv(gm_small, "data/gm_small_base.csv")
+names(read.csv("data/gm_small_base.csv"))
 ```
+:::
 
-Let's summarize a few commonly used options, their corresponding arguments in the `read_csv()` or `read_delim()` function, and meanings.
+### Import with the RStudio menu {#import-menu}
 
-```{r importOptions, echo = FALSE}
-Option  <- c("Name","Skip","First Row as Names","Delimiter","Comment","NA","Code Preview")
-Argument <- c("-", "`skip`", "`col_names`", "`delim`", "`comment`","`na`","-")
-Meaning <- c("The object name you would like to assign to.", "The number of rows to skip at the beginning of the file.", "Whether you want to use the first row as column names. `TRUE` or `FALSE`.", "The delimiter of the data file. ","The character indicating the starting of comment. The contents after the comment character will be ignore in each line.", "The way NA is represented in the data file.", "The R code to be executed for importing the data")
-d <- data.frame(Option, Argument, Meaning)
-knitr::kable(d, caption = "Menu Options and its Corresponding Arguments in read\\_delim() and Meanings")
-```
+RStudio can write the import code for you. The **Import Dataset** button of the Environment pane, with the choice **From Text (readr)**, opens a window in which you pick a file, see a preview of the table, and set options such as the delimiter, the number of lines to skip and the missing-value code. Its **Code Preview** box shows the `read_csv()` or `read_delim()` call that those choices amount to. Copy that code into your script instead of pressing the Import button, so that the import is repeated, the same way, every time the script runs. The same button offers Excel files (Section \@ref(import-excel)) and SPSS, SAS and Stata files (Section \@ref(import-other)).
 
-In our case, we will change the value of `Delimiter` to `\*` (Note that you need to select `Other..`, and enter `\*` manually.)
+### After every import, and a few variants
 
-```{r, echo=FALSE, fig.align = 'center', fig.cap="Import Options (Star)", out.width = '90%'}
-knitr::include_graphics("pics/5-import-options-star.png")
-```
+Whatever the file, the routine after an import is the same.
 
-Note that when you change the delimiter, the **Data Preview** window also change correspondingly.
+1.  Look at the first lines of the file with `readLines(file, n = 3)`: is there a header, and what is the delimiter?
+2.  Import, and read the type under each column name. Is every column of numbers numeric? Is every label, such as an ID, text?
+3.  Compare `dim()` with what you expect from the file.
+4.  Count the missing values with `colSums(is.na())`, and run `summary()` or `range()` on the numeric columns to catch codes such as -99.
+5.  Put what you learned into the call (`na`, `col_types`, `skip`), so that the script reads the file correctly the next time too.
 
-```{r, echo=FALSE, fig.align = 'center', fig.cap="Data Preview (Star)", out.width = '90%'}
-knitr::include_graphics("pics/5-import-preview-star-correct.png")
-```
+The table below lists a few variants of what you have seen.
 
-After changing the delimiter to `*`, we are seeing the expected data, with one column for each variable.
+Table: (\#tab:import-variants) Variants of `read_csv()` for other kinds of delimited files
 
-The code in the *Code Preview* window will change accordingly, which is a great way to learn on how they work. The new codes in the *Code Preview* window is as below.
-
-```{r, eval=FALSE}
-library(readr)
-gm_small_star <- read_delim("data/gm_small_star.csv", 
-                            delim = "*", 
-                            escape_double = FALSE, 
-                            trim_ws = TRUE)
-View(gm_small_star)
-```
+| Call | Use it for |
+|:-----------------------------|:-----------------------------|
+| `read_tsv(file)` | values separated by tabs |
+| `read_csv2(file)` | values separated by semicolons, with a decimal comma |
+| `read_csv(file, col_names = c("id", "sbp"))` | no header line: you supply the names |
+| `read_csv(file, col_types = "cid")` | one letter per column: `c` character, `i` integer, `d` double, `l` logical, `D` date |
+| `read_csv(file, col_types = cols(visit = col_date("%m/%d/%Y")))` | a date that is not written as year-month-day (Section \@ref(date-time)) |
 
 ### Exercises
 
-1.  For the "my_data_na.csv" file you created in Exercise 2 in Section \@ref(export-data), write R code to read the file into an object with name `my_data`.
+1.  A round trip. The table `gm_small` of this section has one missing value.
 
-2.  First, look at the code below.
+    a.  Write `gm_small` to the file `data/gm_small_bar.txt` with `write_delim()`, using `|` as the delimiter and `na = "-99"`. Print the lines of the file. How is the missing continent written?
+    b.  Read the file back into an object named `gm_bar`, so that it has the same column types as `gm_small` and the same single `NA`.
+    c.  Predict, then check: if you leave out `na` when you read the file back, does any column change its type? Is there a warning? What does Andorra's `continent` hold?
 
-```{r, eval=FALSE}
-d1 <- read_csv(I("x,y,z
-          1,3,5
-          2,4,6"), col_names = FALSE)
-```
+2.  Five patients were asked for their age, their total cholesterol (in mg/dL) and whether they are treated for it. With `writeLines()`, write the file `data/chol_survey.csv` that holds the header `id,age,cholesterol,treated` and the five lines `P1,45,210,Yes`, `P2,62,Unknown,No`, `P3,58,195,Yes`, `P4,71,240,Refused` and `P5,39,-99,Yes`. Read it so that `Unknown`, `Refused` and -99 all become `NA`, confirm with `spec()` that `cholesterol` is a double column, and report the mean cholesterol of the patients with a recorded value.
 
-Which of the following are the column names of the `d1`?
+3.  Predict, then check. The file of Exercise 2 is read with `read_csv("data/chol_survey.csv", na = "-99")`. Which entries of the result are `NA`? What is the type of each of the four columns? Would an empty cell in the column `treated` be read as `NA` by this call?
 
--   `X1`, `X2`, and `X3`
--   `x`, `y`, and `z`
+4.  The next file holds the systolic and diastolic blood pressure (the upper and the lower number of a reading, in mmHg) of six patients.
 
-3.  First, look at the code below.
+    ```{r}
+    writeLines(c("id,sbp,dbp",
+                 "P01,128,82",
+                 "P02,141,90",
+                 "P03,119,Unknown",
+                 "P04,152,95",
+                 "P05,133,84",
+                 "P06,126,79"), "data/bp_readings.csv")
+    ```
 
-```{r, eval=FALSE}
-d1 <- read_csv(I("The first line 
-          The second line
-          The third line
-          x,y,z
-          1,3,5"))
-```
+    a.  Import the file with the defaults. Which column has the wrong type? What does `mean()` return for it?
+    b.  Fix the import with the argument `na`, and compute the mean of the column.
+    c.  Fix it a second way, with `col_types` and without `na`. What does `problems()` report?
+    d.  The two fixes give the same table. In which situation would you prefer the second one?
 
-What will be the column name(s) of the `d1`?
+5.  Look at the code below, in which three lines of text sit above the table and there is no `skip`.
+
+    ```{r, eval=FALSE}
+    d1 <- read_csv(I("The first line
+    The second line
+    The third line
+    x,y,z
+    1,3,5"))
+    ```
+
+    a.  Without running it, predict the column name or names of `d1` and its number of rows. Then run it to check.
+    b.  Run `problems(d1)[, 1:4]`. What does it report about the last two lines?
+    c.  Correct the call so that `d1` has the columns `x`, `y` and `z` and one row.

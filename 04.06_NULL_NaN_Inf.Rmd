@@ -1,170 +1,151 @@
-## NULL, NaN, and Inf {#null}
+## Special Values: `NULL`, `NaN` and `Inf` {#null}
 
-Having learned the special missing value representation `NA` in Section \@ref(missing-values), we will introduce three additional special values, namely the `NULL`, `NaN`, and `Inf`. During the process, we will talk about their relationships to `NA` as well. All `NULL`, `NaN`, and `Inf` are reserved words in R.
+Section \@ref(missing-values) introduced `NA`: a value exists, but we do not know it. R has three more special values that turn up in real work, usually without being asked for. `NULL` means that there is no value at all, `NaN` is the result of a calculation with no defined answer, and `Inf` is infinity.
 
-Before introducing these three special values, let's review the structure, internal storage type, and length of `NA`. It is worth recalling that `NA` is a length-1 logical constant that indicates a missing value. Keep in mind that `NA` is different from `"NA"` (a character vector).
-
-```{r}
-str(NA)
-typeof(NA)
-length(NA)
-```
-
-### NULL
-
-First, let's take a look at `str()`, `typeof()` and `length()` of `NULL`.
+The difference between `NA` and `NULL` shows in the length. An `NA` holds a place, so it counts. A `NULL` is nothing, so `c()` has nothing to add. Only a list, whose elements can be anything (Section \@ref(list)), can keep a `NULL` as an element.
 
 ```{r}
-str(NULL)
-typeof(NULL)
-length(NULL)
+length(c(1, NA, 3))
+length(c(1, NULL, 3))
+length(list(1, NULL, 3))
 ```
 
-From the output, you'll see that `NULL` is a length-0 object often returned by expressions and functions whose value is undefined.
+### `NULL`
 
-***a. Undefined field of a list***
-
-The first scenario of `NULL` is when you try to access an element of a list that is undefined.
+You have already met `NULL` twice in Section \@ref(list): asking a list for an element it does not have returns `NULL`, with no error, and assigning `NULL` to an element removes it (Section \@ref(list-modify)). Here is a lab record with no cholesterol result. To test for `NULL`, use `is.null()`. A comparison with `==` works element by element, and `NULL` has no elements, so the comparison returns no answers at all: `logical(0)`, a logical vector of length 0.
 
 ```{r}
-my_list <- list(num = 1:3, char = c("a", "b"))
-my_list$logi
+lab <- list(id = "P01", glucose = 95)
+lab$cholesterol
+lab$cholesterol == NULL      # wrong: an empty answer
+is.null(lab$cholesterol)     # right
 ```
 
-Here, the result is `NULL` since logi is not a defined field in `my_list`.
-
-***b. Remove an element from a list***
-
-You can remove an element from a list by assign it the `NULL` value.
+`NULL` is also what fills a new, empty list. The function `vector(mode, length)` creates a vector of a given type and length, filled with that type's empty value: `NULL` for a list, 0 for numbers.
 
 ```{r}
-length(my_list)
-my_list$num <- NULL
-length(my_list)
-my_list
+vector("list", 2)
+vector("numeric", 3)
 ```
 
-As you can see from the output, the element `num` is removed from `my_list`, leading to the length of `my_list` being reduced by 1.
+You will see `NULL` again in Chapter \@ref(functions): many functions use it as the default of an optional argument, meaning "nothing was supplied".
 
-***c. Initialize a list of certain length***
+### `NaN` {#NaN}
 
-The `NULL` value is useful to serve as the default initial value when you want to create a list of certain length using the `vector()` function.
+`NaN`, **not a number**, is what R returns when a calculation has no defined answer. The usual source is 0 divided by 0. Another is a summary of no values. Below, no reading is above 200, so the subset is `numeric(0)`, a numeric vector of length 0. Its mean is 0 divided by 0, and its maximum is `-Inf`, the subject of the next subsection, with a warning.
+
+```{r, warning = TRUE}
+0 / 0
+new_readings <- c(128, 142, 135)
+new_readings[new_readings > 200]
+mean(new_readings[new_readings > 200])
+max(new_readings[new_readings > 200])
+```
+
+Like `NA`, a `NaN` cannot be found with `==`, because any comparison with it is `NA`. Test with `is.nan()`, just as you test for `NA` with `is.na()`.
 
 ```{r}
-my_list <- vector(mode = "list", length = 3)
-my_list
+NaN == NaN
+NA == NA
+is.nan(c(1, NaN, NA))
+is.na(c(1, NaN, NA))
 ```
 
-It is worth mentioning that the `vector()` function is also useful to initialize a vector of given mode and length.
+::: {.infobox .caution data-latex="{caution}"}
+The two tests are not symmetric. R counts `NaN` as missing, so `is.na(NaN)` is `r is.na(NaN)`. But an `NA` is not the result of an undefined calculation, so `is.nan(NA)` is `r is.nan(NA)`. To find both at once, use `is.na()`.
+:::
+
+### `Inf` {#Inf}
+
+`Inf` is positive infinity and `-Inf` is negative infinity. A nonzero number divided by zero gives one of them, and so does `log(0)`. Both are numeric values that you can compare and calculate with, and when the answer is not defined, as in `Inf - Inf`, the result is `NaN`.
 
 ```{r}
-vector("numeric", length = 2)      ##default is 0
-vector("logical", length = 2)      ##default is FALSE
-vector("integer", length = 2)      ##default is 0
-vector("character", length = 2)    ##default is empty string
+1 / 0
+-2 / 0
+log(0)
+Inf > 1e300
+Inf + 1
+1 / Inf
+Inf - Inf
 ```
 
-To check if an element is `NULL`, you can't use the logical comparison `== NULL`. Instead, you need to use the `is.null()` function.
+`is.infinite()` is `TRUE` for `Inf` and `-Inf` only. `is.finite()` is `TRUE` for ordinary numbers only, so it is `FALSE` for `Inf`, `-Inf`, `NaN` and `NA` alike.
 
 ```{r}
-a <- NULL
-a == NULL
-is.null(a)
+is.infinite(c(1, Inf, -Inf, NaN, NA))
+is.finite(c(1, Inf, -Inf, NaN, NA))
 ```
 
-It is worth explaining the result of `a == NULL` is `logical(0)`, representing a logical vector of length 0. The underlying reason is that `NULL` contains no value and is of length 0. As the `==` comparison returns a logical type object, which in turn leads to a logical vector of length 0.
+### Find and repair non-finite values
 
-***d. `NULL` values when creating a vector***
+::: {.infobox .caution data-latex="{caution}"}
+Dividing by zero is not an error in R. The code runs, no message appears, and an `Inf` or `NaN` sits in the result until something downstream goes wrong.
+:::
 
-If you create a vector with `NULL` values, all `NULL` values will be removed if there exists at least one defined values. If all of them are `NULL` values, only one of them will be kept, but that vector's length will be 0. Note that `NULL` is fundamentally different from `NA`. `NA` indicates that there is an underlying value, although the actual value is not available to us.
+In practice these values come from a denominator that is zero. Three sites report the number of positive tests and the number of people tested. The second site tested nobody, and the third has a typing mistake: 3 positives among 0 people.
 
 ```{r}
-c(NULL, NULL, 1, NULL)
-c(NULL, NULL)
-c(NA, NA)
+positive <- c(5, 0, 3)
+tested <- c(100, 0, 0)
+rate <- positive / tested
+rate
 ```
 
-One final point on `NULL` is that you can technically perform calculations on `NULL`. However, from the example below, you'll realize operations on `NULL` will only change the class, leaving the length unchanged.
+The same happens with body mass index (BMI, weight in kilograms divided by the square of height in meters) when a height is typed as 0, and with a price per item when the number of items is 0.
 
 ```{r}
-d <- NULL
-d <- d + 5
-str(d) # the class is changed to numeric, but the length is still 0
+c(70, 82) / c(1.75, 0)^2      # BMI of two people
+c(12.50, 8, 0) / c(5, 0, 0)   # price per item for three orders
 ```
 
-### NaN {#NaN}
-
-`NaN`, represents **Not a Number**, usually appears when you divide 0 by 0, indicating the result is not well-defined.
+After any division, count the results that are not ordinary numbers with `sum(!is.finite(x))`. Then decide what they mean. Here none of them is a usable rate, so we recode them to `NA` on a copy, as in Section \@ref(missing-values).
 
 ```{r}
-0/0
+sum(!is.finite(rate))
+rate_clean <- rate
+rate_clean[!is.finite(rate_clean)] <- NA
+rate_clean
 ```
 
-Again, it is worth to look at `str()`, `typeof()` and `length()` of `NaN`.
+::: {.infobox .caution data-latex="{caution}"}
+`na.rm = TRUE` removes `NA` and `NaN`, but not `Inf`. One infinite value makes the whole mean infinite, which is why the recoding step matters.
 
 ```{r}
-str(NaN)
-typeof(NaN)
-length(NaN)
+mean(rate, na.rm = TRUE)         # wrong: the Inf is still there
+mean(rate_clean, na.rm = TRUE)   # right
 ```
+:::
 
-As you can see from the results, `NaN` is a numeric vector of length 1, with the value `NaN`.
+### The four special values side by side
 
-To check if a value is `NaN`, you cannot use the `== NaN` similar to checking missing values. Instead, you need to use the function `is.nan()`.
+Each cell of the table below is what R returns for the call in the first column, with `x` replaced by the value in the column heading. `NULL` has length 0, so every test on it returns the empty `logical(0)`, except `is.null()`.
 
-```{r}
-a <- NaN
-a == NaN       ##resulting an NA value
-is.nan(a)      ##the correct way to check if the value is NaN
-is.nan(c(NA, 1, NaN))
+```{r, echo = FALSE}
+special <- list("NA" = NA, "NULL" = NULL, "NaN" = NaN, "Inf" = Inf)
+calls <- c("class", "length", "is.na", "is.null", "is.nan", "is.finite", "is.infinite")
+as_text <- function(v) if (is.integer(v)) format(v) else deparse(v)
+cells <- sapply(special, function(x) sapply(calls, function(f) paste0("`", as_text(get(f)(x)), "`")))
+colnames(cells) <- paste0("`", names(special), "`")
+knitr::kable(data.frame(Call = paste0("`", calls, "(x)`"), cells, check.names = FALSE),
+             row.names = FALSE, align = "lcccc")
+rm(special, calls, as_text, cells)
 ```
-
-### Inf {#Inf}
-
-The last special symbol we want to introduce in this section is `Inf`, which represents positive infinity ($\infty$), corresponding to a proper mathematical limit. Similarly, we have negative infinity, denoted as `-Inf`.
-
-```{r}
-1/0
--2/0
-Inf > 3
-Inf < -1
-Inf + Inf
--Inf + 1e10
-1/0 - 1/0        #Inf - Inf is undefined, hence NaN
-```
-
-Again, it is worth to look at `str()`, `typeof()` and `length()` of `Inf`.
-
-```{r}
-str(Inf)
-typeof(Inf)
-length(Inf)
-```
-
-As you can see from the results, similar to `NaN`, `Inf` is a numeric vector of length 1, but with the value `Inf`.
-
-To check whether a value is finite or infinite, you can use the `is.finite()` and `is.infinite()` function.
-
-```{r}
-is.finite(1/0)
-is.infinite(-3/0)
-```
-
-### A comparison of the four special values in R
-
-We would like to summarize the different behaviors of the four special values in R in the following table.
-
-| Summary    | `NA`        | `NULL`      | `NaN`       | `Inf`         |
-|------------|-------------|-------------|-------------|---------------|
-| `class()`  | `"logical"` | `"NULL"`    | `"numeric"` | `"numeric"`   |
-| `length()` | 1           | 0           | 1           | 1             |
-| check      | `is.na()`   | `is.null()` | `is.nan()`  | `is.infinite()` |
 
 ### Exercises
 
-Suppose `x <- c(NA, NULL, Inf, NaN)`, answer the following questions. (First, try to solve without using R. Then, confirm with R code)
+1.  Let `x <- c(NA, NULL, Inf, NaN)`. Answer each part without running any code. Then run the code to check, and explain any part you got wrong.
 
-1.  What's the length of `x`?
-2.  What's the class and the storage type of `x`?
-3.  What's the value of `x + 1`? Explain the reason for each element in the result.
-4.  What's the value of `x == x`? Explain the reason for each element in the result.
+    a.  What is `length(x)`?
+    b.  What are `class(x)` and `typeof(x)`?
+    c.  What is `x + 1`? Give the reason for each element.
+    d.  What is `x == x`? Give the reason for each element.
+
+2.  Five clinics report how many people were vaccinated and how many were eligible: `vaccinated <- c(40, 0, 25, 0, 3)` and `eligible <- c(50, 0, 25, 30, 0)`.
+
+    a.  Compute `coverage`, the share of eligible people who were vaccinated, for each clinic. Which clinics have a result that is not an ordinary number, and what happened in each?
+    b.  Use `is.finite()` to count the values of `coverage` that are not finite.
+    c.  Create a copy named `coverage_clean` in which those values are `NA`, and compute the mean coverage of the remaining clinics.
+
+3.  Explain why `length(list(1, NULL))` and `length(c(1, NULL))` differ.
+
+4.  Let `wait_min <- c(20, NA, Inf, 45)`. Predict what `mean(wait_min)`, `mean(wait_min, na.rm = TRUE)` and `mean(wait_min[is.finite(wait_min)])` return. Then run them to check. Which one is the mean of the recorded waiting times?

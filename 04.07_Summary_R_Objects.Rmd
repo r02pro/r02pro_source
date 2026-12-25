@@ -1,71 +1,101 @@
 ## Summary of R Objects {#summary-r-objects}
 
-Through the last two chapters and this one, we have covered all major types of R objects including vectors, matrices, arrays, data frames (tibbles), and lists. In this section, we would like to summarize what we have covered and highlight the main differences of the different types of objects in terms of their **dimensions** and the **data types** they can contain. 
+Chapters \@ref(basic-vectors) and \@ref(advanced-vectors) and this chapter have covered the main kinds of R objects: vectors (including factors), matrices, arrays, lists, data frames and tibbles. They differ in two ways: the number of **dimensions** they have, and whether all their values must be of **one type** or may be of several. This section puts them side by side.
+
+### One example of each object
+
+To compare the objects, we create one small example of each. The matrix `admissions` holds the hospital admissions at two sites on three days.
+
+```{r}
+library(tibble)
+
+ages <- c(45, 62, 38, 71)                                          # vector
+stage <- factor(c("normal", "stage 2", "normal", "stage 2"))       # factor
+admissions <- matrix(c(12, 15, 9, 8, 11, 14), nrow = 2, byrow = TRUE)  # matrix
+cube <- array(1:24, dim = c(2, 3, 4))                              # array
+record <- list(id = "P01", age = 45, readings = c(120, 124, 118))  # list
+people <- data.frame(id = c("P01", "P02", "P03", "P04"),
+                     age = ages,
+                     smoker = c(FALSE, TRUE, FALSE, TRUE))         # data frame
+people_tb <- as_tibble(people)                                     # tibble
+```
+
+The table below was built by running `class()`, `typeof()`, `length()` and `dim()` on each of these seven objects. The column "Values" says whether the object must hold a single type. The last column lists the extraction forms that run without an error on the object; each form was tried on each object with small indices such as `x[1]`, `x[1, 1]` and `x[[1]]` (and with a name, for `$`).
 
 ```{r echo = FALSE}
-library(tibble)
-Type  <- c("Vector","Matrix","Array","Data Frame/Tibble", "List")
-Section <- c("\\@ref(basic-vectors) and \\@ref(advanced-vectors)","\\@ref(matrix)","\\@ref(array)","\\@ref(dataframe) - \\@ref(tibble)","\\@ref(list)")
-Dim <- c(1, 2, ">=3", 2, 1)
-data_type <- c("Single", "Single","Single", "Multiple", "Multiple")
-d <- tibble(Type, Section, Dim, `Data Type` = data_type )
-knitr::kable(d)
+s4_objects <- list(ages, stage, admissions, cube, record, people, people_tb)
+s4_forms <- c("`[ ]`" = "x[1]", "`[ , ]`" = "x[1, 1]", "`[ , , ]`" = "x[1, 1, 1:2]",
+              "`[[ ]]`" = "x[[1]]", "`$`" = "x$id")
+s4_runs <- function(x, code) {
+  tryCatch({
+    eval(parse(text = code))
+    TRUE
+  }, error = function(e) FALSE)
+}
+s4_code <- function(v) paste0("`", paste(v, collapse = ", "), "`")
+s4_table <- data.frame(
+  Object = c("Vector", "Factor", "Matrix", "Array", "List", "Data frame", "Tibble"),
+  Example = paste0("`", c("ages", "stage", "admissions", "cube", "record", "people",
+                          "people_tb"), "`"),
+  Where = c("\\@ref(basic-vectors), \\@ref(advanced-vectors)", "\\@ref(factors)",
+              "\\@ref(matrix)", "\\@ref(array)", "\\@ref(list)", "\\@ref(dataframe)",
+              "\\@ref(tibble)"),
+  class = sapply(s4_objects, function(x) s4_code(class(x))),
+  typeof = sapply(s4_objects, function(x) s4_code(typeof(x))),
+  length = sapply(s4_objects, length),
+  dim = sapply(s4_objects, function(x) {
+    if (is.null(dim(x))) "`NULL`" else s4_code(dim(x))
+  }),
+  Values = sapply(s4_objects, function(x) if (is.atomic(x)) "one type" else "mixed types"),
+  Extract = sapply(s4_objects, function(x) {
+    ok <- sapply(s4_forms, function(code) s4_runs(x, code))
+    paste(names(s4_forms)[ok], collapse = ", ")
+  })
+)
+knitr::kable(s4_table,
+             col.names = c("Object", "Example", "Where", "`class()`", "`typeof()`",
+                           "`length()`", "`dim()`", "Values", "Extract with"),
+             align = "l")
+rm(s4_objects, s4_forms, s4_runs, s4_code, s4_table)
 ```
+
+A few things to read from the table:
+
+-   **Dimensions.** A vector and a list have no `dim`: their elements sit in a single row, and `length()` counts them. A matrix has two dimensions and an array has one number in `dim()` for each of its dimensions; for both, `length()` is the number of cells (`r length(admissions)` for `admissions`, which is `r nrow(admissions)` times `r ncol(admissions)`). A data frame and a tibble have rows and columns too, but their `length()` is the number of columns (`r length(people)` for `people`, which has `r nrow(people)` rows), because each is stored as a list of columns.
+-   **One type or mixed.** A vector, a matrix and an array hold values of one type, the type that `typeof()` reports. A list can hold anything in each element. A data frame or a tibble sits between the two: every column is a vector of one type, but different columns can have different types.
+-   **A factor is a vector.** It is stored as integer codes with a set of levels attached (Section \@ref(factors)), which is why its `typeof()` is `"integer"`. It has no `dim`, and you subset it as you subset any other vector.
+-   **A tibble is a data frame** (its `class()` ends in `"data.frame"`), so the data frame row applies to it.
+-   **Extraction.** `[ ]` with one index works on every object. On a vector, a factor, a list, a data frame or a tibble it returns a smaller object of the same kind; on a matrix or an array it returns a plain vector of the chosen cells. An index for each dimension, separated by commas, needs an object that has dimensions. `$` needs a list, a data frame or a tibble. `[[ ]]` runs on every object, but on a vector, a factor, a matrix or an array it can only return one single value, so its real use is to take one element out of a list or one column out of a data frame.
+
+### Which object do I need?
+
+-   **Values of one kind, in a row** (the ages of the patients, the names of the sites): a vector. Use a factor when the values are categories. If the same kind of value is arranged in rows and columns, such as counts by site and day, use a matrix.
+-   **A table with one row per unit and columns of different types** (one patient per row, with an ID, an age and a smoking status): a data frame or a tibble. This is the shape of most datasets.
+-   **Pieces that differ in type or in length and do not fit a table** (one patient's record with an ID and a varying number of readings, or a table together with a note about it): a list.
+
+Tables are the objects you will work with most from here on. In practice you seldom type one in: it arrives in a file. Chapter \@ref(import-export) shows how to read such files into R, and the functions used there return tibbles, so what you have learned about data frames and tibbles in this chapter applies directly to every dataset you import.
 
 ### Exercises
 
-This exercise will guide you through various R operations using a dataset of animals in a zoo. You will practice creating and manipulating vectors, matrices, and data frames, as well as performing basic calculations and filtering.
+The three exercises take you through the objects of the last three chapters with the animals of a zoo. Suppose there are 3 lions, 5 tigers, 7 birds, and 2 monkeys in the zoo. Do the exercises in order: each one uses the results before it.
 
-Suppose there are 3 lions, 5 tigers, 7 birds, and 2 monkeys in the zoo.
+1.  **Vectors and a matrix.**
 
-1. Creating Vectors
+    a.  **Creating vectors.** Create a numeric vector named `count` that stores the number of each animal: lions, tigers, birds, and monkeys. Create a character vector named `animal` that stores the names of these animals in the same order.
+    b.  **Combining vectors.** Combine the two vectors into a new vector `zoo_1 <- c(count, animal)`. Before you look at it, predict its data type; then check. Why does it have this data type? What are the implications for numerical calculations?
+    c.  **Creating a matrix.** Combine the two vectors into a matrix `zoo_2 <- cbind(count, animal)`. What is the data type of `zoo_2`? Explain why this occurs and how R handles different data types within a matrix.
 
-- Create a numeric vector named `count` that stores the number of each animal: lions, tigers, birds, and monkeys.
-- Create a character vector named `animal` that stores the names of these animals in the same order.
+2.  **A data frame.**
 
-2. Combining Vectors
+    a.  **Creating a data frame.** Create a data frame named `zoo_df` from the `count` and `animal` vectors, with appropriate column names. Display its structure with `str()`. What is the data type of each column?
+    b.  **Updating the data frame.** Two birds have escaped from the zoo. Update `zoo_df` to decrease the bird count by 2, and display `zoo_df` to verify the update.
+    c.  **Filtering the data frame.** Extract and display only the rows of `zoo_df` that correspond to lions and tigers, using subsetting.
+    d.  **Adding new data.** The zoo has acquired 6 pandas. Add a new row to `zoo_df` for the pandas with the appropriate count and animal name, and display the updated data frame.
+    e.  **Calculating the total number of animals.** Calculate the total number of animals in the zoo without using the `+` operator.
+    f.  **Adding a placeholder row.** The zoo manager plans to add parrots to the zoo, but does not know the exact number yet. Add a row for `"parrots"` with a placeholder value of `NA` for the count, and display the updated data frame to confirm the change.
+    g.  **Calculating the median count.** The zoo manager decides that the number of parrots should be set to the median of the existing animal counts. Calculate the median count, excluding any `NA` values. Update the count for parrots in the data frame to this median value, and display the final data frame.
 
-- Combine the `count` and `animal` vectors into a new vector `zoo_1 <- c(count, animal)`.
-- What is the data type of `zoo_1`? Why does it has such a data type? What are the implications of this for numerical calculations?
+3.  **A list and special values.**
 
-3. Creating a Matrix
-
-- Combine the `count` and `animal` vectors into a matrix `zoo_2 <- cbind(count, animal)`.
-- What is the data type of `zoo_2`? Explain why this occurs and how R handles the different data types within a matrix.
-
-4. Creating a Data Frame
-
-- Create a data frame named `zoo_df` using the `count` and `animal` vectors. Ensure that the data frame has appropriate column names.
-- Display the structure of the data frame using the `str()` function. What are the data types of each column?
-
-5. Updating the Data Frame
-
-- Two birds have escaped from the zoo. Update the `zoo_df` data frame to decrease the bird count by 2.
-- Verify the update by displaying the `zoo_df` data frame.
-
-
-6. Filtering the Data Frame
-
-- Extract and display only the rows of `zoo_df` that correspond to lions and tigers using subsetting.
-
-7. Adding New Data
-
-- The zoo has acquired 6 pandas. Add a new row to `zoo_df` for the pandas with the appropriate count and animal name.
-- Display the updated data frame.
-
-
-8. Calculating the Total Number of Animals
-
-- Calculate the total number of animals in the zoo without using the `+` operator. 
-
-
-9. Adding a Placeholder Row
-
-- The zoo manager plans to add parrots to the zoo, but he doesn’t know the exact number yet. Add a row for “parrots” with a placeholder value of `NA` for the count.
-- Display the updated data frame to confirm the change.
-
-10. Calculating the Median Count
-
-- The zoo manager decides that the number of parrots should be set to the median of the existing animal counts. Calculate the median count, excluding any `NA` values.
-- Update the count for parrots in the data frame to this median value.
-- Display the final data frame.
+    a.  **Keeping a note with the table.** Store `zoo_df` and the text `"Counts after the parrots arrived"` in a list named `zoo_record`, with the element names `data` and `note`. Why can these two not be stored together in a vector or in a data frame? Starting from `zoo_record`, extract the `count` column in two ways, once with `$` only and once with `[[ ]]` only.
+    b.  **Animals per keeper.** The numbers of keepers assigned to the six kinds of animals, in the order of the rows of `zoo_df`, are `keepers <- c(2, 1, 1, 0, 3, 2)`: nobody has been assigned to the monkeys yet. Add a column `per_keeper` with the number of animals per keeper. What value does the row of the monkeys get, and did R give an error or a warning? Use `is.finite()` to find the animal whose value is not finite, and compute the mean of `per_keeper` over the finite values only.

@@ -1,0 +1,195 @@
+## Tibble {#tibble}
+
+In Section \@ref(dataframe) you met `gm`, the main dataset of this book, and loaded the **tibble** package so that it would print compactly. The reason is that `gm` is not a plain data frame.
+
+```{r}
+library(r02pro)
+library(tibble)
+class(gm)
+```
+
+The last class is `"data.frame"`, so `gm` **is** a data frame. The two classes in front of it, `"tbl_df"` and `"tbl"`, make it a **tibble**: a data frame with a few changes in behavior that make mistakes harder to miss. Tibbles matter from now on because you will be handed them all the time. Every table that `read_csv()` imports in Chapter \@ref(import-export) is a tibble, and so is the result of almost every function of the **tidyverse**, a family of packages for data analysis that share one design and that the later chapters of this book rely on. The tibble package is one of them. Like any package, it is installed once with `install.packages("tibble")` (Section \@ref(install-packages)) and loaded with `library(tibble)` in every script or document that uses it.
+
+### Create a tibble
+
+The most common way to get a tibble is to convert a data frame with `as_tibble()`. Here is `cohort`, the table of six patients from Section \@ref(dataframe). Recall that `sbp` and `dbp` are the systolic and diastolic blood pressure (the upper and the lower number of a reading, in mmHg) and `bmi` is the body mass index (weight in kilograms divided by the square of height in meters).
+
+```{r}
+cohort <- data.frame(
+  id = c("P01", "P02", "P03", "P04", "P05", "P06"),
+  age = c(45, 62, 38, 71, 55, 68),
+  sbp = c(120, 145, 118, 160, NA, 150),
+  dbp = c(80, 92, 76, 98, 88, 95),
+  bmi = c(24.2, 31.0, NA, 29.8, 22.1, 33.4),
+  smoker = c(FALSE, TRUE, FALSE, TRUE, FALSE, TRUE),
+  bp_stage = factor(c("normal", "stage 2", "normal", "stage 2", "stage 1", "stage 2"),
+                    levels = c("normal", "stage 1", "stage 2"), ordered = TRUE)
+)
+cohort
+cohort_tb <- as_tibble(cohort)
+class(cohort_tb)
+```
+
+You can also build a tibble from vectors with `tibble()`, which is used just like `data.frame()`. The table below records one clinic visit for each of three patients: the visit number, the diastolic pressure, whether the patient has diabetes, the study arm, and the reported pain.
+
+```{r}
+visits <- tibble(
+  id = c("P01", "P02", "P03"),
+  visit = 1:3,
+  dbp = c(80, 92, 76),
+  diabetes = c(FALSE, TRUE, FALSE),
+  arm = factor(c("control", "treatment", "control")),
+  pain = factor(c("mild", "severe", "moderate"),
+                levels = c("mild", "moderate", "severe"), ordered = TRUE)
+)
+visits
+```
+
+For a small table that you type in by hand, `tribble()` (a "transposed tibble") lets you write the data row by row, the way it looks on paper. The column names come first, each with a `~` in front. Here are four cities with the temperature at noon in degrees Celsius and whether it rained that day.
+
+```{r}
+weather <- tribble(
+  ~city,       ~temp_c, ~rainy,
+  "Lima",         19.5, FALSE,
+  "Oslo",          4.0, TRUE,
+  "Nairobi",      23.0, FALSE,
+  "Vancouver",     9.5, TRUE
+)
+weather
+```
+
+To go the other way, `as.data.frame()` turns a tibble back into a plain data frame. We keep the result for the comparison later in this section.
+
+```{r}
+visits_df <- as.data.frame(visits)
+class(visits_df)
+```
+
+### Look at a tibble
+
+The printouts above show what a tibble adds to a data frame. The first line gives the number of rows and columns, and under each column name there is an abbreviation of the column's type. In `visits` they are `<chr>` character, `<int>` integer, `<dbl>` double (a number that can have decimals), `<lgl>` logical, `<fct>` factor and `<ord>` ordered factor, every type you have met so far (Sections \@ref(storage-type) and \@ref(factors)).
+
+The type row is the first thing to read in any tibble: a column of numbers that shows `<chr>` has been stored as text, and no calculation will work on it until that is repaired.
+
+The second change shows on a large table. A tibble with more than 20 rows prints only its first 10 rows and the columns that fit on the screen, and lists the rest below.
+
+```{r}
+gm
+```
+
+When you want more, ask for it in `print()`: `n` sets the number of rows (for example `print(gm, n = 15)`) and `width = Inf` (`Inf` is infinity, see Section \@ref(Inf)) shows every column, in several blocks.
+
+```{r}
+print(gm, n = 3, width = Inf)
+```
+
+For a table with many columns, `glimpse()` is often the better view. It turns the table on its side: one line per column, with the type and as many values as fit.
+
+```{r}
+glimpse(cohort_tb)
+```
+
+In RStudio, `View(gm)` opens the whole table in a spreadsheet-like tab that you can scroll and sort. It works only when you run it yourself in the Console, so do not leave it in a document that will be rendered.
+
+::: {.infobox .caution data-latex="{caution}"}
+The compact printing comes from the tibble package, not from the object. In a new R session with only `library(r02pro)` loaded, typing `gm` prints as a plain data frame does: all `r ncol(gm)` columns, block after block, screen after screen, until R reaches its limit on printed output (the option `max.print`) and gives up. If a tibble floods your Console, you forgot `library(tibble)`.
+:::
+
+### Tibble against data frame {#tibble-vs-df}
+
+Everything that works on a data frame works on a tibble: `nrow()`, `names()`, `summary()`, `$`, `[[ ]]`, `[rows, columns]`, adding a column with `$` and `<-`, and all the rest of Section \@ref(dataframe). Beyond the printing, the differences are few, and each one replaces a silent guess by a visible answer.
+
+**One column with `[ , ]`.** On a data frame, `[rows, columns]` with a single column quietly drops to a vector. On a tibble, `[ ]` always returns a tibble.
+
+```{r}
+cohort[, 1]
+cohort_tb[, 1]
+```
+
+To get the column itself out of a tibble, use `$` or `[[ ]]`, the two operators that reach inside (Section \@ref(list)). These work the same way on both kinds of table, which makes them the safer habit.
+
+```{r}
+cohort_tb$id
+cohort_tb[["id"]]
+```
+
+::: {.infobox .caution data-latex="{caution}"}
+Code that expects `x[, 1]` to be a vector breaks on a tibble. The mean age below is `r mean(cohort[, "age"])` for the data frame, but the tibble version hands `mean()` a one-column table.
+
+```{r, warning=TRUE}
+mean(cohort[, "age"])
+mean(cohort_tb[, "age"])      # wrong: a tibble, not a vector
+mean(cohort_tb$age)           # right
+```
+:::
+
+**Partial names with `$`.** A data frame completes an unfinished column name for you, as a list does (Section \@ref(list)). A tibble does not: it returns `NULL` and warns.
+
+```{r, warning=TRUE}
+visits_df$dia       # completed to diabetes
+visits$dia          # no such column
+```
+
+::: {.infobox .caution data-latex="{caution}"}
+Partial matching is not a convenience to rely on. It succeeds silently only while the beginning you typed fits exactly one column. Two columns of `visits_df` start with `d` (`dbp` and `diabetes`), so `visits_df$d` returns `NULL`, with no warning and no error.
+
+```{r}
+visits_df$d
+```
+
+The day somebody adds a column, code with shortened names changes its result without telling you. Type column names in full, in data frames and tibbles alike.
+:::
+
+**Recycling.** `data.frame()` recycles a shorter column whenever its length divides the number of rows. `tibble()` recycles a single value only, and stops for anything else.
+
+```{r, error=TRUE}
+data.frame(visit = 1:4, arm = c("control", "treatment"))
+tibble(visit = 1:4, arm = c("control", "treatment"))
+tibble(visit = 1:4, arm = "control")
+```
+
+**Column names.** `data.frame()` rewrites a name that is not a valid object name, for example one with a space. `tibble()` keeps the name as you typed it. With `$`, such a name must be wrapped in backticks, so names without spaces are still the better choice.
+
+```{r}
+names(data.frame(`systolic bp` = c(120, 145)))
+names(tibble(`systolic bp` = c(120, 145)))
+```
+
+**Using an earlier column.** Inside `tibble()`, a column can be computed from the columns defined before it. Inside `data.frame()` this is an error, because the earlier columns do not exist yet.
+
+```{r, error=TRUE}
+tibble(kg = c(70, 82), m = c(1.75, 1.80), bmi = kg / m^2)
+data.frame(kg = c(70, 82), m = c(1.75, 1.80), bmi = kg / m^2)
+```
+
+::: {.infobox .caution data-latex="{caution}"}
+A tibble does **not** protect you from the `NA` rows of Section \@ref(df-missing): `cohort_tb[cohort_tb$sbp >= 140, ]` has `r nrow(cohort_tb[cohort_tb$sbp >= 140, ])` rows for `r sum(cohort_tb$sbp >= 140, na.rm = TRUE)` patients, so wrap the condition in `which()` here too. A tibble also has no row names: the rows of a subset are numbered from 1 again and no longer show where they came from.
+:::
+
+The tibble package also has `add_row()` and `add_column()` for growing a table. A column that you leave out of `add_row()` is filled with `NA`. Chapter \@ref(data-manipulation) introduces `mutate()`, the tool you will use most for new columns.
+
+```{r}
+add_row(weather, city = "Cairo", temp_c = 28)
+```
+
+### Exercises
+
+1.  Let `weather_df <- as.data.frame(weather)`, where `weather` is the tibble of four cities created in this section.
+
+    a.  Without running any code, say what kind of object `weather_df[, 2]` is and what kind of object `weather[, 2]` is. What does `length()` return for each of them?
+    b.  Run `weather_df[, 2]`, `weather[, 2]` and `length()` of each to check, and explain any answer you got wrong.
+    c.  Write two different ways to get the temperatures out of the tibble `weather` as a numeric vector, and use one of them to compute the mean temperature.
+
+2.  Print the data frame `cohort`, then print `as_tibble(cohort)` right below it. Name three things that differ between the two printouts.
+
+3.  Run `glimpse(gm)`.
+
+    a.  How many rows and columns does `gm` have, according to the first two lines?
+    b.  How many columns are character columns, and what are their names?
+    c.  Why is `glimpse()` a better first look at `gm` than typing `gm`?
+
+4.  Use `cohort` and `cohort_tb` from this section.
+
+    a.  Predict what `cohort$smo` and `cohort_tb$smo` return. Then run both to check.
+    b.  Predict what `cohort$s` returns, and explain why it differs from `cohort$smo`.
+    c.  Which way of writing the column name gives the same result in all of these cases?

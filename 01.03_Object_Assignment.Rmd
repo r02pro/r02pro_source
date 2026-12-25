@@ -158,8 +158,8 @@ Everything shown in the Environment tab or returned by `ls()` lives in R's memor
 So far we have assigned single numeric values to objects. In practice an object may contain many values at once, and those values do not have to be numeric: text strings, logical values, and dates all appear routinely in data analysis. The **composition of values** determines the object type.
 
 ```{r echo = FALSE}
-Type  <- c("Atomic Vector","Matrix","Array","Data Frame", "Tibble", "List")
-Section <- c("\\@ref(basic-vectors) and \\@ref(advanced-vectors)","\\@ref(matrix)","\\@ref(array)","\\@ref(dataframe)","\\@ref(tibble)","\\@ref(list)")
+Type  <- c("Atomic Vector","Matrix","Array","List","Data Frame","Tibble")
+Section <- c("\\@ref(basic-vectors) and \\@ref(advanced-vectors)","\\@ref(matrix)","\\@ref(array)","\\@ref(list)","\\@ref(dataframe)","\\@ref(tibble)")
 d <- data.frame(Type, Section)
 knitr::kable(d)
 ```
