@@ -70,7 +70,7 @@ ggplot(data = gm2004,
   scale_x_discrete(limits=c("Africa", "Americas", "Asia"))
 ```
 
-As you can see, the boxplot doesn't align well inside the violin plot. To fix this issue, you can add the global aesthetic `position = position_dodge(0.9)` to both geoms. 
+As you can see, the boxplot doesn't align well inside the violin plot. To fix this issue, you can add the argument `position = position_dodge(0.9)` to both geoms. 
 
 ```{r}
 ggplot(data = gm2004, 
@@ -90,10 +90,10 @@ ggplot(data = gm2004,
            y = cholesterol,
            color = continent)) +
   geom_violin(color = "violet",
-              size = 2) +
+              linewidth = 2) +
   geom_boxplot(width = 0.1,
                color = "blue",
-               size = 1) +
+               linewidth = 1) +
   scale_x_discrete(limits=c("Africa", "Americas", "Asia"))
 ```
 
@@ -107,5 +107,5 @@ In this section, we introduced the violin plot, which combines the density plot 
 
 3. Modify your plot from Exercise 2 to only include `"Europe"` and `"Asia"`, and further group by `gender` using the `fill` aesthetic. Make sure both the violin and boxplot use `position = position_dodge(0.9)`.
 
-4. Create a violin plot for `cholesterol` in the `gm2004` dataset. Customize the violin with `color = "darkgreen"` and `size = 1.5`, and add a boxplot with `color = "red"` and `width = 0.1`.
+4. Create a violin plot for `cholesterol` in the `gm2004` dataset. Customize the violin with `color = "darkgreen"` and `linewidth = 1.5`, and add a boxplot with `color = "red"` and `width = 0.1`.
 

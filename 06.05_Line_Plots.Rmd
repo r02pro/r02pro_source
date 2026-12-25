@@ -54,7 +54,7 @@ linetypes <- data.frame(
   y = rep(0:6, 10)
 )
 ggplot(linetypes, aes(x, y)) +
-  geom_line(aes(linetype = linetype), size = 1) +
+  geom_line(aes(linetype = linetype), linewidth = 1) +
   geom_text(aes(x = 12, label = y), hjust = 0) + geom_text(aes(x = 10.5, label = linetype), hjust = 0) +
   scale_linetype_identity() +
   theme_void()
@@ -132,15 +132,15 @@ ggplot(data = sahp) +
             linetype = "dashed")
 ```
 
-***c. Size***
+***c. Line width***
 
-Similar to scatterplots, you can also set the `size` aesthetic in a line plot. While the `size` controls the size of the points in a scatterplot, the `size` aesthetic controls the **width** of the line.
+While the `size` aesthetic controls the size of the points in a scatterplot, the **width** of a line is controlled by the `linewidth` aesthetic.
 
 ```{r}
 ggplot(data = sahp) + 
   geom_line(mapping = aes(x = dt_sold,
                           y = sale_price), 
-            size = 2)
+            linewidth = 2)
 ```
 
 ### Mapping Variables to Aesthetics in Line Plots
@@ -177,7 +177,7 @@ ggplot(data = sahp) +
 
 First, create a data set `sahp_2006` by running the following code
 ```{r, eval=FALSE}
-sahp_2006 <- sahp[format(sahp$dt_sold, "%Y") < 2007, ] #all houses sold before 2007
+sahp_2006 <- sahp[as.numeric(format(sahp$dt_sold, "%Y")) < 2007, ] #all houses sold before 2007
 ```
 Then, use `sahp_2006` to answer the following questions. 
 

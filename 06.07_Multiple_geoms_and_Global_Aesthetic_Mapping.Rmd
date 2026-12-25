@@ -74,7 +74,7 @@ ggplot(data = gm2004) +
 
 Now, let's see an example of combining the scatterplot with the line plot using the `sahp` dataset. Let's focus on the houses that were sold before 2007. 
 ```{r}
-sahp_2006 <- sahp[format(sahp$dt_sold, "%Y") < 2007, ] #all houses sold before 2007
+sahp_2006 <- sahp[as.numeric(format(sahp$dt_sold, "%Y")) < 2007, ] #all houses sold before 2007
 ggplot(data = sahp_2006) + 
   geom_line(mapping = aes(x = dt_sold, 
                           y = sale_price))
@@ -169,18 +169,18 @@ ggplot(data = gm2004,
   geom_smooth()
 ```
 
-Here, the global aesthetic mapping `color = gender` is first passed to both `geom_point()` and `geom_smooth()`. However, since there is a local aesthetic mapping for color (`color = continent`) in `geom_point()`, the local aesthetic mapping will **overwrite** the global one, resulting countries in different continents having different colors. Note that the legend may look a bit weird as it contains a mix of values for continent and gender under the name gender. This is an artifact of the `ggplot` implementation. As a result, it is recommended to avoid this kind of overwriting behavior. 
+Here, the global aesthetic mapping `color = gender` is first passed to both `geom_point()` and `geom_smooth()`. However, since there is a local aesthetic mapping for color (`color = continent`) in `geom_point()`, the local aesthetic mapping will **overwrite** the global one, resulting countries in different continents having different colors. Note that the legend may look a bit weird as it contains a mix of values for continent and gender under a single title. This is an artifact of the `ggplot` implementation. As a result, it is recommended to avoid this kind of overwriting behavior. 
 
 #### No Global Constant-Valued Aesthetics
 
 Let's review the difference between the Constant-Valued Aesthetic and the Global Aesthetic Mapping. 
 
-- The constant-valued aesthetic sets the aesthetic value for all points/lines on the graph (for example, `color = red` will make all points red) for a single geom. It doesn't interfere with the other geoms. 
+- The constant-valued aesthetic sets the aesthetic value for all points/lines on the graph (for example, `color = "red"` will make all points red) for a single geom. It doesn't interfere with the other geoms. 
 - The global aesthetic mapping is an aesthetic mapping (for example, `color = gender` will use different colors for different gender values) that will be passed into all available geoms considered in the single plot. 
 
 It is worth noting that we can't set the constant-valued aesthetic at the global level, i.e.there is no **Global Constant-Valued Aesthetics**. Let's try to change all the points and lines to purple by adding `color = "purple"` in `ggplot()`. 
 
-```{r}
+```{r, warning = TRUE}
 ggplot(data = gm2004,
        mapping = aes(x = sugar,
                      y = cholesterol),
@@ -189,7 +189,7 @@ ggplot(data = gm2004,
   geom_smooth()
 ```
 
-As you can see from the output, the argument `color = "purple"` was ignored during the plotting process. To achieve this, you need to use `color = "purple"` as constant-valued aesthetics for both geoms as below.
+As you can see from the output, the argument `color = "purple"` was ignored during the plotting process, and the first warning message says so. (The other warnings report the rows with missing values.) To achieve this, you need to use `color = "purple"` as constant-valued aesthetics for both geoms as below.
 
 ```{r}
 ggplot(data = gm2004,

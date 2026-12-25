@@ -26,12 +26,12 @@ We will first introduce the function `heatmap()`, which is available in base R. 
 
 ```{r}
 sgm2004_mat <- as.matrix(sgm2004[, -1])
-rownames(sgm2004_mat) <- country_list
+rownames(sgm2004_mat) <- sgm2004$country
 sgm2004_mat
 heatmap(sgm2004_mat)
 ```
 
-The working of mechanism of a heatmap is that it creates a grid of colored gray-scale rectangles with colors corresponding to the values in the corresponding matrix. By default, the **rows** of the input matrix are scaled to have mean zero and standard deviation one. In our example, perhaps it is more meaningful to scale the **columns** as the represent different variables. We can achieve this by setting `scale = "column"`. 
+The working of mechanism of a heatmap is that it creates a grid of colored rectangles with colors corresponding to the values in the corresponding matrix. By default, the **rows** of the input matrix are scaled to have mean zero and standard deviation one. In our example, perhaps it is more meaningful to scale the **columns** as they represent different variables. We can achieve this by setting `scale = "column"`. 
 
 ```{r}
 heatmap(sgm2004_mat, scale = "column")
@@ -69,7 +69,7 @@ Here, since the variables are not in the same scale, the colors of the tiles are
 ```{r}
 sgm2004_long <- sgm2004_long %>% 
   group_by(Var) %>%
-  mutate(std_value = scale(value)) %>%
+  mutate(std_value = as.numeric(scale(value))) %>%
   ungroup()
 ggplot(sgm2004_long) +
   geom_tile(mapping = aes(x = country, 

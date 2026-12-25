@@ -136,7 +136,7 @@ Let's verify the first bar.
 sum(sahp$kit_qual == "Average" & sahp$central_air == "Y")
 ```
 
-Clear, the result matches the blue portion of the first bar. 
+Clearly, the result matches the height of the sub-bar for `central_air = "Y"` in the first bar. 
 
 
 When we map a variable to the `fill` aesthetic, the appearance of different subbars can be customized using the `position` argument as a constant-valued aesthetic in `geom_bar()`. 
@@ -174,7 +174,7 @@ ggplot(data = sahp) +
            position = "fill")
 ```
 
-`position = "fill"` works like stacking, but makes each set of stacked bars the same height. Perhaps the `y` axis should be labeled as "proportion" rather than "count". This makes it easier to compare proportions of different values of `central_air` for different values of `kit_qual`. For example, we can see that the proportion of `central_air = TRUE` is much higher for `kit_qual = "Good"`  than that for `kit_qual = "Fair"`. 
+`position = "fill"` works like stacking, but makes each set of stacked bars the same height. Perhaps the `y` axis should be labeled as "proportion" rather than "count". This makes it easier to compare proportions of different values of `central_air` for different values of `kit_qual`. For example, we can see that the proportion of `central_air = "Y"` is much higher for `kit_qual = "Good"`  than that for `kit_qual = "Fair"`. 
 
 
 Lastly, you can also use the polar coordinates. 

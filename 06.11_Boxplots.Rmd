@@ -75,7 +75,7 @@ ggplot(data = sahp, aes(x = "", y = sale_price)) +
              color = "red")
 ```
 
-The `geom_point()` function will first calculate the mean hwy, and add it to the boxplot. Note that we used some global aesthetics for `geom_point()`. 
+The `geom_point()` function will first calculate the mean `sale_price`, and add it to the boxplot. Note that we used some constant-valued aesthetics for `geom_point()`. 
 
 ### Compare distributions in different groups {#boxplot-2}
 
@@ -231,15 +231,15 @@ g + geom_boxplot(outlier.color = "green",
 
 ### Notched Boxplots
 
-In addition to the regular boxplot, there is a more sophisticated version, called **notched boxplot**. We can generate such a boxplot by setting the global aesthetic `notch = TRUE` in the `geom_boxplot()` function.
+In addition to the regular boxplot, there is a more sophisticated version, called **notched boxplot**. We can generate such a boxplot by setting the argument `notch = TRUE` in the `geom_boxplot()` function.
 
-```{r, warnings = FALSE}
+```{r}
 ggplot(data = sahp) + 
   geom_boxplot(aes(x = "", y = sale_price), 
                notch = TRUE)
 ```
 
-In a notched box plot, a notch is generated around the median, with the vertical width on each side being 1.58 times IQR divided by the squared root of the sample size: $1.58 * IQR / sqrt(n)$. This gives a roughly 95% confidence interval for the median. As a result, if the notches of two boxplots do not overlap, it offers evidence of a statistically significant difference between the two medians. In this example, the upper and lower points of the notch are 
+In a notched box plot, a notch is generated around the median, with the vertical width on each side being 1.58 times IQR divided by the squared root of the sample size: $1.58 \times \mbox{IQR} / \sqrt{n}$. This gives a roughly 95% confidence interval for the median. As a result, if the notches of two boxplots do not overlap, it offers evidence of a statistically significant difference between the two medians. In this example, the upper and lower points of the notch are 
 
 ```{r, results=TRUE}
 median(sale_price) + 1.58*IQR(sale_price)/sqrt(length(sale_price))
