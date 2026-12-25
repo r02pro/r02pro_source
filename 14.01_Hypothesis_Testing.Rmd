@@ -10,7 +10,7 @@ The **t-test** is used to test whether the mean of a population (or the differen
 
 Suppose we want to test whether the average sale price of houses in the `sahp` dataset is different from \$200,000 (i.e., 200 in the unit of thousands).
 
-```{r, results=TRUE}
+```{r}
 library(r02pro)
 t.test(sahp$sale_price, mu = 200)
 ```
@@ -29,7 +29,7 @@ If the p-value is less than our significance level (commonly 0.05), we reject th
 
 We can also compare the means of two groups. Let's test whether one-story and two-story houses have different average sale prices.
 
-```{r, results=TRUE}
+```{r}
 price_1story <- sahp$sale_price[sahp$house_style == "1Story"]
 price_2story <- sahp$sale_price[sahp$house_style == "2Story"]
 t.test(price_1story, price_2story)
@@ -37,7 +37,7 @@ t.test(price_1story, price_2story)
 
 By default, `t.test()` performs a **Welch two-sample t-test**, which does not assume equal variances. To assume equal variances, set `var.equal = TRUE`.
 
-```{r, results=TRUE}
+```{r}
 t.test(price_1story, price_2story, var.equal = TRUE)
 ```
 
@@ -51,7 +51,7 @@ The **chi-squared test** is used to test the association between two categorical
 
 Let's test whether kitchen quality (`kit_qual`) and house style (`house_style`) are independent in the `sahp` dataset.
 
-```{r, results=TRUE, warning=TRUE}
+```{r, warning=TRUE}
 # Create a contingency table
 quality_table <- table(sahp$kit_qual, sahp$house_style)
 quality_table
@@ -68,7 +68,7 @@ Note the warning message "Chi-squared approximation may be incorrect". The chi-s
 
 To test whether the correlation between two numeric variables is significantly different from zero, use `cor.test()`.
 
-```{r, results=TRUE}
+```{r}
 cor.test(sahp$liv_area, sahp$sale_price)
 ```
 

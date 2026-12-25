@@ -28,7 +28,7 @@ Let's describe a few commonly used patterns.
 
 The simplest form of pattern matching involves searching for a specific sequence of characters. To find all variable names containing the exact string `"pie"`, you can run the following.
 
-```{r, results = TRUE}
+```{r}
 str_view(sample_names, "pie")
 ```
 
@@ -44,7 +44,7 @@ The `str_detect()` function returns a logical vector that reflects whether this 
 
 The period `(.)` acts as a wildcard, matching **any** single character. This allows for more flexible pattern definitions. For example, to find all variable names that contain any character followed by the letter `"c"`, you can use the pattern `".c"`.
 
-```{r, results=TRUE}
+```{r}
 str_view(sample_names, ".c")
 str_view(sample_names, "._pi.")
 ```

@@ -5,7 +5,7 @@ After creating a numeric vector, we usually need to arrange (sort) the elements 
 
 First, let's create a numeric vector to be used throughout this section.
 
-```{r results = TRUE}
+```{r}
 x <- c(2, 3, 2, 0, 4, 7)
 x #check the value of x
 ```
@@ -14,13 +14,13 @@ x #check the value of x
 
 The first function we will introduce is `sort()`. By default, the `sort()` function **sort** elements in vector in the **ascending** order, namely from the smallest to largest.
 
-```{r, results = TRUE}
+```{r}
 sort(x)
 ```
 
 If you want to sort the vector in the **descending** order, namely from the largest to smallest, you can add a second argument `decreasing = TRUE`.
 
-```{r results = TRUE}
+```{r}
 sort(x, decreasing = TRUE)
 ```
 
@@ -28,7 +28,7 @@ sort(x, decreasing = TRUE)
 
 Next, let's talk about ranks in a vector. The `rank()` function gives the **ranks** for each element of the vector, namely the corresponding positions in the **ascending order**. It is worth mentioning that, in R, indexes start at 1 - the 1st element of is at index 1, and the following indexes will count as normal.
 
-```{r results = TRUE}
+```{r}
 rank(x)
 ```
 
@@ -40,19 +40,19 @@ The third smallest value of `x` is 3, with a rank of 4 at the second position, t
 
 If you set `ties.method = "min"`, all the tied elements will have the *minimum rank* instead of the average rank. In this case, the minimum rank is 2. 
 
-```{r results = TRUE}
+```{r}
 rank(x, ties.method = "min")
 ```
 
 If you want to break the ties by the locations of the tied elements appear in the vector, you can set `ties.method = "first"`. Then, the earlier-appearing elements will have smaller ranks than the later-appearing ones. In this example, the first element will have rank 2 and the third element has rank 3, since the first element appears earlier than the third element. There are other options for handling ties, which you can look up in the documentation of `rank()` if interested. 
 
-```{r results = TRUE}
+```{r}
 rank(x, ties.method = "first")
 ```
 
 ::: {.infobox .caution data-latex="{caution}"}
 Unlike `sort()`, you can't get ranks in the descending order from the `rank()` function by adding `decreasing = TRUE` in `rank()`. However, you can achieve this goal by using `rank(-x)` if you want to get the ranks in the descending order for vector `x`.
-```{r results = TRUE}
+```{r}
 rank(-x)
 ```
 :::
@@ -65,7 +65,7 @@ The next item we want to introduce is the `order()` function. Note that the func
 
 Let's recall the values of `x` and apply `order()` on `x`.
 
-```{r results = TRUE}
+```{r}
 x
 order(x)
 sort(x)
@@ -73,7 +73,7 @@ sort(x)
 
 From the result, you can see that the `order()` function returns **indices** for the elements in the **ascending** order, namely from the smallest to the largest. For example, the first output is 4, since the 4th element in `x` is the smallest. The second output is 1, since the 1st element in `x` is the second smallest. In other words, `order()` returns a **permutation** which rearranges the vector `x` into ascending order, which is shown in the following example.
 
-```{r results = TRUE}
+```{r}
 x[order(x)]
 ```
 
@@ -84,7 +84,7 @@ Unlike `rank()`, the `order()` function breaks the ties by the appearing order b
 
 If you want the indices corresponding to the descending order, then you can set `decreasing = TRUE` just like what we did in the `sort()` function. 
 
-```{r results = TRUE}
+```{r}
 order(x, decreasing = TRUE)  
 ```
 

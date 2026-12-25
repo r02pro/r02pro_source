@@ -22,7 +22,7 @@ $${\bf \Sigma} = \left[\begin{matrix}
 0.8&1
 \end{matrix}\right]$$
 
-```{r, results=TRUE}
+```{r}
 set.seed(87)
 n <- 1000
 mu <- c(1, 2)
@@ -33,7 +33,7 @@ head(x)
 
 `x` contains $n=1,000$ two-dimensional normally distributed observations, where each row represents one observation. Let's try to visualize the data using a scatterplot.
 
-```{r, results=TRUE}
+```{r}
 normal_data <- as.data.frame(x)
 colnames(normal_data) <- c("X1", "X2")
 
@@ -61,7 +61,7 @@ ggplot(normal_data, aes(x = X1, y = X2)) +
 
 Let's use visualizations to verify the properties of the multivariate normal distribution.
 
-```{r, results=TRUE}
+```{r}
 # Marginals visualization using ggplot
 ggplot(normal_data, aes(x = X1)) +
   geom_histogram(bins = 30, fill = "lightblue", color = "black", alpha = 0.7) +
@@ -91,7 +91,7 @@ In practical applications, we usually have a set of observations and would like 
 For the ${\bf \mu}$, you can directly use the sample mean as the estimate which is unbiased. 
 $$\hat {\bf\mu} = [\hat\mu_j],$$
 where $$\hat\mu_j = \frac{1}{n}\sum_{i=1}^nx_{ij}.$$
-```{r,results=TRUE}
+```{r}
 mu_hat <- apply(x, 2, mean)
 mu_hat
 ```
@@ -101,7 +101,7 @@ $$\hat{\bf \Sigma} = [\hat\Sigma_{jk}],$$
 where $$\hat\Sigma_{jk} = \frac{1}{n-1}\sum_{i=1}^n(x_{ij}-\hat\mu_j)(x_{ik}-\hat\mu_k).$$
 
 To compute this matrix, we can use the function `cov()` on the matrix `x`.
-```{r, results=TRUE}
+```{r}
 sigma_hat <- cov(x)
 sigma_hat
 1/(n-1)*sum((x[,1]-mu_hat[1])*(x[,2]-mu_hat[2])) #compute \hat\Sigma_{12} by formula
@@ -112,7 +112,7 @@ $$cov(y, z) = \frac{1}{n-1}\sum_{i=1}^n(y_{i}-\bar y)(z_i-\bar z).$$
 
 Let's try to compute the covariance between the first and second column of $x$. 
 
-```{r, results=TRUE}
+```{r}
 cov(x[,1], x[,2])
 cov(x)[1, 2]
 ```
@@ -127,13 +127,13 @@ where $$\widehat{corr}(x)_{jk} = \frac{\hat\Sigma_{jk}}
 {\sqrt{\hat\Sigma_{jj}\hat\Sigma_{kk}}}. $$
 
 You can use `cor()` on the matrix `x` to get its sample correlation matrix.
-```{r, results=TRUE}
+```{r}
 cor(x)
 sigma_hat[1,2] / sqrt(sigma_hat[1, 1] * sigma_hat[2, 2]) #verify the [1,2] element
 ```
 
 Similar to the `cov()` function, you can also use the `cor()` function to compute the sample correlation between two vectors.
-```{r, results=TRUE}
+```{r}
 cor(x[,1], x[,2])
 cor(x)[1, 2]
 ```

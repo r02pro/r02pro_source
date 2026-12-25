@@ -2,7 +2,7 @@
 
 In Section \@ref(subsetting-and-modify-values), you learned how to do vector subsetting, which yields a subvector of the original vector. Let's take a numeric vector `x <- 1:5` as an example. To get a subvector of `x` with values greater than 3, you can create a **logical vector**, and then use it as the index to do vector subsetting. 
 
-```{r results=TRUE}
+```{r}
 x <- 1:5
 xb3 <- x > 3
 set1 <- x[xb3]

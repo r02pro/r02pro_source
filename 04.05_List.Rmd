@@ -6,7 +6,7 @@ In the last two sections, we have learned data frames and tibbles whose columns 
 
 To create a list, you can use the `list()` function with the elements separated by comma. 
 
-```{r, results=TRUE}
+```{r}
 dig_num <- 1:6
 ani_char <- c("sheep", "pig", "monkey", "pig", "monkey", "pig")
 x_mat <- matrix(1:12, nrow = 3, ncol = 4)
@@ -18,14 +18,14 @@ my_list
 
 Here, we created a list named `my_list`, which contains four elements of different types. From the output, at the beginning of each element, its index is represented by the surrounding `[[` and `]]`. Usually, you want to assign a name for each element and the elements can be accessed by their names later on. 
 
-```{r, results = TRUE}
+```{r}
 my_list <- list(number = dig_num, character = ani_char, matrix = x_mat, factor = cond_fac)
 my_list
 ```
 
 After the elements are named, the output shows the `$` followed by the name before each element. Let's examine the class, structure, and internal storage type of `my_list`. 
 
-```{r, results = TRUE}
+```{r}
 class(my_list)
 str(my_list)
 typeof(my_list)
@@ -59,7 +59,7 @@ Note that the default value is `NULL`, which will be explained in detail in the 
 
 To extract a single element from a list, you can use the `$` followed by the element name if the element is named, or use the index surrounded by `[[` and `]]`. After the elements are extracted, you can directly apply desired functions on them without the need to assign the values to another name. 
 
-```{r, results=TRUE}
+```{r}
 my_list$number          #a vector
 my_list[[1]]           #the first element
 my_list$matrix          #a matrix
@@ -74,13 +74,13 @@ If you want to do list subsetting by extracting multiple elements, you can follo
 
 The first method is to use indices to do list subsetting. To get a sublist of the 3rd element of the original list `my_list`, you can use `my_list[3]` as below.
 
-```{r, results = TRUE}
+```{r}
 my_list[3]      #the third element of my_list
 ```
 
 It is worth to do a comparison between the results of `my_list[[3]]` and `my_list[3]`. The former is the third element of `my_list` which is a matrix, while the latter is a list containing a single matrix element. Let's confirm this by looking at their structures.
 
-```{r, results = TRUE}
+```{r}
 str(my_list[[3]])
 str(my_list[3])
 ```
@@ -96,7 +96,7 @@ my_list[-3]     #all elements except the third one
 
 When the list elements are named, you can also use names inside `[` and `]` to do list subsetting. You can also use a character vector containing the element names. 
 
-```{r, results = TRUE}
+```{r}
 my_list['number']
 my_list[c('number', 'matrix')]
 ```
@@ -105,14 +105,14 @@ my_list[c('number', 'matrix')]
 
 One interesting aspect of the list type is that you can have lists inside a list. 
 
-```{r, results = TRUE}
+```{r}
 my_big_list <- list(small_list = my_list,  number = dig_num)
 my_big_list
 ```
 
 If you want to extract the element named `character` (which holds the value of `ani_char`) from `my_list` inside `my_big_list`, you need to use two layers of extraction operations. 
 
-```{r, results=TRUE}
+```{r}
 my_big_list$small_list$character
 my_big_list[[1]][[2]]
 ```
@@ -126,7 +126,7 @@ my_big_big_list
 
 To extract `dig_num` from `my_big_big_list`, you now need three layers of extraction operations.
 
-```{r, results=TRUE}
+```{r}
 my_big_big_list$big_list$small_list[[1]]
 my_big_big_list[[1]][[1]][[1]]
 my_big_big_list[[1]]$small_list[[1]] #mix the two ways for value extraction
@@ -136,7 +136,7 @@ my_big_big_list[[1]]$small_list[[1]] #mix the two ways for value extraction
 
 Sometime, you may want to **unlist** a list into a vector. 
 
-```{r, results=TRUE}
+```{r}
 unlist(my_list)
 c(my_list[[1]], my_list[[2]], my_list[[3]], my_list[[4]]) #reproduce the result
 ```
@@ -163,19 +163,19 @@ unlist(my_big_big_list, recursive = FALSE)
 
 It is often useful to apply function on each element of a list. To do that, you can use the `lapply()` function (short for list apply). Let's look at an example where we want to get the `length` of each element of `my_list`. 
 
-```{r, results=TRUE}
+```{r}
 lapply(my_list, length)
 ```
 
 You can see that the default output of `lapply()` is another list which is the result of the function applied on each element of the list. In this application, it might be better to use a vector to represent the result. To simplify this process, you can use the `sapply()` function, which is a user-friendly version and wrapper of `lapply()` which will return a vector or a matrix when appropriate. 
 
-```{r, results=TRUE}
+```{r}
 sapply(my_list, length)
 ```
 
 Let's look at another example where we want to compute the quantiles of each element of a list.
 
-```{r, results = TRUE}
+```{r}
 my_num_list <- list(a = 1:20, b = rep(c(TRUE, FALSE), c(6,3)))
 sapply(my_num_list, quantile)
 ```
@@ -185,21 +185,21 @@ In Section \@ref(matrix), we know that matrices are 2-dimensional objects contai
 
 Let's create a list matrix from `my_list`. Since `my_list` has 4 elements, you can use the `matrix()` function to create a $2\times 2$ matrix of elements. 
 
-```{r, results = TRUE}
+```{r}
 my_list_mat <- matrix(my_list, 2, 2)
 my_list_mat
 ```
 
 To extract the elements from a list matrix, you can use the pair of `[[` and `]]` with the indices inside. Similar to the list subsetting, using the pair of `[` and `]` will result in a list of length 1.
 
-```{r, results=TRUE}
+```{r}
 my_list_mat[[1, 2]]
 my_list_mat[1, 2]
 ```
 
 Similar to combining vectors into matrices in Section \@ref(combine-vectors), you can also combine lists into list matrix using the `rbind()` or `cbind()` functions.
 
-```{r, results = TRUE}
+```{r}
 l1 <- list(num = 1:4, mat = matrix(1:6, 2, 3))
 l2 <- list(char = letters[1:5], my_list = list(num = 9:1, char = LETTERS[1:7]))
 list_mat_r <- rbind(l1,l2)
@@ -212,7 +212,7 @@ You can see from the result that `list_mat_r` is still stored as a list, but wit
 
 ### Exercises
 Consider the following list,
-```{r, results=TRUE}
+```{r}
 dig_num <- 1:6
 ani_char <- c("sheep", "pig", "monkey", "pig", "monkey")
 x_mat <- matrix(1:12, nrow = 3, ncol = 4)

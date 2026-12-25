@@ -4,14 +4,14 @@ Now, you know how to export and import data frames (or tibbles) to and from vari
 
 To get started, let's first clear our workspace using `rm(list = ls())` and create a few objects with different types. 
 
-```{r, eval=TRUE, results = TRUE}
+```{r, eval=TRUE}
 rm(list = ls())
 dig_num <- 7:1
 ani_char <- c("sheep", "pig", "monkey", "pig", "monkey", NA, "pig")
 ```
 
 Recall that we can use `ls()` to get a vector of strings giving the names of the objects in the current environment.
-```{r, results = TRUE}
+```{r}
 ls()
 ```
 
@@ -33,7 +33,7 @@ dig_num
 
 You can see an error since `dig_num` has been removed from the workspace. To restore it, you can use the function `load()` with the corresponding .RData file in double quotes as its argument. 
 
-```{r, results=TRUE}
+```{r}
 load("data/dig_num.RData")
 dig_num
 ```
@@ -55,7 +55,7 @@ save.image("data/all.RData")
 
 To verify that "all.RData" indeed contains all the named object, let's try the following. 
 
-```{r, results = TRUE}
+```{r}
 rm(list = ls())        #remove everything from the workspace.
 ls()                   #confirm the workspace is empty.
 load("data/all.RData") #restore from "all.RData".
@@ -68,7 +68,7 @@ ls()                   #check what's in the workspace.
 
 Before introducing the new functions, there is one drawback of `load()` worth noting: if the imported .RData file contains objects with the same names as in the current workspace, **all** these objects in the current workspace will be **silently overwritten** without any warning! Let's see the following example. 
 
-```{r, results = TRUE}
+```{r}
 dig_num <- 3.14
 dig_num
 load("data/all.RData")
@@ -85,14 +85,14 @@ saveRDS(dig_num, file = "data/dig_num.rds")
 
 To highlight the different behaviors of `readRDS()` and `load()`, let's change the `dig_num` again. 
 
-```{r, results = TRUE}
+```{r}
 dig_num <- 666
 dig_num
 ```
 
 To restore the object in an "rds" file, we use the `readRDS()` in the following way.
 
-```{r, results = TRUE}
+```{r}
 dig_num_new <- readRDS("data/dig_num.rds")
 dig_num_new
 dig_num
@@ -110,7 +110,7 @@ saveRDS(list(dig_num = dig_num, ani_char = ani_char), file = "data/multi.rds")
 
 Now, let's try to change the value of `dig_num`, and recover its original value using `readRDS()`.
 
-```{r, results=TRUE}
+```{r}
 dig_num <- 999
 dig_num
 my_list <- readRDS("data/multi.rds")

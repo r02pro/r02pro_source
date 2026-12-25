@@ -37,7 +37,7 @@ After learning how to export data into an Excel file, let's see how to read an e
 
 Let's import the Excel file "two_data.xlsx" we just created into R. 
 
-```{r, results=TRUE}
+```{r}
 library(readxl)
 my_df <- read_excel("data/two_data.xlsx")
 head(my_df)
@@ -45,7 +45,7 @@ head(my_df)
 
 We can see from the result that although the file contains two sheets, the function will import the first sheet by default. To import the second sheet, you can set the `sheet` argument to the sheet name (`sahp`) or the position of the sheet (2). 
 
-```{r, eval=TRUE, results=TRUE}
+```{r, eval=TRUE}
 sahp_1 <- read_excel("data/two_data.xlsx", sheet = "sahp")
 #sahp_1 <- read_excel("data/two_data.xlsx", sheet = 2)     #same result as the previous line
 head(sahp_1)
@@ -53,7 +53,7 @@ head(sahp_1)
 
 If we only want to import a portion of the data, say the first 5 rows and the first 4 columns of the sheet, then we can set the argument `range = "A1:D5"`, just like the range in an Excel file. Note that the first row of the sheet holds the column names, so this range gives the column names plus the first 4 observations.
 
-```{r, eval=TRUE, results=TRUE}
+```{r, eval=TRUE}
 sahp_2 <- read_excel("data/two_data.xlsx", sheet = "sahp", range = "A1:D5")
 sahp_2
 ```
@@ -68,7 +68,7 @@ As introduced in Table \@ref(tab:importMenu), to import Excel files, you can sel
 
 Similar to importing the delimited files, we can see the first several rows in the **Data Preview** window. The first row shows the column names and their associate types in parentheses. For each column, you can click the dropdown menu after the type to change its type. Now, let's discuss several options in the **Import Options** section and their corresponding arguments in the `read_excel()` function. 
 
-```{r importExcelOptions, echo = FALSE, results = TRUE}
+```{r importExcelOptions, echo = FALSE}
 Option  <- c("Name","Sheet", "Range", "Max Rows", "Skip","NA", "First Row as Names", "Code Preview")
 Argument <- c("-", "`sheet`","`range`","`n_max`","`skip`", "`na`", "`col_names`", "-")
 Meaning <- c("The object name you would like to assign to.", "The Sheet you want to import from.", "The data range you want to import.", "The maximum number of rows to import.", "The number of rows to skip at the beginning of the file.", "The way NA is represented in the data file.", "Whether you want to use the first row as column names. `TRUE` or `FALSE`.", "The R code to be executed for importing the data")
@@ -82,7 +82,7 @@ Note that similar as importing delimited files, when you change these options, t
 
 Use R to create the following data frame and assign it to the name `df1`.
 
-```{r, echo=FALSE, results=TRUE}
+```{r, echo=FALSE}
 c1 <- c("one", "two", NA)
 num1 <- c(1,NA,3)
 df1 <- data.frame(word1 = c1, number1 = num1)
@@ -91,7 +91,7 @@ df1
 
 Then, use R to create the following data frame and assign it to the name `df2`.
 
-```{r, echo=FALSE, results=TRUE}
+```{r, echo=FALSE}
 c2 <- c("three", NA, "five")
 num2 <- c(3,4,5)
 df2 <- data.frame(word2 = c2, number2 = num2)

@@ -14,13 +14,13 @@ always_allow_html: true
 ---
 ```{r, include=FALSE}
 knitr::opts_chunk$set(
-  comment = "#>", echo = TRUE, eval = TRUE, results = TRUE, error = FALSE, fig.width = 6, warning = FALSE, collapse = TRUE
+  comment = "#>", echo = TRUE, eval = TRUE, error = FALSE, fig.width = 6, warning = FALSE, collapse = TRUE
 )
 ```
 
 # Preface {-}
 
-```{r sheep, echo=FALSE, results = TRUE, fig.cap="", out.width = '25%'}
+```{r sheep, echo=FALSE, fig.cap="", out.width = '25%'}
 knitr::include_graphics("pics/sheep.jpg")
 ```
 
@@ -122,7 +122,7 @@ The roster of contributors to this book is extensive, and each individual's uniq
 # Building Environment {-}
 
 The R session information when compiling this book is shown below.
-```{r, results=TRUE}
+```{r}
 sessionInfo()
 ```
 

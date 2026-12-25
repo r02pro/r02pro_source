@@ -139,7 +139,7 @@ ggplot(data = gm2004) +
 ```
 Let's try to calculate the height of the first bar together. We know that the total area of the bars is 1, agreeing with the definition of density. First, we get the area of the first bar. Then we divide it by the width to get the height.  
 
-```{r, results=TRUE}
+```{r}
 cholesterol_no_na <- na.omit(gm2004$cholesterol) 
 sum(cholesterol_no_na < 4)/length(cholesterol_no_na) #area of the first bar
 sum(cholesterol_no_na < 4)/length(cholesterol_no_na) /0.5 #height of the first bar

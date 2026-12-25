@@ -32,7 +32,7 @@ Note that here we added the labels for the x and y axes like we did for scatterp
  
 In the line plots, we would like to introduce two additional graphical parameters that we can customize in the `plot()` function.
 
-```{r echo = FALSE, results = TRUE}
+```{r echo = FALSE}
 Parameter  <- c('`lty`',"`lwd`")
 Meaning <- c("The line type", "The line width")
 Example <- c('"dashed"', '2')
@@ -61,7 +61,7 @@ ggplot(linetypes, aes(x, y)) +
 ```
 
 
-<!-- ```{r echo = FALSE, results = TRUE} -->
+<!-- ```{r echo = FALSE} -->
 <!-- Intgers  <- c('`lty = 0`','`lty = 1`','`lty = 2`','`lty = 3`','`lty = 4`','`lty = 5`','`lty = 6`') -->
 <!-- Strings <- c('"blank"', '"solid"', '"dashed"', '"dotted"', '"dotdash"', '"longdash"',  '"twodash"') -->
 <!-- d <- data.frame(Intgers, Strings) -->
@@ -83,7 +83,7 @@ plot(sahp$dt_sold[dt_sold_order],
 
 The `plot()` function also offers the capability to show the points and line on the same plot by changing `type = "b"`.
 
-```{r, results = TRUE}
+```{r}
 plot(sahp$dt_sold[dt_sold_order],
      sahp$sale_price[dt_sold_order], 
      type = "b", 

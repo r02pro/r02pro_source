@@ -27,7 +27,7 @@ The `else` block is optional.
 
 Let’s check whether a number `x` is even or odd and print the corresponding message:
 
-```{r, results=TRUE}
+```{r}
 x <- 3
 if(x %% 2 == 0) { 
   cat("x is an even number\n")
@@ -40,7 +40,7 @@ if(x %% 2 == 0) {
 
 The `ifelse()` function allows you to select values based on whether a condition is `TRUE` or `FALSE`:
 
-```{r, results=TRUE}
+```{r}
 x_type <- ifelse(x %% 2 == 0, "even", "odd")
 x_type
 ```
@@ -51,7 +51,7 @@ Here, `ifelse()` evaluates `x %% 2 == 0` and assigns `"even"` if `TRUE` and `"od
 
 You can chain multiple conditions using `else if`:
 
-```{r, results=TRUE}
+```{r}
 x <- 9
 if(x %% 3 == 1) {
   cat("The remainder of x divided by 3 is 1.\n")
@@ -70,7 +70,7 @@ The `switch()` function selects and returns a value based on an expression.
 
 If the first argument is an integer, `switch()` returns the value corresponding to the indexed position:
 
-```{r, results=TRUE}
+```{r}
 switch(2, "sheep", "pig", "monkey")  # Returns "pig"
 switch(4, "sheep", "pig", "monkey")  # Returns nothing
 ```
@@ -79,7 +79,7 @@ switch(4, "sheep", "pig", "monkey")  # Returns nothing
 
 If the first argument is a character, `switch()` matches it to the names of the elements:
 
-```{r, results=TRUE}
+```{r}
 switch("pig", sheep = 2, pig = 3, monkey = 4)       # Returns 3
 switch("pi", sheep = 2, pig = 3, monkey = 4)       # Returns NULL (no match)
 switch("monkey", sheep = 2, pig = 3, monkey = "mona")  # Returns "mona"
@@ -94,7 +94,7 @@ Logical operators like `&` (AND) and `|` (OR) work element-wise on logical vecto
 
 #### Example: Comparing Operators
 
-```{r, error=TRUE, results=TRUE}
+```{r, error=TRUE}
 logi_1 <- c(TRUE, FALSE, TRUE, FALSE)
 logi_2 <- c(FALSE, TRUE, TRUE, FALSE)
 
@@ -119,7 +119,7 @@ Starting with R 4.3.0, using `&&` or `||` on vectors of length greater than one 
 
 Short-circuit evaluation with `&&` and `||` avoids unnecessary computation. Consider the following example:
 
-```{r, error=TRUE, results=TRUE}
+```{r, error=TRUE}
 undefined_object  # Throws an error
 TRUE || undefined_object  # Returns TRUE
 TRUE | undefined_object   # Throws an error
@@ -129,7 +129,7 @@ For `||`, since `TRUE ||` guarantees a `TRUE` result, the evaluation stops early
 
 #### Another Example: AND Operator
 
-```{r, error=TRUE, results=TRUE}
+```{r, error=TRUE}
 FALSE && undefined_object  # Returns FALSE
 FALSE & undefined_object   # Throws an error
 ```

@@ -5,7 +5,7 @@ So far, we have covered the most commonly used  atomic vector types, including l
 ### Complex Vectors
 
 Another atomic vector type in R is **complex**, which stores complex numbers. Let's create a complex vector using the `c()` function.
-```{r, results=TRUE}
+```{r}
 my_complex <- c(1 + 2i, 3 + 4i, -3 - 4i)
 my_complex
 class(my_complex)
@@ -22,13 +22,13 @@ my_complex / my_complex_2
 ```
 
 It is worth to emphasize that for complex vectors, `is.numeric()` returns `FALSE` and `is.complex()` returns `TRUE`.
-```{r, results=TRUE}
+```{r}
 is.numeric(my_complex)
 is.complex(my_complex)
 ```
 
 For a complex vector $z = x + i y$ with real $x$ and $y$, we have the following table for variable components along with the functions in R.
-```{r summaryFunsComplex, results = TRUE, echo=FALSE}
+```{r summaryFunsComplex, echo=FALSE}
 Operation  <- c("Re(z)", "Im(z)", "Mod(z)", 
                 "Arg(z)", "Conj(z)")
 Explanation <- c("the real part", "the imaginary part", "the modulus", "the argument", "the conjugate vector")
@@ -42,7 +42,7 @@ Here, the modulus and argument are also called the **polar coordinates**. For $r
 
 Now, let's try these functions on our complex vector `my_complex`.
 
-```{r, results=TRUE}
+```{r}
 Re(my_complex)
 Im(my_complex)
 Mod(my_complex)
@@ -67,7 +67,7 @@ Note that the default value is `0+0i`.
 ### Raw Vectors
 
 The **raw** type of vector holds raw bytes. To create a raw vector, you can use the `raw()` function with the desired length as its argument, which will be initialized as a zero vector. You can check the class and storage type of the created object are indeed raw.
-```{r, results=TRUE}
+```{r}
 my_raw <- raw(2)
 my_raw
 class(my_raw)
@@ -80,7 +80,7 @@ my_raw[1] <- 20
 ```
 
 You may be wondering, how do we modify the values of a raw type vector? To do that, you can use the `as.raw()` function with an integer vector as its argument. 
-```{r, results=TRUE}
+```{r}
 as.raw(c(0:20, 135, 255))
 ```
 
@@ -92,14 +92,14 @@ ff &= 15*16 + 15 = 255
 \end{align}
 
 Note that when the input is less than 0 or larger than 255, the output will be always `00` with a warning displayed.
-```{r, results=TRUE, warning=TRUE}
+```{r, warning=TRUE}
 as.raw(-1)
 as.raw(256)
 ```
 
 
 Once you have a raw vector, you can use `as.integer()` to coerce it to an integer vector. In addition, you can use `is.raw()` to check whether the input is a raw vector.
-```{r, results=TRUE}
+```{r}
 my_raw[1] <- as.raw(200)
 as.integer(my_raw)
 is.raw(my_raw)
@@ -109,7 +109,7 @@ is.raw(200)
 Interestingly, the integer values 0-127 correspond to the **ASCII characters**. However, note that the first 32 values correspond to ASCII control characters, which are not printable. Therefore, the most useful ones are values 32-126. The values 128-255 are not part of ASCII; what they represent depends on the encoding. For more details, you can find the corresponding table of the ASCII code and the characters via https://www.ascii-code.com/.
 
 You can use the function `charToRaw()` to convert a string to a raw vector. And its inverse function `rawToChar()` will decode a raw vector into the corresponding string. This pair of operations is an example of **encoding** and **decoding**. 
-```{r, results=TRUE}
+```{r}
 r02pro_str <- "I love r02pro!"
 r02pro_raw <- charToRaw(r02pro_str)
 r02pro_raw
@@ -119,7 +119,7 @@ rawToChar(r02pro_raw)
 For example, the character `I` corresponds to raw value 49, and number 73, the space corresponds to raw value 20, and number 32, and the `!` corresponds to raw value 21, and number 33.
 
 Now, let's try something interesting.
-```{r, results=TRUE}
+```{r}
 rawToChar(as.raw(32:126))
 ```
 

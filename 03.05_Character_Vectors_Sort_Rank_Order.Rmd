@@ -19,7 +19,7 @@ There are a few important ordering rules as follows.
 
 - symbols are ordered in a specific way as shown below.
 
-```{r, results = TRUE}
+```{r}
 syms <- c(" ",",",";","_","(",")","!","[","]","{","}","-","*","/","#","$","%","^",
           "&","`","@","+","=","|","?","<",">",".")
 sort(syms)
@@ -27,7 +27,7 @@ sort(syms)
 
 - digits are ordered in an increasing fashion: the smaller digits appear earlier than the bigger ones.
 
-```{r, results = TRUE}
+```{r}
 nums <- as.character(9:0)
 nums
 sort(nums)
@@ -36,7 +36,7 @@ sort(nums)
 - Letters have two sorting rules. In R, `letters` is a pre-created character vector with all 26 lower-cased letters in the alphabet, and `LETTERS` is another character vector with all 26 upper-cased letters in the alphabet. Case-wise, lower cases go before upper cases. Letter-wise, letters are sorted alphabetically. 
 
 
-```{r, results = TRUE}
+```{r}
 all_letters <- c(letters, LETTERS)
 sort(all_letters)
 ```
@@ -57,7 +57,7 @@ You can surely apply `sort()` on character vectors. A character vector's element
 
 Let's try to sort the character vector `char_vec`.
 
-```{r results = TRUE}
+```{r}
 sort(char_vec)
 ```
 
@@ -78,7 +78,7 @@ sort(char_vec, decreasing = TRUE)
 
 The same ordering rules introduced in subsection \@ref(ordering-rules) do apply when R ranks a character vector's strings. Here, the element with rank 1 is `_4` and `.a` has rank 2.5 (the average of ranks 2 and 3, since there are two tied `.a` elements). Just like numeric vectors, if you have strings with the same value (i.e., characters) in character vectors, these elements' ranks will be the same (the average of the corresponding ranks) by default.
 
-```{r results = TRUE}
+```{r}
 rank(char_vec)
 ```
 
@@ -93,13 +93,13 @@ rank(char_vec, ties.method = "first")
 
 Again, you can use the same `order()` function to get the corresponding indices of a character vector's strings. Also, the `order()` function breaks the ties by the appearing order by default. 
 
-```{r results = TRUE}
+```{r}
 order(char_vec)
 ```
 
 The `decreasing` argument still works for `order()`:
 
-```{r results = TRUE}
+```{r}
 order(char_vec, decreasing = TRUE)
 ```
 

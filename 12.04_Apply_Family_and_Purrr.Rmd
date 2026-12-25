@@ -10,14 +10,14 @@ The base R apply family includes several functions that apply a given function t
 
 The function `lapply(X, FUN)` applies the function `FUN` to each element of `X` and always returns a **list**.
 
-```{r, results=TRUE}
+```{r}
 my_vec <- c(1, 4, 9, 16, 25)
 lapply(my_vec, sqrt)
 ```
 
 You can also use `lapply()` on a list.
 
-```{r, results=TRUE}
+```{r}
 my_list <- list(a = 1:5, b = 6:10, c = 11:15)
 lapply(my_list, mean)
 ```
@@ -26,7 +26,7 @@ lapply(my_list, mean)
 
 The function `sapply()` works like `lapply()`, but tries to **simplify** the result into a vector or matrix when possible.
 
-```{r, results=TRUE}
+```{r}
 sapply(my_vec, sqrt)
 sapply(my_list, mean)
 ```
@@ -37,7 +37,7 @@ Notice that `sapply()` returns a named numeric vector instead of a list, which i
 
 The function `vapply()` is similar to `sapply()`, but requires you to specify the expected return type. This makes it safer for programming because it will throw an error if the output doesn't match the expected type.
 
-```{r, results=TRUE}
+```{r}
 vapply(my_list, mean, numeric(1))
 ```
 
@@ -47,7 +47,7 @@ Here, `numeric(1)` tells R that each result should be a single numeric value.
 
 The function `apply(X, MARGIN, FUN)` applies a function over rows (`MARGIN = 1`) or columns (`MARGIN = 2`) of a matrix.
 
-```{r, results=TRUE}
+```{r}
 my_mat <- matrix(1:12, nrow = 3)
 my_mat
 apply(my_mat, 1, sum)  # row sums
@@ -58,7 +58,7 @@ apply(my_mat, 2, sum)  # column sums
 
 The **purrr** package provides a more consistent and flexible alternative to the apply family. Its core function is `map()`, which always returns a list.
 
-```{r, results=TRUE}
+```{r}
 library(purrr)
 map(my_list, mean)
 ```
@@ -72,7 +72,7 @@ One advantage of **purrr** is that it offers typed variants of `map()` that spec
 - `map_lgl()`: returns a logical vector
 - `map_int()`: returns an integer vector
 
-```{r, results=TRUE}
+```{r}
 map_dbl(my_list, mean)
 map_chr(my_list, ~ paste("Mean:", round(mean(.x), 1)))
 ```
@@ -83,7 +83,7 @@ In the second example, we used a **formula notation** (`~ ...`) to define an ano
 
 When each element returns a data frame, you can use `map()` followed by `list_rbind()` to combine the results into a single data frame. The `names_to` argument stores the names of the list in a new column.
 
-```{r, results=TRUE}
+```{r}
 library(tibble)
 map(my_list, ~ tibble(mean = mean(.x), sd = sd(.x))) |>
   list_rbind(names_to = "group")
@@ -95,7 +95,7 @@ In older code, you may see `map_df()` or `map_dfr()` used for this purpose. They
 
 Let's compare the three approaches for computing the mean of each column in a data frame.
 
-```{r, results=TRUE}
+```{r}
 library(r02pro)
 sahp_numeric <- sahp[, c("sale_price", "liv_area", "lot_area")]
 

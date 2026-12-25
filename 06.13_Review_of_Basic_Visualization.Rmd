@@ -4,7 +4,7 @@ In this chapter, we have introduced the most commonly used plots for visualizati
 
 ### Summary of geoms
 
-```{r echo = FALSE, results = TRUE, message=FALSE}
+```{r echo = FALSE, message=FALSE}
 library(kableExtra)
 Names <- c("Histogram",
            "Density Plot",
@@ -43,7 +43,7 @@ kableExtra::kable(d) %>%
 
 Next, we review the grammatical structure of `ggplot()`.
 
-```{r echo = FALSE, results = TRUE}
+```{r echo = FALSE}
 Code  <- c("`ggplot(data = <DATA>) +`", "`<GEOM_FUNCTION>(`", "`mapping = aes(<MAPPINGS>),`", "`stat = <STAT>, `", "`position = <POSITION>) + `", "`<COORDINATE_FUNCTION> +`", "`<FACET_FUNCTION> +`","`<SCALE_FUNCTION> +`", "`<THEME_FUNCTION>`")
 Info <- c("data to be used", "geom for generating the desirable plot", "aesthetic mappings, this may include the x and y axes and other features like `color`, `shape`, `fill`, `linetype`, `size`, etc.", "statistical transformation, for example, when we create the errorbar", "position, like `stack`, `dodge`, `fill`", "such as flipping the x and y axes", "`facet_wrap()` and `facet_grid()`, create multiple plots for different subsets of the data", "customize the x and y breaks", "customize labels, title, and fonts")
 d <- data.frame(Code, Info)

@@ -41,7 +41,7 @@ g + geom_point(stat = "summary",
 
 This plot is called a **mean-error-bar** plot. Let's take a detailed look at this plot. The distance from the mean point to the lower bound of the error bar is the so called **standard error**, which is defined as the standard deviation of the sample divided by the square root of the sample size. Let's try to calculate the upper and lower bounds of the error bar. 
 
-```{r, results=TRUE}
+```{r}
 sale_price_1_story <- sahp$sale_price[sahp$house_style == "1Story"]
 sale_price_1_story_se <- sd(sale_price_1_story)/sqrt(length(sale_price_1_story))
 mean(sale_price_1_story) + sale_price_1_story_se

@@ -16,7 +16,7 @@ ggplot(data = sahp) +
 ```
 
 In the bar chart, the x-axis displays different values of `kit_qual`, and the y-axis displays the number of observations with each `kit_qual` value. To verify this, let's check how many house have `kit_qual` equals "Excellent". 
-```{r, results = TRUE}
+```{r}
 sum(sahp$kit_qual == "Excellent")
 ```
 
@@ -40,7 +40,7 @@ ggplot(data = sahp) +
 
 In addition to relying on `geom_bar()` to compute the frequencies or the proportions, we can also manually use the frequencies or proportions if we have the information in a data frame. Let's first create a data frame that contains the frequencies and proportions of each `kit_qual` value.
 
-```{r, results = TRUE}
+```{r}
 freq <- table(sahp$kit_qual)
 prop <- freq/nrow(sahp)
 kit_qual_stat <- data.frame(kit_qual = names(freq), 
@@ -51,7 +51,7 @@ kit_qual_stat
 
 Now, you can directly use the data frame `kit_qual_stat` to generate the bar chart. Here, you need to set `x = kit_qual` and `y = freq` in `aes()`, and `stat = "identity"` as an argument in the `geom_bar()` function. To use proportions instead of frequencies, you can use `y = prop` instead of `y = freq`.
 
-```{r, results = TRUE}
+```{r}
 ggplot(kit_qual_stat) + 
   geom_bar(aes(x = kit_qual, y = freq), 
            stat = "identity")
@@ -132,7 +132,7 @@ ggplot(data = sahp) +
 We can see that each bar is divided into stacked sub-bars with different colors. The different colors in each sub-bar correspond to the value of `central_air`. And the height of each sub-bar represents the count for the cases with a particular value of `kit_qual` and another value of `central_air`.
 
 Let's verify the first bar.
-```{r, results=TRUE}
+```{r}
 sum(sahp$kit_qual == "Average" & sahp$central_air == "Y")
 ```
 

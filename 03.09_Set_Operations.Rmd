@@ -33,7 +33,7 @@ Taking a closer look at the outputs, you will notice that the intersection proce
 
 While `intersect()` gives values appeared in both vectors of interest, the `union()` function outputs all values that appear in at least one vector in the arguments.
 
-```{r, results=TRUE}
+```{r}
 union(num1, num2)
 union(char1,char2)
 union(log1,log2)
@@ -47,7 +47,7 @@ To get values that are only included in one of the two vectors of interest, you 
 
 Let's start with `num1` and `num2`, two numeric vectors we created at the beginning of this section. To get values that only appear in `num1` but not `num2`, `num1` will become the first argument and `num2` will be the second/last argument.
 
-```{r, results=TRUE}
+```{r}
 setdiff(num1, num2)
 ```
 
@@ -55,7 +55,7 @@ Then you will get the result of `2`! Reflecting on the output, you should realiz
 
 Similarly, if you want to get values in `num2` but not in `num1`, `num2` should be in the first argument and `num1` is in the second. These rules also apply to character vectors and logical vectors.
 
-```{r, results=TRUE}
+```{r}
 setdiff(num2, num1)
 setdiff(char1, char2)
 setdiff(log2, log1)
@@ -64,7 +64,7 @@ setdiff(log2, log1)
 ***d. Set equality***                              
 To check whether two vectors are the same, you can use the `setequal()` function. Similar to the `setdiff()` function, the `setequal()` function works by looking at whether the two vectors have same set of unique values. 
 
-```{r, results=TRUE}
+```{r}
 setequal(num1, num2)
 setequal(char1, char2)
 setequal(log1, log2)
@@ -72,7 +72,7 @@ setequal(log1, log2)
 
 Of course you will get `FALSE` in each operation: `num1` has a unique value `2`, `char1` and `char2` each have their unique values, and `FALSE` only appears in `log1`. However, you will get `TRUE` in the following examples,
 
-```{r, results=TRUE}
+```{r}
 setequal(c(1, 1, 2), c(1, 2))
 setequal(c("apple", "apple", "peach"), c("apple", "peach"))
 setequal(c(TRUE, TRUE, FALSE, FALSE), c(TRUE, FALSE))
@@ -82,7 +82,7 @@ setequal(c(TRUE, TRUE, FALSE, FALSE), c(TRUE, FALSE))
 
 Finally, to check whether each element of one vector is inside the other vector in the arguments, you can use the `is.element()` function or the `%in%` operator. They are identical to each other. The order of vectors is also important for membership determination.
 
-```{r, results=TRUE}
+```{r}
 is.element(num1, num2)
 char2 %in% char1
 log1 %in% log2
@@ -118,7 +118,7 @@ In the example above, `x` and `y` are a numeric vector and a logical vector, res
 ### Summary
 Please find a summary of the set operations between `x` and `y` in the following table. `x` and `y` are two vectors of the **same type**. If two vectors are of different vector types, the coercion rule will be applied as introduced above.
 
-```{r results = TRUE, echo=FALSE}
+```{r echo=FALSE}
 Operation  <- c("Intersection", "Union", "Set Difference", "Set Equality", "Membership Determination")
 Code <- c("`intersect(x, y)`", "`union(x, y)`", "`setdiff(x, y)`", "`setequal(x, y)`", "`is.element(x, y)`")
 Argument_Order <- c("insensitive", "insensitive", "sensitive", "insensitive", "sensitive")

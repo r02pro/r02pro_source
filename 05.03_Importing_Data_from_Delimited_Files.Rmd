@@ -21,7 +21,7 @@ gm_small <- read_csv("data/gm_small.csv")
 
 We can see that there is a message showing the **Column specification** during the import process. In particular, we see `country`, `gender`, and `continent` are of type character, and `year` is of type double. We can also check the value of `gm_small` and its structure.
 
-```{r, results=TRUE}
+```{r}
 gm_small
 str(gm_small)
 ```
@@ -88,7 +88,7 @@ read_csv(I("x,y,z
 
 In a typical application, however, the person who prepared the data may use other strings to represent missing values. For example, if 999 and -999 are used as the indicators for missing values, you can set the argument `na` to be the vector containing those values. Note that `NA` will still be interpreted as missing values automatically.
 
-```{r, results=TRUE}
+```{r}
 read_csv(I("x,y,z
           999,3, yes
          NA,-999, no
@@ -132,13 +132,13 @@ Besides writing codes involving `read_csv()` or `read_delim()` to import data, y
 
 To do this, you can click on the **Import Dataset** button in the **Environment** panel on the top right of RStudio shown in the following figure.
 
-```{r, results = TRUE, echo=FALSE, fig.align = 'center', fig.cap="Import Dataset Menu", out.width = '90%'}
+```{r, echo=FALSE, fig.align = 'center', fig.cap="Import Dataset Menu", out.width = '90%'}
 knitr::include_graphics("pics/5-import.png")
 ```
 
 Here, you can see quite a few options which are summarized in the following table.
 
-```{r importMenu, echo = FALSE, results = TRUE}
+```{r importMenu, echo = FALSE}
 Choice  <- c("From Text (readr)","From Excel","From SPSS","From SAS","From Stata")
 Name <- c("Delimited Files (.csv, .txt, and others)", "Excel Files (.xls and .xlsx)", "SPSS Files (.sav)", "SAS Files (.sas7bdat and.sas7bcat)","Stata Files (.dta)")
 d <- data.frame(Choice, Name)
@@ -151,7 +151,7 @@ For importing a .csv file, .txt file, or any other file with a delimiter, you ca
 
 After a file is selected, you can see the **Data Preview** which is showing the first several rows of the data. Note that the first row shows the column names and their associate types in parentheses. For each column, you can click the drop-down menu after the type to change its type.
 
-```{r, results = TRUE, echo=FALSE, fig.align = 'center', fig.cap="Import Data Preview", out.width = '90%'}
+```{r, echo=FALSE, fig.align = 'center', fig.cap="Import Data Preview", out.width = '90%'}
 knitr::include_graphics("pics/5-import-preview-star.png")
 ```
 
@@ -159,13 +159,13 @@ From this figure, you can see that the preview only shows one column, whose name
 
 To fix this problem, we can look at the **Import Options** in the left area.
 
-```{r, results = TRUE, echo=FALSE, fig.align = 'center', fig.cap="Import Options", out.width = '90%'}
+```{r, echo=FALSE, fig.align = 'center', fig.cap="Import Options", out.width = '90%'}
 knitr::include_graphics("pics/5-import-options.png")
 ```
 
 Let's summarize a few commonly used options, their corresponding arguments in the `read_csv()` or `read_delim()` function, and meanings.
 
-```{r importOptions, echo = FALSE, results = TRUE}
+```{r importOptions, echo = FALSE}
 Option  <- c("Name","Skip","First Row as Names","Delimiter","Comment","NA","Code Preview")
 Argument <- c("-", "`skip`", "`col_names`", "`delim`", "`comment`","`na`","-")
 Meaning <- c("The object name you would like to assign to.", "The number of rows to skip at the beginning of the file.", "Whether you want to use the first row as column names. `TRUE` or `FALSE`.", "The delimiter of the data file. ","The character indicating the starting of comment. The contents after the comment character will be ignore in each line.", "The way NA is represented in the data file.", "The R code to be executed for importing the data")
@@ -175,13 +175,13 @@ knitr::kable(d, caption = "Menu Options and its Corresponding Arguments in read\
 
 In our case, we will change the value of `Delimiter` to `\*` (Note that you need to select `Other..`, and enter `\*` manually.)
 
-```{r, results = TRUE, echo=FALSE, fig.align = 'center', fig.cap="Import Options (Star)", out.width = '90%'}
+```{r, echo=FALSE, fig.align = 'center', fig.cap="Import Options (Star)", out.width = '90%'}
 knitr::include_graphics("pics/5-import-options-star.png")
 ```
 
 Note that when you change the delimiter, the **Data Preview** window also change correspondingly.
 
-```{r, results = TRUE, echo=FALSE, fig.align = 'center', fig.cap="Data Preview (Star)", out.width = '90%'}
+```{r, echo=FALSE, fig.align = 'center', fig.cap="Data Preview (Star)", out.width = '90%'}
 knitr::include_graphics("pics/5-import-preview-star-correct.png")
 ```
 

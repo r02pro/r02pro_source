@@ -10,7 +10,7 @@ To visualize the relationship between two continuous variables, one of the most 
 
 In base R, you can use the `plot()` function to generate a scatterplot with the first argument as the variable on the x-axis and the second argument as the variable on the y-axis.
 
-```{r, results = TRUE}
+```{r}
 library(r02pro)
 plot(gm2004$sugar,
      gm2004$cholesterol)
@@ -18,7 +18,7 @@ plot(gm2004$sugar,
 
 From the scatterplot, you can see a clear increasing trend between `sugar` and `cholesterol`, which is consistent with our intuition. The `plot()` function provides a rich capability of customization by setting the **graphical parameters**. We summarize a few commonly used parameters for scatterplots as below.
 
-```{r echo = FALSE, results = TRUE}
+```{r echo = FALSE}
 Parameter  <- c("`col`","`xlab`","`ylab`","`main`","`pch`","`cex`")
 Meaning <- c("Color", 
 "A title for the x-axis",
@@ -52,7 +52,7 @@ ggplot(shapes, aes(x, y)) +
 
 Let's see the effect of these parameters in the following example.
 
-```{r, results = TRUE}
+```{r}
 plot(gm2004$sugar,
      gm2004$cholesterol,
      col = "red",
@@ -99,7 +99,7 @@ Note that when you use the .pdf format, you can have multiple plots generated fr
 
 Although the `plot()` function gets the work done, the **ggplot2** package provides a superior user experience which allows us to create complex plots with ease. Since the **ggplot2** package is a member of the **tidyverse** package, you don't need to install it separately if **tidyverse** was already installed. Let's first load the package **ggplot2** and create a scatterplot.
 
-```{r, results = TRUE, warning = TRUE}
+```{r, warning = TRUE}
 library(ggplot2)
 ggplot(data = gm2004) +
   geom_point(mapping = aes(x = sugar,
@@ -112,7 +112,7 @@ Now, let's walk through the mechanism of **ggplot2**. In a nutshell, ggplot2 imp
 
 Let's break it down into two steps. In **ggplot2**, we always start with the function `ggplot()` with a data frame or tibble as its argument.
 
-```{r, results=TRUE}
+```{r}
 ggplot(data = gm2004)
 ```
 

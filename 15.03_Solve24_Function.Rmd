@@ -99,7 +99,7 @@ if(n_sols == 0){ #fail to find a solution
 ```
 
 Now, we are ready to look at some examples.
-```{r, results=TRUE}
+```{r}
 solve_24(1:4)
 solve_24(c(1, 5, 5, 5))
 solve_24(c(3, 7, 3, 7))
@@ -116,7 +116,7 @@ Note that the function is more powerful than merely solving 24. It contains two 
 2. The input can contain any number of values, as long as there are at least two. Keep in mind that the pair shape only applies when there are exactly 4 numbers; for other input lengths, `solve_24()` searches the chain shape only, so with five or more numbers it can miss some solutions.
 
 Let's look at a few interesting examples.
-```{r, results=TRUE}
+```{r}
 solve_24(c(4, 6))
 solve_24(c(12, 13, 23, 25, 25), n_sols_max = 1)
 solve_24(11:16, 100, n_sols_max = 1)

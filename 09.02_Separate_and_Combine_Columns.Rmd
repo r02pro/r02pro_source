@@ -19,7 +19,7 @@ gm_tidy
 Sometimes, we may want to **combine multiple columns** into a single one. To do this, you can use the `unite()` function in the **tidyr** package. 
 
 In the `unite()` function, you need to specify the name of the to-be created column (`col`), the columns to be combined, and the separator between the columns (`sep`). 
-```{r, results=TRUE}
+```{r}
 gm_year <- gm_tidy %>% 
   unite(col = "country_year", country, year, sep = "_")
 gm_year

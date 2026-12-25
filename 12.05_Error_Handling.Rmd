@@ -10,7 +10,7 @@ R has three types of signals that communicate different levels of severity:
 - **Warnings** (produced by `warning()`): Something unexpected happened, but the code can still continue.
 - **Messages** (produced by `message()`): Informational output that does not indicate a problem.
 
-```{r, results=TRUE, error=TRUE}
+```{r, error=TRUE}
 log(-1)        # produces a warning
 log("abc")     # produces an error
 message("This is an informational message.")
@@ -20,7 +20,7 @@ message("This is an informational message.")
 
 When writing your own functions, you should signal problems clearly to the user.
 
-```{r, results=TRUE, error=TRUE}
+```{r, error=TRUE}
 safe_divide <- function(x, y) {
   if (y == 0) {
     stop("Division by zero is not allowed.")
@@ -41,14 +41,14 @@ safe_divide(10, 0)
 
 The `try()` function wraps an expression so that if it produces an error, execution continues instead of stopping.
 
-```{r, results=TRUE}
+```{r}
 result <- try(log("abc"), silent = TRUE)
 class(result)
 ```
 
 When `silent = TRUE`, the error message is suppressed. You can check whether an error occurred using `inherits(result, "try-error")`.
 
-```{r, results=TRUE}
+```{r}
 if (inherits(result, "try-error")) {
   cat("An error occurred, using a default value instead.\n")
   result <- NA
@@ -60,7 +60,7 @@ result
 
 The `tryCatch()` function provides more control by letting you specify handlers for different types of conditions.
 
-```{r, results=TRUE}
+```{r}
 safe_log <- function(x) {
   tryCatch(
     log(x),
@@ -81,7 +81,7 @@ safe_log("abc")
 
 A practical use case is applying a function to a list of inputs where some might cause errors:
 
-```{r, results=TRUE}
+```{r}
 inputs <- list(4, -1, "hello", 100)
 results <- sapply(inputs, safe_log)
 results

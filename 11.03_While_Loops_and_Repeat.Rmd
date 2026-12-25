@@ -21,7 +21,7 @@ while(cond_expr){
 ```
 
 In the `while` loop, we put a logical statement in the `cond_expr`. The loop will continue as long as `cond_expr` takes the value of `TRUE`. Let's see the actual code in action.
-```{r, results=TRUE}
+```{r}
 fib_seq <- c(0, 1)
 fib_last_value <- fib_seq[1]
 fib_cur_value <- fib_seq[2]
@@ -64,7 +64,7 @@ As you can see in the syntax of the `repeat` loop, you always need to put a cond
 
 Let's rewrite the previous example using `repeat` loop.
 
-```{r, results=TRUE}
+```{r}
 fib_seq <- c(0, 1)
 fib_last_value <- fib_seq[1]
 fib_cur_value <- fib_seq[2]

@@ -15,7 +15,7 @@ library(tibble)
 
 After loading the two packages, you can type `gm2004` to have a quick look of the dataset.
 
-```{r, results = TRUE}
+```{r}
 gm2004
 ```
 
@@ -42,7 +42,7 @@ In the output, we get the summary statistics for each variable. For numeric vari
 
 Although the types of each variable are shown in the result when typing `gm2004`, a more detailed list can be found with the function `str()`.
 
-```{r, results=TRUE}
+```{r}
 str(gm2004)
 ```
 
@@ -52,7 +52,7 @@ The `str()` function lists out all variables in the dataset with their correspon
 
 Next, we will introduce the `sahp` dataset, which is part of the Ames Housing Price data. For your convenience, we have also included `sahp` in the R package **r02pro**. Similarly, you can type `sahp` to have a quick look of the dataset.
 
-```{r, results = TRUE}
+```{r}
 sahp
 ```
 
@@ -64,7 +64,7 @@ summary(sahp)
 
 Again, we can use the `str()` function to get a detailed list of each variable along with its type.
 
-```{r, results=TRUE}
+```{r}
 str(sahp)
 ```
 
@@ -88,7 +88,7 @@ sale_price_1 <- sahp$sale_price[story_1]
 
 Finally, we can run the `summary()` function on both vectors.
 
-```{r, results=TRUE}
+```{r}
 summary(sale_price_2)
 summary(sale_price_1)
 ```
@@ -103,21 +103,21 @@ When you import a dataset into R, some variables may not have the desired types.
 
 Let's look at the variable `house_style` in `sahp`. We can see from the output of `str(sahp)` that it is of `chr` type. Let's check it and confirm the structure with `summary()`.
 
-```{r, results=TRUE}
+```{r}
 is.character(sahp$house_style)
 summary(sahp$house_style)
 ```
 
 As briefly mentioned before, using the `summary()` function on a character vector doesn't provide us much useful information. Let's find the unique values of this vector and get the frequency table.
 
-```{r, results=TRUE}
+```{r}
 unique(sahp$house_style)
 table(sahp$house_style)
 ```
 
 We can see that there are five house styles along with their frequencies. It turns out to be particularly useful to convert this type of variable into a *factor* type. Let's use the function `factor()` to do the conversion and `is.factor()` to check that the conversion was successful.
 
-```{r, results=TRUE}
+```{r}
 house_style_factor <- factor(sahp$house_style)
 is.factor(house_style_factor)
 summary(house_style_factor)
@@ -129,13 +129,13 @@ Instead of calling `table()` to see the frequencies, we can obtain them by calli
 
 Now, let's take a look at another variable called `kit_qual`, measuring the kitchen quality. Again, let's check the unique values.
 
-```{r, results=TRUE}
+```{r}
 unique(sahp$kit_qual)
 ```
 
 In addition to having four different quality values, they have an internal ordering among them. In particular, we know Fair \< Average \< Good \< Excellent. To reflect this intrinsic order, you can convert this variable into an *ordered factor* using the same `factor()` function, setting `ordered = TRUE` and specifying the `levels` in the ascending order of the desired ordering.
 
-```{r, results=TRUE}
+```{r}
 # convert to an ordered factor
 kit_qual_ordered_factor <- factor(sahp$kit_qual, 
                                   ordered = TRUE, 
@@ -148,7 +148,7 @@ str(kit_qual_ordered_factor)
 
 Lastly, let's look at the variable `central_air`, representing a house's AC condition. As before, let's get the unique elements.
 
-```{r, results=TRUE}
+```{r}
 unique(sahp$central_air)
 ```
 
@@ -184,7 +184,7 @@ To do this, you just need to use the `data()` function with the dataset name as 
 
 However, it is strongly recommended to develop the habit of saving an independent copy of dataset under a different object name, especially with those provided by a loaded package. We encourage you to label your code with necessary, clear comments along with this process. It is a good habit that can greatly enhance your efficiency of coding while avoiding unnecessary errors.
 
-```{r, results=TRUE}
+```{r}
 sahp[1,2]              #get the original value
 sahp[1,2] <- 5         #modify the value
 sahp[1,2]              #verify the modified value

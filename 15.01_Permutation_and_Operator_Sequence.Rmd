@@ -24,7 +24,7 @@ Key observations:
 
 The three steps imply a specific order of the original four numbers. In this case, we have 1, 5, 5, 5. In our exhaustive search, we need to enumerate all possible permutations of the original four numbers, of which there are at most $4! = 24$. We can find all the possible permutations using the `permutations()` function in the **gtools** package. We also apply the `unique()` function to eliminate duplicate permutations.
 
-```{r, results = TRUE}
+```{r}
 library(gtools)
 nums <- c(1, 5, 5, 5)
 n_nums <- length(nums)
@@ -38,7 +38,7 @@ nums_perm
 
 With the `nums_perm` in hand, we have a specific ordering of the original numbers that we will use in the calculation. Let's take a look at the first row, (1, 5, 5, 5). The first step will then involve the numbers 1 and 5. How many possible operations are there between them? At first, maybe you think there are four: $1 + 5$, $1 - 5$, $1 \times 5$, and $1 / 5$. Actually, the `-` and `/` operators are not symmetric. And we will get a different result when we switch the order, unless the two numbers are the same. As a summary, for numbers `x` and `y`, we have the following six possible operations, numbered from 1 to 6.
 
-```{r echo = FALSE, results = TRUE}
+```{r echo = FALSE}
 op <- 1:6
 Operator  <- c("x + y", "x - y", "x * y", "x / y", "y - x", "y / x")
 Example <- c("1 + 5", "1 - 5", "1 * 5", "1 / 5", "5 - 1", "5 / 1")
@@ -70,7 +70,7 @@ print_op <- function(x, y, z, op){
 
 
 Since we have three steps and each step has 6 possible operators, there are in total $6^3 = 216$ possible combinations of the operator sequence. Let's get all the combinations as below.
-```{r, results=TRUE}
+```{r}
 n_ops <- 6
 op_mat <- permutations(n_ops, n_nums-1, repeats.allowed = TRUE)
 head(op_mat, 10)
@@ -78,7 +78,7 @@ head(op_mat, 10)
 
 Let's look at some possible rows for the example `(1, 5, 5, 5)`.
 
-```{r echo = FALSE, results = TRUE}
+```{r echo = FALSE}
 Operator_Seq  <- c("1, 2, 3","4, 5, 3","6, 2, 1")
 Step1 <- c("1 + 5", "1 / 5", "5 / 1")
 Step2 <- c("(1 + 5) - 5", "5 - 1 / 5", "5/1 - 5")

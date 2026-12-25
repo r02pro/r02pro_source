@@ -162,7 +162,7 @@ h[c(1,3,5)]   #It's clear to see that the first, third and fifth elements have v
 ***c. using names to do vector subsetting***
 
 For a named vector, we can also use character vectors consisting of the names as indices to do vector subsetting. The elements' names and their corresponding indices are interchangeable.
-```{r, results=TRUE}
+```{r}
 x_w_name <- c(height = 165, weight = 60, BMI = 22)
 x_w_name["height"]
 x_w_name[c("weight", "BMI")]
@@ -222,7 +222,7 @@ h <- c(3, 1, 4, 2, 90)
 
 From Section \@ref(Object-Assignment), you learned that you can check all objects you assigned and their values in the **environment panel**. So let's review values of vector `h` from this panel together.
 
-```{r h1, results=TRUE, echo=FALSE, fig.align = 'center', fig.cap="Values of h (1)", out.width = '70%'}
+```{r h1, echo=FALSE, fig.align = 'center', fig.cap="Values of h (1)", out.width = '70%'}
 knitr::include_graphics("pics/2h1.png")
 ```
 
@@ -234,7 +234,7 @@ h
 ```
 
 
-```{r h2, results=TRUE, echo=FALSE, fig.align = 'center', fig.cap="Values of h (2)", out.width = '70%'}
+```{r h2, echo=FALSE, fig.align = 'center', fig.cap="Values of h (2)", out.width = '70%'}
 knitr::include_graphics("pics/2h2.png")
 ```
 
@@ -244,7 +244,7 @@ You can assign any values to `h` as you want, then `h` may change the vector typ
 h <- c("pig", "monkey", "panda")
 ```
 
-```{r h3, results=TRUE, echo=FALSE, fig.align = 'center', fig.cap="Values of h (3)", out.width = '70%'}
+```{r h3, echo=FALSE, fig.align = 'center', fig.cap="Values of h (3)", out.width = '70%'}
 knitr::include_graphics("pics/2h3.png")
 ```
 
@@ -252,7 +252,7 @@ knitr::include_graphics("pics/2h3.png")
 
 If you assign values of a subvector to a name, you will create a new vector. Now `hs` is not the subset of `h`, it is a vector with the same value as the subset. If you assign different value(s) to `hs`, there will be no change on `h`.
 
-```{r, results=TRUE}
+```{r}
 h <- c(3, 1, 4, 2, 90)
 hs <- h[c(2, 4)]
 hs <- 10

@@ -18,7 +18,7 @@ After opening RStudio for the first time, you may find that the font and button 
 
 On the RStudio menu bar, you can click *Tools*, and then click on *Global Options* as shown below.
 
-```{r font, results = TRUE, echo=FALSE, fig.align = 'center', fig.cap="Global Options", out.width = '90%'}
+```{r font, echo=FALSE, fig.align = 'center', fig.cap="Global Options", out.width = '90%'}
 knitr::include_graphics("pics/1font.png")
 ```
 
@@ -30,7 +30,7 @@ Then, you will see a window popping up like Figure \@ref(fig:size). After clicki
 
 Once finishing customizing the appearance, you need to click on *Apply* to save the adjustments.
 
-```{r size, results=TRUE, echo=FALSE, fig.align = 'center', fig.cap="Zoom and Editor font size", out.width = '70%'}
+```{r size, echo=FALSE, fig.align = 'center', fig.cap="Zoom and Editor font size", out.width = '70%'}
 knitr::include_graphics("pics/1size.png")
 ```
 
@@ -40,7 +40,7 @@ Here, we change the *Zoom* to 150% and set the *Editor font size* to 18.
 
 Although RStudio has four panels, some may be hidden initially (Figure \@ref(fig:open)).
 
-```{r open, results=TRUE, echo=FALSE, fig.align = 'center', fig.cap="Unfold panels", out.width = '100%'}
+```{r open, echo=FALSE, fig.align = 'center', fig.cap="Unfold panels", out.width = '100%'}
 knitr::include_graphics("pics/1open.png")
 ```
 
@@ -52,7 +52,7 @@ Note that you may see different panels hidden when you open RStudio for the firs
 
 By clicking button 2, we can clear the content in the bottom left panel (Panel 2 in Figure \@ref(fig:four)) as shown in the following figure. 
 
-```{r four, results=TRUE, echo=FALSE, fig.align = 'center', fig.cap="Four panels", out.width = '100%'}
+```{r four, echo=FALSE, fig.align = 'center', fig.cap="Four panels", out.width = '100%'}
 knitr::include_graphics("pics/1four.png")
 ```
 
@@ -72,12 +72,12 @@ By clicking the mouse on the line after the `>` symbol, you can see a blinking c
 It is a good habit to add spaces around an operator to increase the readability of the code.
 :::
 
-```{r code, results=TRUE, echo=FALSE, fig.align = 'center', fig.cap="Writing code in the console", out.width = '70%'}
+```{r code, echo=FALSE, fig.align = 'center', fig.cap="Writing code in the console", out.width = '70%'}
 knitr::include_graphics("pics/1code.png")
 ```
 
 
-```{r answer, results=TRUE, echo=FALSE, fig.align = 'center', fig.cap="R code(2)", out.width = '70%'}
+```{r answer, echo=FALSE, fig.align = 'center', fig.cap="R code(2)", out.width = '70%'}
 knitr::include_graphics("pics/1answer.png")
 ```
 
@@ -96,20 +96,20 @@ The **Editor** panel is the go-to place to write complicated R codes, which you 
 
 In the editor panel, you may notice that RStudio has created a file by default (Figure \@ref(fig:P1)). The default file RStudio provided is **R script**.
  
-```{r P1, results=TRUE, echo=FALSE, fig.align = 'center', fig.cap="R script", out.width = '70%'}
+```{r P1, echo=FALSE, fig.align = 'center', fig.cap="R script", out.width = '70%'}
 knitr::include_graphics("pics/1P1.png")
 ```
 
 
 Next, we will introduce how to run codes in scripts. Let's go to the editor and type `1 + 2`. To run this line of code, you can select this line of code and click the *Run* button. The keyboard shortcut of running this line of code is Cmd+Return on Mac or Ctrl+Enter on Windows. RStudio will then send the line of code to the console and execute the code. 
 
-```{r run, results=TRUE, echo=FALSE, fig.align = 'center', fig.cap="Run codes in script (I)", out.width = '70%'}
+```{r run, echo=FALSE, fig.align = 'center', fig.cap="Run codes in script (I)", out.width = '70%'}
 knitr::include_graphics("pics/1run.png")
 ```
 
 You can also run multiple lines of code by selecting the corresponding lines and clicking the *Run* button or using the keyboard shortcut. (Figure \@ref(fig:mcodes))
 
-```{r mcodes, results=TRUE, echo=FALSE, fig.align = 'center', fig.cap="Run codes in script (II)", out.width = '70%'}
+```{r mcodes, echo=FALSE, fig.align = 'center', fig.cap="Run codes in script (II)", out.width = '70%'}
 knitr::include_graphics("pics/1mcodes.png")
 ```
 
@@ -117,19 +117,19 @@ Here, three lines of codes are selected. After running these three lines of code
 
 To save your work for later use, you can click the *Save* button as shown in Figure \@ref(fig:save1). The keyboard shortcut of saving files is Cmd+S on Mac or Ctrl+S on Windows.
 
-```{r save1, results=TRUE, echo=FALSE, fig.align = 'center', fig.cap="Save (I)", out.width = '70%'}
+```{r save1, echo=FALSE, fig.align = 'center', fig.cap="Save (I)", out.width = '70%'}
 knitr::include_graphics("pics/1save1.png")
 ```
 
 Then you would see a pop-up file dialog box, asking you for a file name and location to save it to. Let's call it `lesson1.1` here.
 
-```{r save2, results=TRUE, echo=FALSE, fig.align = 'center', fig.cap="Save (II)", out.width = '70%'}
+```{r save2, echo=FALSE, fig.align = 'center', fig.cap="Save (II)", out.width = '70%'}
 knitr::include_graphics("pics/1save2.png")
 ```
 
 After saving the file successfully, you can confirm the name of the R script on the top.
 
-```{r save3, results=TRUE, echo=FALSE, fig.align = 'center', fig.cap="Save (III)", out.width = '70%'}
+```{r save3, echo=FALSE, fig.align = 'center', fig.cap="Save (III)", out.width = '70%'}
 knitr::include_graphics("pics/1save3.png")
 ```
 
@@ -137,13 +137,13 @@ Now, when you close this script and open it again, you would directly see the pr
 
 Lastly, if you want to create a new R script, you can click the `+` button on the menu, then select *R Script*. Note that there are quite a few other options including *R Markdown*, which will be introduced in Section \@ref(intro-r-markdown). 
 
-```{r new, results=TRUE, echo=FALSE, fig.align = 'center', fig.cap="create a new script (I)", out.width = '70%'}
+```{r new, echo=FALSE, fig.align = 'center', fig.cap="create a new script (I)", out.width = '70%'}
 knitr::include_graphics("pics/1new.png")
 ```
 
 Consequently, you will see a new file created. 
 
-```{r new2, results=TRUE, echo=FALSE, fig.align = 'center', fig.cap="create a new script (II)", out.width = '70%'}
+```{r new2, echo=FALSE, fig.align = 'center', fig.cap="create a new script (II)", out.width = '70%'}
 knitr::include_graphics("pics/1new2.png")
 ```
 
@@ -170,7 +170,7 @@ install.packages("r02pro")
 If you miss the right parenthesis, R will return a plus in the next line (as shown in Figure \@ref(fig:right1)), waiting for more input to complete the command. If this happens, you can either enter the right parenthesis, or press ESC to escape this command. When you see a blinking cursor after the `>` symbol, you can write new codes again.
 :::
 
-```{r right1, results=TRUE, echo=FALSE, fig.align = 'center', fig.cap="Miss the right parenthesis", out.width = '70%'}
+```{r right1, echo=FALSE, fig.align = 'center', fig.cap="Miss the right parenthesis", out.width = '70%'}
 knitr::include_graphics("pics/1right.png")
 ```
 
