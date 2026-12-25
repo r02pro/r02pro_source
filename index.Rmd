@@ -56,7 +56,7 @@ By the end of this book, you will be able to:
 - Work with strings and regular expressions.
 - Apply fundamental statistical methods (distributions, hypothesis tests, linear regression).
 - Write your own functions, handle errors, and organize code with control flow.
-- Produce reproducible reports in R Markdown and Quarto.
+- Produce reproducible reports in R Markdown.
 
 ### How chapters are organized {-}
 
@@ -65,7 +65,7 @@ Most chapters follow the same structure:
 1. A short **chapter overview** with learning objectives and a roadmap of the sections.
 2. **Sections** that introduce concepts step-by-step with runnable code.
 3. **Caution boxes** that highlight common pitfalls or subtle points.
-4. **Exercises** at the end of every section, designed for active practice.
+4. **Exercises** at the end of most sections, designed for active practice.
 
 Chapters 1 through 7 form a sequential foundation, so please read them in order. From Chapter 8 onward, the chapters can be read more independently, though the tidyverse chapters (8–10) are the most useful next step after the visualization chapters.
 
@@ -78,7 +78,7 @@ Chapters 1 through 7 form a sequential foundation, so please read them in order.
 
 # Contributing to the Book  {-}
 
-To improve the book, we would like to ask for your help. Every contributor is added to the Acknowledgment section to show our gratitude. Full instructions live in the [contributing guide](https://github.com/r02pro/r02pro_source/blob/main/CONTRIBUTING.md); the short version follows.
+To improve the book, we would like to ask for your help. Every contributor is added to the Acknowledgement section to show our gratitude. Full instructions live in the [contributing guide](https://github.com/r02pro/r02pro_source/blob/main/CONTRIBUTING.md); the short version follows.
 
 ### Typos, Grammar, or Code Issues {-}
 
