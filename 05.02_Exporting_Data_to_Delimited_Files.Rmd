@@ -1,113 +1,197 @@
 ## Exporting Data to Delimited Files  {#export-data}
 
-### Set the working directory {#setwd}
+This section starts with writing a file, not reading one, for a practical reason: if you write a small file yourself, you know exactly what is in it, and reading it back in Section \@ref(import-data) holds no surprises. We write the simplest and most widely used kind of data file, the **delimited** text file, of which the `.csv` file is the best-known example.
 
-First, we will introduce an important concept called **Working Directory**. In order to perform **data export** and **data import**, you are recommended to set the *working directory*, since we usually use a path **relative** to the working directory for interacting with files on the computer in R. To set the working directory, you can click *Session* on the menu and click  *Set Working Directory*. 
+### Where the file goes {#setwd}
 
-```{r setwd1, echo=FALSE, fig.align = 'center', fig.cap="Set Working Directory", out.width = '90%'}
-knitr::include_graphics("pics/5_setwd.png")
-```
+Recall Section \@ref(projects): when you open an RStudio project, the project folder becomes the working directory, and a relative path such as `data/readings.csv` starts from that folder. That is all the setup this chapter needs: you never have to change the working directory by hand.
 
-There are three options under this menu: 
-
-- *To Source File Location*: this will set the working directory as the directory of the current R script. 
-- *To Files Pane Location*: this will set the working directory as the directory of the Files Pane on the bottom right of RStudio. 
-- *Choose Directory...*: this will open up a window from which you can choose any desired directory. 
-
-Keep in mind that if you choose to work under a RStudio project, you might notice an additional choice under the *Set Working Directory* tab:
-
-- *To Project Directory*: this will set the working directory as the directory of your current RStudio project. 
-
-After selecting one of these options, we can see a line of code containing the function `setwd()` executed in the console. Indeed, this menu operation is equivalent to using the `setwd()` function with the argument being the full path or relative path of the desired directory. 
-
-Another related function is `getwd()`, which tells us the absolute path representing the current working directory. When you see an error message saying that a file is not found, it is a good idea to check the current working directory and check whether it is correct. 
-
-```{r, eval=FALSE}
-getwd()
-```
-
-For illustration purposes, we will create a folder called "data" using the function `dir.create()` under the current working directory and export/import to/from files in this folder. 
+We keep data files in a folder named `data` inside the project. The line below creates that folder. Read it as "if there is no folder named `data`, create one": `dir.exists()` asks whether a folder exists, and `dir.create()` makes it.
 
 ```{r}
-dir.create("data")
+if (!dir.exists("data")) dir.create("data")
 ```
+
+If a file later turns up in a place you did not expect, run `getwd()` in the Console to see which folder R is working in. With a project open, it is the project folder.
 
 ### Delimited files
 
-In most applications, you will interact with the so-called **delimited** file. In a delimited file, each row represents a single observation, and it has values separated by the **delimiter**. In principle, *any character (including letters, numbers, or symbols)* can be used as a delimiter, with the most commonly used ones being the follow.
+In a delimited file, each line is one row of a table, and the values in a line are separated by a fixed character called the **delimiter**. Any character can serve as a delimiter. The four below are the common ones, and the readr package has a function to write each.
 
-```{r echo = FALSE}
-library(tibble)
-Delimiter  <- c("comma","space","tab")
-Symbol <- c("`,`", "` `", "`\\t`")
-File_Extension <- c(".csv", ".txt",".tsv")
-
-d <- tibble(Delimiter, Symbol, `Common File Extension` = File_Extension )
-knitr::kable(d)
+```{r echo=FALSE}
+delimiters <- data.frame(
+  Delimiter = c("comma", "tab", "semicolon", "space"),
+  Symbol = c("`,`", "`\\t`", "`;`", "` `"),
+  Extension = c("`.csv`", "`.tsv`", "`.csv`", "`.txt`"),
+  Writer = c("`write_csv()`", "`write_tsv()`", "`write_csv2()`", "`write_delim()`")
+)
+names(delimiters) <- c("Delimiter", "Symbol", "Usual file extension", "Function in readr")
+knitr::kable(delimiters)
 ```
 
-### Write an object into a .csv file {#write-csv}
+The extension is a convention, not a guarantee. Nothing stops a file named `.csv` from using semicolons, as the third row shows, or any other character. The only way to know the delimiter is to look inside the file.
 
-First, let's work with one popular kind of *delimited* files called  *comma-separated value* file, usually with the file extension `.csv`. In a `.csv` file, the *delimiter* is *comma* (`,`). 
+### Write a data frame to a .csv file {#write-csv}
 
-Let's work with the `gm2004` dataset and export a part of it (first five rows and first four columns) to a .csv file.
+A **comma-separated values** file, with the extension `.csv`, uses the comma as its delimiter. Every statistical program and every spreadsheet program can open one, which makes it the usual choice for sharing a table.
 
-```{r, eval=TRUE}
+As the table to export, we take the first five rows and the first four columns of `gm2004` (Section \@ref(intro-gapminder)). The functions that write files come from the **readr** package.
+
+```{r}
 library(r02pro)
+library(readr)
 gm_small <- gm2004[1:5, 1:4]
 gm_small
 ```
 
-Now, let's write the data frame `gm_small` into a file called "gm_small.csv" in the "data" folder under the current working directory. To write an object into a .csv file, you can use the `write_csv()` function in the **readr** package. Since **readr** is part of the **tidyverse**, it is already installed if you have installed **tidyverse**, and `library(tidyverse)` loads it for you.
+The function `write_csv()` takes the table and the path of the file to write.
 
 ```{r}
-library(readr)
 write_csv(gm_small, "data/gm_small.csv")
 ```
 
-Note here, we are writing the tibble `gm_small` into a file named "gm_small.csv" in the folder "data". "data/gm_small.csv" is an example of **relative file path**. You can also use the **absolute file path** on your computer, though it is not as collaboration friendly as the relative path, since your collaborator may have a different file structure from yours.  
+Nothing is printed, so how do you know that it worked? One way is to open the file in RStudio by clicking it in the *Files* tab. Another is to ask R: `readLines()` reads a text file into a character vector with one element per line, and `writeLines()` prints those lines as they are.
 
-You can verify the .csv file has been indeed created and open the file with RStudio or any text editor to verify its contents. 
-
-```{r csv, echo=FALSE, fig.align = 'center', fig.cap="File Contents", out.width = '90%'}
-knitr::include_graphics("pics/4.2_csv_content.jpg")
+```{r}
+writeLines(readLines("data/gm_small.csv"))
 ```
 
-We can see that all the information has been exported to the .csv file, with *commas* separating the values on each observation. In particular, you may find out the first row of the file corresponds to the column names. If you don't want to include the column names, you can set the argument `col_names = FALSE`. 
+Compare this with the printed tibble above. The file has `r length(readLines("data/gm_small.csv"))` lines for `r nrow(gm_small)` rows, because the first line holds the column names. The values of a row are separated by commas, and the missing continent of Andorra is written as the two letters `NA`.
+
+If you do not want the column names in the file, set `col_names = FALSE`.
 
 ```{r}
 write_csv(gm_small, "data/gm_small_no_colname.csv", col_names = FALSE)
+writeLines(readLines("data/gm_small_no_colname.csv"))
 ```
 
-By default, `write_csv()` writes the data into a file in which `NA` is used to represent all the missing values, just like in a tibble. If you want to use another string to represent the missing values in the file, you can set the argument `na` to be the string.
+The argument `na` sets the text that stands for a missing value. It must be a character string. Two common choices are the empty string `""`, which leaves nothing between the commas (the form a spreadsheet program expects), and a single dot `"."`, which some statistical programs use. Look at the line for Andorra after each call.
 
 ```{r}
-write_csv(gm_small, "data/gm_small_missing.csv", na = "This value is missing!")
+write_csv(gm_small, "data/gm_small_na.csv", na = "")
+writeLines(readLines("data/gm_small_na.csv"))
+write_csv(gm_small, "data/gm_small_na.csv", na = ".")
+writeLines(readLines("data/gm_small_na.csv"))
 ```
 
-### Write an object into a general delimited file {#write-delim}
+::: {.infobox .caution data-latex="{caution}"}
+Both calls above wrote to the same path, and the second file replaced the first without a question or a message. `write_csv()` always behaves this way. Never write to the path of your raw data: give every file you create a new name, so that the original stays as you received it.
+:::
 
-As introduced at the beginning, there are different types of *delimited files*, depending on the specific *delimiter* of your choice. The function `write_delim()` enables us to write an object into a delimited file with any chosen delimiter. The usage of `write_delim()` is almost identical to `write_csv()`, except that it has an additional argument `delim`, which specifies the delimiter to be used. Let's see the following example with `*` as the delimiter. 
+::: {.infobox .caution data-latex="{caution}"}
+The folder in the path must exist. `write_csv()` creates the file, not the folder, and stops when the folder is missing.
+
+```{r, error=TRUE}
+write_csv(gm_small, "results/gm_small.csv")
+```
+
+Here there is no folder named `results`. Create it first, as we did for `data`.
+:::
+
+To check from R that a file is where you think it is, use `file.exists()` for one file and `list.files()` for the contents of a folder. The argument `pattern` keeps only the file names that contain the given text.
+
+```{r}
+file.exists("data/gm_small.csv")
+file.exists("results/gm_small.csv")
+list.files("data", pattern = "gm_small_n")
+```
+
+::: {.infobox .caution data-latex="{caution}"}
+A `.csv` file stores text, not types. Look again at the lines of `gm_small.csv`: nothing in them says that `year` is a number and `country` is a character column, and a factor would be written as its labels with no record of its levels or their order. Whoever reads the file has to work the types out again, which is the subject of Section \@ref(import-data). Section \@ref(save-object) shows a format that keeps an R object exactly as it is.
+:::
+
+### Write other delimited files {#write-delim}
+
+`write_tsv()` works like `write_csv()` with a tab as the delimiter. In the printout a tab shows as a gap of varying width.
+
+```{r}
+write_tsv(gm_small, "data/gm_small.tsv")
+writeLines(readLines("data/gm_small.tsv"))
+```
+
+Two more relatives are worth knowing by name. `write_csv2()` uses a semicolon as the delimiter and a comma as the decimal mark, the convention in many countries where 2.5 is written "2,5". `write_excel_csv()` writes a `.csv` file with a marker at its start that helps Excel display accented and non-Latin characters correctly.
+
+For any other delimiter there is `write_delim()`, which has the same arguments plus `delim`. Its default delimiter is a single space.
+
+```{r}
+write_delim(gm_small, "data/gm_small.txt")
+writeLines(readLines("data/gm_small.txt"))
+```
+
+One line differs from the others. The name `United Arab Emirates` contains spaces, and a space is the delimiter here, so without help this line would seem to hold six values, not four. readr puts quotation marks around any value that contains the delimiter, so that the file can be read back correctly. In `gm_small.csv` the same name has no quotation marks, because it contains no comma.
+
+The delimiter can be any single character. Here it is a star.
 
 ```{r}
 write_delim(gm_small, "data/gm_small_star.csv", delim = "*")
+writeLines(readLines("data/gm_small_star.csv"))
 ```
+
+The name of this file is deliberately bad: it ends in `.csv`, but there is no comma in it. Section \@ref(import-data) opens it to show what happens when you trust an extension.
+
+::: {.infobox .caution data-latex="{caution}"}
+Base R has its own function, `write.csv()`, spelled with a dot. By default it adds a first column that holds the row numbers and has an empty name.
+
+```{r}
+write.csv(gm_small, "data/gm_small_base.csv")
+writeLines(readLines("data/gm_small_base.csv"))
+```
+
+When such a file is read back with `read_csv()`, the function of the next section, the extra column arrives under the invented name `...1`. (The argument `show_col_types = FALSE` only keeps the output short here.)
+
+```{r}
+read_csv("data/gm_small_base.csv", show_col_types = FALSE)
+```
+
+To avoid the extra column, add `row.names = FALSE` to `write.csv()`, or use `write_csv()`, which never writes row numbers.
+:::
 
 ### Exercises
 
-Use R to create the following data frame and assign it to the name `my_data`.
+The exercises use `cohort`, the table of six patients from Section \@ref(dataframe). For each patient it holds the age in years, the systolic and diastolic blood pressure (`sbp` and `dbp`, the upper and the lower number of a reading, in mmHg), the body mass index (`bmi`, weight in kilograms divided by the square of height in meters), whether the patient smokes, and a blood pressure category. Create it first.
 
-```{r, echo=FALSE}
-cha <- c("one", "two", NA, "four", "five")
-num <- c(1, NA, 3, 4, 5)
-let <- letters[1:5]
-my_data <- data.frame(word = cha, number = num, letter = let)
-my_data
+```{r}
+cohort <- data.frame(
+  id = c("P01", "P02", "P03", "P04", "P05", "P06"),
+  age = c(45, 62, 38, 71, 55, 68),
+  sbp = c(120, 145, 118, 160, NA, 150),
+  dbp = c(80, 92, 76, 98, 88, 95),
+  bmi = c(24.2, 31.0, NA, 29.8, 22.1, 33.4),
+  smoker = c(FALSE, TRUE, FALSE, TRUE, FALSE, TRUE),
+  bp_stage = factor(c("normal", "stage 2", "normal", "stage 2", "stage 1", "stage 2"),
+                    levels = c("normal", "stage 1", "stage 2"), ordered = TRUE)
+)
 ```
 
+1.  Write `cohort` to the file `data/cohort.csv` and print the lines of the file.
 
-1. First set working directory to the location of your .R or .Rmd file, then write R code to first create a directory called `my_data`, and export `my_data` into a .csv file named "my_data_no_name.csv" without column names into this newly created directory.
+    a.  How many lines does the file have? Why is that one more than `nrow(cohort)`?
+    b.  Find the line of patient `P03`. How is the missing `bmi` written?
+    c.  In R, `bp_stage` is an ordered factor. Which part of the file, if any, records the order of its levels?
 
+2.  Predict, then check. `write_csv(cohort, "data/cohort_blank.csv", na = "")` writes the same table with a different code for missing values. Before you run it, write down the line of patient `P05` as you expect it in `data/cohort.csv` and in `data/cohort_blank.csv`. What sits between the two commas around the missing `sbp` in each file? Then run the call and print both files to check.
 
-2. Write R code to export `my_data` into a delimited file called "my_data_na.csv" to the same directory created in Q1 with `#` as the delimiter and use `999` as the indicator for missing values. 
+3.  A patient is called hypertensive here when the systolic pressure is 140 mmHg or more, or the diastolic pressure is 90 mmHg or more: `cohort$sbp >= 140 | cohort$dbp >= 90`.
 
+    a.  Create a data frame named `hyper_smokers` with the rows of `cohort` for the hypertensive patients who smoke. One `sbp` is missing, so check your condition with `anyNA()` before you use it (Section \@ref(df-missing)).
+    b.  Write `hyper_smokers` to the tab-delimited file `data/hyper_smokers.tsv`.
+    c.  Confirm with `list.files()` that the file is in the `data` folder, and print its lines. How many patients does it hold?
+
+4.  A colleague wants a file with `#` as the delimiter and 999 as the code for a missing value, and writes the call below. Do not run it yet.
+
+    ```{r, eval=FALSE}
+    write_delim(cohort, "data/cohort.csv", delim = "#", na = 999)
+    ```
+
+    a.  The call stops with an error. Which argument causes it, and how do you repair it?
+    b.  Once repaired, the call runs, but two things about the file path are still wrong. What are they? (One of them concerns Exercise 1.)
+    c.  Look at the columns of `cohort`. Why is 999 a risky code for a missing value in this table, and what could go wrong for the person who receives the file?
+    d.  Write a corrected call and print the lines of the file it creates.
+
+5.  Each of the three lines below was written to save `cohort`. A colleague copies your whole project folder, with its `data` folder, to another computer and opens the project there. For each line, say whether the path is absolute or relative and whether the line would run on that computer. Which one should be in your script?
+
+    ```{r, eval=FALSE}
+    write_csv(cohort, "/Users/sam/Desktop/bp-study/data/cohort.csv")
+    write_csv(cohort, "C:/Users/sam/Documents/cohort.csv")
+    write_csv(cohort, "data/cohort.csv")
+    ```

@@ -1,226 +1,253 @@
 ## List {#list}
 
-In the last two sections, we have learned data frames and tibbles whose columns can contain variables of different types. However, they are still of rectangular format, where all variables have the same number of observations. Now, let's learn the most complex object type in R, namely, the **list**, which contains a sequence of variables with possibly different number of observations (elements) and even with different types.
+A vector holds values of one type only, and so does a matrix (Section \@ref(matrix)). Real records are rarely like that. For one patient you may have an ID (text), an age (a number), whether the patient smokes (a logical value) and several blood pressure readings (a numeric vector). If you put values of different types into `c()`, the coercion rule of Section \@ref(coercion-rule) turns all of them into one type.
+
+```{r}
+c("P07", 54, FALSE)
+```
+
+Everything became text, and there is no room for a vector of readings inside one element. The object for this job is the **list**: a container whose elements can each be anything, of any type and any length.
 
 ### Create a list
 
-To create a list, you can use the `list()` function with the elements separated by comma. 
+To create a list, use `list()` and separate the elements with commas. It is a good habit to give every element a name, in the form `name = value`. Below, `sbp` holds three readings of systolic blood pressure (the upper number of a blood pressure reading, in mmHg), and `site` describes where the patient was seen.
 
 ```{r}
-dig_num <- 1:6
-ani_char <- c("sheep", "pig", "monkey", "pig", "monkey", "pig")
-x_mat <- matrix(1:12, nrow = 3, ncol = 4)
-conditions <- c("Excellent", "Good", "Average", "Fair", "Good", "Excellent")
-cond_fac <- factor(conditions, ordered = TRUE, levels = c("Fair", "Average", "Good", "Excellent"))
-my_list <- list(dig_num, ani_char, x_mat, cond_fac)
-my_list
+patient <- list(
+  id = "P07",
+  age = 54,
+  smoker = FALSE,
+  sbp = c(138, 142, 130),
+  site = list(name = "North Clinic", city = "Lakeside")
+)
+patient
 ```
 
-Here, we created a list named `my_list`, which contains four elements of different types. From the output, at the beginning of each element, its index is represented by the surrounding `[[` and `]]`. Usually, you want to assign a name for each element and the elements can be accessed by their names later on. 
+Each element is printed under a `$` followed by its name. The last element, `site`, is itself a list, so its two elements are printed as `$site$name` and `$site$city`.
+
+A printed list gets long quickly. The function `str()`, which you used on vectors in Section \@ref(vector-subsetting), gives one line per element with its type and its first values. It is the best first look at any list.
 
 ```{r}
-my_list <- list(number = dig_num, character = ani_char, matrix = x_mat, factor = cond_fac)
-my_list
+str(patient)
 ```
 
-After the elements are named, the output shows the `$` followed by the name before each element. Let's examine the class, structure, and internal storage type of `my_list`. 
+A list has a length (its number of elements) and names, just as a named vector has. Its class and its storage type are both `list`.
 
 ```{r}
-class(my_list)
-str(my_list)
-typeof(my_list)
+length(patient)
+names(patient)
+class(patient)
+typeof(patient)
 ```
 
-From this example, it is clear that lists are more general than all the object types we have learned. It can contain vectors, matrices, arrays, data frames/tibbles, and even lists. 
+Note that `length(patient)` is `r length(patient)`, not the number of values inside: the three readings count as one element, and so does the nested list `site`.
 
+A list is also the right object for values of one type that do not fit a table. Here are the systolic readings taken at three clinics on one morning. The clinics saw 4, 3 and 5 patients, so the readings cannot be the columns of a matrix, but they can be three elements of a list.
+
+```{r}
+clinic_sbp <- list(
+  north = c(128, 141, 135, 152),
+  central = c(118, 122, 139),
+  south = c(145, 160, 138, 149, 151)
+)
+str(clinic_sbp)
+```
+
+### Extract elements: `$`, `[[ ]]` and `[ ]`
+
+There are three operators for getting things out of a list. The same three work on data frames and tibbles (Sections \@ref(dataframe) and \@ref(tibble)), so they are worth learning with care here.
+
+To get **one element itself**, write `$` and its name, or put its name or its position inside double square brackets.
+
+```{r}
+patient$sbp
+patient[["sbp"]]
+patient[[4]]
+```
+
+All three return the numeric vector of readings, which you can use like any other vector: `patient$sbp[2]` is the second reading, `r patient$sbp[2]`.
+
+Single square brackets do something different: `[ ]` returns a **smaller list**, even when you ask for one element.
+
+```{r}
+patient["sbp"]
+```
+
+The `$sbp` in the printout tells you that this is still a list, with one element. Think of a list as a train in which every car carries some cargo. `patient[4]` is the fourth car: a shorter train, but still a train. `patient[[4]]` is the cargo inside that car. `str()` shows the difference.
+
+```{r}
+str(patient[[4]])
+str(patient[4])
+```
+
+The difference matters as soon as you compute. A function such as `mean()` needs the cargo, not the car.
+
+```{r, warning=TRUE}
+mean(patient["sbp"])      # wrong: a list of length 1
+mean(patient[["sbp"]])    # right: the numeric vector
+```
+
+Since `[ ]` returns a list, it can keep several elements at once. Positions, negative positions and names work as they do for vectors in Section \@ref(vector-subsetting).
+
+```{r}
+str(patient[c(1, 4)])             # the first and the fourth element
+str(patient[-5])                  # everything but the fifth
+str(patient[c("id", "smoker")])   # by name
+```
+
+When the name you want is stored in a variable, use `[[ ]]`. The `$` operator takes what you type after it literally, so `patient$field` looks for an element that is called `field`.
+
+```{r}
+field <- "age"
+patient[[field]]
+```
+
+The table below sums up the three operators on `patient`. The class and the length in each row were computed by R.
+
+```{r, echo=FALSE}
+extract_code <- c('patient$sbp', 'patient[["sbp"]]', 'patient[[4]]',
+                  'patient["sbp"]', 'patient[4]', 'patient[c("id", "sbp")]')
+extract_result <- lapply(extract_code, function(code) eval(parse(text = code)))
+extract_table <- data.frame(
+  Code = if (knitr::is_latex_output()) extract_code else paste0("`", extract_code, "`"),
+  Returns = rep(c("the element itself", "a smaller list"), each = 3),
+  Class = sapply(extract_result, class),
+  Length = sapply(extract_result, length)
+)
+knitr::kable(extract_table,
+             caption = "Three ways to extract from a list: the dollar sign and double brackets return one element, single brackets return a list.")
+rm(extract_code, extract_result, extract_table)
+```
 
 ::: {.infobox .caution data-latex="{caution}"}
-In R, data frames are actually stored as lists. Indeed, they are special lists where each element is a vector (could be of different types) and each element is of the same length. Let's create a data frame and look at its `typeof()`.
+Four traps with these operators. In the output below, `NULL` is R's way of saying "there is nothing here".
+
+A name that does not exist is **not an error**: R returns `NULL` and carries on. Our list has no element `dbp`, so a typing mistake in a name can go unnoticed.
 
 ```{r}
-df_ex <- data.frame(dig_num, ani_char)
-typeof(df_ex)
-length(df_ex)
+patient$dbp
 ```
-For this reason, data frame and matrix are treated completely differently in R. Most functions on lists can be used directly on data frames. 
-::: 
 
-Sometimes, you may want to create a list skeleton and fill in the values at a later time. In this case, you can use the `vector(mode, length)` function.
+`$` accepts the beginning of a name when only one name starts that way, and `[[ ]]` does not. Always type the full name.
 
 ```{r}
-vector("list", length = 3)
+patient$sb         # matches sbp
+patient[["sb"]]    # no element has exactly this name
 ```
 
-Note that the default value is `NULL`, which will be explained in detail in the next Section.
+A position past the end is an error with `[[ ]]`, but with `[ ]` it returns a list that holds one `NULL`, printed under the name `<NA>` because there is no name for position 7.
 
-### Extract a list element and list subsetting
+```{r, error=TRUE}
+patient[7]
+patient[[7]]
+```
 
-***a. Extract a list element*** 
+`$` works on lists, not on ordinary vectors. For a named vector, use square brackets.
 
-To extract a single element from a list, you can use the `$` followed by the element name if the element is named, or use the index surrounded by `[[` and `]]`. After the elements are extracted, you can directly apply desired functions on them without the need to assign the values to another name. 
+```{r, error=TRUE}
+ages <- c(P01 = 45, P02 = 62)
+ages$P01
+ages["P01"]
+```
+:::
+
+### A list inside a list
+
+An element of a list can be another list, as `site` is in `patient`. To reach a value inside it, extract twice, from the outside in: take `site` out of `patient`, then `city` out of the result.
 
 ```{r}
-my_list$number          #a vector
-my_list[[1]]           #the first element
-my_list$matrix          #a matrix
-my_list[[3]]           #the third element
-mean(my_list$number)
-rowMeans(my_list$matrix)
+patient$site$city
+patient[["site"]][["city"]]
 ```
 
-If you want to do list subsetting by extracting multiple elements, you can follow similar methods as subsetting a vector introduced in Section \@ref(vector-subsetting). 
+### Add, change and remove elements {#list-modify}
 
-***b. Use indices to do list subsetting***
-
-The first method is to use indices to do list subsetting. To get a sublist of the 3rd element of the original list `my_list`, you can use `my_list[3]` as below.
+Assignment works with the same operators. We work on a copy, so that `patient` stays as it was. To **add** an element, assign to a name that does not exist yet.
 
 ```{r}
-my_list[3]      #the third element of my_list
+patient_new <- patient
+patient_new$diabetes <- FALSE
+patient_new[["visits"]] <- 3
+names(patient_new)
 ```
 
-It is worth to do a comparison between the results of `my_list[[3]]` and `my_list[3]`. The former is the third element of `my_list` which is a matrix, while the latter is a list containing a single matrix element. Let's confirm this by looking at their structures.
+To **change** an element, assign to its name. You can replace the whole element, or reach inside it and replace one value: below, the second reading was typed wrongly and should be 124.
 
 ```{r}
-str(my_list[[3]])
-str(my_list[3])
+patient_new$age <- 55
+patient_new$sbp[2] <- 124
+patient_new$site$city <- "Hillview"
+str(patient_new)
 ```
 
-Of course, you can create a sublist containing multiple element, just like when creating subvectors using indices. 
+To **remove** an element, assign `NULL` to it (Section \@ref(null) says more about `NULL`).
 
 ```{r}
-my_list[c(1,3)] #the first and third elements of my_list
-my_list[-3]     #all elements except the third one
+patient_new$smoker <- NULL
+names(patient_new)
+length(patient_new)
 ```
 
-***c. Use names to do list subsetting***
+The copy now has `r length(patient_new)` elements, and the original `patient` still has its `r length(patient)`.
 
-When the list elements are named, you can also use names inside `[` and `]` to do list subsetting. You can also use a character vector containing the element names. 
+### Lists you did not make
+
+You will meet lists far more often than you create them, because many R functions return one. A first example is `strsplit()`, which cuts strings into pieces at a separator. A blood pressure reading is often written as text such as `"120/80"`: the systolic pressure, a slash, then the diastolic pressure (the lower number).
 
 ```{r}
-my_list['number']
-my_list[c('number', 'matrix')]
+bp_parts <- strsplit(c("120/80", "135/85"), "/")
+bp_parts
 ```
 
-### List inside a list
-
-One interesting aspect of the list type is that you can have lists inside a list. 
+The result is a list with one element per string. Its elements have no names, so R shows their positions in double square brackets. Different strings may give different numbers of pieces, which is why the result cannot be a vector or a matrix. `[[1]]` pulls out the pieces of the first reading, which are still text until you convert them (Section \@ref(explicit-coercion)).
 
 ```{r}
-my_big_list <- list(small_list = my_list,  number = dig_num)
-my_big_list
+bp_parts[[1]]
+as.numeric(bp_parts[[1]])
 ```
 
-If you want to extract the element named `character` (which holds the value of `ani_char`) from `my_list` inside `my_big_list`, you need to use two layers of extraction operations. 
+Whenever a function hands you an object you do not recognize, run `str()` on it. If it is a list, you now know how to get at its parts.
+
+### From a list to a vector
+
+`unlist()` flattens a list into one vector. It is useful when the elements hold values of the same kind and you no longer need to keep them apart.
 
 ```{r}
-my_big_list$small_list$character
-my_big_list[[1]][[2]]
+unlist(clinic_sbp)
+mean(unlist(clinic_sbp))
 ```
 
-You can further put the `my_big_list` in another list. 
+Each value is named after its element and its position there. When the elements have different types, `unlist()` follows the coercion rule, exactly as `c()` does: `unlist(patient[c("id", "age")])` is the `r class(unlist(patient[c("id", "age")]))` vector with values `r unlist(patient[c("id", "age")])`.
+
+### Apply a function to every element (optional)
+
+This subsection can be skipped: Section \@ref(apply-purrr) covers the topic in full. `lapply()` (for "list apply") calls a function on each element of a list and returns the results as a list. `sapply()` does the same and then simplifies the result to a vector when it can. Here is the mean reading at each clinic.
 
 ```{r}
-my_big_big_list <- list(big_list = my_big_list,  character = ani_char)
-my_big_big_list
+lapply(clinic_sbp, mean)
+sapply(clinic_sbp, mean)
 ```
-
-To extract `dig_num` from `my_big_big_list`, you now need three layers of extraction operations.
-
-```{r}
-my_big_big_list$big_list$small_list[[1]]
-my_big_big_list[[1]][[1]][[1]]
-my_big_big_list[[1]]$small_list[[1]] #mix the two ways for value extraction
-```
-
-### Unlist a list
-
-Sometime, you may want to **unlist** a list into a vector. 
-
-```{r}
-unlist(my_list)
-c(my_list[[1]], my_list[[2]], my_list[[3]], my_list[[4]]) #reproduce the result
-```
-
-As you can see from the result, the unlist() function operates in the following steps:
-
-1.	It visits each element of the list sequentially, following the indices. Each element is flattened into a plain vector: for example, a matrix loses its dimensions and a factor is reduced to its integer codes.
-2.	The resulting vectors are then combined into a single, longer vector using the c() function. During this step, coercion rules apply.
-3.	The names of the final vector are formed by combining the name of each list element with the index of the corresponding value within that element.
-
-Here, `my_list` doesn't contain an element that is also a list. When a list contains another list as one of its elements, the `unlist()` function will also apply the unlist operation on the element by default. In fact, the unlist operation will be applied recursively until none of the elements is a list. Please try to run the following example.
-
-```{r, eval=FALSE}
-unlist(my_big_big_list)
-```
-
-If you just want to unlist a list at the first level, you can add the argument `recursive = FALSE` to the `unlist()` function. Note that the result will still be a list if the original list contains a list. You can check the result of the following code.
-
-```{r, eval=FALSE}
-unlist(my_big_big_list, recursive = FALSE)
-```
-
-### Apply functions for each element of a list
-
-It is often useful to apply function on each element of a list. To do that, you can use the `lapply()` function (short for list apply). Let's look at an example where we want to get the `length` of each element of `my_list`. 
-
-```{r}
-lapply(my_list, length)
-```
-
-You can see that the default output of `lapply()` is another list which is the result of the function applied on each element of the list. In this application, it might be better to use a vector to represent the result. To simplify this process, you can use the `sapply()` function, which is a user-friendly version and wrapper of `lapply()` which will return a vector or a matrix when appropriate. 
-
-```{r}
-sapply(my_list, length)
-```
-
-Let's look at another example where we want to compute the quantiles of each element of a list.
-
-```{r}
-my_num_list <- list(a = 1:20, b = rep(c(TRUE, FALSE), c(6,3)))
-sapply(my_num_list, quantile)
-```
-
-### List Matrix
-In Section \@ref(matrix), we know that matrices are 2-dimensional objects containing elements of the same type. A natural extension of matrix to the case where different elements can be of different types is called **list matrix**.  
-
-Let's create a list matrix from `my_list`. Since `my_list` has 4 elements, you can use the `matrix()` function to create a $2\times 2$ matrix of elements. 
-
-```{r}
-my_list_mat <- matrix(my_list, 2, 2)
-my_list_mat
-```
-
-To extract the elements from a list matrix, you can use the pair of `[[` and `]]` with the indices inside. Similar to the list subsetting, using the pair of `[` and `]` will result in a list of length 1.
-
-```{r}
-my_list_mat[[1, 2]]
-my_list_mat[1, 2]
-```
-
-Similar to combining vectors into matrices in Section \@ref(combine-vectors), you can also combine lists into list matrix using the `rbind()` or `cbind()` functions.
-
-```{r}
-l1 <- list(num = 1:4, mat = matrix(1:6, 2, 3))
-l2 <- list(char = letters[1:5], my_list = list(num = 9:1, char = LETTERS[1:7]))
-list_mat_r <- rbind(l1,l2)
-list_mat_c <- cbind(l1,l2)
-str(list_mat_r)
-typeof(list_mat_r)
-```
-
-You can see from the result that `list_mat_r` is still stored as a list, but with the `"dim"` attributes. This relationship is very similar to that between a vector and its converted matrix. 
 
 ### Exercises
-Consider the following list,
-```{r}
-dig_num <- 1:6
-ani_char <- c("sheep", "pig", "monkey", "pig", "monkey")
-x_mat <- matrix(1:12, nrow = 3, ncol = 4)
-my_list <- list(num = dig_num, char = ani_char, mat = x_mat)
-my_list
-```
 
-1. What's the difference between `my_list[2]` and `my_list[[2]]`? 
-2. What's the difference between `my_list[2:3]` and `my_list[[2:3]]`? 
-3. Using the `sapply` function to get the length of each element in `my_list`.
-4. Multiply the 3rd row of `mat` in `my_list` by 10. Then, check the new value of `my_list`.  
+1.  Let `visit <- list(date = "2026-03-01", temp_c = c(36.8, 37.4, 38.1), fever = TRUE)`, where `temp_c` holds three body temperatures in degrees Celsius. Without running any code, write down the class and the length of `visit[2]` and of `visit[[2]]`. Then check with `class()` and `length()`. Which of the two can you pass to `max()`?
+
+2.  A participant in a clinical trial has the ID `"S-1049"`, is 58 years old and is in the `"high dose"` arm (treatment group) of the trial. The viral load (the amount of virus in a blood sample, in copies per mL) at four visits was 45000, 12000, 850 and 40. The reported side effects are `"headache"` and `"fatigue"`. The participant was seen in the city `"Riverton"`, at the hospital `"General Hospital"`.
+
+    a.  Store the record in a list named `participant` with the elements `id`, `arm`, `age`, `viral_loads`, `side_effects` and `site`, where `site` is itself a list with the elements `city` and `hospital`. Look at it with `str()`.
+    b.  Extract the viral loads with `[[ ]]`, and compute the percentage reduction from the first visit to the last one: the first value minus the last, divided by the first, times 100.
+    c.  Use `$` to extract the name of the hospital.
+    d.  Add an element `status` with the value `"completed"`, and confirm with `names()` that it is there.
+
+3.  Use the list `patient` of this section. Predict what `patient$ag`, `patient[["ag"]]` and `patient$s` return, then run the three lines to check. Explain each result.
+
+4.  Make a copy of `clinic_sbp` named `clinic_fixed`.
+
+    a.  The second reading of the `central` clinic was mistyped: it should be 132. Correct it in `clinic_fixed`.
+    b.  The `north` clinic turns out to belong to another study. Remove it from `clinic_fixed`.
+    c.  How many elements does `clinic_fixed` have now, and what is the mean of all the readings that are left?
+
+5.  A bookshop keeps a record of each book. One book has the title `"Statistics for Everyone"`, appeared in 2019, was written by `"Ana Silva"`, `"Ben Okafor"` and `"Chen Wei"`, and is in stock.
+
+    a.  Store the record in a list named `book` with the elements `title`, `year`, `authors` and `in_stock`, choosing a suitable type for each.
+    b.  Extract the second author.

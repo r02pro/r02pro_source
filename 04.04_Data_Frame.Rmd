@@ -1,187 +1,360 @@
 ## Data Frame {#dataframe}
 
-So far, we have learned atomic vectors (Chapters \@ref(basic-vectors) and \@ref(advanced-vectors)), matrices (Section \@ref(matrix)), and arrays (Section \@ref(array)). Regardless of their dimensionality, the three different object types share an important feature: they all contain elements of the **same** type (i.e., numeric, character, or logical). In real applications, it is common to have mixed variable types. To accommodate this, let's introduce a new two-dimensional object type: **data frame**. 
+Most data you will analyze comes as a table: one row for each patient, country or house, and one column for each thing recorded about it. The columns differ in type (an identifier is text, an age is a number, a yes-or-no answer is logical), so a matrix cannot hold such a table (Section \@ref(matrix)). A list can hold vectors of different types (Section \@ref(list)), and a table needs only one thing more: all the vectors must have the same length. That is a **data frame**: a list of equal-length vectors, one per column.
 
-### Introduction to Data Frames
+### Create a data frame
 
-To create a data frame, you can use the `data.frame()` function to combine several vectors of the same length into a single object. Let's see an example of some health conditions of a sheep and a pig over the years 2019, 2020 and 2021. 
-```{r}
-animal <- rep(c("sheep", "pig"), c(3,3))
-year <- rep(2019:2021, 2)
-weight <- c(110, 120, 140, NA, 300, 800)
-height <- c(2.2, 2.4, 2.7, 2, 2.1, 2.3)
-condition <- c("excellent", "good", NA, "excellent", "good", "average")
-condition <- factor(condition, ordered = TRUE, levels = c("average", "good", "excellent"))
-healthy <- c(rep(TRUE, 5), FALSE)
-my_data_frame <- data.frame(animal, year, weight, height, condition, healthy)
-my_data_frame
-```
-
-Looking at the data frame `my_data_frame`, it has 6 columns, each of which represents one variable. The variables are of different types. The `animal` is character, `year` is integer, both `weight` and `height` are doubles, `condition` is ordered factor (because we explicitly called `factor()`), and `healthy` is logical. Note that since R 4.0.0, `data.frame()` no longer automatically converts character vectors into factors.
-
-After creating the data frame, it is useful to examine its class using the `class()` function and structure using the `str()` function. 
+The function `data.frame()` takes the columns as named vectors. Our example for the whole section is a small cohort (a group of people followed in a study) of six patients.
 
 ```{r}
-class(my_data_frame)
-str(my_data_frame)
+cohort <- data.frame(
+  id = c("P01", "P02", "P03", "P04", "P05", "P06"),
+  age = c(45, 62, 38, 71, 55, 68),
+  sbp = c(120, 145, 118, 160, NA, 150),
+  dbp = c(80, 92, 76, 98, 88, 95),
+  bmi = c(24.2, 31.0, NA, 29.8, 22.1, 33.4),
+  smoker = c(FALSE, TRUE, FALSE, TRUE, FALSE, TRUE),
+  bp_stage = factor(c("normal", "stage 2", "normal", "stage 2", "stage 1", "stage 2"),
+                    levels = c("normal", "stage 1", "stage 2"), ordered = TRUE)
+)
+cohort
 ```
 
-The `str()` tells us the data frame has 6 observations and 6 variables, along with the type and the first few values of each variable. From the output, you may be puzzled by the `$` symbol before each variable name. In fact, you can easily extract a certain column corresponding to a variable with the `$` following by its name. 
+Each row is one patient and each column is one variable. The columns `sbp` and `dbp` are the systolic and the diastolic blood pressure (the upper and the lower number of a reading, in mmHg), `bmi` is the body mass index (weight in kilograms divided by the square of height in meters), and `bp_stage` sorts the patients into three blood pressure categories, from normal to the most severe. Two values were not recorded and are `NA` (Section \@ref(missing-values)). R adds the row names 1 to 6 on the left; they are not a column.
+
+The columns keep their own types: `id` is character, `smoker` is logical, `bp_stage` is an ordered factor (Section \@ref(factors)), and the other four are numeric. Since R 4.0.0, `data.frame()` leaves character strings as they are; in older versions it turned them into factors.
+
+A data frame has its own class, but underneath it is a list with one element per column. That is why `length()` gives the number of columns and `names()` the column names.
 
 ```{r}
-my_data_frame$animal
-my_data_frame$weight
+class(cohort)
+typeof(cohort)
+length(cohort)
+names(cohort)
 ```
-
 
 ::: {.infobox .caution data-latex="{caution}"}
-This kind of data representation is impossible using matrices since the coercion rule will apply, converting everything into characters. Let's combine everything into a matrix and check its value. 
-```{r}
-my_mat <- cbind(animal, year, weight, height, condition, healthy)
-my_mat
-```
-::: 
-
-In the process of creating data frames, you can also name each column.
-```{r, eval=FALSE}
-my_data_frame2 <- data.frame(ani = animal, y = year, w = weight, h = height,
-                             con = condition, hea = healthy)
-```
-
-
-In Section \@ref(numeric-vector-statistics), we introduced the very useful function `summary()`, which returns important summary statistics for a vector. Using `summary()` on a data frame, you get the summary statistics for each variable. 
+A matrix cannot store this table. All elements of a matrix have one type, so the coercion rule of Section \@ref(coercion-rule) applies: when we bind a character, a numeric and a logical column into a matrix, every value becomes a character string, the ages and the `TRUE` and `FALSE` values included.
 
 ```{r}
-summary(my_data_frame)
+cbind(id = cohort$id, age = cohort$age, smoker = cohort$smoker)
 ```
+:::
 
-From the results, you can see that depending on the variable type, you get different forms of summary. 
+### Look at a data frame
 
-In real world, it is very common to encounter missing values, and you may want to discard the observations with them. In the object `my_data_frame`, there are two missing values represented by `NA`. To remove the observations (rows) with `NA` values, you can use the `na.omit()` on the data frame.
-```{r}
-my_df_nona <- na.omit(my_data_frame)
-my_df_nona
-```
-
-You can see that the 3rd and 4th row are removed since they both have a missing observation. 
-
-An alternative approach to remove all rows with missing observations is to first use the `complete.cases()` function to get a logical vector of whether a row has missing elements, and then use data frame subsetting. 
-```{r}
-complete_ind <- complete.cases(my_data_frame)
-my_data_frame[complete_ind, ]
-```
-
-
-
-### Adding Observations or Variables in Data Frames
-
-Sometimes, you may want to add additional entries to the 1st dimension (i.e., rows/observations) or the 2nd dimension (i.e., columns/variables) to an existing data frame. 
-
-To add additional observations, you need to put the additional observations into a new data frame, and use the `rbind()` function. 
+Before you work with a table, find out how large it is and what it contains. `nrow()`, `ncol()` and `dim()` work as for a matrix.
 
 ```{r}
-new_obs <- data.frame(animal = "pig", year = 2018, weight = 200, height = 1.9,
-                      condition = "excellent", healthy = TRUE)
-rbind(my_data_frame, new_obs)
+nrow(cohort)
+ncol(cohort)
+dim(cohort)
 ```
 
-To add an additional variable to the existing data frame, you just need to use the `$` operator to name the new variable and use the `<-` operator to assign values to the new variable.
-
+`head()` shows the first six rows, or the number of rows you ask for, and `tail()` the last ones. For six patients that hardly matters, but for a table with thousands of rows it is the way to see what the rows look like.
 
 ```{r}
-my_data_frame$age <- my_data_frame$year - 2015
-my_data_frame
+head(cohort, 3)
 ```
 
-### Subsetting and Modifying Data Frames {#subset-df}
-
-As a two-dimensional object type, subsetting and modifying data frames is very similar to the operations on matrices. 
-
-***a. using indices to do data frame subsetting and modifying***
-
-The first method for data frame subsetting is to specify the desired row indices and column indices, separated by `,`. For example, we can extract the (1, 3) and (2, 4) elements of `my_data_frame` using the following codes. 
-```{r}
-my_data_frame[1, 3]
-my_data_frame[2, 4]
-```
-
-To modify a specific element of `my_data_frame`, we can assign the desired value to it.
-```{r}
-my_data_frame[1, 3] <- 115
-```
-
-You can check the corresponding value of the data frame is modified.
-
-```{r, eval=FALSE}
-my_data_frame
-```
-
-
-Similar to a matrix subsetting, if you omit the indices of one dimension, R will keep everything along that dimension. You can also use negative indices to keep everything except the provided indices. Let's see some examples. 
-```{r}
-my_data_frame[2, ]
-my_data_frame[, 3]
-my_data_frame[3]       #a single index corresponds to the columns
-my_data_frame[c(1,3), -c(2, 3, 4)]
-```
-
-Similarly, we can modify multiple values at the same time.
-```{r}
-my_data_frame[1:3, 3] <- c(120, 123, 141)
-my_data_frame
-```
-
-Note that you generally want to supply a vector with the same length as the number of elements to be modified, or the recycling rule will apply.
-
-***b. using column names to do data frame subsetting and modifying***
-
-Since data frames usually have column names, you can do subsetting using multiple column names. 
-```{r}
-my_data_frame[1:2, c("animal", "weight")]
-```
-
-Let's try to modify this sub data frame.
+`str()` gives the structure: the number of rows ("obs.", for observations) and columns ("variables"), then one line per column with its name, its type and its first values.
 
 ```{r}
-my_data_frame[1:2, c("animal", "weight")] <-
-  data.frame(animal = c("monkey", "bear"),
-             weight = c(110, 300))
-my_data_frame
+str(cohort)
 ```
 
+`summary()`, which you used on a vector in Section \@ref(vector-summary), summarizes every column at once, in a form that depends on the column's type.
 
-***c. using logical vectors to do data frame subsetting and modifying***
-
-Using logical vectors to do data frame subsetting can come in handy. Suppose we want to find the condition of the pig in year 2021. 
 ```{r}
-is_2021 <- my_data_frame$year == 2021
-is_pig <- my_data_frame$animal == "pig"
-my_data_frame[is_2021 & is_pig, "condition"]
+summary(cohort)
 ```
 
-Now, let's say we want to extract all the observations with an excellent condition. 
+A numeric column gets its minimum, quartiles, mean and maximum, and a count of `NA` values when there are any. A logical column and a factor get counts. For a character column such as `id`, R reports only counts and string lengths (the exact lines depend on your version of R). Look at the bottom of the `sbp` and `bmi` columns: this is the quickest way to see where values are missing.
+
+### Extract a column
+
+Each line of the `str()` output starts with `$`, and that is a hint. Because a data frame is a list, the three operators of Section \@ref(list) work as they did there: `$` and `[[ ]]` give the column itself, a vector, and `[ ]` gives a smaller data frame.
+
 ```{r}
-my_data_frame[my_data_frame$condition == "excellent", ]
-my_data_frame[which(my_data_frame$condition == "excellent"), ]    #remove the NA row
+cohort$sbp
+cohort[["sbp"]]
+cohort["sbp"]
 ```
 
-Let's try to modify the condition of the pig in year 2021 to "excellent".
+Once a column is out, it is an ordinary vector, and everything from Chapters \@ref(basic-vectors) and \@ref(advanced-vectors) applies to it.
+
 ```{r}
-my_data_frame[is_2021 & is_pig, "condition"] <- "excellent"
+mean(cohort$age)
+mean(cohort$sbp)
+mean(cohort$sbp, na.rm = TRUE)
+table(cohort$smoker)
+cohort$id[cohort$age > 60]
 ```
+
+The mean of `sbp` is `NA` until we add `na.rm = TRUE`, because one reading is missing. The last line subsets one column with a condition on another: the identifiers of the patients older than 60.
+
+### A first look at `gm`
+
+Typed-in tables are small. The main dataset of this book, `gm`, is not. It comes with the `r02pro` package, which you installed in Section \@ref(Installation), and it brings together health and economic measurements for the countries of the world, taken from Gapminder.
+
+```{r, message=FALSE}
+library(r02pro)
+library(tibble)
+dim(gm)
+names(gm)
+```
+
+The first line loads the datasets. The second loads the `tibble` package: `gm` is a tibble, a kind of data frame that is the subject of Section \@ref(tibble), and loading the package makes large tables print compactly. If R says there is no such package, install it once in the Console with `install.packages("tibble")` (Section \@ref(install-packages)). One row is one country in one year, so with `r nrow(gm)` rows `gm` is not a table to read from top to bottom; Section \@ref(intro-gm) describes it in full. Almost everything in this section works on `gm` as it does on `cohort`; Section \@ref(tibble) gives the few exceptions.
+
+### Subset rows and columns {#subset-df}
+
+A data frame has rows and columns, so it can also be subset like a matrix (Section \@ref(matrix-subsetting)), with `df[rows, columns]`.
+
+#### By position and by name {-}
+
+Give the rows before the comma and the columns after it. An empty side means "all of them", and a negative index leaves rows or columns out.
+
+```{r}
+cohort[2, 3]
+cohort[1:2, ]
+cohort[c(1, 4), -c(4, 5, 7)]
+```
+
+Positions change when a column is added or the table is rearranged, so for columns it is safer to use names.
+
+```{r}
+cohort[1:2, c("id", "sbp", "dbp")]
+```
+
+::: {.infobox .caution data-latex="{caution}"}
+When you ask for **one** column with a comma, the result is a vector, not a data frame. With two or more columns it stays a data frame. (This holds for a plain data frame such as `cohort`. A tibble such as `gm` keeps a single column as a table; see Section \@ref(tibble).) Add `drop = FALSE` to keep a one-column data frame, or use `[[ ]]` when you want the vector, so that your code says which of the two you mean.
+
+```{r}
+cohort[, "sbp"]
+cohort[, c("sbp", "dbp")]
+cohort[, "sbp", drop = FALSE]
+```
+:::
+
+#### By a logical condition {-}
+
+Most often you want the rows that meet a condition. Build a logical vector from one or more columns, with the comparisons and the operators `&`, `|` and `!` of Section \@ref(intro-logi-vector), and put it in the row position.
+
+```{r}
+cohort$age > 60
+cohort[cohort$age > 60, ]
+cohort[cohort$age > 50 & !cohort$smoker, c("id", "age", "bmi")]
+```
+
+The second line keeps the patients older than 60 with all their columns; the third keeps the non-smokers older than 50, with three columns. The rows keep their original row names, which shows where they came from.
+
+::: {.infobox .caution data-latex="{caution}"}
+Do not forget the comma. With a single index, R treats the data frame as a list and selects **columns**. On `cohort` there is no error and no warning, only an answer to a different question: the six values are recycled along the columns, and you get the columns at the `TRUE` positions.
+
+```{r}
+cohort[cohort$age > 60]      # wrong: columns, not rows
+```
+
+When a `TRUE` falls beyond the last column, R stops with an error. Here the table has only three columns, and the condition is `TRUE` at positions 4 and 6.
+
+```{r, error=TRUE}
+bp_only <- cohort[, c("id", "sbp", "dbp")]
+bp_only[cohort$age > 60]      # wrong
+bp_only[cohort$age > 60, ]    # right
+```
+:::
+
+#### Sort the rows {-}
+
+`order()` returns the positions that sort a vector (Section \@ref(numeric-sort-rank-order)). Put them in the row position and the whole table is sorted by that column. As for vectors, a missing value comes last.
+
+```{r}
+cohort[order(cohort$sbp), c("id", "age", "sbp")]
+```
+
+### Missing values in a condition {#df-missing}
+
+The conditions so far used `age` and `smoker`, which have no missing value. Now ask for the patients with a systolic pressure of 140 mmHg or more. The reading of P05 is missing, so the condition is `NA` for that patient.
+
+```{r}
+cohort$sbp >= 140
+cohort[cohort$sbp >= 140, c("id", "sbp", "smoker")]    # wrong: a row of NA
+```
+
+`r sum(cohort$sbp >= 140, na.rm = TRUE)` patients meet the condition, but the result has `r nrow(cohort[cohort$sbp >= 140, ])` rows. For every `NA` in the condition, R returns a row in which **every** cell is `NA`, the identifier included. It is not the row of P05: it is an empty row, and nothing in it tells you which patient it stands for. This is the data frame form of what you saw for vectors in Section \@ref(na-subsetting), and the two fixes are the same: `which()`, which keeps the positions of the `TRUE` values only, or the guard `!is.na()`.
+
+```{r}
+cohort[which(cohort$sbp >= 140), c("id", "sbp", "smoker")]                  # right
+cohort[!is.na(cohort$sbp) & cohort$sbp >= 140, c("id", "sbp", "smoker")]    # right
+```
+
+In six rows you can see the empty row. In a large table you cannot. The column `year` of `gm` is missing in a few rows, so let us count the rows for the year 2004 in both ways.
+
+```{r}
+sum(is.na(gm$year))
+nrow(gm[gm$year == 2004, ])            # wrong: the NA rows are counted
+nrow(gm[which(gm$year == 2004), ])     # right
+sum(gm$year == 2004, na.rm = TRUE)     # the number of TRUE values
+```
+
+The first count is too large by `r nrow(gm[gm$year == 2004, ]) - sum(gm$year == 2004, na.rm = TRUE)`, the number of rows with a missing year, and those empty rows would travel into every later step. Make it a habit: after subsetting rows with a condition, compare `nrow()` of the result with `sum()` of the condition, with `na.rm = TRUE`. If the two differ, the condition contains `NA`.
+
+With `which()`, we can safely take a piece of `gm`: three countries in 2004, with their region and their life expectancy (the average number of years a newborn would live, given the death rates of that year).
+
+```{r}
+rows_2004 <- which(gm$year == 2004 &
+                     gm$country %in% c("China", "Nigeria", "United States"))
+gm[rows_2004, c("country", "year", "continent", "region", "life_expectancy")]
+```
+
+Sometimes you want only the rows with no missing value at all. `complete.cases()` returns one logical value per row, `TRUE` when nothing is missing, and `na.omit()`, promised in Section \@ref(missing-values), drops the incomplete rows in one step.
+
+```{r}
+cohort[complete.cases(cohort), ]
+nrow(na.omit(cohort))
+```
+
+Both remove a patient for a missing value in **any** column, here `r nrow(cohort) - nrow(na.omit(cohort))` of the `r nrow(cohort)` patients, so select the columns your question needs first.
+
+### Add and change rows and columns
+
+#### A new row {-}
+
+To add an observation, put it in a data frame with the same column names and combine the two with `rbind()`, as for matrices in Section \@ref(combine-vectors).
+
+```{r}
+new_patient <- data.frame(id = "P07", age = 59, sbp = 132, dbp = 84, bmi = 27.3,
+                          smoker = FALSE, bp_stage = "stage 1")
+cohort_plus <- rbind(cohort, new_patient)
+tail(cohort_plus, 2)
+```
+
+`rbind()` does not change `cohort`. It returns a new data frame, which we stored as `cohort_plus`.
+
+::: {.infobox .caution data-latex="{caution}"}
+`rbind()` matches the columns by name, so the new row needs exactly the columns of the table. A missing column or a different name is an error.
+
+```{r, error=TRUE}
+rbind(cohort, new_patient[, -5])    # the new row has no bmi
+```
+
+A value of the wrong type is **not** an error. If the new age is typed as text, the whole `age` column silently becomes character. Check with `str()` after you add rows.
+
+```{r}
+new_patient$age <- "59 years"
+str(rbind(cohort, new_patient)$age)
+```
+:::
+
+#### New columns {-}
+
+To add a column, assign a vector to a new name with `$`, as for a list (Section \@ref(list-modify)). Usually the new column is computed from existing ones. The pulse pressure is the systolic minus the diastolic pressure, and a patient is commonly called hypertensive (having high blood pressure) when the systolic pressure is 140 mmHg or more or the diastolic pressure is 90 mmHg or more.
+
+```{r}
+cohort$pulse_pressure <- cohort$sbp - cohort$dbp
+cohort$hypertensive <- cohort$sbp >= 140 | cohort$dbp >= 90
+cohort[, c("id", "sbp", "dbp", "pulse_pressure", "hypertensive")]
+```
+
+For P05 both new values are `NA`: the systolic pressure is unknown, and a diastolic pressure of 88 does not settle the question on its own.
+
+A logical column such as `hypertensive` picks out a group. Here is the mean BMI of the hypertensive patients. The flag contains an `NA`, so the first attempt picks up an `NA` element, as in the last subsection, and `which()` repairs it.
+
+```{r}
+mean(cohort$bmi[cohort$hypertensive])           # wrong: the NA in the flag comes along
+mean(cohort$bmi[which(cohort$hypertensive)])    # right
+```
+
+#### Change or remove a column {-}
+
+We now change values, so we work on a copy and leave `cohort` as it is. Suppose the table had arrived from a clinic that writes -99 for a reading that was not taken.
+
+```{r}
+cohort2 <- cohort
+cohort2$sbp[5] <- -99
+min(cohort2$sbp)                   # no blood pressure is negative
+```
+
+R does not know that -99 is a code. A column is a vector, so the recoding of Section \@ref(missing-values) works here too: pick the column with `$`, the elements with a condition, then assign; `which()` keeps the line safe when the column already holds an `NA`.
+
+```{r}
+cohort2$sbp[which(cohort2$sbp == -99)] <- NA
+min(cohort2$sbp, na.rm = TRUE)
+```
+
+A single cell can be changed by row and column, with the same rules as for a matrix. Assigning to an existing column name replaces the whole column, and assigning `NULL` removes the column, as it removes an element of a list.
+
+```{r}
+cohort2[2, "age"] <- 63
+cohort2$bmi <- round(cohort2$bmi)
+cohort2$pulse_pressure <- NULL
+head(cohort2, 3)
+```
+
+::: {.infobox .caution data-latex="{caution}"}
+A factor column accepts only its levels. Any other value becomes `NA`, with a warning that is easy to miss in a long script.
+
+```{r, warning=TRUE}
+cohort2$bp_stage[1] <- "elevated"
+cohort2$bp_stage
+```
+:::
+
+Chapter \@ref(data-manipulation) does the same jobs (subsetting rows, selecting columns, adding columns and sorting) with `filter()`, `select()`, `mutate()` and `arrange()`; the bracket forms remain worth knowing, because you will meet them in other people's code and they need no package.
 
 ### Exercises
-Consider the following data frame,
-```{r}
-animal <- rep(c("sheep", "pig"), c(3,3))
-weight <- c(110, NA, 140, NA, 300, 800)
-condition <- c("excellent", "good", NA, "excellent", "good", "average")
-healthy <- c(rep(TRUE, 5), FALSE)
-my_data_frame <- data.frame(animal, weight, condition, healthy)
-my_data_frame
-```
 
-1. Generate a data frame with rows of `my_data_frame` containing complete observations.
-2. In `my_data_frame`, fill in the missing values in `weight` by the median of its non-missing values. 
-3. Add the following observation to `my_data_frame`: `animal = "pig"`, `weight = 900`, `condition = "average"`, and `healthy = FALSE`. 
-4. Extract the sub-data-frame of `my_data_frame` that contains the columns of `animal` and `healthy` and the rows that has `weight` less than 400 and condition is `"good"` or `"excellent"`.
+**Create, inspect, extract a column**
+
+1.  Store the seven columns the section started with as `cohort_start <- cohort[, 1:7]`. Without running the code, say for each of `cohort_start[2, ]`, `cohort_start[2]`, `cohort_start[, 2]` and `cohort_start[[2]]` whether the result is a data frame or a vector, and how many values it holds. Then run the four lines to check. Which two give the same result?
+
+2.  Four houses are for sale. Their prices in thousands of dollars are 250, 310, 189 and 420, they have 3, 4, 2 and 5 bedrooms, and all but the third have a garage.
+
+    a.  Store this information in a data frame named `houses` with the columns `price`, `bedrooms` and `garage`.
+    b.  Report `dim()` and `names()` of `houses`, and use `str()` to check that each column has the type you intended.
+    c.  Compute the mean price.
+
+3.  Load `r02pro` and `tibble` as in the text.
+
+    a.  How many rows and how many columns does `gm` have? Get the two numbers with two different functions.
+    b.  What is the class of the column `country`, and what is the class of the column `life_expectancy`?
+
+**Subset, modify, missing values**
+
+For Exercises 4 to 7, use `cohort` as it stands at the end of the section, with the added columns `pulse_pressure` and `hypertensive`.
+
+4.  Create a data frame named `cohort_complete` with the rows of `cohort` that have no missing value. How many patients were lost? For each of them, say which value was missing in the original seven columns.
+
+5.  The same data arrive from a second source, in which the systolic pressure of patient P02 was typed as -99, a code for "not recorded". Create the copy with `cohort_raw <- cohort` followed by `cohort_raw$sbp[2] <- -99`.
+
+    a.  Compute the mean of `cohort_raw$sbp` with `na.rm = TRUE`. Why is the result not believable?
+    b.  Recode the -99 to `NA` and compute the mean again.
+    c.  How many complete rows does `cohort_raw` have now? Compare with Exercise 4.
+
+6.  A seventh patient joins the study: `id` is `"P07"`, `age` 49, `sbp` 128, `dbp` 86, `bmi` 26.0, not a smoker, `bp_stage` `"stage 1"`. Add this patient to the first seven columns of `cohort`, that is to `cohort[, 1:7]`, and name the result `cohort7`. Check with `str()` that no column changed its type. What happens if you bind the new row to `cohort` itself, and why?
+
+7.  From `cohort`, we want the columns `id` and `smoker` for the patients whose `sbp` is below 150 and whose `bp_stage` is `"stage 1"` or `"stage 2"`.
+
+    a.  Predict how many rows `cohort[cohort$sbp < 150 & cohort$bp_stage %in% c("stage 1", "stage 2"), c("id", "smoker")]` returns, then run it. Where does the row of `NA` come from?
+    b.  Rewrite the line so that the row of `NA` does not appear, in two ways.
+
+8.  At a follow-up visit one year later, the six patients were measured again:
+
+    ```{r}
+    followup <- data.frame(
+      id = c("P01", "P02", "P03", "P04", "P05", "P06"),
+      age = c(46, 63, 39, 72, 56, 69),
+      sbp = c(124, 150, 116, 158, 136, 148),
+      dbp = c(82, 90, 74, 96, 86, 97),
+      bmi = c(24.5, 30.2, 27.1, NA, 22.4, 33.0),
+      smoker = c(FALSE, TRUE, FALSE, TRUE, FALSE, FALSE)
+    )
+    ```
+
+    a.  Add a column `pulse_pressure`, the systolic minus the diastolic pressure.
+    b.  Add a logical column `hypertensive` that is `TRUE` when `sbp` is 140 or more or `dbp` is 90 or more.
+    c.  Keep the rows of the patients who are hypertensive and smoke.
+    d.  Compare the mean BMI of the hypertensive patients with that of the other patients. What do you need to add to get a number for both groups?
+    e.  Without running any code, count the patients who are 50 or older and have a pulse pressure above 45. Then check with `nrow()`.
+
+9.  From `gm`, extract the rows of Zambia for the years 2000 to 2004, with the columns `country`, `year` and `life_expectancy`. Choose the rows with `which()`, and sort the result by decreasing life expectancy. Apply `anyNA()` to your condition: would the result have been different without `which()`?

@@ -1,203 +1,241 @@
-## Introduction to Data Sets {#intro-dataset}
+## Introduction to Datasets {#intro-dataset}
 
-In this section, we will introduce two datasets that will be used extensively throughout the rest of the book to illustrate necessary concepts like data import and export, visualization, data manipulation, etc. This chapter will greatly enhance your ability in working independently on your own project by integrating the knowledge and skills from the previous chapters.
+Before you import your own files, it helps to practice on data that is already in R. This section describes the datasets of the **r02pro** package that the rest of the book uses, and gives you a fixed routine for the first look at any dataset: the ones here, and every file you import later in this chapter. The first question of that routine is always the same: **what is one row?**
 
-### Gapminder Data Set {#intro-gapminder}
+### Gapminder datasets {#intro-gapminder}
 
-We will first introduce a dataset `gm2004`, located in the R package **r02pro**, the companion package of this book. The `gm2004` dataset is created from the gapminder (<https://www.gapminder.org/>) website from a wide range of public health related topics. In particular, `gm2004` contains `r nrow(r02pro::gm2004)` observations and `r ncol(r02pro::gm2004)` health related variables collected in the year 2004. Each observation (row) corresponds to a specific country and gender (so each country appears twice), with columns representing features like mortality, health spending, and other demographic information.
-
-Let's begin by loading the **r02pro** and **tibble** packages since `gm2004` is in a *tibble* format.
+The package **r02pro**, the companion package of this book, holds two tables built from the Gapminder website (<https://www.gapminder.org/>), which collects public health and development measurements for the countries of the world. Both are tibbles (Section \@ref(tibble)), so we load **tibble** as well to print them compactly.
 
 ```{r}
 library(r02pro)
 library(tibble)
 ```
 
-After loading the two packages, you can type `gm2004` to have a quick look of the dataset.
+The smaller table, `gm2004`, holds the measurements of one year, 2004. Typing its name prints the first ten rows and as many columns as fit on the page.
 
 ```{r}
 gm2004
 ```
 
-You can see that `gm2004` is a *tibble* with `r nrow(gm2004)` observations and `r ncol(gm2004)` variables. By default, the output only gives a compact view of the first 10 observations in the tibble along with the first few variables that can fit the window. To view the full dataset, you can use the `View()` function, which will open the dataset in a new window.
-
-```{r, eval=FALSE}
-View(gm2004)
-```
-
-To view the first few rows of the dataset, you can use the `head()` function, which produces the first 6 observations by default. You can also provide an optional second argument to display any given number of observations.
+::: {.infobox .caution data-latex="{caution}"}
+Without `library(tibble)`, typing `gm2004` prints every row and column of the table (see Section \@ref(tibble)). Load **tibble** first, or ask only for the size:
 
 ```{r}
-head(gm2004)
-head(gm2004, 15)
+nrow(gm2004)
+```
+:::
+
+So what is one row? In `gm2004`, one row is one country and one gender in 2004, which is why each country appears twice. Look at the two rows of Japan.
+
+```{r}
+gm2004[gm2004$country == "Japan", c("country", "gender", "smoking", "life_expectancy")]
 ```
 
-To get a general idea on the dataset, you can use the `summary()` function introduced in Section \@ref(vector-summary).
+The column `smoking` (the percentage of people over age 15 who smoke) differs between the two rows, but `life_expectancy` (the average number of years a newborn would live if death rates stayed as they are) is the same. It was recorded for the country as a whole and copied to both rows. Not every column is specific to the row, and knowing which ones are keeps you from counting the same number twice.
+
+#### The full table `gm` {#intro-gm}
+
+You first met `gm` in Section \@ref(dataframe). It is the source of `gm2004`, and it is organized differently.
+
+```{r}
+dim(gm)
+range(gm$year, na.rm = TRUE)
+sum(is.na(gm$year))
+```
+
+In `gm`, one row is one country in one year, with `r format(nrow(gm), big.mark = ",")` rows and `r ncol(gm)` columns. Gender is not a column here: it sits in the column names, such as `smoking_female` and `smoking_male`. The years run from `r min(gm$year, na.rm = TRUE)` to `r max(gm$year, na.rm = TRUE)`, the later ones are projections, and `r sum(is.na(gm$year))` rows have no year at all. Most measurements exist for only some of the years, so expect many `NA`s.
+
+What a column means and which unit it uses is not in the table. It is in the help page (Section \@ref(get-help)): type `?gm2004` or `?gm` in the Console. To see which datasets a package contains, use `data()`.
+
+```{r}
+data(package = "r02pro")$results[, c("Item", "Title")]
+```
+
+The fourth, `ahp`, is the full housing table of `r format(nrow(ahp), big.mark = ",")` houses, of which `sahp` is a small version; this book uses the small one.
+
+::: {.infobox .caution data-latex="{caution}"}
+**Check the units.** The help page says that `population` is counted in thousands of people. Confirm a unit with one value you know, for example China, a country of more than one billion people.
+
+```{r}
+gm[which(gm$country == "China" & gm$year == 2019), c("country", "year", "population")]
+```
+
+Read as a count of people, this number would be far too small. Read as thousands, it is `r gm$population[which(gm$country == "China" & gm$year == 2019)] / 1e6` billion.
+:::
+
+### A first look at a dataset {#first-look}
+
+Whenever you meet a new dataset, run the same six steps before you compute anything. Here they are on `gm2004`.
+
+**1. How big is it?** `dim()` gives the number of rows and columns.
+
+```{r}
+dim(gm2004)
+```
+
+**2. What are the columns called?**
+
+```{r}
+names(gm2004)
+```
+
+**3. What do the first and last rows look like?** `head()` and `tail()` show six rows unless you give a number as the second argument. The end of a table is where leftovers often sit.
+
+```{r}
+head(gm2004, 3)
+tail(gm2004, 3)
+```
+
+The last rows are almost empty: some territories have a name and little else.
+
+**4. What type is each column?** `glimpse()` from **tibble** prints one line per column, with its type and first values. `str()` gives the same information in base R.
+
+```{r}
+glimpse(gm2004)
+```
+
+**5. What values does each column take?** `summary()` (Section \@ref(vector-summary)) works on a whole table, one column at a time.
 
 ```{r}
 summary(gm2004)
 ```
 
-In the output, we get the summary statistics for each variable. For numeric variables, we get the minimum, 1st quartile, median, mean, 3rd quartile, and the maximum. It also shows the number of `NA`'s for a particular variable. For character variables, we only get the length of the vector, the class, and the mode.
+For a numeric column you get the minimum, the first quartile, the median, the mean, the third quartile and the maximum. For a character column such as `country` you get its length, the number of distinct values (`N.unique`), the number of empty strings (`N.blank`), and the length of the shortest and the longest string. (Versions of R before 4.6 print only the length, class and mode of a character column.) In both cases a last line counts the `NA`s, if there are any.
 
-Although the types of each variable are shown in the result when typing `gm2004`, a more detailed list can be found with the function `str()`.
+**6. How much is missing?** `is.na()` on a table gives a logical matrix, and `colSums()` (Section \@ref(matrix)) counts the `TRUE`s in each column.
 
 ```{r}
-str(gm2004)
+colSums(is.na(gm2004))
 ```
 
-The `str()` function lists out all variables in the dataset with their corresponding type, length, and each variable's first several values.
+For a single column of categories, `table()` gives the counts. It leaves out the missing values unless you add `useNA = "ifany"`. The column `HDI_category` groups countries by their Human Development Index (HDI), a score between 0 and 1 that combines health, education and living standard.
 
-### Small Ames Housing Price Data Set {#sahp}
+```{r}
+table(gm2004$HDI_category, useNA = "ifany")
+```
 
-Next, we will introduce the `sahp` dataset, which is part of the Ames Housing Price data. For your convenience, we have also included `sahp` in the R package **r02pro**. Similarly, you can type `sahp` to have a quick look of the dataset.
+In RStudio, `View()` opens the table in a tab that you can scroll and sort. As said in Section \@ref(tibble), use it in the Console only, never in a document that will be rendered: this is the one chunk of the section that is not run.
+
+```{r, eval=FALSE}
+View(gm2004)
+```
+
+### A worked question
+
+Is life expectancy lower in countries with a low HDI than in countries with a very high HDI? The answer takes two steps, because there are two sources of `NA`.
+
+**Step 1: the rows.** `HDI_category` is missing for `r sum(is.na(gm2004$HDI_category))` rows, so a plain logical condition falls into the trap of Section \@ref(df-missing): every `NA` in the condition returns a row full of `NA`s.
+
+```{r}
+is_low <- gm2004$HDI_category == "low"
+nrow(gm2004[is_low, ])
+sum(is_low, na.rm = TRUE)
+```
+
+Only `r sum(is_low, na.rm = TRUE)` of these `r nrow(gm2004[is_low, ])` rows are real. `which()` keeps only the rows where the condition is `TRUE`.
+
+```{r}
+hdi_low <- gm2004[which(gm2004$HDI_category == "low"), ]
+hdi_very_high <- gm2004[which(gm2004$HDI_category == "very high"), ]
+nrow(hdi_low)
+nrow(hdi_very_high)
+```
+
+**Step 2: the mean.** `life_expectancy` has missing values of its own, `r sum(is.na(hdi_very_high$life_expectancy))` of them among the very high rows, so the mean needs `na.rm = TRUE` (Section \@ref(missing-values)).
+
+```{r}
+mean(hdi_very_high$life_expectancy)
+mean(hdi_very_high$life_expectancy, na.rm = TRUE)
+mean(hdi_low$life_expectancy, na.rm = TRUE)
+```
+
+In 2004, life expectancy averaged `r round(mean(hdi_low$life_expectancy, na.rm = TRUE), 1)` years in the low category against `r round(mean(hdi_very_high$life_expectancy, na.rm = TRUE), 1)` years in the very high one. Each country is counted twice here, once per gender row, with the same value; that leaves these two means unchanged, but it would double a count of countries.
+
+### Ames housing prices {#sahp}
+
+The other dataset of the package that this book uses, `sahp`, is a sample of houses sold in Ames, Iowa, between 2006 and 2010. You saw its first rows in Section \@ref(Installation). One row is one sold house.
 
 ```{r}
 sahp
 ```
 
-You can see that `sahp` is a *tibble* with `r nrow(sahp)` observations and `r ncol(sahp)` housing variables, including the sale date, price, and other property quality measurements. Let's again use the `summary()` function on the dataset.
+The same first look applies. Here are three of its steps.
 
 ```{r}
-summary(sahp)
-```
-
-Again, we can use the `str()` function to get a detailed list of each variable along with its type.
-
-```{r}
+dim(sahp)
 str(sahp)
+summary(sahp$sale_price)
 ```
 
-Now, let's try to answer a few questions using the `sahp` dataset.
+The help page `?sahp` says that `sale_price` is in thousands of dollars, and that `oa_qual` rates the overall quality of the house from 1 (very poor) to 10 (very excellent).
 
-#### Sample Analysis: are two-story houses more expensive than one-story ones?
-
-Let's try to answer this question by doing some analysis. First, let's create the logical vectors corresponding to two-story and one-story houses.
+::: {.infobox .caution data-latex="{caution}"}
+`summary()` rounds what it prints. It shows a median sale price of `r format(summary(sahp$sale_price))[["Median"]]` in the output above, while the stored value has one more digit. When you need the number itself, compute it.
 
 ```{r}
-story_2 <- sahp$house_style == "2Story"
-story_1 <- sahp$house_style == "1Story"
+median(sahp$sale_price, na.rm = TRUE)
 ```
+:::
 
-Then, we create two vectors containing the prices of the two groups, respectively.
+### Converting a column {#converting-data-types}
+
+A column does not always arrive with the type you want. `HDI_category` is a character column, although its four values have a natural order. To make it an ordered factor (Section \@ref(factors)), convert the column in a copy of the table, then check the result with `str()` and `table()`.
 
 ```{r}
-sale_price_2 <- sahp$sale_price[story_2]
-sale_price_1 <- sahp$sale_price[story_1]
+gm2004_copy <- gm2004
+gm2004_copy$HDI_category <- factor(gm2004_copy$HDI_category,
+                                   levels = c("low", "medium", "high", "very high"),
+                                   ordered = TRUE)
+str(gm2004_copy$HDI_category)
+table(gm2004_copy$HDI_category, useNA = "ifany")
 ```
 
-Finally, we can run the `summary()` function on both vectors.
+The counts match the table of the character column above, now in the order of the scale. If a level had been misspelled in `levels`, its values would have turned into `NA` and the last count would have grown, which is why the check matters.
+
+### Work on a copy {#recover-modified-values}
+
+::: {.infobox .caution data-latex="{caution}"}
+Assigning into `sahp` does not change the package. It creates a changed copy named `sahp` in your workspace, and from then on that copy hides the original. Writing `r02pro::sahp` (the object `sahp` inside the package **r02pro**) still reaches the original, and removing your copy with `rm()` brings it back under its plain name. A better habit is to leave the package's name alone: copy the dataset under a new name, as with `gm2004_copy`, and change the copy.
 
 ```{r}
-summary(sale_price_2)
-summary(sale_price_1)
+sahp$bedroom[1]
+sahp$bedroom[1] <- 50
+sahp$bedroom[1]
+r02pro::sahp$bedroom[1]
+rm(sahp)
+sahp$bedroom[1]
 ```
-
-The results from the `summary()` function show that each of the six summary statistics is larger for two-story houses than for one-story ones. This suggests that, in this dataset, two-story houses tend to have higher sale prices. Note that the first output has an extra entry: one two-story house has a missing sale price.
-
-### Converting Data Types
-
-When you import a dataset into R, some variables may not have the desired types. In this case, it would be useful to convert them into the types you want before conducting further data analyses.
-
-***a. Converting a character vector to an unordered factor***
-
-Let's look at the variable `house_style` in `sahp`. We can see from the output of `str(sahp)` that it is of `chr` type. Let's check it and confirm the structure with `summary()`.
-
-```{r}
-is.character(sahp$house_style)
-summary(sahp$house_style)
-```
-
-As briefly mentioned before, using the `summary()` function on a character vector doesn't provide us much useful information. Let's find the unique values of this vector and get the frequency table.
-
-```{r}
-unique(sahp$house_style)
-table(sahp$house_style)
-```
-
-We can see that there are five house styles along with their frequencies. It turns out to be particularly useful to convert this type of variable into a *factor* type. Let's use the function `factor()` to do the conversion and `is.factor()` to check that the conversion was successful.
-
-```{r}
-house_style_factor <- factor(sahp$house_style)
-is.factor(house_style_factor)
-summary(house_style_factor)
-```
-
-Instead of calling `table()` to see the frequencies, we can obtain them by calling just `summary()`.
-
-***b. Converting a character vector to an ordered factor***
-
-Now, let's take a look at another variable called `kit_qual`, measuring the kitchen quality. Again, let's check the unique values.
-
-```{r}
-unique(sahp$kit_qual)
-```
-
-In addition to having four different quality values, they have an internal ordering among them. In particular, we know Fair \< Average \< Good \< Excellent. To reflect this intrinsic order, you can convert this variable into an *ordered factor* using the same `factor()` function, setting `ordered = TRUE` and specifying the `levels` in the ascending order of the desired ordering.
-
-```{r}
-# convert to an ordered factor
-kit_qual_ordered_factor <- factor(sahp$kit_qual, 
-                                  ordered = TRUE, 
-                                  levels = c("Fair", "Average", "Good", "Excellent"))
-summary(kit_qual_ordered_factor)
-str(kit_qual_ordered_factor)
-```
-
-***c. Converting a character vector to a logical vector***
-
-Lastly, let's look at the variable `central_air`, representing a house's AC condition. As before, let's get the unique elements.
-
-```{r}
-unique(sahp$central_air)
-```
-
-Intuitively, you can create a logical vector representing whether the house has central AC or not.
-
-```{r}
-central_air_logi <- sahp$central_air == "Y"
-summary(central_air_logi)
-str(central_air_logi)
-```
-
-Another scenario would be creating an additional variable from the existing ones. For example, we know the overall quality (`oa_qual`) of the house ranges from `r min(sahp$oa_qual, na.rm = TRUE)` to `r max(sahp$oa_qual, na.rm = TRUE)`.
-
-```{r}
-table(sahp$oa_qual)
-```
-
-If we want to create a new variable representing houses of good quality with a `oa_qual` greater than 5, this can be achieved by creating a new logical variable named `good_qual` as shown below.
-
-```{r}
-good_qual <- sahp$oa_qual > 5
-summary(good_qual)
-str(good_qual)
-```
-
-### Recover Modified Values
-
-When you are working with a dataset provided by a package, you may accidentally modify some values in the original dataset.
-
-In this situation, there's no need to panic, as this mistake can be easily recovered by setting the data into its "factory" setting (i.e. the original version inside the package).
-
-To do this, you just need to use the `data()` function with the dataset name as its argument. Let's try to modify one value of `sahp` and recover the data set afterward.
-
-However, it is strongly recommended to develop the habit of saving an independent copy of dataset under a different object name, especially with those provided by a loaded package. We encourage you to label your code with necessary, clear comments along with this process. It is a good habit that can greatly enhance your efficiency of coding while avoiding unnecessary errors.
-
-```{r}
-sahp[1,2]              #get the original value
-sahp[1,2] <- 5         #modify the value
-sahp[1,2]              #verify the modified value
-data(sahp)             #recover the data
-sahp[1,2]              #verify the value is recovered
-```
+:::
 
 ### Exercises
 
-1. Use the `head()` function to display the first 10 rows of the `gm2004` dataset. How many variables does it have?
+1.  Take a first look at `sahp` with the six steps of this section.
 
-2. Use the `summary()` function on the `sahp` dataset. What is the median `sale_price`? How many missing values does the `oa_qual` variable have?
+    a.  How many of its columns are numeric, how many are character, and which one is neither?
+    b.  Which columns have missing values, and how many each?
+    c.  What is the median `liv_area`? State it with its unit, which you will find in the help page.
+    d.  Make a table of `oa_qual` that also counts the missing values.
 
-3. Using the `sahp` dataset, determine whether houses with `"Good"` kitchen quality (`kit_qual`) have higher average `sale_price` than houses with `"Average"` kitchen quality.
+2.  The female rows of `gm2004` come first, then the male rows.
 
-4. Convert the `oa_qual` variable in `sahp` into an ordered factor with levels from 2 to 10. Verify the conversion using `str()`.
+    a.  Predict, then check. `summary(gm2004)` above shows how many countries there are. Without running it, write down what `table(head(gm2004, 300)$gender)` prints. Then run it.
+    b.  In which unit is `cholesterol` (the amount of cholesterol, a fat-like substance, in the blood) measured? Find it in the help page.
+
+3.  The text showed that `life_expectancy` is the same in the female and the male row of a country. `cholesterol` is different.
+
+    a.  Compute the mean `cholesterol` of the female rows of `gm2004` and of the male rows.
+    b.  What does each mean become if you leave out `na.rm = TRUE`?
+    c.  `smoking` is missing in 210 rows of `gm2004`. In how many countries is it missing in at least one row? Is that half of 210?
+
+4.  Are two-story houses more expensive than one-story houses in `sahp`? The column `house_style` is `"2Story"` for the first group and `"1Story"` for the second.
+
+    a.  Create a vector with the sale prices of each group, and apply `summary()` to both.
+    b.  Which group has the higher median? One of the two outputs has an extra entry: what does it tell you?
+
+5.  In `sahp`, the column `kit_qual` rates the kitchen. Do houses with a `"Good"` kitchen have a higher mean `sale_price` than houses with an `"Average"` kitchen? One of the two means is `NA` at first. Find out why, fix it, and give both means with their unit.
+
+6.  Use `gm` for this exercise, and choose the row with `which()`.
+
+    a.  Extract the `population` of India in 2019.
+    b.  A report needs this number in millions of people. A colleague divides it by `1e6`. What do they get, and why is it wrong?
+    c.  Compute the population in millions correctly, and check it against what you know about India.

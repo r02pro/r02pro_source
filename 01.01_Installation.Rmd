@@ -132,7 +132,7 @@ Loading `r02pro` gives you its datasets. One of them, `sahp`, describes houses s
 head(sahp)
 ```
 
-Each row is one house and each column is one measurement. You will learn what kind of object this is in Chapter \@ref(object-other-type), and you will meet the book's health datasets, `gm2004` and the larger `gm`, which hold health and development measurements for countries around the world, starting in Chapter \@ref(import-export).
+Each row is one house and each column is one measurement. You will learn what kind of object this is in Chapter \@ref(object-other-type), and from that chapter on you will meet the book's health datasets, `gm2004` and the larger `gm`, which hold health and development measurements for countries around the world.
 
 ### Exercises
 

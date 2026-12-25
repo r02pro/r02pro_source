@@ -1,97 +1,229 @@
-## Exporting to and Importing from SPSS, SAS, and Stata Files  {#import-other}
+## SPSS, SAS and Stata Files {#import-other}
 
-Now, you know how to export and import data from delimited files and Excel files. In this section, you will learn how to export and import data from other statistical software including SPSS, SAS, and Stata. We will use the package **haven**. It is installed together with **tidyverse**, but it is not loaded by `library(tidyverse)`, so you need to load it with `library(haven)`.
+R is not the only statistical software. Many surveys, clinical studies and government agencies publish their data as files made by SPSS, SAS or Stata, and a colleague who works in one of these programs will send you such a file and may ask for one back. These files hold more than a CSV file does: besides the values, they store the type of each column and often a set of **labels** that say what the values mean. This section shows how to read such a file, how to check what arrived, and how to write one.
 
-The following table summarizes the key functions in the **haven** package.
+The package **haven** does the work. Install it once with `install.packages("haven")` (Section \@ref(install-packages)); if you have installed the tidyverse, you already have it. Load it with its own `library()` call. Table \@ref(tab:havenSummary) lists its functions: one to read and one to write for each kind of file.
 
 ```{r havenSummary, echo = FALSE}
-Software <- c("SPSS", "SPSS", "SAS", "SAS", "Stata", "Stata")
-Action <- c("Export", "Import", "Export", "Import", "Export", "Import")
-Function <- c("`write_sav()`", "`read_spss()`", "`write_sas()`", "`read_sas()`", "`write_dta()`", "`read_dta()`")
-Extension <- c(".sav", ".sav / .por", ".sas7bdat", ".sas7bdat", ".dta", ".dta")
-d <- data.frame(Software, Action, Function, Extension)
-knitr::kable(d, caption = "Summary of haven Functions for Statistical Software Files")
+haven_functions <- data.frame(
+  Software = c("Stata", "SPSS", "SAS", "SAS (transport file)"),
+  Extension = c(".dta", ".sav", ".sas7bdat", ".xpt"),
+  Read = c("`read_dta()`", "`read_sav()` or `read_spss()`", "`read_sas()`", "`read_xpt()`"),
+  Write = c("`write_dta()`", "`write_sav()`", "`write_sas()`", "`write_xpt()`")
+)
+knitr::kable(haven_functions, caption = "The haven functions for SPSS, SAS and Stata files")
 ```
 
-### Export and Import SPSS Files
+All of them follow the pattern of Section \@ref(import-data): a reading function takes the path of a file and returns a tibble, and a writing function takes a table and a path. A SAS transport file is an older, openly documented SAS format made for exchanging data. For example, the public files of NHANES, a large health and nutrition survey of the United States, come in this format.
 
-Let's first load the package **haven**, and prepare a data frame for exporting.
+### A round trip through a Stata file
 
-```{r, eval=TRUE}
+We need a file to read, so we write one first. The example is the small `clinic` table of Section \@ref(import-excel): five participants of a study with their study arm (the group a participant was assigned to), a self-rated health level, the date of the visit, the systolic blood pressure `sbp` (the upper number of a reading, in mmHg) and a note. The chunk also creates the `data` folder of the project in case it does not exist yet.
+
+```{r}
 library(tibble)
 library(haven)
-dig_num <- 7:1
-ani_char <- c("sheep", "pig", "monkey", "pig", "monkey", NA, "pig")
-conditions <- c("Excellent", "Good", NA, "Fair", "Good", "Good", "Excellent")
-my_animals <- tibble(dig_num, ani_char, conditions)
-my_animals
+if (!dir.exists("data")) dir.create("data")
+clinic <- tibble(
+  id = 1:5,
+  arm = factor(c("control", "treatment", "treatment", "control", "treatment")),
+  health = factor(c("good", "fair", "excellent", "poor", "good"),
+                  levels = c("poor", "fair", "good", "excellent"), ordered = TRUE),
+  visit = as.Date(c("2026-03-01", "2026-03-01", "2026-03-02", "2026-03-04", "2026-03-05")),
+  sbp = c(128, 141, NA, 152, 119),
+  note = c("fasting", NA, "late arrival", "fasting", "repeat reading")
+)
+clinic
 ```
 
-You can use the function `write_sav()` to export a data frame into a SPSS .sav file.
+`write_dta()` writes the table to a Stata file, and `read_dta()` reads it back.
 
 ```{r}
-write_sav(my_animals, "data/my_animals.sav")
+write_dta(clinic, "data/clinic.dta")
+clinic_dta <- read_dta("data/clinic.dta")
+clinic_dta
 ```
 
-To read a SPSS file ending in .sav or .por, you can use the function `read_spss()` which will automatically call `read_sav()` for .sav files and `read_por()` for .por files.
+As after every import, read the type under each column name first (the checklist of Section \@ref(first-look) applies here as well). Compared with `clinic`, four things are worth noticing.
 
-```{r}
-my_animals_spss <- read_spss("data/my_animals.sav")
-head(my_animals_spss)
-```
+- `visit` is still a date. In Section \@ref(import-excel) the same column came back from Excel as a date with a clock time.
+- The missing `sbp` is still `NA`, but `id` is now a double (`<dbl>`) where it was an integer.
+- The two factors `arm` and `health` arrived with the type `<dbl+lbl>`: a number followed by a label in square brackets. Section \@ref(value-labels) explains this type.
+- The missing `note` of the second participant is no longer missing. It is an empty string.
 
 ::: {.infobox .caution data-latex="{caution}"}
-Compare the imported data with `my_animals`: the missing values in the two character columns came back as empty strings `""` instead of `NA`, because SPSS stores a missing string as an empty string. The same happens for SAS and Stata files below. Also, SPSS files created in SPSS often store **value labels**, which are metadata that map values to descriptive labels. Our small example has none, but when a file has them, the column type is shown as, for example, `<dbl+lbl>`. The **haven** package preserves this metadata using a special `labelled` class. You can convert labelled columns to regular R types using `as_factor()` (for labelled factors) or `zap_labels()` (to remove labels entirely).
+SPSS, SAS and Stata all store a missing string as an empty string, so an `NA` in a character column comes back as `""` from every file of this section. `is.na()` no longer finds it. Count the empty strings after the import, and turn them back into `NA` as in Section \@ref(missing-values).
+
+```{r}
+sum(is.na(clinic_dta$note))
+sum(clinic_dta$note == "")
+clinic_dta$note[clinic_dta$note == ""] <- NA
+sum(is.na(clinic_dta$note))
+```
 :::
 
-
-### Export and Import SAS Files
-
-You can use the function `write_sas()` to export a data frame into a SAS .sas7bdat file.
+A file from a real study may have hundreds of columns and many thousands of rows. For a first look you can read part of it: `n_max` sets the number of rows to read and `col_select` names the columns to keep. Both arguments work in all the reading functions of this section.
 
 ```{r}
-write_sas(my_animals, "data/my_animals.sas7bdat")
+read_dta("data/clinic.dta", col_select = c("id", "visit", "sbp"), n_max = 3)
 ```
 
-To import a SAS file, you can use the function `read_sas()`.
+### SPSS and SAS files
+
+The other formats work in the same way. The next chunk writes `clinic` to an SPSS file and to the two kinds of SAS file, and reads each of them back.
 
 ```{r}
-my_animals_sas <- read_sas("data/my_animals.sas7bdat")
-head(my_animals_sas)
+write_sav(clinic, "data/clinic.sav")
+write_sas(clinic, "data/clinic.sas7bdat")
+write_xpt(clinic, "data/clinic.xpt")
+head(read_sav("data/clinic.sav"), 3)
+read_sas("data/clinic.sas7bdat", n_max = 3)
+clinic_xpt <- read_xpt("data/clinic.xpt")
+clinic_xpt
 ```
+
+The SPSS file gives the same result as the Stata file. (`read_spss()` reads a `.sav` file exactly as `read_sav()` does.) The two SAS files do not.
 
 ::: {.infobox .caution data-latex="{caution}"}
-SAS variable names must be at most 32 characters. If any column name in your data frame exceeds this limit, `write_sas()` will throw an error (not silently truncate). Rename long columns with `names()` or `dplyr::rename()` before exporting.
+A factor written to a `.dta` or `.sav` file comes back with its labels. Written to a `.sas7bdat` or `.xpt` file, it comes back as **bare codes with no labels**: nothing in the result says that 1 means control or that 4 means excellent. Before you write a SAS file, convert every factor to a character vector with `as.character()` (Section \@ref(factors)). Work on a copy, so that `clinic` keeps its factors.
+
+```{r}
+clinic_chr <- clinic
+clinic_chr$arm <- as.character(clinic_chr$arm)
+clinic_chr$health <- as.character(clinic_chr$health)
+write_xpt(clinic_chr, "data/clinic.xpt")
+read_xpt("data/clinic.xpt", col_select = c("id", "arm", "health"))
+```
 :::
 
+### Value labels {#value-labels}
 
-### Export and Import Stata Files
-
-Lastly, let's talk about Stata files. You can use the function `write_dta()` to export a data frame into a Stata .dta file.
-
-```{r}
-write_dta(my_animals, "data/my_animals.dta")
-```
-
-To read a Stata file ending in .dta, you can use the function `read_dta()`.
+In SPSS, SAS and Stata, a categorical variable is usually stored as numeric codes, such as 1 and 2, together with **value labels** that say what each code stands for. A column can also carry a **variable label**, a short description of the whole column. To see how such a file looks in R, we build a small survey table the way SPSS would store it. The function `labelled()` of haven attaches value labels (`labels`) and a variable label (`label`) to a vector of codes.
 
 ```{r}
-my_animals_stata <- read_dta("data/my_animals.dta")
-head(my_animals_stata)
+survey <- tibble(
+  id = 1:6,
+  sex = labelled(c(1, 2, 2, 1, 2, 1), labels = c(male = 1, female = 2),
+                 label = "Sex recorded at enrollment")
+)
+write_sav(survey, "data/survey.sav")
+survey_sav <- read_sav("data/survey.sav")
+survey_sav
 ```
+
+The type `<dbl+lbl>` means "a double with value labels". It is the type that `arm` and `health` had in `clinic_dta`: R factors are written to Stata and SPSS files as labelled codes. The labels are stored as attributes (Section \@ref(vector-subsetting)) of the column, and `attr()` extracts them.
+
+```{r}
+attr(survey_sav$sex, "label")
+attr(survey_sav$sex, "labels")
+```
+
+A labelled column is a stop on the way, not a type to analyze. You choose between two conversions: `as_factor()` uses the labels and gives a factor, and `zap_labels()` removes the labels and keeps the codes. Both accept a single column or a whole table, in which case they convert every labelled column.
+
+```{r}
+table(as_factor(survey_sav$sex))
+head(zap_labels(survey_sav), 3)
+```
+
+Applied to `clinic_dta`, `as_factor()` brings back the two factors of `clinic`, with the levels of `health` in the right order. But `health` returns as a plain factor (its class is `r paste(class(as_factor(clinic_dta)$health), collapse = ", ")`), not an ordered one: the file does not record that. If the order matters for your analysis, rebuild the column with `factor()` and `ordered = TRUE` (Section \@ref(factors)).
 
 ::: {.infobox .caution data-latex="{caution}"}
-Stata variable names cannot contain special characters (such as `.` or spaces) and must be 32 characters or fewer. The `write_dta()` function will return an error if column names do not meet these requirements. You can rename columns using `names()` or `dplyr::rename()` before exporting.
+Two traps with labelled columns.
+
+Arithmetic uses the codes. The mean below is computed from the numbers 1 and 2. R gives no warning, and the result has no meaning for a variable such as sex.
+
+```{r}
+mean(survey_sav$sex)
+```
+
+Also, `as_factor()` (with an underscore, from haven) is not the base R function `as.factor()` (with a dot). The second one ignores the labels and makes the codes themselves the levels.
+
+```{r}
+as.factor(survey_sav$sex)
+```
 :::
 
+### Notes on exporting
 
-### Import using the menu
+The three programs are stricter than R about column names, and each has its own rules. Table \@ref(tab:havenNames) shows what each writing function does with three kinds of names that R accepts. Each cell is the result of trying to write a small table with such a name.
 
-Similarly as Sections \@ref(import-data) and \@ref(import-excel), you can also use the menu in Table \@ref(tab:importMenu) to import SPSS, SAS, and Stata Files.
+```{r havenNames, echo = FALSE}
+try_write <- function(write_fun, col_name) {
+  d <- data.frame(id = 1:2, x = 3:4)
+  names(d)[2] <- col_name
+  f <- tempfile()
+  on.exit(unlink(f))
+  tryCatch({
+    write_fun(d, f)
+    "accepted"
+  }, error = function(e) "error")
+}
+test_names <- c("sys bp", "sys.bp", paste(rep("a", 33), collapse = ""))
+name_rules <- data.frame(
+  name = c("contains a space (`sys bp`)", "contains a dot (`sys.bp`)", "has 33 characters"),
+  sav = sapply(test_names, try_write, write_fun = write_sav),
+  dta = sapply(test_names, try_write, write_fun = write_dta),
+  sas = sapply(test_names, try_write, write_fun = write_sas),
+  xpt = sapply(test_names, try_write, write_fun = write_xpt)
+)
+knitr::kable(name_rules, row.names = FALSE,
+             col.names = c("A column name that", "`write_sav()`", "`write_dta()`", "`write_sas()`", "`write_xpt()`"),
+             caption = "Column names that the writing functions of haven accept or reject")
+rm(try_write, test_names, name_rules, haven_functions)
+```
+
+No writer accepts a space. Stata and both SAS formats also reject a dot and a name longer than 32 characters, while SPSS accepts both. The functions stop with an error; they never shorten or change a name on their own.
+
+::: {.infobox .caution data-latex="{caution}"}
+When a writing function rejects a name, rename the column and write again. A name made of letters, digits and underscores that starts with a letter and has at most 32 characters is accepted in all four formats, unless it is a word the program reserves for itself (for example `in`, `long` or `int` in Stata, and `by`, `to` or `all` in SPSS). To rename, assign into `names()`.
+
+```{r, error = TRUE}
+bp_names <- tibble(id = 1:2, sys.bp = c(128, 141))
+write_dta(bp_names, "data/bp_names.dta")
+names(bp_names)[2] <- "sys_bp"
+write_dta(bp_names, "data/bp_names.dta")
+names(read_dta("data/bp_names.dta"))
+```
+
+Chapter \@ref(data-manipulation) introduces `rename()`, which does the same job by name.
+:::
+
+Which SAS format should you write for a colleague who uses SAS? Prefer `write_xpt()`. The `.sas7bdat` format is not publicly documented, so a file that `write_sas()` produces is not guaranteed to open in SAS, while the transport format is openly documented and made for exchanging data. Convert the factors to character vectors first, as shown above.
 
 ### Exercises
 
-1. Export the first 8 observations in the `sahp` dataset (in **r02pro** package) to SPSS, SAS, and Stata file formats, respectively.
-2. Import the files from Q1 to R and verify their contents.
-3. Import the SPSS file from Q1 and use `str()` to inspect the structure. What differences do you notice compared to the original `sahp` data?
-4. Try exporting a data frame with a column name longer than 32 characters to a SAS file. What happens?
+The chunk below creates the SPSS file that Exercises 2 and 3 read.
+
+```{r}
+habits <- tibble(
+  id = 1:4,
+  smoker = labelled(c(1, 2, 2, 2), labels = c(no = 1, yes = 2),
+                    label = "Current smoker")
+)
+write_sav(habits, "data/habits.sav")
+```
+
+1.  Write the `clinic` table of this section to the Stata file `data/clinic_copy.dta`, and read the file back into an object named `clinic_stata`.
+
+    a.  Compare `clinic_stata` with `clinic` column by column. Which columns changed their type, and which column changed its content?
+    b.  Repair the column whose content changed.
+    c.  Turn `arm` and `health` back into factors, then make `health` an ordered factor again, so that `identical(clinic_stata$health, clinic$health)` is `TRUE`.
+    d.  Read only `id` and `sbp` of the first three rows of the file.
+
+2.  Read `data/habits.sav` into an object named `habits_sav`.
+
+    a.  Run `attributes(habits_sav$smoker)` and ignore the entry `haven_meta`, which holds display settings of SPSS. Which attribute holds the variable label, and which one holds the value labels?
+    b.  Extract the variable label as a character vector of length 1.
+
+3.  Use `habits_sav` from Exercise 2.
+
+    a.  Without running it, predict what `mean(habits_sav$smoker)` returns. Then run it to check. Why is this number not the share of smokers?
+    b.  Convert the column with `as_factor()` and count the smokers with `table()`.
+    c.  Compute the share of smokers, a number between 0 and 1, from the converted column.
+
+4.  The table `life <- tibble(country = c("Japan", "Brazil", "Kenya"), life_expectancy_at_birth_in_years_2004 = c(82.5, 72.8, 56.5))` holds the life expectancy of three countries in 2004 under a long column name.
+
+    a.  How many characters does each column name have?
+    b.  Try to write `life` to the SAS file `data/life.sas7bdat`. What happens?
+    c.  Does the same table write to an SPSS file? Predict the answer from the table of this section, then try it.
+    d.  Rename the column so that the table can be written in all four formats, and write it to `data/life.xpt`.

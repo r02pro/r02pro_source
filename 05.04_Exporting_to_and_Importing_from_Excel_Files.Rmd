@@ -1,111 +1,233 @@
-## Exporting to and Importing from Excel Files  {#import-excel}
+## Excel Files {#import-excel}
 
-Now, you know how to export to and import from *delimited* files. In this section, you will learn how to export to and import from Excel files with extensions .xls and .xlsx. 
+A great deal of data is kept in Excel **workbooks**, files with the extension .xlsx (or .xls for the older format). A workbook differs from the delimited files of Sections \@ref(export-data) and \@ref(import-data) in two ways. It can hold several tables, one per **sheet**, and each cell has a type of its own (number, text or date), so R does not have to guess the types from text.
 
-### Export data into Excel files
+Two packages do the work, and neither needs Excel to be installed on your computer. The **readxl** package reads workbooks, and the **writexl** package writes them. Each is installed once with `install.packages()` (Section \@ref(install-packages)) and loaded with its own `library()` call. In this section you first write a small workbook from R, so that you know exactly what is in the file you read back. Then you list its sheets, read them, and check what arrived.
 
-To export data into an Excel file, you can use the **writexl** package. Let's first install the package.
+### Make a workbook
 
-```{r, eval=FALSE}
-install.packages("writexl")
-```
-
-Now, we can load the **writexl** package and use the `write_xlsx()` function to write data into an Excel file with extension .xlsx. Let's first load the data from "gm_small.csv" and write it to "gm_small.xlsx". 
-
-```{r}
-library(writexl)
-library(readr)
-gm_small <- read_csv("data/gm_small.csv")
-write_xlsx(gm_small, "data/gm_small.xlsx")
-```
-
-By default, the column names of the data frame/tibble will be written to the first row of the Excel file. To skip the column names, you can set `col_names = FALSE` in the `write_xlsx()` function.
-
-In addition to writing a single data frame to an Excel file, `write_xlsx()` can also write **multiple data frames** into a single Excel file, with each Excel sheet containing one data frame. To do that, you need to supply a list of data frames as the first argument in `write_xlsx()`.  Let's take a look at the following example which write both `gm_small` and `sahp` (a tibble in the **r02pro** package introduced in Section \@ref(sahp)) into an Excel file named "two_data.xlsx".
+The workbook will have three sheets. The first one, `countries`, holds four columns of `gm` (Section \@ref(intro-gm)) for the year 2004. The rows are chosen with `which()`, because `year` has missing values (Section \@ref(df-missing)).
 
 ```{r}
 library(r02pro)
-two_data <- list(gapminder = gm_small, sahp = sahp)
-write_xlsx(two_data, "data/two_data.xlsx")
+library(tibble)
+countries <- gm[which(gm$year == 2004),
+                c("country", "continent", "population", "life_expectancy")]
+countries
 ```
 
-You can open this file with Excel and verify its contents.
+The second sheet will hold `clinic`, a small table from a made-up study with one row per patient. The column `arm` is the group a patient was assigned to, `health` is self-rated health, `visit` is the day of the visit, `sbp` is the systolic blood pressure (the upper number of a reading, in mmHg), and `note` is a free-text remark.
 
-### Import Excel Files (.xls and .xlsx ) using `read_excel()`
+```{r}
+clinic <- tibble(
+  id = 1:5,
+  arm = factor(c("control", "treatment", "treatment", "control", "treatment")),
+  health = factor(c("good", "fair", "excellent", "poor", "good"),
+                  levels = c("poor", "fair", "good", "excellent"), ordered = TRUE),
+  visit = as.Date(c("2026-03-01", "2026-03-01", "2026-03-02",
+                    "2026-03-04", "2026-03-05")),
+  sbp = c(128, 141, NA, 152, 119),
+  note = c("fasting", NA, "late arrival", "fasting", "repeat reading")
+)
+clinic
+```
 
-After learning how to export data into an Excel file, let's see how to read an existing Excel file into R. We can use the `read_excel()` function in the `readxl` package to import Excel files. Here, **readxl** is installed together with **tidyverse**, so you don't need to install it separately. However, it is not loaded by `library(tidyverse)`, so you need to load it with `library(readxl)`. 
+The column `visit` is new. The function `as.Date()` turns text such as `"2026-03-01"` into a calendar date, which a tibble prints as `<date>`. A date that also carries a clock time is a date-time, printed as `<dttm>`; you will see one in a moment. Section \@ref(date-time) treats both in full.
 
-Let's import the Excel file "two_data.xlsx" we just created into R. 
+The third sheet, `intake`, imitates a sheet typed by hand at the front desk. Two of its column names contain a space, and the blood pressure column was typed as text, with the word `Unknown` where the reading is missing.
+
+```{r}
+intake <- tibble(
+  `Patient ID` = 1:5,
+  `Visit Date` = clinic$visit,
+  sbp = c("128", "141", "Unknown", "152", "119")
+)
+intake
+```
+
+The function `write_xlsx()` takes the object to write and the path of the file. To write several sheets into one workbook, give it a **named list** of data frames (Section \@ref(list)): each element becomes a sheet, and its name becomes the name of the sheet. The second line makes sure that the folder `data` exists, as in Section \@ref(setwd).
+
+```{r}
+library(writexl)
+if (!dir.exists("data")) dir.create("data")
+write_xlsx(list(countries = countries, vitals = clinic, intake = intake),
+           "data/clinic.xlsx")
+file.exists("data/clinic.xlsx")
+```
+
+### See what is in a workbook
+
+A workbook is not a text file, so `readLines()` cannot show it. The first question about a workbook you are handed is which sheets it has, and `excel_sheets()` answers it.
 
 ```{r}
 library(readxl)
-my_df <- read_excel("data/two_data.xlsx")
-head(my_df)
+excel_sheets("data/clinic.xlsx")
 ```
 
-We can see from the result that although the file contains two sheets, the function will import the first sheet by default. To import the second sheet, you can set the `sheet` argument to the sheet name (`sahp`) or the position of the sheet (2). 
+The three names are the names of the list we wrote, in the same order.
 
-```{r, eval=TRUE}
-sahp_1 <- read_excel("data/two_data.xlsx", sheet = "sahp")
-#sahp_1 <- read_excel("data/two_data.xlsx", sheet = 2)     #same result as the previous line
-head(sahp_1)
+### Read a sheet with `read_excel()`
+
+The function `read_excel()` reads one sheet and returns a tibble. With only the path, it reads the **first** sheet.
+
+```{r}
+read_excel("data/clinic.xlsx")
 ```
 
-If we only want to import a portion of the data, say the first 5 rows and the first 4 columns of the sheet, then we can set the argument `range = "A1:D5"`, just like the range in an Excel file. Note that the first row of the sheet holds the column names, so this range gives the column names plus the first 4 observations.
+No message about column types appears, because the types come from the cells of the workbook. To read another sheet, set the argument `sheet` to its name or to its position.
 
-```{r, eval=TRUE}
-sahp_2 <- read_excel("data/two_data.xlsx", sheet = "sahp", range = "A1:D5")
-sahp_2
+```{r}
+vitals <- read_excel("data/clinic.xlsx", sheet = "vitals")
+vitals
+vitals_2 <- read_excel("data/clinic.xlsx", sheet = 2)
+identical(vitals, vitals_2)
 ```
 
-Note that `read_excel()` can read both .xls and .xlsx file types. 
+The name is the safer choice: if somebody adds or moves a sheet, position 2 is another table, but `"vitals"` is still `vitals`. Whichever you use, go through the first-look checklist of Section \@ref(first-look) after every import, starting with the type under each column name. We come back to `vitals` below, because some of its types are not the ones we wrote.
 
-### Import Excel file using the menu
+A name with a space survives the trip. The tibble prints it between backticks, and you type it the same way.
 
-Besides using `read_excel()` to import Excel files, you can again use the interactive menu we introduced in Section \@ref(import-data).
-
-As introduced in Table \@ref(tab:importMenu), to import Excel files, you can select *From Excel* after choosing the **Import Dataset** option. As before, you can click **Browse...** and select the data file. Let's select the "two_data.xlsx" file we just created. 
-
-Similar to importing the delimited files, we can see the first several rows in the **Data Preview** window. The first row shows the column names and their associate types in parentheses. For each column, you can click the dropdown menu after the type to change its type. Now, let's discuss several options in the **Import Options** section and their corresponding arguments in the `read_excel()` function. 
-
-```{r importExcelOptions, echo = FALSE}
-Option  <- c("Name","Sheet", "Range", "Max Rows", "Skip","NA", "First Row as Names", "Code Preview")
-Argument <- c("-", "`sheet`","`range`","`n_max`","`skip`", "`na`", "`col_names`", "-")
-Meaning <- c("The object name you would like to assign to.", "The Sheet you want to import from.", "The data range you want to import.", "The maximum number of rows to import.", "The number of rows to skip at the beginning of the file.", "The way NA is represented in the data file.", "Whether you want to use the first row as column names. `TRUE` or `FALSE`.", "The R code to be executed for importing the data")
-d <- data.frame(Option, Argument, Meaning)
-knitr::kable(d, caption = "Menu Options and its Corresponding Arguments in read\\_excel() and Meanings")
+```{r}
+intake_raw <- read_excel("data/clinic.xlsx", sheet = "intake")
+intake_raw
+intake_raw$`Patient ID`
 ```
 
-Note that similar as importing delimited files, when you change these options, the code in the *Code Preview* window will change accordingly, which is a great way to learn on how they work.
+#### Read part of a sheet
+
+Sheets made by people often have titles above the table, notes beside it, or far more rows than you need for a first look. The arguments `n_max`, `range` and `skip` choose what is read. With `n_max`, only the first rows are read (the row of column names is not counted).
+
+```{r}
+read_excel("data/clinic.xlsx", sheet = "countries", n_max = 3)
+```
+
+With `range`, you name a rectangle of cells as you would in Excel. The range `"A1:B4"` is columns A and B, rows 1 to 4. Row 1 holds the column names, so this gives `r nrow(read_excel("data/clinic.xlsx", sheet = "countries", range = "A1:B4"))` rows of data, not 4.
+
+```{r}
+read_excel("data/clinic.xlsx", sheet = "countries", range = "A1:B4")
+```
+
+With `skip`, the first rows of the sheet are left out. Together with `col_names`, this replaces the names in the file with your own: skip the row of names, then supply new ones.
+
+```{r}
+read_excel("data/clinic.xlsx", sheet = "intake", skip = 1,
+           col_names = c("id", "visit", "sbp"))
+```
+
+#### Missing-value codes and column types
+
+As in `read_csv()`, the argument `na` lists the text that stands for a missing value. Unlike `read_csv()`, `read_excel()` always reads an empty cell as `NA`, whatever `na` says. The argument `col_types` sets the types yourself, with one word per column: `"text"`, `"numeric"`, `"date"`, `"logical"`, `"guess"` to let `read_excel()` decide, or `"skip"` to leave the column out. Below, the patient number is kept as text, since it is a label and not a quantity, and two columns are skipped.
+
+```{r}
+read_excel("data/clinic.xlsx", sheet = "vitals",
+           col_types = c("text", "guess", "skip", "skip", "numeric", "guess"))
+```
+
+### Check what you imported
+
+Look again at `vitals`, read from the workbook, beside `clinic`, the table we wrote (both are printed above). The values are the same, and so is the `NA` in `sbp` and in `note`: `write_xlsx()` leaves the cell of an `NA` empty, and an empty cell is read as `NA`. But `r sum(sapply(clinic, function(x) class(x)[1]) != sapply(vitals, function(x) class(x)[1]))` of the `r ncol(clinic)` types under the column names have changed.
+
+::: {.infobox .caution data-latex="{caution}"}
+**An Excel file does not keep R's types.** A cell holds a number, a piece of text, a date or `TRUE`/`FALSE`, and nothing else. So an integer comes back as a double, a factor comes back as character (an ordered factor loses its levels and their order), and a date comes back as a date-time at midnight.
+
+```{r}
+class(clinic$visit)
+class(vitals$visit)
+```
+
+Each column is repaired with the conversion function of its type: `as.Date()` for a date, `factor()` for a factor (Section \@ref(factors)), `as.integer()` for an integer.
+
+```{r}
+vitals$visit <- as.Date(vitals$visit)
+vitals$arm <- factor(vitals$arm)
+vitals
+```
+
+Section \@ref(save-object) shows a file format that keeps every type, for the times when the file is only going back into R.
+:::
+
+The sheet `intake` has the problem you met in Section \@ref(import-na): a column of numbers with one word in it. Declaring the word with `na` gives the `NA`, as it should.
+
+```{r}
+intake_na <- read_excel("data/clinic.xlsx", sheet = "intake", na = "Unknown")
+intake_na
+```
+
+::: {.infobox .caution data-latex="{caution}"}
+**After `na =`, check the type again.** The word is gone, but `sbp` is still `<chr>`, so `mean(intake_na$sbp)` would return `NA` with a warning. In this workbook every cell of the column is a text cell, because we wrote `sbp` as text, and a text cell stays text. Convert the column with `as.numeric()`.
+
+```{r}
+intake_na$sbp <- as.numeric(intake_na$sbp)
+mean(intake_na$sbp, na.rm = TRUE)
+```
+
+This cannot be shown from R, but in a workbook typed in Excel the same column usually holds number cells and one text cell. There, `na = "Unknown"` leaves only number cells and `read_excel()` returns a numeric column at once. You cannot tell the two cases apart by looking at the sheet, so the rule is the same for both: check the type, then convert if needed.
+:::
+
+### More on writing workbooks
+
+A single data frame or tibble can be given to `write_xlsx()` directly, and the sheet is then called `Sheet1`. A list without names gives `Sheet1`, `Sheet2` and so on, which tells the next reader nothing, so name the list.
+
+```{r}
+write_xlsx(list(clinic, intake), "data/unnamed.xlsx")
+excel_sheets("data/unnamed.xlsx")
+```
+
+`write_xlsx()` writes the .xlsx format only, while `read_excel()` reads both .xlsx and .xls. Like `write_csv()`, it replaces an existing file of the same name without asking.
+
+::: {.infobox .caution data-latex="{caution}"}
+By default the column names go into the first row of the sheet. `write_xlsx()` can leave them out with `col_names = FALSE`, but the file then no longer says what its columns are, and `read_excel()` turns the first row of data into names.
+
+```{r}
+write_xlsx(clinic[, c("id", "sbp")], "data/no_names.xlsx", col_names = FALSE)
+read_excel("data/no_names.xlsx")
+```
+
+Patient 1 has become the column names `1` and `128`, and `r nrow(read_excel("data/no_names.xlsx"))` rows are left of `r nrow(clinic)`. Read such a file with `col_names = FALSE` or with a vector of names, here `col_names = c("id", "sbp")`.
+:::
+
+### The arguments of `read_excel()` at a glance
+
+```{r excelArgs, echo = FALSE}
+excel_args <- data.frame(
+  Argument = c("`sheet`", "`range`", "`n_max`", "`skip`", "`col_names`",
+               "`na`", "`col_types`"),
+  Meaning = c("The sheet to read, by name or by position. The default is the first sheet.",
+              "The rectangle of cells to read, such as `\"A1:B4\"`.",
+              "The largest number of data rows to read.",
+              "The number of rows to leave out at the top of the sheet.",
+              "`TRUE` if the first row read holds the column names (the default), `FALSE` if it does not, or a character vector of names.",
+              "The text that stands for a missing value. An empty cell is always missing.",
+              "One type per column: `\"guess\"`, `\"text\"`, `\"numeric\"`, `\"date\"`, `\"logical\"` or `\"skip\"`.")
+)
+knitr::kable(excel_args, caption = "The main arguments of read\\_excel()")
+rm(excel_args)
+```
+
+RStudio's Import Dataset button also offers *From Excel*. As with delimited files (Section \@ref(import-menu)), it writes a `read_excel()` call for you: copy that code into your script, so that the import can be run again.
 
 ### Exercises
 
-Use R to create the following data frame and assign it to the name `df1`.
+1.  Two small data frames are put in a list **without** names.
 
-```{r, echo=FALSE}
-c1 <- c("one", "two", NA)
-num1 <- c(1,NA,3)
-df1 <- data.frame(word1 = c1, number1 = num1)
-df1
-```
+    ```{r}
+    df1 <- data.frame(word1 = c("one", "two", NA), number1 = c(1, NA, 3))
+    df2 <- data.frame(word2 = c("three", NA, "five"), number2 = c(3, 4, 5))
+    sheet_list <- list(df1, df2)
+    ```
 
-Then, use R to create the following data frame and assign it to the name `df2`.
+    a.  Write `sheet_list` to the file `list.xlsx` in the folder `data` of your project. Before you look, write down how many sheets the workbook has and what they are called. Then check with `excel_sheets()`.
+    b.  Now only the second element gets a name: `list(df1, second = df2)`. Predict the sheet names of the workbook this list gives, then write it to `data/list_2.xlsx` and check.
 
-```{r, echo=FALSE}
-c2 <- c("three", NA, "five")
-num2 <- c(3,4,5)
-df2 <- data.frame(word2 = c2, number2 = num2)
-df2
-```
+2.  From the workbook `data/list.xlsx` of Exercise 1, import only the first column and the first two rows of data of the second sheet. Remember that the row of column names is a row of the sheet too. Which value of the result is missing, and why?
 
-Then create a list named `my_list` with `df1` as the first element and `df2` as the second element.
+3.  Use the workbook `data/clinic.xlsx` made in this section.
 
-1. Write R code to set working directory to the desktop, then export `my_list` into an excel file named `list.xlsx`. How many sheets are there in the excel file? What are the contents in each sheet? 
+    a.  List its sheets.
+    b.  Read the sheet `intake` so that `Unknown` is treated as missing, and name the result `intake_check`. What is the type of each column?
+    c.  Make `sbp` numeric and report the mean of the recorded readings.
 
-2. Write R code to import the first two rows and the first column of the second sheet from the excel file you just created. And verify the object value.
+4.  Write `clinic` alone to the file `data/clinic_only.xlsx` and read it back as `clinic_back`.
 
-
-
-
-
-
+    a.  Compare `class(clinic$visit)` with `class(clinic_back$visit)`. What happened to the column?
+    b.  Repair `clinic_back$visit` with `as.Date()`, and confirm with `identical()` that it now equals `clinic$visit`.
