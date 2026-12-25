@@ -63,7 +63,7 @@ print_sol(nums_perm[2, ], sol, op_mat[9, ])
 
 ### Looping Over All Number Sequences and All Operator Sequences
 
-Now, we know how to compute the final value given a number sequence and a operator sequence.  Let's write double loop over the number sequences and the operator sequences. Note that we only want to print the steps when we have found a solution.
+Now, we know how to compute the final value given a number sequence and an operator sequence. Let's write a double loop over the number sequences and the operator sequences. Note that we only want to print the steps when we have found a solution.
 
 ```{r, results=TRUE}
 n_sols <- 0
@@ -79,7 +79,7 @@ for(j in 1:nrow(op_mat)){
   } 
   }
 if(n_sols == 0){
-  cat("Solution not exist!")
+  cat("No solution exists.\n")
 }
 ```
 

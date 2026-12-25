@@ -15,13 +15,14 @@ We can break this equation into the following three steps:
 3. \( 5 \times 4.8 = 24 \)
 
 Key observations:
+
 1. Each step involves two numbers and one operator. For example, the first step uses \( 1 \) and \( 5 \) with the `/` operator.
 2. Numbers in the first step come directly from the input.
 3. In subsequent steps, one number is the result from the previous step, and the other comes from the input.
 
 ### Getting All Permutations
 
-The three steps imply a specific order of the original four numbers. In this case, we have 1, 5, 5, 5. In our exhaustive search, we need to enumerate all possible permutations of the original four number, which at most is $4! = 24$. We can find all the possible permutations using the `permutations()` function in the **gtools** package. We also apply the `unique()` function to eliminate duplicate permutations.
+The three steps imply a specific order of the original four numbers. In this case, we have 1, 5, 5, 5. In our exhaustive search, we need to enumerate all possible permutations of the original four numbers, of which there are at most $4! = 24$. We can find all the possible permutations using the `permutations()` function in the **gtools** package. We also apply the `unique()` function to eliminate duplicate permutations.
 
 ```{r, results = TRUE}
 library(gtools)
@@ -35,17 +36,18 @@ nums_perm
 
 ### Getting All Operators
 
-With the `nums_perm` in hand, we have a specific ordering of the original numbers that we will use in the calculation. Let's take a look at the first row, (1, 5, 5, 5). The first step will then involve the numbers 1 and 5. How many possible operations are there between them? At first, maybe you think there are four $1 + 5$, $1 - 5$, $1 \times 5$, and $1 / 5$. Actually, the `-` and `/` operators are not symmetric. And we will get a different result when we switch the order, unless the two numbers are the same. As a summary, for numbers `x` and `y`, we have the following six possible operations.
+With the `nums_perm` in hand, we have a specific ordering of the original numbers that we will use in the calculation. Let's take a look at the first row, (1, 5, 5, 5). The first step will then involve the numbers 1 and 5. How many possible operations are there between them? At first, maybe you think there are four: $1 + 5$, $1 - 5$, $1 \times 5$, and $1 / 5$. Actually, the `-` and `/` operators are not symmetric. And we will get a different result when we switch the order, unless the two numbers are the same. As a summary, for numbers `x` and `y`, we have the following six possible operations, numbered from 1 to 6.
 
 ```{r echo = FALSE, results = TRUE}
-Operator  <- c("x + y","x - y","y - x","x * y", "x / y ", "y / x")
-Example <- c("1 + 5", "1 - 5", "5 - 1", "1 * 5", "1 / 5", "5 / 1")
-Value <- c(6, -4, 4, 5, 0.2, 5)
-d <- data.frame(Operator, Example, Value)
+op <- 1:6
+Operator  <- c("x + y", "x - y", "x * y", "x / y", "y - x", "y / x")
+Example <- c("1 + 5", "1 - 5", "1 * 5", "1 / 5", "5 - 1", "5 / 1")
+Value <- c(1 + 5, 1 - 5, 1 * 5, 1 / 5, 5 - 1, 5 / 1)
+d <- data.frame(op, Operator, Example, Value)
 knitr::kable(d)
 ```
 
-Now, we need to make this process automatic. Let's write the following function `cal()` which takes arguments `x`, `y`, and `op` (a value from 1 to 6).
+Now, we need to make this process automatic. Let's write the following function `cal()` which takes arguments `x`, `y`, and `op` (a value from 1 to 6, in the order of the table above).
 
 ```{r}
 cal <- function(x, y, op){
@@ -53,7 +55,7 @@ cal <- function(x, y, op){
 }
 ```
 
-To output the intermediate steps, it is useful to write a print function. The following function `print_op(x, y, z, op)` will generate a string that represent the operation `op` between `x` and `y` generates `z`. 
+To output the intermediate steps, it is useful to write a print function. The following function `print_op(x, y, z, op)` will generate a string that shows how the operation `op` between `x` and `y` generates `z`. 
 ```{r}
 print_op <- function(x, y, z, op){
   switch(op, paste(x, "+", y, "=", z)
@@ -74,7 +76,7 @@ op_mat <- permutations(n_ops, n_nums-1, repeats.allowed = TRUE)
 head(op_mat, 10)
 ```
 
-Let's look at some possible row for the example `(1, 5, 5, 5)`.
+Let's look at some possible rows for the example `(1, 5, 5, 5)`.
 
 ```{r echo = FALSE, results = TRUE}
 Operator_Seq  <- c("1, 2, 3","4, 5, 3","6, 2, 1")
@@ -87,7 +89,7 @@ knitr::kable(d)
 ```
 
 
-Out of all possible operator sequence, it turns out some of them are redundant when we also consider all permutations of the numbers. The most obvious ones are the operator sequence that starts with 5 or 6. To see this, note that `cal(x, y, 5)` and `cal(y, x, 2)` both equal `y - x`,  and `cal(x, y, 6)` and  `cal(y, x, 4)` both equal to `y/x`. Therefore, we can safely remove all operator sequences that start with 5 or 6.
+Out of all possible operator sequences, it turns out some of them are redundant when we also consider all permutations of the numbers. The most obvious ones are the operator sequences that start with 5 or 6. To see this, note that `cal(x, y, 5)` and `cal(y, x, 2)` both equal `y - x`,  and `cal(x, y, 6)` and  `cal(y, x, 4)` both equal `y / x`. Therefore, we can safely remove all operator sequences that start with 5 or 6.
 ```{r}
 op_mat <- op_mat[op_mat[,1]<=4, ]
 ```

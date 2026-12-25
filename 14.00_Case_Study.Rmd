@@ -6,11 +6,11 @@
 After completing this chapter, you will be able to:
 
 - Decompose a complex problem into smaller, manageable sub-functions
-- Apply permutations and combinations to enumerate possibilities systematically
-- Integrate control statements, functions, and string operations into a complete program
+- Apply permutations to enumerate possibilities systematically
+- Integrate control statements and functions into a complete program
 :::
 
-In this final chapter, we will build a 24 Game Solver. The [24 Game](https://en.wikipedia.org/wiki/24_Game) is an arithmetical card game in which the objective is to find a way to manipulate four integers, so that the end result is 24. 
+In this chapter, we will build a 24 Game Solver. The [24 Game](https://en.wikipedia.org/wiki/24_Game) is an arithmetical card game in which the objective is to find a way to manipulate four integers, so that the end result is 24. 
 
 In a classic game, the four integers come from a deck of cards (with all the face cards removed). As a result, the 4 integers range from 1 to 10. The allowed operations are addition, subtraction, multiplication, division, and parentheses. All 4 integers have to be used and only be used once. 
 
@@ -22,7 +22,7 @@ $$ 1 \times 2 \times (6 + 6) = 24.$$
 
 Now, let's look at a more difficult one: 1, 5, 5, and 5. The solution is 
 $$5\times(5 - 1/5) = 24.$$
-The goal of our solver is to write a function that take the four integers as the input, and if there exist solutions, outputs them. If there doesn't exist a solution, print a message that says so. 
+The goal of our solver is to write a function that takes the four integers as the input, and if there exist solutions, outputs them. If there doesn't exist a solution, print a message that says so. 
 
 Let's break down the target function into several sub-functions and work on them in the next few subsections.
 

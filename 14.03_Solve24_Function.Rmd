@@ -1,6 +1,6 @@
 ## Solve 24 {#solve24}
 
-Let's first review the helper functions we created.
+Let's first review the helper functions we created, together with two new ones, `num_op_pair()` and `print_sol_pair()`, which are explained below.
 ```{r}
 # single step operation
 cal <- function(x, y, op){ 
@@ -50,18 +50,19 @@ print_sol_pair <- function(nums, sol, op){
 
 Before assembling the final function, let's check whether the `num_op()` search from Section \@ref(composite-operator) can reach every way of combining four numbers. In `num_op()`, each step combines the running result with the next number, so the four numbers always get combined in the shape `((n1 op n2) op n3) op n4`. But there is another natural way to parenthesize four numbers: combine the first two, combine the last two, and then combine those two results, i.e. `(n1 op n2) op (n3 op n4)`. Consider the input 5, 5, 5, 5. It turns out that $(5 \times 5) - (5 / 5) = 24$, but `num_op()` can never produce this solution, no matter which permutation or operator sequence we try, because it needs two independent two-number results before they are combined. To make sure our solver does not miss solutions like this one, we add a second helper function, `num_op_pair()`, that computes this alternative "pair" shape, together with a matching print function, `print_sol_pair()`. Both simply reuse `cal()` and `print_op()`, the same building blocks we already have.
 
-With all the preparations, we are ready to present the final function to solve 24. In the `solve_24()` function, the first argument `nums` contains the numbers, `goal` is the target value with default 24, and `n_sols_max` represents the maximum number of solutions to search for, with a default value of 3. When there are exactly four input numbers, the function checks both the chain shape (via `num_op()`) and the pair shape (via `num_op_pair()`) for every permutation and operator sequence, since together these two shapes cover every possible way of parenthesizing four numbers.
+With all the preparations, we are ready to present the final function to solve 24. In the `solve_24()` function, the first argument `nums` contains the numbers, `goal` is the target value with default 24, and `n_sols_max` represents the maximum number of solutions to search for, with a default value of 3. When there are exactly four input numbers, the function checks both the chain shape (via `num_op()`) and the pair shape (via `num_op_pair()`) for every permutation and operator sequence, since together these two shapes cover every possible way of parenthesizing four numbers. (A shape such as `n1 op (n2 op (n3 op n4))` is already covered by the chain shape, because we search over all orderings of the numbers, and operators 5 and 6 apply an operation in the reversed order.)
+
+Compared with the loop in Section \@ref(composite-operator), the check for a solution has one more condition, `all(sol >= 0)`: a solution is reported only when none of the intermediate results is negative. This keeps the printed steps easy to read, and for four cards from 1 to 10 it does not change which hands can be solved. It does mean that the function cannot reach a negative `goal`.
 ```{r}
 solve_24 <- function(nums, goal = 24, n_sols_max = 3){
-require(gtools)
 n_nums <- length(nums)
 
 # generate all number permutations
-nums_perm <- unique(permutations(n_nums, n_nums, nums, set = FALSE)) 
+nums_perm <- unique(gtools::permutations(n_nums, n_nums, nums, set = FALSE)) 
 
 n_ops <- 6
-op_mat <- permutations(n_ops, n_nums-1, repeats.allowed = TRUE) #generate all operator sequences
-op_mat <- op_mat[op_mat[,1]<=4, ] #remove redundant ones
+op_mat <- gtools::permutations(n_ops, n_nums-1, repeats.allowed = TRUE) #generate all operator sequences
+op_mat <- op_mat[op_mat[,1]<=4, , drop = FALSE] #remove redundant ones (keep it a matrix)
 n_sols <- 0  #initialize the number of solutions to be 0
 for(i in 1:nrow(nums_perm))  
 for(j in 1:nrow(op_mat)){ #loop over all possible operator sequences
@@ -91,13 +92,13 @@ for(j in 1:nrow(op_mat)){ #loop over all possible operator sequences
   }
   }
 if(n_sols == 0){ #fail to find a solution
-  cat("Solution not exist!")
+  cat("No solution exists.\n")
 }
 
 }
 ```
 
-Now, we are reading to look at some examples.
+Now, we are ready to look at some examples.
 ```{r, results=TRUE}
 solve_24(1:4)
 solve_24(c(1, 5, 5, 5))
@@ -107,17 +108,18 @@ solve_24(c(2, 5, 5, 5))
 solve_24(c(5, 5, 5, 5))
 ```
 
-The last example, `c(5, 5, 5, 5)`, is exactly the case that motivated adding the pair shape earlier: `solve_24()` now correctly finds $(5 \times 5) - (5 / 5) = 24$, a solution that the chain shape alone could never reach.
+The last example, `c(5, 5, 5, 5)`, is exactly the case that motivated adding the pair shape earlier: `solve_24()` now correctly finds $(5 \times 5) - (5 / 5) = 24$, a solution that the chain shape alone could never reach. Notice that the same solution is printed more than once. The function removes duplicate orderings of the numbers, but different operator sequences can still describe the same calculation: for example, `x / y` and `y / x` are the same step when both numbers are 5.
 
 Note that the function is more powerful than merely solving 24. It contains two extensions.
 
-1. The target value can be any number, for example, 25, or 100.
-2. The input can contain more or less than 4 numbers. Keep in mind that the pair shape only applies when there are exactly 4 numbers; for other input lengths, `solve_24()` searches the chain shape only.
+1. The target value can be any non-negative number, for example, 25, or 100.
+2. The input can contain any number of values, as long as there are at least two. Keep in mind that the pair shape only applies when there are exactly 4 numbers; for other input lengths, `solve_24()` searches the chain shape only, so with five or more numbers it can miss some solutions.
 
-Let's look at two interesting examples.
+Let's look at a few interesting examples.
 ```{r, results=TRUE}
+solve_24(c(4, 6))
 solve_24(c(12, 13, 23, 25, 25), n_sols_max = 1)
 solve_24(11:16, 100, n_sols_max = 1)
 ```
 
-There are other possible extensions of the function we wrote. For example, you can add additional possible operators (e.g. the exponentiation `^`, the factorial `!`) by changing the `cal()` and `print_op` as well as some constants in the `solve_24()` function.
+There are other possible extensions of the function we wrote. For example, you can add additional possible operators (e.g. the exponentiation `^`) by changing the `cal()` and `print_op()` functions as well as some constants in the `solve_24()` function.
