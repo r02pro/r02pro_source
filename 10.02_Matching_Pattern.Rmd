@@ -42,20 +42,23 @@ The `str_detect()` function returns a logical vector that reflects whether this 
 
 ***b. using wildcards***
 
-The period `(.)` acts as a wildcard, matching **any** single character. This allows for more flexible pattern definitions. For example, to find all variable names that contain the letter `"c"` followed by any character, you can use the pattern `".c"`.
+The period `(.)` acts as a wildcard, matching **any** single character. This allows for more flexible pattern definitions. For example, to find all variable names that contain any character followed by the letter `"c"`, you can use the pattern `".c"`.
 
 ```{r, results=TRUE}
 str_view(sample_names, ".c")
 str_view(sample_names, "._pi.")
 ```
 
-The first pattern `".p"` represents any character plus the letter c. Note that `"cherry_pie"` is not a match since it doesn't have any character before the letter `"c"`.
+The first pattern `".c"` represents any character plus the letter c. Note that `"cherry_pie"` is not a match since it doesn't have any character before the letter `"c"`.
 
 The second pattern `"._pi."` represents any character plus the string `"_pi"` plus any character.
 
 ***c. including anchors***
 
-Anchors allow you to specify the position of a match within a string: - `^` matches the start of a string. - `$` matches the end of a string.
+Anchors allow you to specify the position of a match within a string:
+
+- `^` matches the start of a string.
+- `$` matches the end of a string.
 
 For example, to find all variable names that start with the letter `"c"`, you can use the pattern `"^c"`.
 
@@ -79,7 +82,7 @@ Sometimes, we may want to match the characters with a specific class or a group 
 library(kableExtra)
 
 df <- data.frame(
-  Class = c("\\\\d", "\\\\s", "[xyz]", "[^xyz]", "[a-z] or [:lower:]", "[A-Z] or [:upper:]"),
+  Class = c("\\\\d", "\\\\s", "[xyz]", "[^xyz]", "[a-z] or [[:lower:]]", "[A-Z] or [[:upper:]]"),
   Description = c(
     "Matches any digit (0-9)", 
     "Matches any whitespace character (space, tab, newline)",
@@ -105,7 +108,7 @@ str_view(my_char, "[ac3]")     # Matches strings containing 'a', 'c', or '3'
 str_view(my_char, "[^abc3]")
 ```
 
-Here, `\\d` indicates that as long as the string contains a digit, it will be matched. As a result, `"a1"`, `"2b"`, and `"33c"` are matched. Note that you need to escape the backslash `\` by using two backslashes `\\` within R strings.
+Here, `\\d` indicates that as long as the string contains a digit, it will be matched. As a result, every string except the first one is matched. Note that you need to escape the backslash `\` by using two backslashes `\\` within R strings.
 
 ***b. matching repeated characters***
 
@@ -138,25 +141,25 @@ my_str_rep <- c("bbbb", "1234a", "bbb", "abcdef", "bb ee", "123456789")
 str_view(my_str_rep, "b{3}")       # Matches consecutive three 'b's
 ```
 
-Here, `"b{3}"` indicates that the string should contain exactly three `"b"`s. As a result, `"bbbb"` and `"bbb"` are matched.
+Here, `"b{3}"` indicates that the string should contain three `"b"`s in a row. As a result, `"bbbb"` and `"bbb"` are matched (in `"bbbb"`, the first three `"b"`s form the match).
 
 ```{r}
-str_view(my_str_rep, "[1-9]{9}")    # Matches a 9-digit number
+str_view(my_str_rep, "[1-9]{9}")    # Matches nine digits (1 to 9) in a row
 ```
 
-Here, `"[1-9]{9}"` indicates that the string should contain exactly nine digits. As a result, `"123456789"` is matched.
+Here, `"[1-9]{9}"` indicates that the string should contain nine digits in a row, each between 1 and 9 (note that `0` is not included). As a result, `"123456789"` is matched.
 
 ```{r}
 str_view(my_str_rep, "[a-z]{4}")    # Matches four consecutive lowercase letters
 ```
 
-Here, `"[a-z]{4}"` indicates that the string should match exactly four consecutive lowercase letters. As a result, `"bbbb"` and `"abcdef"` are matched. Note that `"bb ee"` is not matched due to the space.
+Here, `"[a-z]{4}"` indicates that the string should contain four consecutive lowercase letters. As a result, `"bbbb"` and `"abcdef"` are matched. Note that `"bb ee"` is not matched due to the space.
 
 ```{r}
-str_view(my_str_rep, "[a-z1-9]{4,}") # Matches at least four consecutive lowercase letters or digits
+str_view(my_str_rep, "[a-z1-9]{4,}") # Matches at least four consecutive lowercase letters or digits 1-9
 ```
 
-Finally, `"[a-z1-9]{4,}"` indicates that the string should contain at least four consecutive lowercase letters or digits. As a result, `"bbbb"`, 1234a"`,`"abcdef"`, and`"123456789"\` are matched.
+Finally, `"[a-z1-9]{4,}"` indicates that the string should contain at least four consecutive lowercase letters or digits from 1 to 9. As a result, `"bbbb"`, `"1234a"`, `"abcdef"`, and `"123456789"` are matched.
 
 ### Combining Patterns with Logical Operators
 

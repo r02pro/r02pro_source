@@ -56,7 +56,7 @@ gm_tidy2 %>%
                                            na.rm = TRUE)))
 ```
 
-Clearly, we can see the `life_expectancy` for China in 2005 and for United States in 2005 are both replaced as the overall mean `71.77143`. 
+Clearly, we can see the `life_expectancy` for China in 2005 and for United States in 2004 are both replaced by the overall mean, about `r round(mean(gm_tidy2$life_expectancy, na.rm = TRUE), 2)`. 
 
 Sometimes, you may want to replace the missing values by the average value within a particular group. In this case, it is reasonable to use the average value for a particular country.  To achieve this, you just need to add a `group_by()` step before the mutate operation.
 

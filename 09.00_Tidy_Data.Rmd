@@ -7,7 +7,7 @@ After completing this chapter, you will be able to:
 
 - Recognize whether a dataset is in tidy format
 - Reshape data between long and wide formats using `pivot_longer()` and `pivot_wider()`
-- Separate and combine columns with `separate()` and `unite()`
+- Separate and combine columns with `separate_wider_delim()`, `separate_wider_position()`, and `unite()`
 - Handle missing values with `replace_na()` and `fill()`
 :::
 

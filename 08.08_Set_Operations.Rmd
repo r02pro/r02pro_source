@@ -9,7 +9,7 @@ df1 <- tibble(id = c(1, 2, 3), value = c("A", "B", "C"))
 df2 <- tibble(id = c(2, 3, 4), value = c("B", "C", "D"))
 ```
 
-After loading the **dplyr** package, you can see a warning message "The following objects are masked from 'package:base': intersect, setdiff, setequal, union". Indeed, we have the same functions in base R and it is important to distinguish them from the ones in the **dplyr** package. To ensure you are using the desired version, you can use `dplyr::intersect()` and `base::intersect()`, respectively. 
+After loading the **dplyr** package, you can see a message "The following objects are masked from 'package:base': intersect, setdiff, setequal, union". Indeed, we have the same functions in base R and it is important to distinguish them from the ones in the **dplyr** package. To ensure you are using the desired version, you can use `dplyr::intersect()` and `base::intersect()`, respectively. 
 
 
 ### `intersect(x, y)`
@@ -65,7 +65,7 @@ The `symdiff(x, y)` function computes the symmetric difference, which includes a
 symdiff(df1, df2)
 ```
 
-This custom function returns rows that are unique to each data frame.
+This function (available in **dplyr** 1.1.0 and later) returns rows that are unique to each data frame.
 
 ### `setequal(x, y)`
 

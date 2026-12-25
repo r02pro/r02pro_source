@@ -1,8 +1,8 @@
-## Separate and Combine Columns via `separate()` and `unite()`  {#separate-unite-columns}
+## Separate and Combine Columns  {#separate-unite-columns}
 
-Real-world data is often messy. Sometimes, valuable information is crammed into a single column, making it difficult to analyze.  Other times, separate columns might need to be combined for specific tasks. The `separate()` and `unite()` functions in **tidyr** provide powerful tools to reshape your data and make it tidy for analysis. Imagine a dataset with a column like 'City, State'.  `separate()` allows you to split this into separate `'City'` and `'State'` columns. Conversely, `unite()` can combine `'First Name'` and `'Last Name'` columns into a single `'Full Name'` column.
+Real-world data is often messy. Sometimes, valuable information is crammed into a single column, making it difficult to analyze.  Other times, separate columns might need to be combined for specific tasks. The `separate_wider_delim()`, `separate_wider_position()`, and `unite()` functions in **tidyr** provide powerful tools to reshape your data and make it tidy for analysis. Imagine a dataset with a column like 'City, State'.  `separate_wider_delim()` allows you to split this into separate `'City'` and `'State'` columns. Conversely, `unite()` can combine `'First Name'` and `'Last Name'` columns into a single `'Full Name'` column.
 
-To introduce the separate and and unite operation, let's again consider the following tidy data set. 
+To introduce the separate and unite operations, let's again consider the following tidy data set. 
 ```{r}
 library(r02pro)
 library(tidyverse)
@@ -27,66 +27,61 @@ gm_year
 
 Now, the `gm_year` tibble contains a new column `country_year`, which is the combination of the `country` and `year` columns. The separator between the two columns is an underscore `_`.
 
-### Separate One Column into Multiple Columns Using `separate()`
+### Separate One Column into Multiple Columns
 
-
-We know the `unite()` function combine multiple columns into a single column. Sometimes, we need to do the opposite operation, namely separate one column into multiple ones.
+We know the `unite()` function combines multiple columns into a single column. Sometimes, we need to do the opposite operation, namely separate one column into multiple ones.
 
 For example, `gm_year` is not a tidy dataset since the `country_year` column contains two variables. 
 
-To make it tidy, you can use the `separate()` function. In the `separate()` function, you need to specify
+To make it tidy, you can use the `separate_wider_delim()` function, which separates a column at a delimiter. In the `separate_wider_delim()` function, you need to specify
 
-- `col`: the name of the column to be separated
-- `into`: the desired names of the to-be created columns after separation
-- `sep`: the separator during the separation process
-
+- `cols`: the column to be separated
+- `delim`: the delimiter that separates the pieces
+- `names`: the desired names of the to-be created columns after separation
 
 For the `country_year` column in the `gm_year` tibble, we can separate it into two columns: `country` and `year`. 
 
 ```{r}
 gm_year %>% 
-  separate(col = "country_year", 
-           into = c("country", "year"), 
-           sep = "_")
+  separate_wider_delim(cols = country_year, 
+                       delim = "_", 
+                       names = c("country", "year"))
 ```
 
-From the result, you can see that the original **tidy** tibble is recovered via the `separate()` function. After a careful look, you may notice that the column types of `country` and `year` are both `character`, which may not be what we want. To convert the types automatically, you can add the `convert = TRUE` argument in the `separate()` function.
+From the result, you can see that the columns of the original **tidy** tibble are recovered. After a careful look, you may notice that the column types of `country` and `year` are both `character`, which may not be what we want for `year`. You can convert it with `mutate()`.
 
 ```{r}
 gm_year %>% 
-  separate(col = "country_year", 
-           into = c("country", "year"), 
-           sep = "_", 
-           convert = TRUE)
+  separate_wider_delim(cols = country_year, 
+                       delim = "_", 
+                       names = c("country", "year")) %>%
+  mutate(year = as.integer(year))
 ```
 
-Now, the `country` and `year` columns are converted to the appropriate types.
+Now, the `year` column has an integer type.
 
-
-In addition to separating via the separator, you can also separate by the position. For example, to separate the year into century (first two digits) and 2-digit year (last 2 digits), you can separate the `year` after position 2. 
+In addition to separating at a delimiter, you can also separate by position with the `separate_wider_position()` function. Its `widths` argument is a named vector that gives the name and the number of characters of each new column. For example, to separate the year into century (first two digits) and 2-digit year (last 2 digits), you can use two columns of width 2. 
 
 ```{r}
 gm_tidy %>% 
-  separate(col = "year", 
-           into = c("y12", "y34"), 
-           sep = 2, 
-           convert = TRUE)
+  separate_wider_position(cols = year, 
+                          widths = c(y12 = 2, y34 = 2))
 ```
 
-From the result, you can see that the `year` column is separated into two columns: `y12` and `y34`. The `y12` column contains the first two digits of the year, while the `y34` column contains the last two digits of the year.
+From the result, you can see that the `year` column is separated into two columns: `y12` and `y34`. The `y12` column contains the first two digits of the year, while the `y34` column contains the last two digits of the year. Both are of `character` type.
 
-
-You can also separate at multiple locations. For example, to separate the year into four columns, representing four digits, you can use multiple  positions to separate.
+You can also separate into more than two columns. For example, to separate the year into four columns, representing four digits, you can use four columns of width 1.
 
 ```{r}
 gm_digits <- gm_tidy %>% 
-  separate(col = "year", 
-           into = c("y1", "y2", "y3", "y4"), 
-           sep = c(1, 2, 3), 
-           convert = TRUE)
+  separate_wider_position(cols = year, 
+                          widths = c(y1 = 1, y2 = 1, y3 = 1, y4 = 1))
 gm_digits
 ```
 
+::: {.infobox .caution data-latex="{caution}"}
+In older code, you will often see the function `separate()`, which does both kinds of separation through its `sep` argument. It still works, but it is superseded by `separate_wider_delim()` and `separate_wider_position()`.
+:::
 
 Using the `gm_digits`, you can also combine the four columns into a single column named `year`. 
 
@@ -146,4 +141,4 @@ survey_data <- tibble(
 survey_data
 ```
 
-Split the symptoms column into `symptom1` and `symptom2` columns, handling the different separators correctly.
+Split the symptoms column into `symptom1` and `symptom2` columns, handling the different separators correctly. (Hint: the `delim` argument can also be a regular expression created with `stringr::regex()`, which you will learn in Section \@ref(match-pattern). Check the documentation of `separate_wider_delim()` for an argument that controls what happens when a row has too few pieces.)

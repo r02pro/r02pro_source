@@ -1,6 +1,6 @@
 ## Grouped Mutate and Filter via `group_by()` {#grouped-mutate-filter}
 
-In Section \@ref(create-grouped-summaries), you  have seen the power of `group_by()` and `summarize()` which can help to create grouped summaries. In turns out the `group_by()` can be combined with `filter()` and `mutate()` to filter observations by group and create new variables by group. 
+In Section \@ref(create-grouped-summaries), you  have seen the power of `group_by()` and `summarize()` which can help to create grouped summaries. It turns out that `group_by()` can be combined with `filter()` and `mutate()` to filter observations by group and create new variables by group. 
 
 ### Grouped Filter
 
@@ -17,6 +17,7 @@ gm %>%
 ```
 
 The code works in the following steps.
+
 1. Filter the observations for the year 2008.
 2. Group the observations by `continent`.
 3. Compute the average GDP per capita for each continent.
@@ -36,7 +37,7 @@ gm %>%
   arrange(continent, desc(GDP_per_capita))
 ```
 
-Here, we first filter the observations for the year 2008 and remove the missing values in the `continent` variable. Then, we group the observations by `continent`. We use the `mutate()` function to create a new variable `r` which represents the rank of the GDP per capita in descending order. The `ties.method = "first"` argument is used to break the ties by giving the same rank to the same values. We then filter the observations that have a rank less than or equal to 2. Finally, we select the variables `country`, `continent`, and `GDP_per_capita`, and arrange the observations according to the continent and the GDP per capita in descending order.
+Here, we first filter the observations for the year 2008 and remove the missing values in the `continent` variable. Then, we group the observations by `continent`. We use the `mutate()` function to create a new variable `r` which represents the rank of the GDP per capita in descending order. The `ties.method = "first"` argument is used to break ties by the order of appearance, so that no two countries in a continent share the same rank. We then filter the observations that have a rank less than or equal to 2. Finally, we select the variables `country`, `continent`, and `GDP_per_capita`, and arrange the observations according to the continent and the GDP per capita in descending order.
 
 ### Exercises
 

@@ -6,7 +6,7 @@ First, let's introduce how to **concatenate multiple strings** into a single str
 
 ```{r, results=TRUE}
 library(stringr)
-str_c("I", "am", "learning", "R!")    #equivalent to `paste0()`
+str_c("I", "am", "learning", "R!")    #similar to `paste0()`
 ```
 
 Similar to the `paste()` function, you can specify a separator between the input strings. 
@@ -16,7 +16,7 @@ str_c("I", "am", "learning", "R!", sep = " ")
 str_c("apple", "banana", "cherry", sep = "&")
 ```
 
-The `str_c()` can also accept vectors of length greater than one as its arguments, where it will conduct the concatenating operation  elementwisely.
+The `str_c()` can also accept vectors of length greater than one as its arguments, where it will conduct the concatenating operation element by element.
  
 ```{r, results=TRUE}
 str_c("There are", 3:5, c("apples", "bananas", "cherries"), "in the kitchen.", sep = " ") 
@@ -25,7 +25,7 @@ str_c("There are", 3:5, c("apples", "bananas", "cherries"), "in the kitchen.", s
 As you can see from the result, the first and fourth strings are recycled to match the length of the second (and third) argument.
  
 
-Next, let's introduce how to concatenate the strings inside a chracter vector. First, let's try to apply the `str_c()` function on a character vector.
+Next, let's introduce how to concatenate the strings inside a character vector. First, let's try to apply the `str_c()` function on a character vector.
  
 ```{r, results=TRUE}
 fruits <- c("apples", "bananas", "cherries")
@@ -46,7 +46,7 @@ When we have multiple character vectors as the arguments in the `str_c()` functi
 str_c(fruits, fruits, sep = '_', collapse = "|")
 ```
 
-Here, the `str_c()` function will first concatenate the `fruits` vector with itself with the separator `_`, and then concatenate the two concatenated strings with the separator `|`. 
+Here, the `str_c()` function will first concatenate the `fruits` vector with itself with the separator `_`, and then concatenate the three resulting strings with the separator `|`. 
 
 ### Create and Modify Substrings
 
@@ -54,7 +54,7 @@ It is often of interest to create **substrings** from an existing string. A **su
 
 
 
-To get a substring, you can use the `substr()` function. The `start` and `end` arguments represent the starting and ending position of the desired substrings. 
+To get a substring, you can use the `str_sub()` function. The `start` and `end` arguments represent the starting and ending position of the desired substrings. 
 
 ```{r, results = TRUE}
 str_sub(fruits, start = 1, end = 3)
@@ -72,15 +72,13 @@ Here, for each string, we extract the substring from position 1 to the second to
 str_sub(fruits, start = 1:3, end = (-1):(-3))
 ```
 
-Let's look at the result together.
-
 From the results, we can see that the substrings are extracted as follows:
 
 - The first element is the first to the last position of `"apples"`.
 - The second element is the second to the second to last position of `"bananas"`.
 - The third element is the third to the third to last position of `"cherries"`.
 
-Once we know how to create the substring, it is straightforward to modify the substing in place of the original string. Let's try to update the substrings.
+Once we know how to create the substring, it is straightforward to modify the substring in place of the original string. Let's try to update the substrings.
 ```{r}
 fruits_new <- fruits
 str_sub(fruits_new, start = 1:3, end = (-1):(-3)) <- 

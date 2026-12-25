@@ -1,4 +1,4 @@
-## Create New Variables via mutate() and transmute() {#create-variables}
+## Create New Variables via mutate() {#create-variables}
 
 You are now an expert in filtering observations (Section \@ref(filter-observations)), selecting, renaming & reordering variables (Section \@ref(select-variables)), and reordering observations (Section \@ref(reorder-observations)). In many applications, you may want to **create new variables** as functions of the existing ones. In this section, we will learn how to do this using the **dplyr** package.
 
@@ -42,14 +42,15 @@ gm %>%
          GDP_per_capita_ave = mean(GDP_per_capita, na.rm = TRUE))
 ```
 
-The `mutate()` function is very powerful in creating new variables. However, if you only want to keep the newly created variables, you can use the `transmute()` function.
+The `mutate()` function is very powerful in creating new variables. However, if you only want to keep the newly created variables, you can add the argument `.keep = "none"`. (In older code, you may see the function `transmute()` used for the same purpose; it is now superseded by `mutate(.keep = "none")`.)
 
 ```{r}
 gm %>%
   filter(year == 2008) %>%
   select(country, year, population, GDP_per_capita) %>%
-  transmute(GDP_rank = rank(GDP_per_capita),
-            GDP_per_capita_ave = mean(GDP_per_capita, na.rm = TRUE))
+  mutate(GDP_rank = rank(GDP_per_capita),
+         GDP_per_capita_ave = mean(GDP_per_capita, na.rm = TRUE),
+         .keep = "none")
 ```
 
 

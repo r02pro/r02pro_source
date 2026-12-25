@@ -18,7 +18,7 @@ HDI_cate_dict <-
                              "between 0.700–0.799"))
 ```
 
-Here, `top_pop` is a tibble of the top 3 countries with the highest population in 2008. `HDI_cate_dict` is a tibble that provides the description of the Human Development Index (HDI) categories.
+Here, `top_pop` is a tibble of the top 5 countries with the highest population in 2008. `HDI_cate_dict` is a tibble that provides the description of the Human Development Index (HDI) categories.
 
 It is clear that the two tibbles share a variable named `HDI_category`. It could be interesting to join the two tibbles into a single one by including all variables while matching the values of `HDI_category`. The bridging variable `HDI_category` is usually called the **key** to the joining operation.
 
@@ -46,7 +46,7 @@ left <- left_join(top_pop, HDI_cate_dict, by = "HDI_category")
 left
 ```
 
-As you can see from the result, all rows in `top_pop` is kept, even though United States doesn't have a matching observation in `HDI_cate_dict` for the variable `HDI_category`. In this case, the corresponding value for `HDI_description` is `NA`.
+As you can see from the result, all rows in `top_pop` are kept, even though United States doesn't have a matching observation in `HDI_cate_dict` for the variable `HDI_category`. In this case, the corresponding value for `HDI_description` is `NA`.
 
 
 ### Right Join {#right-join}
@@ -59,7 +59,7 @@ right <- right_join(top_pop, HDI_cate_dict, by = "HDI_category")
 right
 ```
 
-As you can see from the result, all rows in `HDI_cate_dict` is kept, even though there aren't any  matching observations in `top_pop` for  `HDI_category == "low"`. In this case, the corresponding values for `country` and `population` are `NA`.
+As you can see from the result, all rows in `HDI_cate_dict` are kept, even though there aren't any  matching observations in `top_pop` for  `HDI_category == "low"`. In this case, the corresponding values for `country` and `population` are `NA`.
 
 
 ### Full Join {#full-join}
@@ -133,7 +133,7 @@ d2
 6. Perform an anti join between `d1` and `d2` by the key `bsmt_ht`. What are the rows and columns in the final output?
 7. Define `d2_new` by adding a new column to `d2` called `height_code` with values 1, 2, 3, and 4 corresponding to `"Excellent"`, `"Good"`, `"Average"`, and `"Poor"` in `bsmt_ht`, respectively. Perform an inner join between `d1` and `d2_new` by `bsmt_ht`. Does adding this new column affect the join results?
 8. Define `d1_filter` by filtering `d1` to only include rows where `bsmt_area` is between 600 and 800. Perform a left join between `d1_filter` and `d2` by `bsmt_ht`. How many rows in the joined dataset come from `d2`?
-9. Defined `d1_na` by replacing `bsmt_ht` in the first row of `d1` with `NA`.
+9. Define `d1_na` by replacing `bsmt_ht` in the first row of `d1` with `NA`.
 Perform a full join between `d1_na` and `d2` by `bsmt_ht`. How does this missing value affect the join result?
 10. Add a row in `d2` with `bsmt_ht` = `"Very Good"` and `height = "95-99 inches"`. Perform an anti join between `d1` and the updated `d2` by `bsmt_ht`. Explain which rows are retained in the output and why.
 
