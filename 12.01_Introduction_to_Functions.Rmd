@@ -154,7 +154,7 @@ get_fibo <- function(upper_bound) {
 
 Now, let's try to evaluate this function with some examples.
 
-```{r,results=TRUE}
+```{r}
 get_fibo(upper_bound = 50)   # Fibonacci sequence below 50
 get_fibo(upper_bound = 80)   # Fibonacci sequence below 80
 get_fibo(upper_bound = 300)  # Fibonacci sequence below 300

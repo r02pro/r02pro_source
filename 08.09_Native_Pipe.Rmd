@@ -6,7 +6,7 @@ In Section \@ref(filter-observations), we introduced the pipe operator `%>%` fro
 
 Both pipe operators take the result of the expression on the left and pass it as the **first argument** to the function on the right.
 
-```{r, results=TRUE}
+```{r}
 library(r02pro)
 library(dplyr)
 
@@ -29,7 +29,7 @@ While the two pipe operators behave similarly in most cases, there are a few imp
 
 1. **A different placeholder**: The `%>%` pipe supports `.` as a placeholder to insert the left-hand side into a position other than the first argument. The native pipe `|>` does not recognize `.`. Since R 4.2, it has its own placeholder `_`, which can only be used once and must be supplied to a named argument. When that is not possible, you can use an anonymous function.
 
-```{r, results=TRUE}
+```{r}
 # magrittr pipe with placeholder
 c(3, 1, 2) %>% paste("Item", .)
 

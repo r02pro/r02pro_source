@@ -14,7 +14,7 @@ boxplot(sale_price)
 
 The boxplot compactly summarize the distribution of a continuous variable by visualizing five summary statistics (the median, two hinges, and two whiskers), and show all "outlying" points individually. All five summary statistics on the boxplot are related to the summary statistics we learned in Section \@ref(numeric-vector-statistics). Let's first review the summary function and the inter quartile range (IQR).
 
-```{r, results=TRUE}
+```{r}
 summary(sale_price)
 IQR(sale_price)
 ```
@@ -26,14 +26,14 @@ Let's discuss the five lines on the boxplot.
 - The **upper solid line**, also known as the upper hinge, is the third quartile Q3 = `r quantile(sale_price, 0.75)`. 
 - The **lower whisker** is the smallest observation value that is greater than or equal to Q1 - 1.5 * IQR. To find this value, we first calculate Q1 - 1.5 * IQR = `r quantile(sale_price, 0.25) - 1.5 * IQR(sale_price)`. 
 Then, the smallest observation larger than `r quantile(sale_price, 0.25) - 1.5 * IQR(sale_price)` is 
-```{r, results=TRUE}
+```{r}
 lower_whisker_loc <- which(sale_price >= 
                              quantile(sale_price, 0.25) - 1.5 * IQR(sale_price))
 min(sale_price[lower_whisker_loc])
 ```
 
 - The **upper whisker** is the largest observation value that is smaller than or equal to Q3 + 1.5 * IQR. Similarly, the value is
-```{r, results=TRUE}
+```{r}
 upper_whisker_loc <- which(sale_price <= 
                              quantile(sale_price, 0.75) + 1.5 * IQR(sale_price))
 max(sale_price[upper_whisker_loc])
@@ -129,7 +129,7 @@ ggplot(data = sahp) +
 
 Now, you have learned how to compare the distributions of a continuous variable for different groups implied by a discrete variable. How about groups implied by a continuous variable? To do this, you can use the function `cut_width()` to convert a continuous variable to a discrete one by dividing the observations into different groups, just like in histograms. Let's try to convert the continuous variable `oa_qual` into a discrete one. 
 
-```{r, results=TRUE}
+```{r}
 cut_width(sahp$oa_qual, width = 2)
 ```
 
@@ -241,7 +241,7 @@ ggplot(data = sahp) +
 
 In a notched box plot, a notch is generated around the median, with the vertical width on each side being 1.58 times IQR divided by the squared root of the sample size: $1.58 \times \mbox{IQR} / \sqrt{n}$. This gives a roughly 95% confidence interval for the median. As a result, if the notches of two boxplots do not overlap, it offers evidence of a statistically significant difference between the two medians. In this example, the upper and lower points of the notch are 
 
-```{r, results=TRUE}
+```{r}
 median(sale_price) + 1.58*IQR(sale_price)/sqrt(length(sale_price))
 median(sale_price) - 1.58*IQR(sale_price)/sqrt(length(sale_price))
 ```

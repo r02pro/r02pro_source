@@ -12,7 +12,7 @@ $$\mbox{logical} \;\rightarrow\; \mbox{numeric} \;\rightarrow\; \mbox{character}
 
 Let's see a few examples to learn how the coercion works. The first example mixes logical values with numbers. 
 
-```{r, results = TRUE}
+```{r}
 mix_1 <- c(TRUE, 7, 4, FALSE)
 mix_1
 typeof(mix_1)
@@ -24,7 +24,7 @@ You can see that the logical values are converted to numbers, in particular, `TR
 
 The second example mixes numbers with strings. 
 
-```{r, results = TRUE}
+```{r}
 mix_2 <- c("today", "is", "Jan", 15, "2022")
 mix_2
 class(mix_2)
@@ -36,7 +36,7 @@ You can see that both `15` and `2022` are converted into strings since strings a
 
 The next example mixes logical values, numbers and strings. 
 
-```{r, results=TRUE}
+```{r}
 mix_3 <- c(16, TRUE, "pig")
 mix_3
 ```
@@ -46,14 +46,14 @@ You can see in `mix_3`, both `16` and `TRUE` are converted to strings! That's be
 
 Next, let's see an interesting example in which we have two layers of coercion. 
 
-```{r, results=TRUE}
+```{r}
 mix_4 <- c(c(16, TRUE), "pig")
 mix_4
 ```
 
 Nested `c()` will collapse into a single vector recursively and during the process, the coercion rule will apply whenever needed. First, `c(16, TRUE)` will be converted to `c(16, 1)` since numbers are more complex than logical values. Then, the expression becomes `c(c(16, 1), "pig")`. Since characters are more complex than numbers, `c(16, 1)` will be converted to `c("16", "1")` when you combine it with `"pig"`, leading to the results of `mix_4`. To help you understand the process, let's look at another example. 
 
-```{r, results=TRUE}
+```{r}
 mix_5 <- c(16, c(TRUE, "pig"))
 mix_5
 ```
@@ -65,7 +65,7 @@ $$\mbox{integer} < \mbox{double}.$$
 
 Let's see the following examples.
 
-```{r, results=TRUE}
+```{r}
 typeof(c(1, 5L))
 typeof(c(TRUE, 5L))
 ```
@@ -121,7 +121,7 @@ TRUE == "TRUE"
 
 Besides the coercion rule which automatically converts all elements into the most general type, you can also use functions to do the conversion **explicitly**. In particular, 
 `as.numeric()`, `as.integer()`, `as.character()`, and `as.logical()` convert its argument into numeric, integer, character, and logical, respectively.
-```{r, results=TRUE}
+```{r}
 as.numeric(c(TRUE, FALSE))
 as.character(c(TRUE, FALSE))
 as.integer(c(TRUE, FALSE))

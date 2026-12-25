@@ -4,7 +4,7 @@ In Section \@ref(subset-df), you learned how to subset a data frame using the br
 
 Let's start with the first task outlined at the beginning of this chapter. Suppose we want to find the observations that represent countries in Europe (`continent`), years between 2006 and 2010 (`year`), and Low Human Development Index (`HDI_category`). You can use the function `filter()` in the **dplyr** package, a member of the **tidyverse** package. If you haven't installed the **tidyverse** package, you need to install it. Let's first load the **dplyr** package.
 
-```{r, echo = TRUE, results = TRUE, message=TRUE, warning=TRUE, tidy = TRUE}
+```{r, echo = TRUE, message=TRUE, warning=TRUE, tidy = TRUE}
 library(dplyr)
 ```
 
@@ -35,7 +35,7 @@ filter
 
 Usually, R will use the function in the package that is loaded at a later time. To verify the search path, you can use the `search()` function. R will show a list of attached packages and R objects. This list shows the sequence of environments or loaded packages that R uses to look for an object by name. 
 
-```{r, results=TRUE}
+```{r}
 search()
 ```
 
@@ -45,7 +45,7 @@ Now, let's introduce how to use `filter()` to accomplish the task above. As it t
 
 To use the `filter()` function, you put the dataset in the first argument, and put the **logical statements** as individual arguments after that. 
 
-```{r, results=TRUE}
+```{r}
 library(r02pro)
 filter(gm, 
        continent == "Europe", 

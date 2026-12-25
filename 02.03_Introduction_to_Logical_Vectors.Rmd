@@ -9,7 +9,7 @@ A **logical vector** is an atomic vector containing only **logical values**, mos
 
 For two length-1 vectors, the comparison is simply done between the only element of each vector. Let's create a numeric vector `x` with value `3`, and then compare it with `2` and `1`. (Here `2` and `1` are both length-1 numeric vectors) 
 
-```{r results=TRUE}
+```{r}
 x <- 3
 x < 2
 x > 1
@@ -17,7 +17,7 @@ x > 1
 
 The value of `x < 2` is `FALSE` since 3 is not smaller than 2, and the value of `x > 1` is `TRUE` since 3 is larger than 1. So `x < 2` and `x > 1` are both vectors of length 1. Just like numeric and character vectors, you can check the class, length, and storage type of the result of this comparison. Let's take `x > 1` for example.
 
-```{r, results = TRUE}
+```{r}
 class(x > 1)
 length(x > 1)
 typeof(x > 1)
@@ -37,7 +37,7 @@ Now, it is clear that `x > 1` and `big_1` are both logical vectors with length o
 
 There are a few other commonly used operators for doing comparisons, which all result in `TRUE` when the statement is correct, and `FALSE` otherwise.
 
-```{r, results = TRUE}
+```{r}
 x < 2      #less than
 x <= 2     #less than or equal to
 x > 1      #bigger than
@@ -52,7 +52,7 @@ Note that if you want to check whether two vectors are equal, you have to use **
 
 In addition to making comparisons involving vectors of length 1, you can also do it with vectors containing more than one elements. When we make comparisons between two vectors that contain more than one elements, R will make an **element-wise** comparison just like the arithmetic operations between two numeric vectors in Section \@ref(operation-recycling).
 
-```{r, results = TRUE}
+```{r}
 x2 <- c(1, 2, 6)
 x3 <- c(2, 2, 4)
 logi_1 <- x2 <= x3
@@ -63,7 +63,7 @@ As `x2` and `x3` are of the same length, **element-wise** comparison will be app
 
 Similar to the arithmetic operations on numeric vectors, the **recycling rule** (introduced in Section \@ref(operation-recycling)) also applies to the comparison when the two vectors do not have the same length.  This recycling is most often used for a comparison between a vector **with length greater than 1** and a vector **with length of 1**. Let's see an example.
 
-```{r, results = TRUE}
+```{r}
 x3 <- c(2, 2, 4)
 x3 != 2
 ```
@@ -72,7 +72,7 @@ Here, `x3` is a numeric vector with length of 3, and `2` is a numeric vector of 
 
 Now you must be familiar with logical vectors. Similar to numeric vectors and character vector, you can also use the `c()` function along with the logical values `TRUE` (or `T` for short) and `FALSE` (or `F` for short) as elements. 
 
-```{r, results = TRUE}
+```{r}
 logi_2 <- c(TRUE, FALSE, TRUE)
 logi_2
 class(logi_2)
@@ -92,7 +92,7 @@ Although the shorthands work, we recommend always writing `TRUE` and `FALSE` in 
 
 ::: {.infobox .caution data-latex="{caution}"}
 It is worth emphasizing that, in creating numeric vectors and logical vectors, quotation marks aren't necessary like they are in creating character vectors. If you put quotation marks around `TRUE` or `FALSE`, you will create a character vector instead. 
-```{r, results = TRUE}
+```{r}
 char_1 <- c("TRUE", "FALSE", "TRUE")
 char_1
 class(char_1)
@@ -102,7 +102,7 @@ class(char_1)
 
 It is worth mentioning that, R is case-sensitive in terms of the expression of `TRUE` and `FALSE`. Any expression other than `TRUE`, `FALSE`, `T`, or `F` will be recognized as character values or name of an object in R, not logical values. Please see the example below. 
 
-```{r, error = TRUE, results = TRUE}
+```{r, error = TRUE}
 # Valid Expression
 class(c(TRUE, T))
 
@@ -126,7 +126,7 @@ In addition to comparison operations, another situation that you will encounter 
 
 First of all, you can use `is.numeric()` to check whether an object is numeric, i.e. can be interpreted as numbers. It will return  `TRUE` if the object is numeric, and will otherwise return `FALSE`. Note that both double vectors and integer vectors (Section \@ref(storage-type)) are numeric since they can both be interpreted as numbers. To further differentiate between double vectors and integer vectors, you can use `is.double()` and `is.integer()`. 
 
-```{r, results = TRUE}
+```{r}
 x1 <- c(1, 2)
 x2 <- c(1L, 2L)
 c(is.numeric(x1), is.double(x1), is.integer(x1))
@@ -139,7 +139,7 @@ Similarly, you can use `is.character()` to check whether an object is character,
 
 Let's look at some examples.
 
-```{r, results = TRUE}
+```{r}
 x1 <- c(1, 2)
 x2 <- c("this", "is", "great")
 x3 <- c(TRUE, FALSE)

@@ -9,7 +9,7 @@ animals <- c("sheep", "pig", "monkey", "sheep", "sheep", "pig")
 ### Create a factor from a vector
 
 So, what is exactly a **factor**? It can be viewed as a special type of vector whose elements take on a **fixed and known** set of different values. You can create a factor from a vector using the `factor()` function. To understand the output of a factor, it is helpful to compare the results with the original vector `animals`. 
-```{r, results = TRUE}
+```{r}
 animals_fac <- factor(animals)
 animals_fac
 animals
@@ -25,25 +25,25 @@ class(animals)
 ```
 
 To retrieve the levels of a factor, you can use the function `levels()` on it.
-```{r, results=TRUE}
+```{r}
 levels(animals_fac)
 ```
 
 To have a deeper understanding on factors, it is helpful to check its internal storage type using `typeof()`. 
 
-```{r, results=TRUE}
+```{r}
 typeof(animals_fac)
 as.numeric(animals_fac)
 ```
 
 Perhaps a bit surprisingly, a factor is stored as integers. The integers represent the corresponding locations of each element in the levels. For example, the first value of `as.numeric(animals_fac)` is 3, since the first element of `animals_fac` is `"sheep"`, which is the third element in the levels. The particular storage mechanism for factors is very appealing in the sense that storing integers takes much less space than storing all the same levels repeatedly in the original character vector. As the same time, you can easily reproduce the original character vector using the integers and the factor levels using vector subsetting via indices. 
-```{r, results=TRUE}
+```{r}
 levels(animals_fac)[as.numeric(animals_fac)]
 ```
 
 ::: {.infobox .caution data-latex="{caution}"}
 To show that factors indeed could take less memory than the corresponding character vectors when the levels are repeated many times, let's see the following example where we use the `object.size()` function to check the estimate of memory used to store the corresponding object.
-```{r, results=TRUE}
+```{r}
 many_animals <- rep(c("sheep", "pig", "monkey"), c(100,200,300))
 many_animals_fac <- factor(many_animals)
 object.size(many_animals)
@@ -57,7 +57,7 @@ From this example, we can see that storing the information as a factor could off
 
 
 Another advantage of factors over vectors is that it will detect any input that is outside of the levels. Let's try to assign the string "Tiger" to the first element of both `animals_fac` and `animals`.
-```{r, results = TRUE}
+```{r}
 animals_fac_new <- animals_fac
 animals_fac_new[1] <- "Tiger"
 animals_fac_new
@@ -77,7 +77,7 @@ y_fac <- factor(y)
 ```
 
 It is worth noting that after converting a numeric vector into a factor, the usual arithmetic operation can no longer be applied since the numbers become levels. 
-```{r, results=TRUE, warning=TRUE}
+```{r, warning=TRUE}
 x_fac[1] + 1
 ```
 
@@ -87,20 +87,20 @@ The result is `NA` with a warning message that `+` is not meaningful for factors
 
 As we have seen, the `factor()` function extracts the unique elements from a vector and sort them as its levels. To manually specify the levels and their order, you can set the `levels` argument. For example, if you only want `"sheep"` and `"pig"` in the level, you can use the following code.
 
-```{r, results=TRUE}
+```{r}
 factor(animals_fac, levels = c("pig", "sheep"))
 ```
 
 As you can see, the third element is now `NA`, since the corresponding value `"monkey"` is not in the set of levels. 
 
 You can also create labels to represent each level of the factor by setting the `labels` argument in the `factor()` function.
-```{r, results=TRUE}
+```{r}
 factor(animals_fac, levels = c("pig", "sheep"), labels = c("pretty_pig", "smart_sheep"))
 ```
 
 An alternative way to modify the levels of the factor is to assign the desired level vector to the `levels()` function with the factor as its argument. For example, if you want to translate the animals names into Spanish, you can use
 
-```{r, results = TRUE}
+```{r}
 levels(animals_fac) <- c("mona", "cerda", "oveja")
 animals_fac
 ```
@@ -116,7 +116,7 @@ factor(conditions)
 ```
 
 Different from the animals in `animals`, the conditions have a natural ordering. We know average < good < excellent. To encode this information in a factor, you can create a so-called **ordered factor** by setting `ordered = TRUE` in the `factor()` function and specify the levels in the ascending order of the desired ordering. 
-```{r, results = TRUE}
+```{r}
 condition_ordered_fac <- factor(conditions,
                                 ordered = TRUE,
                                 levels = c("average", "good", "excellent"))
@@ -124,7 +124,7 @@ condition_ordered_fac
 ```
 
 We can see that there is an ordering shown in the "Levels". You can also make comparisons on ordered factors.
-```{r, results = TRUE}
+```{r}
 condition_ordered_fac[1] < condition_ordered_fac[2]
 ```
 

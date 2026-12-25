@@ -26,7 +26,7 @@ Running one of those expressions prints its value. In these simple examples each
 
 With objects in mind, the next step is to learn how to create a named object. The basic pattern is `name <- value`: choose a descriptive name, place the assignment operator `<-` in the middle, and supply the value you want to store. Once the object exists, you can reuse the name in later expressions without retyping the original value. Here is the simplest possible example.
 
-```{r results = TRUE}
+```{r}
 x_num <- 5
 ```
 
@@ -38,14 +38,14 @@ Keep the two characters of `<-` together. Although R also accepts `=`, we strong
 
 Running the assignment prints nothing to the console (Figure \@ref(fig:noa)), unlike `1 + 2` which displays `3`. The object is created quietly in the background.
 
-```{r noa, results=TRUE, echo=FALSE, fig.align = 'center', fig.cap="No output during the assignment operation.", out.width = '70%'}
+```{r noa, echo=FALSE, fig.align = 'center', fig.cap="No output during the assignment operation.", out.width = '70%'}
 knitr::include_graphics("pics/2noa.png")
 ```
 
 
 To confirm the value stored in an object, run a line containing only its name. R prints the contents of the object to the console.
 
-```{r results = TRUE}
+```{r}
 x_num
 ```
 
@@ -59,7 +59,7 @@ X_num
 
 You can also assign the **result** of an expression to a name. Let's simplify the three expressions we showed at the beginning of this section. Each one shares the common term `exp(3) / log(20, 3) * 7`, so we will store that term in an object.
 
-```{r results = TRUE}
+```{r}
 y_num <- exp(3) / log(20, 3) * 7
 y_num
 ```
@@ -109,7 +109,7 @@ TRUE <- 12
 
 Some common reserved keywords that cannot be used as names are listed below.
 
-```{r results = TRUE, echo=FALSE}
+```{r echo=FALSE}
 knitr::kable(matrix(c("TRUE", "FALSE", "NA", "Inf",
  "NaN", "NULL", "function", "if", "else", "for", "while",
   "break", "next", "repeat"), 7, 2))
@@ -127,20 +127,20 @@ You can inspect your objects visually in the **Environment** pane, located in th
 
 If you ran the earlier examples, you should now see objects such as `x_num`, `y_num`, and `z_num1` listed in the Environment tab (Figure \@ref(fig:en)). Reserved keywords like `TRUE` never appear because R refuses to overwrite them.
 
-```{r en, results=TRUE, echo=FALSE, fig.align = 'center', fig.cap="The environment (I)", out.width = '70%'}
+```{r en, echo=FALSE, fig.align = 'center', fig.cap="The environment (I)", out.width = '70%'}
 knitr::include_graphics("pics/1en.png")
 ```
 
 From the screenshot above you can see that `x_num` currently stores the value 5. Let's update it to 6 and observe what changes.
 
-```{r results = TRUE}
+```{r}
 x_num <- 6
 x_num  #check its value
 ```
 
 The Environment now shows `x_num` with value 6. Assigning a new value replaces the old one; R does not keep past values once you reassign the name.
 
-```{r en2, results=TRUE, echo=FALSE, fig.align = 'center', fig.cap="The environment (II)", out.width = '70%'}
+```{r en2, echo=FALSE, fig.align = 'center', fig.cap="The environment (II)", out.width = '70%'}
 knitr::include_graphics("pics/1en2.png")
 ```
 
@@ -148,7 +148,7 @@ Keep an eye on the Environment pane while you work to confirm objects contain wh
 
 You can also list the names programmatically with the built-in `ls()` function. The function returns a character vector, which means you can combine it with other functions (`length(ls())`, `rm(list = ls())`, and so on) when you want to audit or tidy your workspace from the console.
 
-```{r, results = TRUE}
+```{r}
 ls()
 ```
 
@@ -158,7 +158,7 @@ Everything shown in the Environment pane or returned by `ls()` lives in memory, 
 
 So far we have assigned single numeric values to objects. In practice an object may contain many values at once, and those values do not have to be numeric: text strings, logical values, and dates all appear routinely in data analysis. The **composition of values** determines the object type.
 
-```{r echo = FALSE, results = TRUE}
+```{r echo = FALSE}
 Type  <- c("Atomic Vector","Matrix","Array","Data Frame", "Tibble", "List")
 Section <- c("\\@ref(basic-vectors)","\\@ref(matrix)","\\@ref(array)","\\@ref(dataframe)","\\@ref(tibble)","\\@ref(list)")
 d <- data.frame(Type, Section)

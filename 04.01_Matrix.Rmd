@@ -6,7 +6,7 @@ Having mastered atomic vectors, which are 1-dimensional objects containing eleme
 
 One of the most common ways to create a matrix from a vector is to use the function `matrix()`. In the `matrix()` function, the first argument is the data vector,  and the following arguments of `nrow` and `ncol` represent the desired numbers of rows and columns of the matrix.
 
-```{r, results = TRUE}
+```{r}
 matrix(data = 1:12, nrow = 3, ncol = 4)
 ```
 
@@ -18,7 +18,7 @@ matrix(1:12, 3, 4)
 
 Typically, the length of the supplied vector **equals** the number of rows multiplied by the number of columns. Otherwise, R will use the recycling rule we learned in Section \@ref(operation-recycling) on the vector to fill in the matrix. This recycling rule is particularly useful to create a matrix whose elements all have the same value. 
 
-```{r, results = TRUE}
+```{r}
 matrix(6, 3, 3)
 ```
 
@@ -37,7 +37,7 @@ matrix(1:12, nrow = 4, byrow = TRUE)
 
 After defining a matrix, we can apply various functions to it.
 
-```{r, results=TRUE}
+```{r}
 x <- matrix(1:12, nrow = 4)
 dim(x)            #the dimension        
 nrow(x)           #the number of rows
@@ -47,7 +47,7 @@ t(x)              #the transpose
 
 Now, let's check its class using `class()`, internal storage type using `typeof()`, structure using `str()`, and attributes using `attributes()`. 
 
-```{r, results = TRUE}
+```{r}
 class(x)
 typeof(x)
 str(x)
@@ -76,7 +76,7 @@ In this example, you will convert a length-6 vector into a 2-by-3 matrix by sett
 
 To set the names of a matrix, you can use `rownames()` and `colnames()` to set the row names and column names, respectively.
 
-```{r, results = TRUE}
+```{r}
 rownames(x) <- c("a","b","c","d")     #row names
 colnames(x) <- c("x","y","z")         #column names
 ```
@@ -90,20 +90,20 @@ colnames(x)
 
 We can also convert a matrix to a vector, which will arrange the elements of the matrix column by column.
 
-```{r, results=TRUE}
+```{r}
 as.vector(x)      #convert matrix to a vector
 ```
 
 In addition to numeric matrices, you can also create character matrices from a character vector.
 
-```{r, results = TRUE}
+```{r}
 char_mat <- matrix(letters[1:6], 2, 3)
 char_mat
 ```
 
 Another way of creating matrix from a vector is to specify the desired dimensions (length-2 integer vector) to the `dim()` function. 
 
-```{r, results = TRUE}
+```{r}
 my_vec <- 1:6
 my_vec
 dim(my_vec) <- c(2, 3)
@@ -116,7 +116,7 @@ You can see here, `my_vec` becomes a matrix after we set its dimensions.
 
 To combine two vectors into a matrix, you can use the `rbind()` or `cbind()` function to stack the vectors together by row or by column, respectively.
 
-```{r, results=TRUE}
+```{r}
 z <- 1:4
 w <- 5:8
 rbind(z, w)
@@ -125,7 +125,7 @@ cbind(z, w)
 
 In addition to combine two vectors, you can also use `rbind()` and `cbind()` to combine two matrices. 
 
-```{r, results=TRUE}
+```{r}
 m1 <- matrix(1:6, 2, 3)
 m2 <- matrix(5:10, 2, 3)
 rbind(m1, m2)
@@ -140,7 +140,7 @@ Like vector subsetting introduced in \@ref(vector-subsetting), we can do matrix 
 
 The first method for matrix subsetting is to specify the desired row indices and column indices, separated by `,`. For example, we can extract the (1, 1) and (2, 3) element of `x` using the following codes. 
 
-```{r, results=TRUE}
+```{r}
 x[1, 1]      #the element on the first row and first column
 x[2, 3]      #the element on the second row and third column
 ```
@@ -161,7 +161,7 @@ x[, c(2,3)]  #all elements on the second and third columns
 
 As you can see from the first two results, if the result is only one-dimensional, R will drop the other index and return a vector instead of a matrix. If you need to keep the result as a matrix, you can add the argument `drop = FALSE` after the two indices in the subsetting operation.
 
-```{r, results=TRUE}
+```{r}
 x[2, , drop = FALSE]
 x[, 3, drop = FALSE]
 ```
@@ -195,13 +195,13 @@ x[, c(T, F, F)]
 
 In addition to using the logical values directly, you can also create a logical vector and use it on the fly to do matrix subsetting. Let's say we want to keep the rows with the value on the `y` column that are greater than 6. To do that, you can create a logical vector `x[, "y"] > 6`, then use it to subset the corresponding rows. 
 
-```{r, results=TRUE}
+```{r}
 x[, "y"] > 6       #logical vector for the rows such that the `y` column > 6
 x[x[, "y"] > 6, ]  #extract the corresponding rows
 ```
 
 Similarly, if we want to keep the columns with the value on the `b` row less than 7. To do that, you can create a logical vector `x["b", ] < 7`, then use it to subset the corresponding columns. 
-```{r, results=TRUE}
+```{r}
 x["b", ] < 7       #logical vector for the columns such that the `b` row < 7
 x[, x["b", ] < 7]  #extract the corresponding columns
 ```
@@ -215,7 +215,7 @@ x[x[, "y"] > 6, x["b", ] < 7]
 
 Just as modifying values on sub-vectors (Section \@ref(subsetting-and-modify-values)), we can use the same technique for modifying values in sub-matrices. To avoid changing the original matrix, we will modify the values on a copy of the original matrix.
 
-```{r, results=TRUE}
+```{r}
 x_copy <- x
 x_copy[1, 2] <- 10      #update the (1, 2) element
 x_copy
@@ -231,7 +231,7 @@ x_copy
 
 Now, let's introduce some commonly used operators and functions on matrices. First of all, if you use arithmetic operators between two matrices, the specified operation will be performed elementwisely, similar to the operation between two vectors. 
 
-```{r, results=TRUE}
+```{r}
 m1 <- matrix(c(2, 1, 1, 2), 2, 2)
 m2 <- matrix(c(1, 2, 2, 1), 2, 2)
 m1 + m2
@@ -247,7 +247,7 @@ m1 * 2
 
 To perform the actual matrix multiplication, you can use the operator `%*%` between two matrices. 
 
-```{r, results=TRUE}
+```{r}
 m1 %*% m2
 ```
 
@@ -255,19 +255,19 @@ We will next introduce some functions for creating special matrices.
 
 To create a diagonal matrix, you can use the `diag()` function on a vector. 
 
-```{r, results=TRUE}
+```{r}
 diag(1:5)
 ```
 
 The `diag()` function can also be used to extract the diagonal elements of a square matrix.
 
-```{r, results=TRUE}
+```{r}
 diag(m1)
 ```
 
 For a squared matrix $A_{n\times n} = [A_{ij}]$, you can also calculate its determinant $det(A)$ using `det(A)`. If $A$ is invertible, you can compute its inverse matrix $A^{-1}$ using `solve(A)`. 
 
-```{r, results=TRUE}
+```{r}
 det(m1)
 solve(m1)
 m1 %*% solve(m1)   ##verify we are getting the inverse of m1
@@ -275,7 +275,7 @@ m1 %*% solve(m1)   ##verify we are getting the inverse of m1
 
 To apply a function on all elements of a matrix, you can directly use the function on the matrix object as if it is a vector. The result is equivalent to first convert the matrix into a vector using `as.vector()` and then apply the function on the vector. 
 
-```{r, results=TRUE}
+```{r}
 sum(x)
 mean(x)
 quantile(x, c(0.25, 0.5, 0.75))
@@ -292,7 +292,7 @@ In many applications, we may want to apply certain function on each row or colum
 
 For example, if you want to calculate the mean and sum of each row for `x`, you can use 
 
-```{r, results=TRUE}
+```{r}
 apply(x, 1, mean)   #calculate the mean of each row
 rowMeans(x)         #calculate the mean of each row
 apply(x, 1, sum)    #calculate the sum of each row
@@ -301,7 +301,7 @@ rowSums(x)          #calculate the sum of each row
 
 Here, `1` means the first dimension, i.e. the row. You can see that the mean for the row `a` is (1 + 5 + 9)/3 = 5, and the sum is 1 + 5 + 9 = 15. To get the mean and sum of each row, you can also use `rowMeans()` and `rowSums()`. To calculate the mean and sum of each column for `x`, you can use 
 
-```{r, results=TRUE}
+```{r}
 apply(x, 2, mean)   #calculate the mean of each column
 colMeans(x)
 apply(x, 2, sum)
@@ -312,20 +312,20 @@ Here, `2` means the second dimension, i.e. the column. You can see that the mean
 
 In addition to the mean and sum functions, you can use any function defined on a vector. Following are some other examples.
 
-```{r, results=TRUE}
+```{r}
 apply(x, 2, sd)     #calculate the standard deviation of each column
 apply(x, 1, max)    #calculate the max of each row
 ```
 
 In addition to the three default arguments for the `apply()` function, you can add more arguments that will be passed when applying the specified function, i.e. the original third argument. For example, to calculate the first quantile of each column, 
 
-```{r, results=TRUE}
+```{r}
 apply(x, 2, quantile, 0.25)
 ```
 
 If the function you apply returns a vector with more than one elements, the `apply()` function will create a higher dimensional object. Let's see an example of calculate the cumulative sum of each row. 
 
-```{r, results=TRUE}
+```{r}
 apply(x, 1, cumsum) #calculate the cumulative sum of each row
 ```
 
@@ -337,20 +337,20 @@ cbind(cumsum(x[1,]), cumsum(x[2,]), cumsum(x[3,]), cumsum(x[4,]))
 
 As another example, you can use the following code to calculate the (0.25, 0.5, 0.75) quantiles for each column of `x`.
 
-```{r, results=TRUE}
+```{r}
 apply(x, 2, quantile, c(0.25, 0.5, 0.75))
 ```
 
 Finally, let's see an example of the `apply()` function on a character matrix. We want to combine the strings in each column of the matrix with separator `_`.
 
-```{r, results=TRUE}
+```{r}
 apply(char_mat, 2, paste, collapse = "_")
 ```
 
 ### Exercises
 
 1. Use R to create the following matrix 
-```{r, echo=FALSE, results=TRUE}
+```{r, echo=FALSE}
 matrix(1, 6, 6) + diag(rep(1,6))
 ```
 

@@ -7,7 +7,7 @@ It appears frequently in natural and social sciences as a model for measurement 
 
 In the following table, we list the four useful functions for normal distribution, and they will be introduced in the subsequent four parts, respectively.
 
-```{r echo = FALSE, results = TRUE}
+```{r echo = FALSE}
 Code  <- c("`dnorm(x, mean, sd)`","`pnorm(q, mean, sd)`","`qnorm(p, mean, sd)`","`rnorm(n, mean, sd)`")
 Name <- c("probability density function (PDF)", "cumulative distribution function (CDF)", "quantile function (QF)", "random number generator (RNG)")
 Section <- c("\\@ref(pdf)","\\@ref(cdf)","\\@ref(qf)","\\@ref(rng)")
@@ -38,32 +38,32 @@ Note that the argument `sd` is the standard deviation, which is the square root 
 
 In particular, `dnorm()` without specifying the `mean` and `sd` arguments will compute the PDF of $N(0,1)$, which is the standard normal distribution. Let's see  examples of computing the PDF at one location for three different normal distributions.
 
-```{r, results = TRUE}
+```{r}
 dnorm(0, mean = 1, sd = 2)
 dnorm(1, mean = -1, sd = 0.5)
 dnorm(0) #standard normal
 ```
 
 In addition to computing the PDF at one location for a single normal distribution, `dnorm` also accepts vectors with more than one elements in all three arguments. For example, you can use the following code to compute the three PDF values in the previous code block.
-```{r, results = TRUE}
+```{r}
 dnorm(c(0,1,0), mean = c(1, -1, 0), sd= c(2, 0.5, 1))
 ```
 
 If you want to compute the PDF at the same location 0 for distributions $N(1,4)$, $N(-1, 0.25)$, and $N(0, 1)$, you can use the following code. 
-```{r, results = TRUE}
+```{r}
 dnorm(0, mean = c(1, -1, 0), sd= c(2, 0.5, 1))
 ```
 
 If you want to compute the PDF at three different locations (-3, 2, and 5) for distribution $N(3, 4)$, you can use the following code. 
 
-```{r, results = TRUE}
+```{r}
 dnorm(c(-3, 2, 5), mean = 3, sd = 2)
 ```
 
 
 To get a better understanding on the shape of the normal PDF, let's visualize the PDF of $N(0,1)$. You first need to create a equal-spaced vector `x` from -5 to 5 with increment 0.05. Then, you can compute the PDF value for each element of `x` using `dnorm()`. Finally, you can visualize the PDF using `geom_line()`.
 
-```{r, results = TRUE}
+```{r}
 library(ggplot2)
 x <- seq(from = -5, to = 5, by = 0.05)
 norm_dat <- data.frame(x = x, pdf = dnorm(x))
@@ -73,7 +73,7 @@ ggplot(norm_dat) +
 
 Next, you can take a step further to visualize three different normal distributions in the same plot, $N(0,1)$, $N(1,4)$, and $N(-1, 0.25)$. You can use the same vector `x` and compute the three pdfs on each element of `x`. `geom_line()` is still used with the variable `dist` mapped to the `color` aesthetic. 
 
-```{r, results = TRUE}
+```{r}
 x <- seq(from = -5, to = 5, by = 0.05)
 norm_dat_1 <- data.frame(dist = "N(0,1)", x = x, pdf = dnorm(x))
 norm_dat_2 <- data.frame(dist = "N(1,4)", x = x, pdf = dnorm(x, mean = 1, sd = 2))
@@ -87,14 +87,14 @@ ggplot(norm_dat) +
 
 In addition to pdf, you can compute the **cumulative distribution function (CDF)** of the normal distribution using the function `pnorm(q, mean, sd)`. Generally speaking, the CDF of a random variable $X$ is defined as 
 $$F(x) = P(X\leq x).$$ Similar to `dnorm()`,  `pnorm()` also has two optional arguments, `mean` and `sd`, which represent the mean and standard deviation of the normal distribution, respectively. If you don't specify these two arguments, `pnorm()` will compute the CDF of $N(0,1)$. 
-```{r, results = TRUE}
+```{r}
 pnorm(0, mean = 1, sd = 2)
 pnorm(0) # CDF at 0 of standard normal
 ```
 
 You can also use `pnorm()` to visualize the CDF of the standard normal distribution.
 
-```{r, results = TRUE}
+```{r}
 q <- seq(from = -5, to = 5, by = 0.1)
 norm_dat <- data.frame(q = q, cdf = pnorm(q))
 ggplot(norm_dat) + geom_line(aes(x = q, y = cdf))
@@ -102,7 +102,7 @@ ggplot(norm_dat) + geom_line(aes(x = q, y = cdf))
 
 Similarly, you can visualize the CDFs of $N(0,1)$, $N(1,4)$, and $N(-1, 0.25)$.
 
-```{r, results = TRUE}
+```{r}
 x <- seq(from = -5, to = 5, by = 0.05)
 norm_dat_1 <- data.frame(dist = "N(0,1)", x = x, cdf = pnorm(x))
 norm_dat_2 <- data.frame(dist = "N(1,4)", x = x, cdf = pnorm(x, mean = 1, sd = 2))
@@ -121,7 +121,7 @@ A key property of the normal distribution is the Empirical Rule. It states that 
 - Approximately 99.7% of the data falls within 3 standard deviations of the mean.
 
 We can verify this with `pnorm()`. For a standard normal distribution N(0,1):
-```{r, results = TRUE}
+```{r}
 # Probability within 1 SD of the mean
 prob_1_sd <- pnorm(1) - pnorm(-1)
 # Probability within 2 SD of the mean
@@ -144,14 +144,14 @@ $$F(x) = P(X\leq x) =  p$$
 
 Let's verify `qnorm()` is indeed the inverse function of `pnorm()` using the following example. 
 
-```{r, results = TRUE}
+```{r}
 pnorm(qnorm(c(0.5,0.7)))
 ```
 
 
 When $p=0.5$, `qnorm()` gives us the median of the normal distribution. 
 Let's see a few examples for computing the quantiles. 
-```{r, results = TRUE}
+```{r}
 qnorm(0.5, mean = 1, sd = 2)
 qnorm(0.5)
 ```
@@ -160,7 +160,7 @@ qnorm(0.5)
 
 You can also visualize the shape of the quantile function.
 
-```{r, results = TRUE}
+```{r}
 p <- seq(from =  0.01, to = 0.99, by = 0.01)
 norm_dat <- data.frame(p = p, quantile = qnorm(p))
 ggplot(norm_dat) + geom_line(aes(x = p, y = quantile))
@@ -168,7 +168,7 @@ ggplot(norm_dat) + geom_line(aes(x = p, y = quantile))
 
 Similarly, you can visualize the quantile functions of $N(0,1)$, $N(1,4)$, and $N(-1, 0.25)$.
 
-```{r, results = TRUE}
+```{r}
 p <- seq(from =  0.01, to = 0.99, by = 0.01)
 norm_dat_1 <- data.frame(dist = "N(0, 1)", p = p, quantile = qnorm(p))
 norm_dat_2 <- data.frame(dist = "N(1, 4)", p = p, quantile = qnorm(p, 1, 2))
@@ -183,21 +183,21 @@ ggplot(norm_dat) +
 
 Lastly, to generate random numbers from normal distributions, you can use the function `rnorm(n, mean, sd)` , with the argument `n` represents the number of random numbers to generate, the arguments `mean` and `sd` are the mean and standard deviation of the normal distribution you would like to generate from, respectively. Again, if you only supply the argument `n`, you will be generating random numbers from $N(0,1)$. 
 
-```{r, results = TRUE}
+```{r}
 rnorm(3, mean = 0, sd = 1) #generate 3 random numbers from N(0, 1)
 rnorm(3) #generate another 3 random numbers from N(0,1)
 ```
 
 Since you are generating random numbers, the results may be different each time. In many applications, however, you may want to make the results reproducible. To do this, you can set random seed using the function `set.seed()` before generating the random numbers, as we did in Section \@ref(intro-functions). Let's see the following example.
 
-```{r, results = TRUE}
+```{r}
 set.seed(0)
 rnorm(3) 
 ```
 
 Now, let's run it one more time. 
 
-```{r, results = TRUE}
+```{r}
 set.seed(0)
 rnorm(3) 
 ```
@@ -208,7 +208,7 @@ You can see that the exact 3 numbers are reproduced since you are using the same
 Note that the code that involves randomness needs to be identical to reproduce the results. If you split the generation into several calls, the same sequence of random numbers is used up in order: in the following example, the single number and the first two of the next three numbers reproduce the three numbers above, and the last number is new. 
 ::: 
 
-```{r, results = TRUE}
+```{r}
 set.seed(0)
 rnorm(1)
 rnorm(3) 
@@ -216,7 +216,7 @@ rnorm(3)
 
 By setting a different random seed, you will see different results as the following example.
 
-```{r, results = TRUE}
+```{r}
 set.seed(1)
 rnorm(3) 
 ```
@@ -224,7 +224,7 @@ rnorm(3)
 
 Lastly, let's do a simple statistical exercise by checking the closeness of the *sample mean* and *sample standard deviation* to their population counterparts. 
 
-```{r, results = TRUE}
+```{r}
 x <- rnorm(1e6, mean = 1, sd = 2)
 mean(x) #sample mean
 var(x)  #sample variance

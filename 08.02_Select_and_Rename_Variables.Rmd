@@ -56,7 +56,7 @@ Sometimes, you may want to select many variables that follows a particular patte
 The first type of variable patterns is **consecutive variables** in a tibble.
 
 To get started, you can use `select(1:m)` to get the first `m` variables. To get the last column, you can use `select(last_col())`. To get the last `m` variables, you can use `select(last_col(m-1):last_col())`.
-```{r, results=TRUE}
+```{r}
 gm %>% select(1:3)                    # the first 3 columns
 gm %>% select(last_col())             # the last column
 gm %>% select(last_col(1))            # the second to last column
@@ -83,7 +83,7 @@ gm %>%
 In the output, you can see the tibble with all variables ending with `"female"`. 
 
 You can also use `starts_with()` to select all variables with names that start with a particular string. 
-```{r, results=TRUE}
+```{r}
 gm %>% 
   select(starts_with("BMI"))   #starts with BMI
 ```
@@ -101,7 +101,7 @@ This produces a tibble with all variables containing the string `"newcases"`.
 
 You can also combine multiple conditions using logical operators. First of all, the multiple arguments in the `select()` function are combined with or operations (`|`). For example, to get all variables that begin with `smoking` or end with `female`, you can use the following code.
 
-```{r, results = TRUE}
+```{r}
 gm %>% 
   select(starts_with("smoking"), ends_with("female"))
 ```

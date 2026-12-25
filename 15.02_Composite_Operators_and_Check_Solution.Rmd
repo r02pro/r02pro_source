@@ -4,7 +4,7 @@
 ### Composite Operators
 
 Now, we are ready to automate the three-step composite operators process. Let's say we consider the number sequence in the second row of `nums_perm`: `r nums_perm[2, ]`, with the ninth row of `op_mat`: `r op_mat[9, ]`. We know the composite operation goes as below along with the corresponding steps printed. 
-```{r, results=TRUE}
+```{r}
 re_1 <- cal(nums_perm[2, 1],  nums_perm[2, 2], op_mat[9, 1])
 print_op(nums_perm[2, 1],  nums_perm[2, 2], re_1, op_mat[9, 1])
 re_2 <- cal(re_1,  nums_perm[2, 3], op_mat[9, 2])
@@ -14,7 +14,7 @@ print_op(re_2,  nums_perm[2, 4], re_3, op_mat[9, 3])
 ```
 
 To make our code more compact, we can write a loop over the three operators.
-```{r, results=TRUE}
+```{r}
 sol <- rep(0, n_nums)
 sol[1] <- nums_perm[2, 1]
 for(step in 1:(n_nums-1)){
@@ -39,7 +39,7 @@ sol
 ### Check if Solution is Found
 
 Once we finish the composite operations, we can check whether our final result is equal to the target value, 24. 
-```{r, results=TRUE}
+```{r}
 goal <- 24
 if(abs(sol[n_nums] - goal) < 1e-5){
   cat("Found a solution!")
@@ -65,7 +65,7 @@ print_sol(nums_perm[2, ], sol, op_mat[9, ])
 
 Now, we know how to compute the final value given a number sequence and an operator sequence. Let's write a double loop over the number sequences and the operator sequences. Note that we only want to print the steps when we have found a solution.
 
-```{r, results=TRUE}
+```{r}
 n_sols <- 0
 for(i in 1:nrow(nums_perm))
 for(j in 1:nrow(op_mat)){

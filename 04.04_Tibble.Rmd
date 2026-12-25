@@ -10,7 +10,7 @@ install.packages("tibble")
 ### Introduction to tibbles
 
 After installing the **tibble** package, you can load the package and create a tibble using the `tibble()` function using all vectors as its argument, a process similar to how you create a data frame.
-```{r, results=TRUE}
+```{r}
 library(tibble)
 animal <- rep(c("sheep", "pig"), c(3,3))
 year <- rep(2019:2021, 2)
@@ -26,7 +26,7 @@ as_tibble(my_data_frame)
 ```
 
 From the output, we can see that, under the columns' names, their types are also shown, which is very helpful. Another useful feature of a tibble compared to a data frame is that when you check its value, the output only shows at most the first 10 rows and the number of columns that can fit the output window, which keeps the console from being overcrowded. 
-```{r, results = TRUE}
+```{r}
 x <- 1:1e5
 tibble(id = x, value = sin(x))
 ```
@@ -37,7 +37,7 @@ data.frame(id = x, value = sin(x))
 ```
 
 Once we have a tibble, let's learn its class and structure.
-```{r, results=TRUE}
+```{r}
 class(my_tibble)
 str(my_tibble)
 ```
@@ -46,7 +46,7 @@ From the result, you can see that in addition to `"data.frame"`, the tibble also
 
 For your convenience, we've summarized below the different variables types a tibble can include.
 
-```{r echo = FALSE, results = TRUE}
+```{r echo = FALSE}
 Type  <- c("`<chr>`","`<int>`","`<dbl>`","`<ord>`", "`<fct>`","`<lgl>`","`<date>`","`<dttm>`")
 Section <- c("character vector","integer","double","ordered factor","unordered factor", "logical vector", "dates", "date-times")
 d <- data.frame(Type, Section)
@@ -58,7 +58,7 @@ Since tibble belongs to data frame, all the functions we learned for data frames
 ### Adding Observations or Variables in Tibbles
 
 In a tibble, adding observations has an easier method than that in a data frame, via the `add_row()` function in the **tibble** package. 
-```{r, results = TRUE}
+```{r}
 add_row(my_tibble, animal = "pig", year = c(2017, 2018), healthy = TRUE)
 ```
 
@@ -78,7 +78,7 @@ add_column(my_tibble,
 While the tibble subsetting and modifying is very similar to those for data frame, we would like to point out a key difference. 
 
 First of all, when you use the `[` and  `]` to do tibble subsetting, it always returns a tibble by default, even if only one column is selected. This behavior is different from subsetting data frames using `[` and `]`. If you are particularly interested in selecting only one column and returning it as a vector, you need to add `drop = TRUE` in the subsetting process. Note that `drop = TRUE` only has this effect when a single column is selected: selecting a single row of a tibble still returns a tibble with one row.
-```{r, results = TRUE}
+```{r}
 my_tibble[, 1]               #6*1 tibble
 my_data_frame[, 1]           #vector
 my_tibble[, 1, drop = TRUE]  #vector
@@ -87,7 +87,7 @@ my_tibble[, 1, drop = TRUE]  #vector
 
 ### Exercises
 Consider the following tibble,
-```{r, results=TRUE}
+```{r}
 animal <- rep(c("sheep", "pig"), c(3,3))
 weight <- c(110, NA, 140, NA, 300, 800)
 condition <- c("excellent", "good", NA, "excellent", "good", "average")

@@ -4,7 +4,7 @@
 
 First, we will introduce an important concept called **Working Directory**. In order to perform **data export** and **data import**, you are recommended to set the *working directory*, since we usually use a path **relative** to the working directory for interacting with files on the computer in R. To set the working directory, you can click *Session* on the menu and click  *Set Working Directory*. 
 
-```{r setwd1, results = TRUE, echo=FALSE, fig.align = 'center', fig.cap="Set Working Directory", out.width = '90%'}
+```{r setwd1, echo=FALSE, fig.align = 'center', fig.cap="Set Working Directory", out.width = '90%'}
 knitr::include_graphics("pics/5_setwd.png")
 ```
 
@@ -36,7 +36,7 @@ dir.create("data")
 
 In most applications, you will interact with the so-called **delimited** file. In a delimited file, each row represents a single observation, and it has values separated by the **delimiter**. In principle, *any character (including letters, numbers, or symbols)* can be used as a delimiter, with the most commonly used ones being the follow.
 
-```{r echo = FALSE, results = TRUE}
+```{r echo = FALSE}
 library(tibble)
 Delimiter  <- c("comma","space","tab")
 Symbol <- c("`,`", "` `", "`\\t`")
@@ -69,7 +69,7 @@ Note here, we are writing the tibble `gm_small` into a file named "gm_small.csv"
 
 You can verify the .csv file has been indeed created and open the file with RStudio or any text editor to verify its contents. 
 
-```{r csv, results = TRUE, echo=FALSE, fig.align = 'center', fig.cap="File Contents", out.width = '90%'}
+```{r csv, echo=FALSE, fig.align = 'center', fig.cap="File Contents", out.width = '90%'}
 knitr::include_graphics("pics/4.2_csv_content.jpg")
 ```
 
@@ -97,7 +97,7 @@ write_delim(gm_small, "data/gm_small_star.csv", delim = "*")
 
 Use R to create the following data frame and assign it to the name `my_data`.
 
-```{r, echo=FALSE, results=TRUE}
+```{r, echo=FALSE}
 cha <- c("one", "two", NA, "four", "five")
 num <- c(1, NA, 3, 4, 5)
 let <- letters[1:5]

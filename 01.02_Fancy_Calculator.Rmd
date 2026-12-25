@@ -6,7 +6,7 @@ After learning how to run codes in R, we will introduce how to use R as a fancy 
 
 Before we get started, the first item we will cover is adding comments for codes. In R, you can use the hash character `#` at any position of a given line to initiate a comment, and anything after `#` will be ignored by R. Let's see an example,
 
-```{r results = TRUE}
+```{r}
 6 - 1 / 2 # first calculate 1/2=0.5, then 6-0.5=5.5
 ```
 
@@ -18,7 +18,7 @@ In general, adding comments to codes is a very good practice, as it greatly incr
 
 Now let's start to use R as a calculator. R supports the basic operations of addition, subtraction, multiplication, and division, as well as combinations of them. Additionally, you can calculate the square root, the absolute value, and the sign of a number. The table below shows the code for each operation together with its result.
 
-```{r results = TRUE, echo=FALSE}
+```{r echo=FALSE}
 ops  <- c("1 + 2", "1 - 2", "2 * 4", "2 / 4", "6 - 1 / 2",
 "sqrt(100)", "abs(-3)", "sign(-3)")
 names <- c("addition", "subtraction", "multiplication", "division",
@@ -33,7 +33,7 @@ knitr::kable(d)
 While the first seven operations in the above table look intuitive, you may be wondering, what does the `sign()` function mean there? Is that a stop sign?       
 
 
-```{r stop, results=TRUE, echo=FALSE, fig.align = 'center', out.width = '16%'}
+```{r stop, echo=FALSE, fig.align = 'center', out.width = '16%'}
 knitr::include_graphics("pics/1stop.jpg")
 ```
 
@@ -48,7 +48,7 @@ First, we will introduce how to ask for help in R, and below are three common wa
 - Use help function, e.g. `help(sign)`
 - Use the help window in RStudio, as shown in Figure \@ref(fig:help). The help window is the panel 4 of Figure \@ref(fig:four) in Section \@ref(Installation). You can type  the function name in the box to the right of the magnifying glass and press Return/Enter.
 
-```{r help, results=TRUE, echo=FALSE, fig.align = 'center', fig.cap="Ask for help", out.width = '70%'}
+```{r help, echo=FALSE, fig.align = 'center', fig.cap="Ask for help", out.width = '70%'}
 knitr::include_graphics("pics/1help.png")
 ```
 
@@ -56,7 +56,7 @@ knitr::include_graphics("pics/1help.png")
 
 After asking for help in R, you will get the documentation of the function in the help window. The documentation consists of different parts, let's take the `sign()` function as an example (Figure \@ref(fig:d)),
 
-```{r d, results=TRUE, echo=FALSE, fig.align = 'center', fig.cap="Documentation for function", out.width = '70%'}
+```{r d, echo=FALSE, fig.align = 'center', fig.cap="Documentation for function", out.width = '70%'}
 knitr::include_graphics("pics/1d.png")
 ```
 
@@ -77,7 +77,7 @@ Next, let's move on to the approximation in R. When computing `7 / 3`, the answe
 
 ***a. Get the integer part and the remainder***
 
-```{r results = TRUE, echo=FALSE}
+```{r echo=FALSE}
 codes  <- c("7%/%3", "7%%3")
 names <- c("integer division", "modulus")
 results <- sapply(codes, function(op) format(eval(parse(text = op))))
@@ -89,7 +89,7 @@ We all know that 7 = 3 * **2** + **1**. So the *integer division* will pick up t
 
 
 ***b. Get the nearby integer***
-```{r results = TRUE}
+```{r}
 floor(7 / 3)
 ceiling(7 / 3)
 ```
@@ -98,7 +98,7 @@ Since **2** <= 7/3 <= **3**, you can use the `floor` function to find the *large
 
 
 ***c. Round to the nearest number***
-```{r results = TRUE}
+```{r}
 round(7 / 3)
 round(7 / 3, digits = 3)
 ```
@@ -111,7 +111,7 @@ You can also use R to do *power* and *logarithmic* operations.
 
 Generally, you can use `^` to do power operations. For example, `10^5` will give us 10 to the power of 5. Here, 10 is the *base* value, and 5 is the *exponent*.
 
-```{r results = TRUE}
+```{r}
 10^5
 ```
 
@@ -132,21 +132,21 @@ In mathematics, the *logarithmic operations* are inverse to the power operations
 
 In R, logarithm functions with base value of 10, 2, or the mathematical constant $e$ have shortcuts `log10()`, `log2()`, and `log()`, respectively. Let's see an example of `log10()`, the logarithm function with base *10*. Here, we have added a comment to help you have a better understanding of `log10()`.
 
-```{r results = TRUE}
+```{r}
 10^6
 log10(1e6) #log10(x) = log(x, 10)
 ```
 
 Next, let's see `log2()`, the logarithm function with base *2*. 
 
-```{r results = TRUE}
+```{r}
 2^10
 log2(1024)  #log2(x) = log(x, 2)
 ```
 
 Before moving on to the natural logarithm, note that R does not store the constant $e$ directly. Instead, you obtain it with `exp(1)`. The `exp()` function always returns $e$ raised to the power you provide, so `exp(3)` is $e^3$. The companion function `log()` computes logarithms, and when you omit the `base` argument it defaults to the natural logarithm (base $e$). The examples below show these ideas side by side.
 
-```{r results = TRUE}
+```{r}
 exp(1)
 exp(3)
 log(exp(3))              # natural logarithm: log(x, base = exp(1))
@@ -157,21 +157,21 @@ log(exp(3), base = exp(1))
 
 R also provides the common trigonometric functions. 
 
-```{r results = TRUE}
+```{r}
 cos(pi)
 acos(-1)
 ```
 
 Here, `acos()` is the inverse function of `cos()`. If we set $\cos(a) = b$, then we will get $\arccos(b) = a$.
 
-```{r results = TRUE}
+```{r}
 sin(pi/2)
 asin(1)
 ```
 
 Similarly, `asin()` is the inverse function of `sin()`. If we set $\sin(a) = b$, then we will get $\arcsin(b) = a$.
 
-```{r results = TRUE}
+```{r}
 tan(pi/4)
 atan(1)
 ```

@@ -6,7 +6,7 @@ customizations on the axes, labels, and titles.
 
 Let's first review the following scatterplot introduced in Section \@ref(scatterplot).
 
-```{r, results = TRUE}
+```{r}
 library(ggplot2)
 library(r02pro)
 ggplot(data = gm2004) + 

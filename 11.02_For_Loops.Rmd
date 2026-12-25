@@ -16,7 +16,7 @@ The `for` loop will sequentially assign each value of the `val_seq` to `val` and
 
 For example, if you want to find the first ten values of the Fibonacci sequence. It is known that the first two values in a Fibonacci sequence is $F_1 = 0$ and $F_2 = 1$. Then, we have $F_3 = F_1 + F_2 = 0 + 1 = 1$ and in general $F_i = F_{i-2} + F_{i-1}$. 
 
-```{r, results=TRUE}
+```{r}
 fib_seq <- rep(0,10)   #initialize the sequence
 fib_seq[1] <- 0        #initialize the first element
 fib_seq[2] <- 1        #initialize the second element
@@ -33,7 +33,7 @@ Here, we first initialize the desired sequence to be a zero vector of length 10.
 
 In the body of the loop, you usually want to do different tasks depending on the conditions. In this case, you can add conditional statements in the body of the loop.  Let's print out all the numbers in `fib_seq` and add the information whether it is even or odd, and count the number of even values and odd values.
 
-```{r, results=TRUE}
+```{r}
 count_even <- count_odd <- 0  #initialize the counts of even and odd values to be 0
 for(fib_val in fib_seq){  #go over all the values in fib_seq
   if(fib_val %% 2 == 0){  #check if the current value is even
@@ -50,7 +50,7 @@ cat("There are ", count_odd, " odd values.\n")   #print the count  of odd values
 
 It is worth noting that for this task, we can actually avoid the loop using vectorize operations on the vector. 
 
-```{r, results = TRUE}
+```{r}
 even_ind <- fib_seq %% 2 == 0     #check whether each value is even
 even_odd <- ifelse(even_ind, "even", "odd") #convert the logical vector to a character vector
 cat(paste0(fib_seq, ": ", even_odd, "\n")) #create the string and print
@@ -66,7 +66,7 @@ The `next` keyword goes directly to the next loop cycle, while `break` jumps out
 
 Let's see an example of `next`. For each value of the `fib_seq`, if it is even, we will skip to the next value. 
 
-```{r, results=TRUE}
+```{r}
 for(fib_val in fib_seq){  #go over all the values in fib_seq
   if(fib_val %% 2 == 0){  #check if the current value is even
     next
@@ -78,7 +78,7 @@ for(fib_val in fib_seq){  #go over all the values in fib_seq
 
 Now, suppose you want to find the first value in `fib_seq` that is larger than 4. The `break` can be used in this case. 
 
-```{r, results=TRUE}
+```{r}
 for(fib_val in fib_seq){  #go over all the values in fib_seq
   if(fib_val > 4){  #check if the current value is larger than 4
     cat(fib_val, " is the first value larger than 4\n")      
@@ -96,7 +96,7 @@ In addition to a single loop, it is also common to put one loop inside another o
 
 Let's say we want to create a matrix `A` of dimension $5\times 5$ where each element $A_{ij} = i+j$. To create such a matrix, we can write a nested loop over $i$ and $j$.
 
-```{r, results = TRUE}
+```{r}
 A <- matrix(0, 5, 5) 
 for (i in 1:5)       
   for (j in 1:5){    
@@ -109,7 +109,7 @@ Let's try another example where we want to create the correlation matrix in the 
 
 Let's see an example with $p = 4$ and $\rho = 0.5$
 
-```{r, results = TRUE}
+```{r}
 p <- 4
 A <- matrix(0, p, p) 
 rho <- 0.5
@@ -124,21 +124,21 @@ A
 
 It turns out for the two examples we showed in the last part, you can avoid the loop by using the `outer()` function.
 
-```{r, results=TRUE}
+```{r}
 outer(1:5, 1:5, "+")
 outer(1:4, 1:4, function(i, j){0.5^{abs(i-j)}})
 ```
 
 Let's see another example of using `outer()`. 
 
-```{r, results = TRUE}
+```{r}
 outer(1:5, 1:5, function(x,y){
 paste(x,"+",y,"=",x+y)})
 ```
 
 
 Finally, the `outer()` function can also be applied on matrices, which will lead to a higher dimensional array.
-```{r, results = TRUE}
+```{r}
 A <- matrix(1:4, 2, 2)  
 outer(A, A, "-")       #a 4-dimensional array.
 ```

@@ -10,7 +10,7 @@ where $\beta_0$ is the intercept, $\beta_1$ is the slope, and $\epsilon$ is the 
 
 In R, we use the `lm()` function (short for "linear model") to fit a regression. The syntax uses a **formula**: `y ~ x`.
 
-```{r, results=TRUE}
+```{r}
 library(r02pro)
 model <- lm(sale_price ~ liv_area, data = sahp)
 summary(model)
@@ -28,7 +28,7 @@ In this example, the slope for `liv_area` tells us the estimated change in `sale
 
 You can easily overlay the regression line on a scatterplot using `geom_smooth()` in **ggplot2**.
 
-```{r, results=TRUE}
+```{r}
 library(ggplot2)
 ggplot(sahp, aes(x = liv_area, y = sale_price)) +
   geom_point() +
@@ -44,7 +44,7 @@ The shaded region around the line represents the 95% confidence interval for the
 
 You can include multiple predictors by adding them to the formula with `+`.
 
-```{r, results=TRUE}
+```{r}
 model_multi <- lm(sale_price ~ liv_area + lot_area + oa_qual, data = sahp)
 summary(model_multi)
 ```
@@ -55,7 +55,7 @@ Each coefficient represents the estimated effect of that predictor while holding
 
 R provides several useful functions to extract information from a fitted model.
 
-```{r, results=TRUE}
+```{r}
 # Fitted (predicted) values
 head(fitted(model))
 
@@ -73,7 +73,7 @@ confint(model)
 
 Checking model assumptions is an important step in regression analysis. R provides built-in diagnostic plots.
 
-```{r, results=TRUE, fig.width=7, fig.height=6}
+```{r, fig.width=7, fig.height=6}
 par(mfrow = c(2, 2))
 plot(model)
 ```

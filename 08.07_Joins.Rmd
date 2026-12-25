@@ -28,7 +28,7 @@ Next, we will discuss several different join operations between `top_pop` and `H
 
 The first type of **join** operation on two tables  with a set of keys is called **inner join**. You can use the `inner_join(tb1, tb2)` function, which returns all rows in `tb1` such that there are matching values of the corresponding keys in `tb2`.
 
-```{r, results=TRUE}
+```{r}
 inner <- inner_join(top_pop, HDI_cate_dict, by = "HDI_category")
 inner
 ```
@@ -41,7 +41,7 @@ From the result, you can see that there are 4 observations. Each observation cor
 The second type of **join** operation on two tables with a set of keys is called **left join**. You can use the `left_join(tb1, tb2)` function, which returns all rows in `tb1`, **no matter** whether there are matching values of the corresponding keys in `tb2`. 
 
 
-```{r, results = TRUE}
+```{r}
 left <- left_join(top_pop, HDI_cate_dict, by = "HDI_category")
 left
 ```
@@ -54,7 +54,7 @@ As you can see from the result, all rows in `top_pop` are kept, even though Unit
 The third type of **join** operation on two tables with a set of keys is called **right join**, which works in a similar fashion as left join. You can use the `right_join(tb1, tb2)` function, which returns all rows in `tb2`, **no matter** whether there are matching values of the corresponding keys in `tb1` or not. 
 
 
-```{r, results = TRUE}
+```{r}
 right <- right_join(top_pop, HDI_cate_dict, by = "HDI_category")
 right
 ```
@@ -66,7 +66,7 @@ As you can see from the result, all rows in `HDI_cate_dict` are kept, even thoug
 
 The fourth type of **join** operation on two tables with a set of keys is called **full join**. You can use the `full_join(tb1, tb2)` function, which returns all rows in both `tb1` and `tb2`, **no matter** whether there are matching values of the keys in either `tb1` or  `tb2`. 
 
-```{r, results = TRUE}
+```{r}
 full <- full_join(top_pop, HDI_cate_dict, by = "HDI_category")
 full
 ```
@@ -81,7 +81,7 @@ For the previous four types of joins, the resulting table contains columns from 
 
 The first type of  filtering joins is called **semi join**, in which `semi_join(tb1, tb2)` returns all rows from `tb1` where there are matching values in `tb2` for the **keys**.
 
-```{r, results = TRUE}
+```{r}
 semi_join(top_pop, HDI_cate_dict, by = "HDI_category")
 ```
 
@@ -91,7 +91,7 @@ From the result, you can see that only the rows in `top_pop` that have matching 
 
 Another type of  filtering joins is called **anti join**, in which `anti_join(tb1, tb2)` returns all rows from `tb1` where there **don't exist** matching values in `tb2` on the **keys**. 
 
-```{r, results = TRUE}
+```{r}
 anti_join(top_pop, HDI_cate_dict, by = "HDI_category")
 ```
 
@@ -101,7 +101,7 @@ From the result, you can see that only the rows in `top_pop` that don't have mat
 
 Finally, we summarize all the six joins in the following table, in terms of which rows and columns are selected in the final output.
 
-```{r echo = FALSE, results = TRUE}
+```{r echo = FALSE}
 Type  <- c("`inner_join(tb1, tb2, by)`","`left_join(tb1, tb2, by)`","`right_join(tb1, tb2, by)`","`full_join(tb1, tb2, by)`","`semi_join(tb1, tb2, by)`","`anti_join(tb1, tb2, by)`")
 Rows <- c("Rows in both `tb1` and `tb2`", "Rows in `tb1`", "Rows in `tb2`", "All rows in `tb1` or `tb2`", "Rows in `tb1` with matching keys in `tb2`", "Rows in `tb1` without matching keys in `tb2`")
 Columns <- rep(c("Columns in either `tb1` or `tb2`", "Only columns in `tb1`"), c(4,2))

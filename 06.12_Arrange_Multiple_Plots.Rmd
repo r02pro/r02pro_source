@@ -41,13 +41,13 @@ g + facet_wrap(c("kit_qual","central_air"))
 ```
 
 This will show the plots for combinations of `kit_qual` and `central_air`. For example, the top left plot is the scatterplot between `liv_area` and `sale_price` for houses with `kit_qual == "Average"` and `central_air == "N"`. Let's find out how many different values are there for `kit_qual` and `central_air`.
-```{r, results=TRUE}
+```{r}
 unique(sahp$kit_qual)
 unique(sahp$central_air)
 ```
 
 Clearly, there are in total eight possible combinations of values for these two variables. Upon a careful look, you may realize there is no plot for `kit_qual == "Excellent"` and `central_air == "N"`. The reason is due to the fact there are no houses satisfying both criteria. Let's verify as follows.
-```{r, results = TRUE}
+```{r}
 sum(sahp$kit_qual == "Excellent" & sahp$central_air == "N")
 ```
 

@@ -17,7 +17,7 @@ Note that although we will introduce aesthetics via the example of scatterplot, 
 
 Let's first review the code we used to generate the scatterplot between `sugar` and `cholesterol` in the `gm2004` dataset.
 
-```{r, results = TRUE}
+```{r}
 library(ggplot2)
 library(r02pro)
 ggplot(data = gm2004) + 
@@ -30,7 +30,7 @@ Now, let's see how to set **Constant-Valued Aesthetic** in `geom_point()`.
 
 To change the color of all points, you can add a `color` argument in the `geom_point()` function. Note that it is placed **outside** of the `aes()` function, which is different from aesthetic mappings, to be covered in the next section.
 
-```{r, results = TRUE}
+```{r}
 ggplot(data = gm2004) + 
   geom_point(mapping = aes(x = sugar, y = cholesterol),
              color = "blue")
@@ -42,7 +42,7 @@ Clearly, all points are changed to blue.
 
 Similarly, you can set the `size` aesthetic in the `geom_point()` function to change the size of the all points.
 
-```{r, results = TRUE}
+```{r}
 ggplot(data = gm2004) + 
   geom_point(mapping = aes(x = sugar, y = cholesterol),
              size = 3)
@@ -50,7 +50,7 @@ ggplot(data = gm2004) +
 
 Note that it is very common to set multiple constant valued aesthetic in a geom function.
 
-```{r, results = TRUE}
+```{r}
 ggplot(data = gm2004) + 
   geom_point(mapping = aes(x = sugar, y = cholesterol),
              color = "blue",
@@ -61,7 +61,7 @@ You may notice that the points are now bigger than before. Looking at the plot, 
 
 ***c. Transparency***
 
-```{r, results = TRUE}
+```{r}
 ggplot(data = gm2004) + 
   geom_point(mapping = aes(x = sugar, y = cholesterol),
              color = "blue",
@@ -75,7 +75,7 @@ By setting `alpha = 0.5`, the points become more visible and the overplotting pr
 
 Lastly, we can also change the shape of the points from the default (a solid circle, shape `19`) to other shapes by the `shape` argument in `geom_point()`. 
 
-```{r, results = TRUE}
+```{r}
 ggplot(data = gm2004) + 
   geom_point(mapping = aes(x = sugar, y = cholesterol),
              color = "blue",

@@ -35,7 +35,7 @@ length(four_strings) #verify the number of strings
 
 To concatenate the four strings in to a single string, you can use `paste()` instead of `c()`:
 
-```{r results=TRUE}
+```{r}
 one_long_string <- paste("I", "love", "r02pro", "!")
 one_long_string
 ```
@@ -51,7 +51,7 @@ From the results, you can see that `one_long_string` is a character vector with 
 
 In `paste()`, the default **separator** between the individual strings is space. Take a look at the documentation of the `paste()` function with any form of getting help (Section \@ref(Calculator)) that we previously introduced. What does the `sep = " "` argument mean? In fact, you can change the separator by setting the `sep` argument as a string in `paste()`. For example, you can separate the individual strings with comma or `!&!`.
 
-```{r results=TRUE}
+```{r}
 comma <- paste("I", "love", "r02pro", "!", sep = ",")
 comma
 paste("I", "love", "r02pro", "!", sep = "!&!")
@@ -59,14 +59,14 @@ paste("I", "love", "r02pro", "!", sep = "!&!")
 
 If you don't want to use a separator, you can set `sep = ""` or use the `paste0()` function. 
 
-```{r results=TRUE}
+```{r}
 paste("I", "love", "r02pro", "!", sep = "")
 paste0("I", "love", "r02pro", "!")
 ```
 
 You may noticed the next argument for `paste()` is `collapse = NULL` in the documentation. If you would like to concatenate the elements of a vector into a longer string, you need to specify the `collapse` argument as the separator instead of `sep` in the `paste()` function. 
 
-```{r, results=TRUE}
+```{r}
 paste(four_strings, collapse = "")
 paste(four_strings, collapse = ",")
 paste(four_strings)                 ##doesn't work without the collapse argument
@@ -74,7 +74,7 @@ paste(four_strings)                 ##doesn't work without the collapse argument
 
 
 In addition to pasting several strings into one long string, you can also use the `paste()` function to concatenate two or more character vectors, where the pair of strings will be pasted element-wisely. 
-```{r, results=TRUE}
+```{r}
 paste(c("July", "August"),  c("2007", "2008"))
 ```
 
@@ -95,18 +95,18 @@ paste("The statement is", c(TRUE, FALSE))
 
 Another commonly used function related to character vectors is the `cat()` function, which converts its arguments to character vectors, concatenates them to a single character vector, appends the given **separator** specified in the optional argument `sep` to each element, and then outputs them. The default separator is space. 
 
-```{r, results = TRUE}
+```{r}
 cat("I", "am", "a", "long", "string")
 ```
 
 Let's try to specify the separator `sep = "$"`. 
-```{r, results = TRUE}
+```{r}
 cat("I", "am", "a", "long", "string", sep = "$")
 ```
 
 The `cat()` function is super useful when one wants to print a message in user-defined functions. Some important characters are the **newline character** `\n`, and the **tab character** `\t`. Let's try it in action. Please pay special attention to the effects of `\n` and `\t` characters.
 
-```{r, results = TRUE}
+```{r}
 cat("I", "am", "\n", "starting \t line 2....", 
     "a", "long", "\n", "starting line 3....", "string")
 ```
@@ -133,7 +133,7 @@ Charlie has been playing baseball for 2 years in Berlin.
 
 3. Please use the `paste()` and `cat()` functions to reproduce the following message. Avoid repeating the same words in your code.
 
-```{r, echo = FALSE, results = TRUE}
+```{r, echo = FALSE}
 cat(paste("Starting i = ", 1:10, "\n", sep = ""))
 ```
 

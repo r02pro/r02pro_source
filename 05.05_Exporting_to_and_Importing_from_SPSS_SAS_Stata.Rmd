@@ -4,7 +4,7 @@ Now, you know how to export and import data from delimited files and Excel files
 
 The following table summarizes the key functions in the **haven** package.
 
-```{r havenSummary, echo = FALSE, results = TRUE}
+```{r havenSummary, echo = FALSE}
 Software <- c("SPSS", "SPSS", "SAS", "SAS", "Stata", "Stata")
 Action <- c("Export", "Import", "Export", "Import", "Export", "Import")
 Function <- c("`write_sav()`", "`read_spss()`", "`write_sas()`", "`read_sas()`", "`write_dta()`", "`read_dta()`")
@@ -35,7 +35,7 @@ write_sav(my_animals, "data/my_animals.sav")
 
 To read a SPSS file ending in .sav or .por, you can use the function `read_spss()` which will automatically call `read_sav()` for .sav files and `read_por()` for .por files.
 
-```{r, results=TRUE}
+```{r}
 my_animals_spss <- read_spss("data/my_animals.sav")
 head(my_animals_spss)
 ```
@@ -55,7 +55,7 @@ write_sas(my_animals, "data/my_animals.sas7bdat")
 
 To import a SAS file, you can use the function `read_sas()`.
 
-```{r, results=TRUE}
+```{r}
 my_animals_sas <- read_sas("data/my_animals.sas7bdat")
 head(my_animals_sas)
 ```
@@ -75,7 +75,7 @@ write_dta(my_animals, "data/my_animals.dta")
 
 To read a Stata file ending in .dta, you can use the function `read_dta()`.
 
-```{r, results=TRUE}
+```{r}
 my_animals_stata <- read_dta("data/my_animals.dta")
 head(my_animals_stata)
 ```

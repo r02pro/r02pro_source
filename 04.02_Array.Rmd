@@ -6,7 +6,7 @@ Having learned the 1-dimensional atomic vectors in Chapters \@ref(basic-vectors)
 
 To create an array from a vector, you can use the function `array()`. Let's see an example and use `dim()` to get its dimension. 
 
-```{r, results = TRUE}
+```{r}
 x <- array(1:24, c(2,3,4))
 x
 dim(x)
@@ -16,7 +16,7 @@ You can see from the result, array has more than two dimensions. To display all 
 
 As usual, we can learn more about an array by using the `str()`, `class()`, `typeof()`, and `attributes()` functions.
 
-```{r, results=TRUE}
+```{r}
 str(x)
 class(x)
 typeof(x)
@@ -37,7 +37,7 @@ Like vector subsetting in Section \@ref(vector-subsetting) and matrix subsetting
 
 To do array subsetting, you can specify the indices for each dimension separated by `,`. Since `x` is a three-dimensional array, you can specify at most 3 indices. If you leave the indices for certain dimensions empty, everything will be kept along the corresponding dimensions. You can also use negative indices to drop specified elements. Let's see a few examples.
 
-```{r, results=TRUE}
+```{r}
 x[1, 2, 3]     #the (1, 2, 3)-th element of x
 x[, , 2]       #the matrix where the index of the 3rd dimension equals 2
 x[2, , 4]      #the vector where the indices of the 1st and 3rd dimension equal 2 and 4.
@@ -64,7 +64,7 @@ array_1 * 3
 
 To apply a function on all elements of an array, you can directly use the function on the array object as if it is a vector, as we did with a matrix. The result is equivalent to first convert the array into a vector using `as.vector()` and apply the function on the vector. 
 
-```{r, results=TRUE}
+```{r}
 sum(array_2)
 mean(array_2)
 quantile(array_2, c(0.25, 0.5, 0.75))
@@ -75,7 +75,7 @@ cumsum(array_2)
 
 Just like when we work with matrices, it is of interest to apply functions not on the whole array, but along certain dimension(s). To do this, you can use the same function `apply()` as we did in matrices. 
 
-```{r, results=TRUE}
+```{r}
 apply(array_1, 1, mean)      #calculate the mean along the first dim
 mean(array_1[1, , ])         #verify the first element
 mean(array_1[2, , ])         #verify the second element
@@ -85,7 +85,7 @@ apply(array_1, 3, sd)        #calculate the sd along the third dim
 
 In the second argument of `apply()`, in addition to specifying one dimension, you can also supply a vector of dimensions that the function will be applied upon. For example, the following code computes the sum along the first two dimensions. 
 
-```{r, results = TRUE}
+```{r}
 apply(array_1, 1:2, sum) 
 sum(array_1[1, 1, ])      #verify the [1, 1] element
 sum(array_1[1, 2, ])      #verify the [1, 2] element
@@ -95,7 +95,7 @@ sum(array_1[2, 2, ])      #verify the [2, 2] element
 
 In addition to the three arguments, you can add additional arguments that will be passed when applying the specified function as we did in Section \@ref(apply-matrix). For example, the follow code generates the 0.75 quantile along the third dimension. 
 
-```{r, results=TRUE}
+```{r}
 apply(array_1, 3, quantile, 0.75) 
 ```
 

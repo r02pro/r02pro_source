@@ -91,7 +91,7 @@ dexp(1, rate)
 
 Now, let's look at a summary of commonly used  distributions. For simplicity, let's just use the random number generator for each distribution in the following table. 
 
-```{r echo = FALSE, results = TRUE}
+```{r echo = FALSE}
 Name <- c("exponential", "uniform", "t", "F", "beta","gamma", "poisson","binomial","bernoulli")
 Code  <- c("`rexp(3, rate = 0.5)`","`runif(3, min = 1, max = 2)`","`rt(3, df = 4)`","`rf(3, df1 = 3, df2 = 6)`", "`rbeta(3, shape1 = 2, shape2 = 3)`", "`rgamma(3, shape = 2, rate = 3)`", "`rpois(3, lambda = 5)`", "`rbinom(3, size = 3, prob = 0.3)`", "`rbinom(3, size = 1, prob = 0.5)`")
 para_1 <- c("rate", "min", "df", "df1", "shape1", "shape", "lambda","size","size")

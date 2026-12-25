@@ -4,7 +4,7 @@ Having learned the special missing value representation `NA` in Section \@ref(mi
 
 Before introducing these three special values, let's review the structure, internal storage type, and length of `NA`. It is worth recalling that `NA` is a length-1 logical constant that indicates a missing value. Keep in mind that `NA` is different from `"NA"` (a character vector).
 
-```{r, results=TRUE}
+```{r}
 str(NA)
 typeof(NA)
 length(NA)
@@ -14,7 +14,7 @@ length(NA)
 
 First, let's take a look at `str()`, `typeof()` and `length()` of `NULL`.
 
-```{r, results=TRUE}
+```{r}
 str(NULL)
 typeof(NULL)
 length(NULL)
@@ -26,7 +26,7 @@ From the output, you'll see that `NULL` is a length-0 object often returned by e
 
 The first scenario of `NULL` is when you try to access an element of a list that is undefined.
 
-```{r, results = TRUE}
+```{r}
 my_list <- list(num = 1:3, char = c("a", "b"))
 my_list$logi
 ```
@@ -37,7 +37,7 @@ Here, the result is `NULL` since logi is not a defined field in `my_list`.
 
 You can remove an element from a list by assign it the `NULL` value.
 
-```{r, results=TRUE}
+```{r}
 length(my_list)
 my_list$num <- NULL
 length(my_list)
@@ -50,14 +50,14 @@ As you can see from the output, the element `num` is removed from `my_list`, lea
 
 The `NULL` value is useful to serve as the default initial value when you want to create a list of certain length using the `vector()` function.
 
-```{r, results=TRUE}
+```{r}
 my_list <- vector(mode = "list", length = 3)
 my_list
 ```
 
 It is worth mentioning that the `vector()` function is also useful to initialize a vector of given mode and length.
 
-```{r, results = TRUE}
+```{r}
 vector("numeric", length = 2)      ##default is 0
 vector("logical", length = 2)      ##default is FALSE
 vector("integer", length = 2)      ##default is 0
@@ -66,7 +66,7 @@ vector("character", length = 2)    ##default is empty string
 
 To check if an element is `NULL`, you can't use the logical comparison `== NULL`. Instead, you need to use the `is.null()` function.
 
-```{r, results = TRUE}
+```{r}
 a <- NULL
 a == NULL
 is.null(a)
@@ -78,7 +78,7 @@ It is worth explaining the result of `a == NULL` is `logical(0)`, representing a
 
 If you create a vector with `NULL` values, all `NULL` values will be removed if there exists at least one defined values. If all of them are `NULL` values, only one of them will be kept, but that vector's length will be 0. Note that `NULL` is fundamentally different from `NA`. `NA` indicates that there is an underlying value, although the actual value is not available to us.
 
-```{r, results=TRUE}
+```{r}
 c(NULL, NULL, 1, NULL)
 c(NULL, NULL)
 c(NA, NA)
@@ -96,13 +96,13 @@ str(d) # the class is changed to numeric, but the length is still 0
 
 `NaN`, represents **Not a Number**, usually appears when you divide 0 by 0, indicating the result is not well-defined.
 
-```{r, results = TRUE}
+```{r}
 0/0
 ```
 
 Again, it is worth to look at `str()`, `typeof()` and `length()` of `NaN`.
 
-```{r, results = TRUE}
+```{r}
 str(NaN)
 typeof(NaN)
 length(NaN)
@@ -112,7 +112,7 @@ As you can see from the results, `NaN` is a numeric vector of length 1, with the
 
 To check if a value is `NaN`, you cannot use the `== NaN` similar to checking missing values. Instead, you need to use the function `is.nan()`.
 
-```{r, results=TRUE}
+```{r}
 a <- NaN
 a == NaN       ##resulting an NA value
 is.nan(a)      ##the correct way to check if the value is NaN
@@ -123,7 +123,7 @@ is.nan(c(NA, 1, NaN))
 
 The last special symbol we want to introduce in this section is `Inf`, which represents positive infinity ($\infty$), corresponding to a proper mathematical limit. Similarly, we have negative infinity, denoted as `-Inf`.
 
-```{r, results = TRUE}
+```{r}
 1/0
 -2/0
 Inf > 3
@@ -135,7 +135,7 @@ Inf + Inf
 
 Again, it is worth to look at `str()`, `typeof()` and `length()` of `Inf`.
 
-```{r, results = TRUE}
+```{r}
 str(Inf)
 typeof(Inf)
 length(Inf)
@@ -145,7 +145,7 @@ As you can see from the results, similar to `NaN`, `Inf` is a numeric vector of 
 
 To check whether a value is finite or infinite, you can use the `is.finite()` and `is.infinite()` function.
 
-```{r, results=TRUE}
+```{r}
 is.finite(1/0)
 is.infinite(-3/0)
 ```
