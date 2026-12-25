@@ -102,7 +102,7 @@ roll_dice <- function(n) {
 roll_dice(10)
 ```
 
-Because `sample()` draws random values, you will get different results every time you call `roll_dice(10)`. To make the output **reproducible**, call `set.seed()` with any integer right before the function call. Every reader who runs the same seed will obtain the same rolls.
+Here, `sample(1:6, size = n, replace = TRUE)` randomly draws `n` values from the integers 1 to 6, where each value can be drawn more than once (see Section \@ref(sampling) for details). Because `sample()` draws random values, you will get different results every time you call `roll_dice(10)`. To make the output **reproducible**, call `set.seed()` with any integer right before the function call. Every reader who runs the same seed will obtain the same rolls.
 
 ```{r}
 set.seed(123)

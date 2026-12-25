@@ -53,9 +53,9 @@ By the end of this book, you will be able to:
 - Import data from CSV, Excel, SPSS, SAS, and Stata files.
 - Produce publication-quality static and interactive graphics with **ggplot2** and **plotly**.
 - Wrangle and tidy data using the **dplyr** and **tidyr** verbs (`filter()`, `select()`, `mutate()`, `summarize()`, `pivot_longer()`, etc.).
-- Work with strings and regular expressions.
-- Apply fundamental statistical methods (distributions, hypothesis tests, linear regression).
+- Work with strings, regular expressions, and dates.
 - Write your own functions, handle errors, and organize code with control flow.
+- Apply fundamental statistical methods (distributions, hypothesis tests, linear regression).
 - Produce reproducible reports in R Markdown.
 
 ### How chapters are organized {-}
@@ -67,7 +67,7 @@ Most chapters follow the same structure:
 3. **Caution boxes** that highlight common pitfalls or subtle points.
 4. **Exercises** at the end of most sections, designed for active practice.
 
-Chapters 1 through 7 form a sequential foundation, so please read them in order. From Chapter 8 onward, the chapters can be read more independently, though the tidyverse chapters (8–10) are the most useful next step after the visualization chapters. Chapters 11 and 12 cover the core programming tools (control statements and functions), and Chapters 13 and 14 cover probability and statistics.
+Chapters 1 through 7 form a sequential foundation, so please read them in order. From Chapter 8 onward, the chapters can be read more independently, though the tidyverse chapters (8–10) are the most useful next step after the visualization chapters. Chapters 11 and 12 cover the core programming tools (control statements and functions), and Chapters 13 and 14 cover probability and statistics. Chapter 15 puts the programming tools together in a case study.
 
 ### Conventions {-}
 

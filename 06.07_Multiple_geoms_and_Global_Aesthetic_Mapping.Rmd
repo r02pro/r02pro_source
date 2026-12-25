@@ -72,7 +72,7 @@ ggplot(data = gm2004) +
               se = FALSE)
 ```
 
-Now, let's see an example of combining the scatterplot with the line plot using the `sahp` dataset. Let's focus on the houses that were sold before 2007. 
+Now, let's see an example of combining the scatterplot with the line plot using the `sahp` dataset. Let's focus on the houses that were sold before 2007. In the code below, `format(sahp$dt_sold, "%Y")` extracts the year from each sale date (see Section \@ref(date-time) for more on dates).
 ```{r}
 sahp_2006 <- sahp[as.numeric(format(sahp$dt_sold, "%Y")) < 2007, ] #all houses sold before 2007
 ggplot(data = sahp_2006) + 

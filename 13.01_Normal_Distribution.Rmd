@@ -188,7 +188,7 @@ rnorm(3, mean = 0, sd = 1) #generate 3 random numbers from N(0, 1)
 rnorm(3) #generate another 3 random numbers from N(0,1)
 ```
 
-Since you are generating random numbers, the results may be different each time. In many applications, however, you may want to make the results reproducible. To do this, you can set random seed using the function `set.seed()` before generating the random numbers. Let's see the following example.
+Since you are generating random numbers, the results may be different each time. In many applications, however, you may want to make the results reproducible. To do this, you can set random seed using the function `set.seed()` before generating the random numbers, as we did in Section \@ref(intro-functions). Let's see the following example.
 
 ```{r, results = TRUE}
 set.seed(0)
