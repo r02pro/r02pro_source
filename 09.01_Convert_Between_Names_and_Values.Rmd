@@ -62,7 +62,7 @@ In the `pivot_longer()` function,
 - `names_to` specifies the variable name you want to use for the column names. 
 - `values_to` specifies the variable name for holding the values in the selected columns.
 
-In the resulting tibble, `col = -1` means that all columns except the first column are selected. The column names `2004`, `2005`, and `2006` are converted into values of the variable `year`. The `life_expectancy` variable contains the corresponding values. We have recovered the tidy `gm_tidy` through the tidy process.
+Here, `cols = -1` means that all columns except the first column are selected. In the resulting tibble, the column names `2004`, `2005`, and `2006` are converted into values of the variable `year`. The `life_expectancy` variable contains the corresponding values. We have recovered the tidy `gm_tidy` through the tidy process.
 
 The reason why we call the function `pivot_longer()` is that it will create a **longer** dataset than the original one, containing more rows.
 

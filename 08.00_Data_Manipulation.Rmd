@@ -29,7 +29,7 @@ library(r02pro)
 gm
 ```
 
-`gm` is a dataset of 65,531 country and year pairs, with 33 variables among with are many sociodemographic and public health features. To learn more about each variable, you can look at its documentation.
+`gm` is a dataset of `r format(nrow(gm), big.mark = ",")` country and year pairs, with `r ncol(gm)` variables, among which are many sociodemographic and public health features. To learn more about each variable, you can look at its documentation.
 ```{r, eval=FALSE}
 ?gm
 ```

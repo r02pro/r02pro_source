@@ -82,7 +82,7 @@ gm %>%
 
 In the output, you can see the tibble with all variables ending with `"female"`. 
 
-You can also use `starts_with()` to select all variables with names that end with a particular string. 
+You can also use `starts_with()` to select all variables with names that start with a particular string. 
 ```{r, results=TRUE}
 gm %>% 
   select(starts_with("BMI"))   #starts with BMI
@@ -111,7 +111,7 @@ In the output, you can see the tibble with all variables starting with `"smoking
 
 ### Reorder Variables via Names
 
-Knowing how to select and rename variables, let's learn how to reorder variables in a tibble. The first approach to reordering variables is to use the `select()` function by listing all the variables in the desired order. However, you may realized that it would be time consuming if there are many variables in the tibble and we only want to move a few to the beginning. It turns out we can utilize the `everything()` function as an argument in the `select()` function, which will select all the remaining variables. Let's say we want to move `country` and `continent` to the beginning of the tibble. 
+Knowing how to select and rename variables, let's learn how to reorder variables in a tibble. The first approach to reordering variables is to use the `select()` function by listing all the variables in the desired order. However, you may realize that it would be time consuming if there are many variables in the tibble and we only want to move a few to the beginning. It turns out we can utilize the `everything()` function as an argument in the `select()` function, which will select all the remaining variables. Let's say we want to move `country` and `continent` to the beginning of the tibble. 
 ```{r}
 gm %>% 
   select(country, 

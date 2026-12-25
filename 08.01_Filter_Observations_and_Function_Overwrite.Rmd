@@ -87,7 +87,7 @@ gm_europe <- filter(gm,
 gm_europe
 ```
 
-In addition to using separate logical statements, you can also have logical operations between multiple logical vectors inside each statement. This makes the `filter()` function very flexible in expressing different kinds of filtering operation. Let's say we want to find records that are in either Europe or Asia with `HDI_category` being "high" and "very high" in year 2004. 
+In addition to using separate logical statements, you can also have logical operations between multiple logical vectors inside each statement. This makes the `filter()` function very flexible in expressing different kinds of filtering operation. Let's say we want to find records that are in either Europe or Asia with `HDI_category` being "high" or "very high" in year 2004. 
 ```{r, eval = FALSE}
 filter(gm, 
        continent == "Europe" | continent == "Asia" ,
@@ -113,7 +113,7 @@ gm2004 %>%
   geom_point(aes(x = BMI, 
                  y = cholesterol))
 ```
-I hope you agree that this looks more intepretable, with each line corresponding to a step in the data processing. The pipe operator `%>%` is a binary operator that takes the object on its left-hand side and passes it as the first argument to the function on its right-hand side. This makes it easier to read the code from left to right, as if you are reading a book. 
+I hope you agree that this looks more interpretable, with each line corresponding to a step in the data processing. The pipe operator `%>%` is a binary operator that takes the object on its left-hand side and passes it as the first argument to the function on its right-hand side. This makes it easier to read the code from left to right, as if you are reading a book. 
 
 From now on, we will be extensively using the pipe operator `%>%` to make the code more readable.
 
