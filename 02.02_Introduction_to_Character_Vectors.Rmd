@@ -1,165 +1,164 @@
-## Introduction to Character Vectors {#intro-char-vector} 
+## Character Vectors {#intro-char-vector}
 
-After familiarizing yourself with the numeric vectors in Section \@ref(intro-num-vector), we will introduce another member of the atomic vector family: character vectors. 
+Not all data are numbers. The name of a clinic, the drug a patient takes, and the answer to an open question on a survey are all text. In R, text is stored in a **character vector**, the second member of the atomic vector family after the numeric vectors of Section \@ref(intro-num-vector).
 
-### Creation, class and storage type{#create-character-vector} 
+### Creation, class and storage type {#create-character-vector}
 
-A **character vector** is another type of atomic vector (where all elements are of the same type). In a character vector, the value of each element is of character type, which means each element is a string. A string is a sequence of characters (including letters, numbers, or symbols) surrounded by the double quotes (e.g. \"a_string\") or single quotes (e.g. \'another_string\'). For consistency, we will stick with double quotes in this book.
+Each element of a character vector is a **string**: a sequence of characters (letters, digits, spaces or symbols) surrounded by a pair of double quotes, as in `"aspirin"`, or a pair of single quotes, as in `'aspirin'`. The two forms create the same string. For consistency, we use double quotes in this book.
 
-The first example: if the word book is surrounded by a pair of double quotes, then it is a string, and `"book"` is a character vector with length 1. The value of `"book"` is the string itself. Notice that here `"book"` is a vector **without** a name since we have not assigned its value to a name. You can then verify the number of strings using `length()` and the vector type by `class()`.
-
-```{r}
-"book"
-length("book")
-class("book")
-```
-
-As you can see, the length of the character vector is 1, which means it contains only one element. The `class()` function returns `character`, indicating that this is a character vector.
-
-Next, let's assign the value of `"book"` to a name (say `book_vec`) using the assignment operator `<-`. This is how you create a character vector with a name. 
-
+A single string is a character vector with one element.
 
 ```{r}
-book_vec <- "book"
-book_vec
-class(book_vec)
+"aspirin"
+class("aspirin")
 ```
 
+Just as with numbers, you combine several strings into one vector with `c()` and give the vector a name with `<-`. Here are the names of four drugs, typed the way they might arrive from four different people.
+
+```{r}
+drug <- c("Aspirin", "metformin", "ATORVASTATIN", "Lisinopril")
+drug
+length(drug)
+class(drug)
+typeof(drug)
+```
+
+The quotes are not part of the strings. They only tell R where each string starts and ends, and R prints them for the same reason. For a character vector, `class()` and `typeof()` give the same answer, `"character"`. This is different from a vector of doubles, whose class is `"numeric"` while its storage type is `"double"` (Section \@ref(storage-type)).
 
 ::: {.infobox .caution data-latex="{caution}"}
-Double quotes need to be paired in strings. If you miss the right double quote, R will show a plus on the next line, waiting for you to finish the command. If this happens, you can either enter the matching double quote, or press ESC to escape this command.
+Quotes come in pairs. If you leave out the closing quote, as in the line below, R cannot tell where the string ends. In the Console it shows a `+` at the start of the next line and waits for you to finish the command. Either type the matching quote and press Enter, or press Esc to cancel the command and start again. (The line is not run here because R cannot read it.)
+```{r, eval = FALSE}
+clinic <- "Riverside
+```
 :::
 
+#### Length of a vector and length of a string {-}
 
-```{r quo, echo=FALSE, fig.align = 'center', fig.cap="Miss the right quotation mark", out.width = '70%'}
-knitr::include_graphics("pics/2quo.png")
-```
-
-
-Next, let's create a numeric vector `num_vec` with number 708. After adding a pair of double quotes around the number 708, "708" has converted to a string now. You can assign the value "708" to a name (say char_vec), which will create a new character vector named `char_vec`. Don't forget to check the vector type by using `class()` if you are not sure.
+`length()` counts the elements of a vector. To count the characters inside each string, use `nchar()`.
 
 ```{r}
-num_vec <- 708
-char_vec <- "708"
-class(num_vec)
-class(char_vec)
+length(drug)
+nchar(drug)
 ```
 
-Also, strings can contain symbols. For example, you can create a character vector with "gph&708".
+`nchar()` returns one number for each element, so its result is a numeric vector as long as its input. Every character counts, including spaces and symbols. A string can also contain no characters at all. This **empty string**, written `""`, is often what you get when a text field was left blank.
 
 ```{r}
-char_vec2 <- "gph&708"
-class(char_vec2)
+visit_note <- c("fasting", "", "arrived late")
+length(visit_note)
+nchar(visit_note)
 ```
 
-In conclusion, if characters (including letters, numbers, and symbols) are surrounded by double quotes, it will be interpreted as a string by the R language. 
+The vector still has `r length(visit_note)` elements. The second one is a string with `r nchar("")` characters, and the space in the third one is counted.
 
-Similar to a numeric vector, you can have multiple elements in a character vector, using the `c()` function to combine several strings into a single vector. You can verify the number of elements in a vector by using the  `length()` function. 
+#### A quote inside a string {-}
 
-Now we know how to obtain the length of a vector, but what about the length of a single element within a given vector? Function `nchar()` can help us with that, as you will get the number of **characters** in a string.
+An apostrophe is the same character as a single quote. A string written with double quotes can contain one without any trouble, which is one more reason to prefer double quotes.
 
 ```{r}
-animals <- c("sheep%29", "bear$11", "monkey@66")
-animals
-length(animals)
-nchar(animals)
+diagnosis <- "Crohn's disease"
+diagnosis
 ```
 
-As shown in the example, we can see that there are three elements in the `animals` vector, so `length(animals)` is 3. The string "sheep%29" has 8 characters (5 letters, 1 symbol, and 2 digits). Similarly, "bear$11" and "monkey@66" have 7 and 9 characters, and you can check it by yourself with the `nchar()` function. 
-
-Same as the numeric vector, you can use the `typeof()` function to find the internal storage type of a character vector. All the character vectors will be stored as the **character** in R. You can check the storage type of some character vectors we created before.
+If the text itself contains double quotes, put a backslash in front of each of them. The backslash tells R that the quote is part of the string and not the end of it.
 
 ```{r}
-typeof(char_vec)
-typeof(animals)
+reply <- "The nurse said \"wait here\"."
+reply
+nchar(reply)
 ```
 
-Finally, you can use the `vector(mode, length)` function to create a character vector of certain length. 
-```{r}
-vector("character", 6)
-```
+R prints the string the way you would type it, backslashes included, but the backslashes are not stored: `nchar()` does not count them.
 
-Note that the default value is an empty string for all elements.
+#### A number in quotes is not a number {-}
 
-### Change case{#case}
-
-In character vectors, each string can contain both uppercase and lowercase letters. You can unify the cases of all letters inside a vector. Let's review the character vector `four_strings` first,
+Anything inside quotes is a string, even if it looks like a number. This is useful for labels made of digits, such as a postal code or a phone number, which you never add or average, and which may start with a zero that a number would lose.
 
 ```{r}
-four_strings <- c("This", "is", "R02#", "$Pro")
-four_strings
+postal_code <- "02134"
+class(postal_code)
 ```
 
-As one could observe, the vector `four_strings` contains a mix of uppercase, lowercase, numbers, and symbols. In order to convert all convertible characters in each string to lowercase, you can use the `tolower()` function. 
-
-The converted result can be shown directly, or saved as a new vector with your name of preference. For example, after `four_strings` is passed to `tolower()`, the returned result was saved to `lower_strings`. 
+It becomes a problem when a measurement is stored as text by mistake. Suppose a systolic blood pressure (the upper number of a blood pressure reading, in mmHg) was typed with quotes.
 
 ```{r}
-lower_strings <- tolower(four_strings)
-lower_strings
+sbp_typed <- "128"
+class(sbp_typed)
 ```
 
-One should also notice that, numbers and symbols within a string will not be changed, as they are non-alphabetic characters. 
-The opposite operation of `tolower()` is `toupper()`, which converts all characters in the vector to uppercase.
+R refuses to do arithmetic with it.
+
+```{r, error = TRUE}
+sbp_typed + 1
+```
+
+The message says that one side of `+` is not numeric. When arithmetic fails like this, check `class()` first. Section \@ref(coercion-rule) shows how to turn such a string into a number.
+
+#### Two built-in character vectors {-}
+
+R comes with two ready-made character vectors: `letters` holds the lowercase letters of the English alphabet, and `LETTERS` holds the uppercase ones.
 
 ```{r}
-upper_strings <- toupper(four_strings)
-upper_strings
+letters
+LETTERS
+length(letters)
 ```
 
-### A Deeper Look at R Help Documentation
+Each has `r length(letters)` elements with one character each. The output is too long for one line, so every line starts with the position of its first element in square brackets, as explained in Section \@ref(intro-num-vector). They are handy whenever you need a few quick labels, and later chapters use them often.
 
-In Section \@ref(get-help), we introduced several ways to get help in R, which can help you know more about a particular function. In this section, we will review these methods by taking `toupper` and `tolower` as examples.
+### Change case {#case}
 
-- Use a question mark followed by the function name `?tolower`
-- Use help function `help(tolower)` 
-- Use the help window in RStudio 
+To R, an uppercase letter and the matching lowercase letter are different characters, so `"Aspirin"`, `"aspirin"` and `"ASPIRIN"` are three different strings. Text typed by people rarely agrees on case, and you will usually want to make it uniform before comparing or counting values (Section \@ref(intro-logi-vector) shows how strings are compared).
 
-Use any of the methods listed above to get the documentation for the function `tolower()`, and let's take a detailed look at it. 
-
-Different from the documentation of the `sign()` function, you will see that the title is "Character Translation and Casefolding" (Figure \@ref(fig:help1)).
-
-```{r help1, echo=FALSE, fig.align = 'center', fig.cap="Help (I)", out.width = '70%'}
-knitr::include_graphics("pics/2help1.png")
-```
-
-- The *Description* part describes the general purpose of this function. In this example, all functions introduced in this documentation translate characters in a character vector (from upper to lower case or vice versa).
-- The *Usage* part shows the expected syntax. This section may contain multiple functions that share similar usage, but with different number and format of input. For example, `chartr()` is expecting three arguments, which is `old`,`new` and `x`, respectively, but `tolower()` and `toupper()` functions is only taking one argument `x`. 
-- The *Arguments* part provides detailed explanation for argument. Depending on the function, argument could be different from data type to input length, and it is best to read them individually. For our example, you can focus on the explanation of `x` for `tolower()` and `toupper()` functions for now, as this is the only required input for both of them. 
-
-Next, let's move to the *Details* part,
-
-```{r help2, echo=FALSE, fig.align = 'center', fig.cap="Help (II)", out.width = '70%'}
-knitr::include_graphics("pics/2help2.png")
-```
-
-- The *Details* part explains the mechanism of the functions, as well as what each of them could achieve. 
-- The *Value* part shows the result that the function would return, with specified data attributes and types. For `tolower()` and `toupper()`, since we only covert the cases of characters, the returned character vector will share the same `length()` as the input vector. 
-
-```{r help3, echo=FALSE, fig.align = 'center', fig.cap="Help (III)", out.width = '70%'}
-knitr::include_graphics("pics/2help3.png")
-```
-
-In the last part of the documentation, you can see the notes in the *Note* part and some functions related to functions introduced in the *See Also* part. Remember to try some sample codes in the *Examples* part, and implement your own codes with the help of the examples.
-
-
-At the end of this section, let us review the environment panel. You can see all the character vectors **with names** in this section. Notice that now the vector type has been changed to *chr* (here *chr* is short for character). 
-
-```{r char, echo=FALSE, fig.align = 'center', fig.cap="Character vectors", out.width = '70%'}
-knitr::include_graphics("pics/2char.png")
-```
-
-You can also see the list of all the named objects by using `ls()` function.
+`tolower()` converts every letter to lowercase and `toupper()` converts every letter to uppercase.
 
 ```{r}
-ls()
+tolower(drug)
+toupper(drug)
 ```
+
+Like other functions, they return a new vector and leave the original alone. To keep the result, assign it to a name.
+
+```{r}
+drug_lower <- tolower(drug)
+drug_lower
+drug
+```
+
+Digits, spaces and symbols have no case, so they pass through unchanged.
+
+```{r}
+room <- c("Ward 3b", "icu-2", "Lab #7a")
+toupper(room)
+```
+
+If you open the help page with `?tolower` (Section \@ref(get-help)), you will find `toupper()` described on the same page: one help page can document several related functions.
 
 ### Exercises
 
-1. Write R code to create a character vector named `char_1` with values `"I"`, `"am"`, `"learning"`, `"R!"`, get its length, find out its type, and concatenate the vector into a single string with space as the separator.
+1.  Write R code to create a character vector named `motto` with the values `"I"`, `"am"`, `"learning"`, `"R!"`. Get its length, its class and its storage type.
 
-2. For the `char_1` defined in Q1, find the number of characters in each string, and convert each string to upper case.
+2.  For the vector `motto` from Exercise 1, find the number of characters in each string, and convert each string to upper case.
 
+3.  Without running the code, write down what the last two lines print. Then run it to check, and explain why the two results differ.
 
+    ```{r, eval=FALSE}
+    answers <- c("12", "", "abc de")
+    length(answers)
+    nchar(answers)
+    ```
 
+4.  Without running the code, write down what each of the four lines gives. One of them is an error. Then run them one at a time to check.
+
+    ```{r, eval=FALSE}
+    class(42)
+    class("42")
+    nchar("42")
+    "42" * 2
+    ```
+
+5.  The clinic where each of five participants enrolled was recorded as `"riverside"`, `"RIVERSIDE"`, `"Lakeview"`, `"Riverside"` and `"lakeview"`. Store the five values in a vector named `clinic`, then create a second vector named `clinic_clean` in which every name is in lowercase. Print both vectors. Did `clinic` change?
+
+6.  Without running the code, write down the length of `c(letters, LETTERS)` and what `tolower(LETTERS)` prints. Then run both to check.
+
+7.  Store the text Parkinson's disease in an object named `condition` and find its number of characters. Is the apostrophe counted? Is the space?

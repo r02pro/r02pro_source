@@ -1,109 +1,191 @@
-## Numeric Vectors: Sort, Rank, Order {#numeric-sort-rank-order}
+## Sort, Rank, Order {#numeric-sort-rank-order}
 
-After creating a numeric vector, we usually need to arrange (sort) the elements in either ascending or descending order. In this section, we will introduce how to sort numeric vectors and two other measures related to sorting. 
+Once your data are in a vector, three questions come up again and again. What are the values from smallest to largest? Where does each value place among the others? Which element comes first, which second? The functions `sort()`, `rank()` and `order()` answer these three questions. Their names sound alike but their answers are different, so this section takes them one at a time on the same small example and then puts them side by side.
 
-
-First, let's create a numeric vector to be used throughout this section.
+The example is the waiting time, in minutes, of six patients at a walk-in clinic, together with their first names in the same order.
 
 ```{r}
-x <- c(2, 3, 2, 0, 4, 7)
-x #check the value of x
+wait_min <- c(35, 12, 48, 12, 20, 61)
+patient <- c("ana", "ben", "chen", "dev", "eli", "fay")
 ```
 
-### Sort vectors with `sort()`
+Two patients, `ben` and `dev`, waited equally long. Equal values are called a **tie**, and you will see that the three functions treat ties differently.
 
-The first function we will introduce is `sort()`. By default, the `sort()` function **sort** elements in vector in the **ascending** order, namely from the smallest to largest.
+### Sort values with `sort()`
+
+`sort()` returns the values from the smallest to the largest, that is, in **ascending** order.
 
 ```{r}
-sort(x)
+sort(wait_min)
 ```
 
-If you want to sort the vector in the **descending** order, namely from the largest to smallest, you can add a second argument `decreasing = TRUE`.
+For **descending** order, from the largest to the smallest, add the argument `decreasing = TRUE`. Reversing the ascending result with `rev()` from Section \@ref(patterned-numeric-vectors-creation) gives the same values.
 
 ```{r}
-sort(x, decreasing = TRUE)
+sort(wait_min, decreasing = TRUE)
+rev(sort(wait_min))
 ```
 
-### Get ranks in vectors with `rank()`
+`sort()` gives you a new vector. The object `wait_min` itself keeps its original order unless you assign the result back to it.
 
-Next, let's talk about ranks in a vector. The `rank()` function gives the **ranks** for each element of the vector, namely the corresponding positions in the **ascending order**. It is worth mentioning that, in R, indexes start at 1 - the 1st element of is at index 1, and the following indexes will count as normal.
+### Get ranks with `rank()`
+
+`rank()` tells you where each element places when the values are put in ascending order: the smallest value has rank 1, the next has rank 2, and so on. The result has one rank per element, in the original order of the vector.
 
 ```{r}
-rank(x)
+rank(wait_min)
 ```
 
-If you check the values of `x`, you can see that the smallest value of `x` is 0, which corresponds to the  element at the fourth position of the original `x` vector. Thus, a rank of 1 will be assigned to the fourth position of the rank vector. 
+The first patient waited `r wait_min[1]` minutes. Only `r sum(wait_min < wait_min[1])` waits are shorter, so the first rank is `r rank(wait_min)[1]`. The two waits of `r min(wait_min)` minutes are the two smallest values and would take places 1 and 2. By default `rank()` gives every member of a tie the **average** of the places they share, here `r rank(wait_min)[2]`, so tied values keep equal ranks.
 
-The second smallest value of `x` is 2, which appears twice at the first and the third positions, resulting a **tie** (elements with the same value will result in a tie). Normally, these two elements would have ranks 2 and 3, respectively. To break the tie, the `rank()` function assigns the **average** of the ranks for all elements within a tie situation, by default. For our example, the average of 2 and 3 is 2.5, and will be assigned to the first and the third position of the rank vector. In addition to this default behavior for handling ties, `rank()` also provides other options by setting the `ties.method` argument. 
-
-The third smallest value of `x` is 3, with a rank of 4 at the second position, thus a 4.0 will appear at the second position in the rank vector. The rest of the ranks is assigned in the same fashion. 
-
-If you set `ties.method = "min"`, all the tied elements will have the *minimum rank* instead of the average rank. In this case, the minimum rank is 2. 
+The argument `ties.method` changes this. With `"min"`, tied elements all get the smallest of their places and the next place is skipped, the way sports results are listed (two joint winners, then third place). With `"first"`, the tie is broken: the element that appears earlier in the vector gets the smaller rank, so every element has a different rank. The help page `?rank` lists the other choices, such as `"max"`.
 
 ```{r}
-rank(x, ties.method = "min")
-```
-
-If you want to break the ties by the locations of the tied elements appear in the vector, you can set `ties.method = "first"`. Then, the earlier-appearing elements will have smaller ranks than the later-appearing ones. In this example, the first element will have rank 2 and the third element has rank 3, since the first element appears earlier than the third element. There are other options for handling ties, which you can look up in the documentation of `rank()` if interested. 
-
-```{r}
-rank(x, ties.method = "first")
+rank(wait_min, ties.method = "min")
+rank(wait_min, ties.method = "first")
 ```
 
 ::: {.infobox .caution data-latex="{caution}"}
-Unlike `sort()`, you can't get ranks in the descending order from the `rank()` function by adding `decreasing = TRUE` in `rank()`. However, you can achieve this goal by using `rank(-x)` if you want to get the ranks in the descending order for vector `x`.
-```{r}
-rank(-x)
+Unlike `sort()`, `rank()` has no `decreasing` argument.
+```{r, error = TRUE}
+rank(wait_min, decreasing = TRUE)
 ```
+For numbers, rank the negated values instead, so that the largest value gets rank 1. Ties are still averaged unless you set `ties.method`.
+```{r}
+rank(-wait_min)
+rank(-wait_min, ties.method = "min")
+```
+The minus sign works only for numbers. Section \@ref(ordering-rules) shows a way that works for any type.
 :::
 
+### Get the sorting positions with `order()`
 
-
-### Get the ordering permutation via `order()`
-
-The next item we want to introduce is the `order()` function. Note that the function name **order** could be a bit misleading since ordering elements also has the same meaning of sorting. However, although it is related to sorting, `order()` is a very *different* function from `sort()`.  
-
-Let's recall the values of `x` and apply `order()` on `x`.
+`order()` does not return values or ranks. It returns **positions**: the position of the smallest element, then the position of the second smallest, and so on.
 
 ```{r}
-x
-order(x)
-sort(x)
+order(wait_min)
 ```
 
-From the result, you can see that the `order()` function returns **indices** for the elements in the **ascending** order, namely from the smallest to the largest. For example, the first output is 4, since the 4th element in `x` is the smallest. The second output is 1, since the 1st element in `x` is the second smallest. In other words, `order()` returns a **permutation** which rearranges the vector `x` into ascending order, which is shown in the following example.
+Read the result as an instruction for sorting: take element `r order(wait_min)[1]` first, then element `r order(wait_min)[2]`, then element `r order(wait_min)[3]`, and so on. Using these positions to subset the vector (Section \@ref(vector-subsetting)) carries out the instruction, and gives the same values as `sort()`.
 
 ```{r}
-x[order(x)]
+wait_min[order(wait_min)]
 ```
 
+That alone would make `order()` a roundabout `sort()`. Its real use is to reorder **another** vector. Here are the patients from the shortest wait to the longest, which `sort()` cannot give you because it never sees the names.
+
+```{r}
+patient[order(wait_min)]
+```
+
+`order()` also takes `decreasing = TRUE`. The next lines list the patients from the longest wait to the shortest, and then the three who waited longest.
+
+```{r}
+patient[order(wait_min, decreasing = TRUE)]
+patient[order(wait_min, decreasing = TRUE)][1:3]
+```
 
 ::: {.infobox .caution data-latex="{caution}"}
-Unlike `rank()`, the `order()` function breaks the ties by the appearing order by default.
+`order()` always breaks ties: among equal values, the element that appears earlier in the vector comes first. This holds with `decreasing = TRUE` too, so `ben` is still listed before `dev` above. Reversing the ascending positions with `rev()` is not the same thing, because it reverses the tied elements as well.
+```{r}
+order(wait_min, decreasing = TRUE)
+rev(order(wait_min))
+```
 :::
 
-If you want the indices corresponding to the descending order, then you can set `decreasing = TRUE` just like what we did in the `sort()` function. 
+### The three functions side by side
 
-```{r}
-order(x, decreasing = TRUE)  
+The table below collects the results for `wait_min`.
+
+```{r, echo = FALSE}
+knitr::kable(
+  data.frame(
+    position = seq_along(wait_min),
+    patient = patient,
+    wait_min = wait_min,
+    `rank(wait_min)` = rank(wait_min),
+    `sort(wait_min)` = sort(wait_min),
+    `order(wait_min)` = order(wait_min),
+    check.names = FALSE
+  ),
+  align = "c"
+)
 ```
 
-In this section, we have covered `sort()`, `rank()`, and `order()` functions for numeric vectors. It is helpful to provide a brief summary. 
+- The `rank()` column belongs to the patient in the same row: `r patient[3]` waited `r wait_min[3]` minutes, which places at rank `r rank(wait_min)[3]`.
+- The `sort()` and `order()` columns belong to the row number, not to the patient: row 3 says that the third smallest value is `r sort(wait_min)[3]`, and that it sits at position `r order(wait_min)[3]` of `wait_min` (the wait of `r patient[order(wait_min)[3]]`).
 
-- The `sort()` function sorts elements in vectors in ascending/descending order. 
-- The `rank()` function produces ranks for each element of the vector.
-- The `order()` function returns the corresponding indices in ascending/descending order for the elements.
+::: {.infobox .caution data-latex="{caution}"}
+`order()` is not `rank()`. `rank()` answers "where does this element place?", and `order()` answers "which element comes first, second, and so on?". Only the positions from `order()` can be used to reorder a vector. Using ranks as positions runs without an error and gives a wrong list: one patient appears twice and another is missing. (R drops the fraction of a position, so the rank 1.5 is used as position 1.)
+```{r}
+patient[rank(wait_min)]    # wrong: ranks are not positions
+patient[order(wait_min)]   # right
+```
+:::
 
+### Character vectors {#ordering-rules}
 
+The same three functions work on character vectors, with alphabetical order in place of numerical order. Here are five city names.
 
+```{r}
+city <- c("oslo", "lima", "cairo", "lagos", "osaka")
+sort(city)
+sort(city, decreasing = TRUE)
+rank(city)
+order(city)
+```
+
+R compares two strings character by character from the left. `"lagos"` and `"lima"` share their first letter, so the second letter decides, and `a` comes before `i`. In the same way, `"osaka"` comes before `"oslo"`.
+
+Strings can also hold capital letters, digits and symbols, and the rules for those are less tidy. Digits come before letters. For letters, most computers set to English compare the letters first and use the case only to separate strings that are otherwise the same, with the lower-case version first, so that `"b"` and `"B"` both come after `"a"` and `"A"`. Other settings, common on servers, put every capital letter before every lower-case letter, so `"B"` comes before `"a"`. Symbols and spaces move around in the same way. These rules belong to the language settings of the computer (its **locale**), not to R itself, so the same code can give a different order on another machine. The line below shows the setting your session uses. It is not run here, because the answer differs from one computer to the next.
+
+```{r, eval = FALSE}
+Sys.getlocale("LC_COLLATE")
+```
+
+If an order matters for your result, keep the strings in one case, for example with `tolower()` from Section \@ref(intro-char-vector).
+
+::: {.infobox .caution data-latex="{caution}"}
+Numbers stored as text sort as text. Suppose four doses in milligrams were typed with quotes. Compared character by character, `"10"` and `"100"` come before `"2"`, because `1` comes before `2`.
+```{r}
+dose_text <- c("10", "9", "2", "100")
+sort(dose_text)               # wrong: text order
+sort(as.numeric(dose_text))   # right: convert first
+```
+Convert with `as.numeric()` (Section \@ref(explicit-coercion)) before you sort, rank or order.
+:::
+
+For descending order, `sort()` and `order()` take `decreasing = TRUE` for every type. The `rank(-x)` trick does not carry over, because a string cannot be negated. Ranks themselves are numbers, though, so you can negate those.
+
+```{r, error = TRUE}
+rank(-city)
+```
+
+```{r}
+rank(-rank(city))
+```
+
+All examples in this section are free of missing values. Section \@ref(missing-values) explains how `sort()`, `rank()` and `order()` treat them.
 
 ### Exercises
 
-Write R codes to solve the following problems.
+1. The finishing times, in minutes, of five runners in a 5 km race are stored in `race_min <- c(27, 31, 24, 31, 29)`. Without running the code, write down the result of `sort(race_min)`, `rank(race_min)` and `order(race_min)`. Then run the three lines to check.
 
-1. Create a numeric vector named `exe` with values `2, 0, -3, 0, 5, 6` and sort `exe` from the largest to the smallest.
+2. Create the vector `net_change <- c(2, 0, -3, 0, 5, 6)`.
 
-2. In `exe`, what's the ranks of `2` and the first `0`? 
+    - Sort it from the largest to the smallest.
+    - What rank do the two zeros get by default? What do they get with `ties.method = "min"`, and with `ties.method = "first"`?
 
-3. For `exe`, get indices for the elements in the ascending order.
+3. The runners in Exercise 1 are `runner <- c("kim", "lee", "max", "noor", "sam")`, in the same order as `race_min`.
 
+    - List the names from the fastest to the slowest.
+    - Give each runner a finishing place, where 1 is the fastest and the two tied runners share the better place.
+    - Which name is first if you list the runners from the slowest to the fastest with `order(race_min, decreasing = TRUE)`, and which is first with `rev(order(race_min))`? Explain the difference.
+
+4. Total cholesterol (the amount of cholesterol in the blood, in mg/dL) was measured for five adults: `chol <- c(212, 187, 240, 199, 175)`. Run `rank(chol)` and `order(chol)`. Explain in one sentence each what the first element of `rank(chol)` tells you and what the first element of `order(chol)` tells you.
+
+5. Five quiz scores are `quiz <- c(88, 95, 70, 95, 81)`. Rank them so that the highest score has rank 1 and every score has a different rank, with the earlier of two equal scores ranked ahead.
+
+6. Without running the code, write down the result of `sort(c("12", "5", "100", "30"))`. Run it to check. Then write one line that returns these four values as numbers from the largest to the smallest.
+
+7. Without running the code, write down the result of `sort(c("maria", "mark", "mara", "marc"))`. Then run it to check.

@@ -1,305 +1,227 @@
-## Introduction to Numeric Vectors {#intro-num-vector} 
+## Numeric Vectors {#intro-num-vector}
 
-We will start off this chapter by learning **numeric vectors**. Numeric vectors are perhaps the most commonly used member of the **atomic vector** family, where all elements are of the same type. 
+We start this chapter with **numeric vectors**: vectors whose elements are all numbers. They are the most common member of the **atomic vector** family, in which all elements of a vector are of the same type.
 
-### Creation and class{#create-numeric-vector} 
+### Creation and class {#create-numeric-vector}
 
 ```{r, include = FALSE, echo=FALSE}
 rm(list = ls())
 ```
 
-A **numeric vector** is an atomic vector containing only numbers. For example, `6` is a numeric vector with one element of value 6. 
- 
-By assigning the value 6 to the name x1, you can create a numeric vector `x1` with value 6. Then, you can refer to `x1` in subsequent calculations. For any vector, you can use the `length()` function to check the number of elements it contains. 
- 
-```{r}
-6                         #a numeric vector
-x1 <- 6                   #x1 is now another numeric vector
-x1                        #check the value of x1
-length(6)                 #length of 6
-length(x1)                #length of x1
-```
-
-From the output, you can see that `6` is a numeric vector with length 1, and `x1` is also a numeric vector with length 1. The value of `x1` is 6, which is the same as the value of `6`.
-
-Moving on, you may wonder, can a numeric vector contain more than one values? The answer is a big YES! In R, you can use the `c()` function (`c` is short for combine) to combine several elements into one single numeric vector. 
+You have been using numeric vectors since Chapter \@ref(introduction): in R, a single number is a numeric vector with one element. For any vector, the function `length()` returns the number of elements it contains.
 
 ```{r}
-c(1, 3, 3, 5, 5)          #combine elements
-y1 <- c(1, 3, 3, 5, 5)    #y1 is a numeric vector of length 5
-y1                        #check the value of y1
-length(y1)                #length of y1
+weight_one <- 79          # the weight of one person, in kg
+weight_one
+length(weight_one)
 ```
 
-In this example, you have created a numeric vector `y1` with five elements: 1, 3, 3, 5, and 5. Notice that the `c()` function can take multiple arguments separated by **commas**. The length of `y1` is 5 since it contains five elements.
+A vector can hold more than one value. The function `c()` (short for **c**ombine) puts several values, separated by commas, into one vector. Section \@ref(Object-Assignment) computed the body mass index (BMI) of one person who weighs 79 kg and is 1.82 m tall. Let's store the weights and heights of four people, with that person first.
 
+```{r}
+weight_kg <- c(79, 62, 85, 70)             # weights in kg
+height_m <- c(1.82, 1.65, 1.78, 1.60)      # heights in m
+weight_kg
+length(weight_kg)
+```
+
+Both vectors have `r length(weight_kg)` elements, and both appear in the Environment tab (Section \@ref(Object-Assignment)), which now also shows `num`, short for numeric, and the range of positions `[1:4]` before the values.
 
 ::: {.infobox .caution data-latex="{caution}"}
-
-When you assign multiple values to a vector, **R preserves the exact order of elements as you specify**. If you create two numeric vectors containing the same numbers but in different orders, they are considered two distinct vectors because the order of elements matters in R.
-
-For example:
+R keeps the elements in exactly the order you type them, and the order matters: the first weight belongs to the first person. Two vectors with the same numbers in a different order are different vectors.
 ```{r}
-y2 <- c(1, 3, 5, 7, 9)
-y2
-
-y3 <- c(9, 7, 5, 3, 1)
-y3
+c(79, 62, 85, 70)
+c(62, 70, 79, 85)
 ```
+:::
 
-Although `y2` and `y3` contain the same set of numbers, their element order is different, making them different vectors.
-::: 
-
-In addition to using numbers inside the `c()` function, you can also use numeric vectors as  arguments to create a longer vector. The new, longer vector will combine the input numeric vectors in the given order. 
+The arguments of `c()` can also be vectors. The result joins them in the order given. Suppose two more people are weighed later.
 
 ```{r}
-c(x1, y1)          #combine several numeric vectors
-z1 <- c(x1, y1)
-z1
-length(z1)
+weight_new <- c(91, 58)
+weight_all <- c(weight_kg, weight_new, weight_one)
+weight_all
+length(weight_all)
 ```
 
-Since `x1` contains one numeric value and `y1` contains five numeric values, `z1` is a numeric vector of length 6 after combination.
-
-For any vector, you can use the function `class()` to check its **class**. A class can be viewed as a "type," providing a description about the vector and determining what functions can be applied to it. 
-
-```{r, collapse = TRUE}
-class(x1)
-class(y1)
-class(z1)
-```
-
-From the results, you can see that `x1`, `y1`, and `z1` are all numeric, which is the reason why they are called *numeric vectors*. 
-
-As introduced in Section \@ref(Object-Assignment), you can check the named objects via the environment panel as shown in Figure \@ref(fig:en11). 
-
-```{r en11, echo=FALSE, fig.align = 'center', fig.cap="The environment (I)", out.width = '70%'}
-knitr::include_graphics("pics/2en1.png")
-```
-
-We can see that the environment panel has two columns, with the first column showing the list of object names and the second column showing the corresponding information for each object. The information includes the vector type (here *num* is short for numeric), the vector length, and the value(s) of the vector. Note that if the vector is of length 1 (for example `x1`), the environment will not show the type or the length.
-
-In the last section, we have introduced how to change the value of an object by reassigning it. Similarly, you can also assign a new value, or new values, to `z1`. 
+The new vector has `r length(weight_kg)` + `r length(weight_new)` + `r length(weight_one)` = `r length(weight_all)` elements. As in Section \@ref(Object-Assignment), assigning to an existing name replaces the whole old vector, and the new one may have a different length.
 
 ```{r}
-z1 <- c(6, 1, 3)
-z1   #check the value of z1
+weight_new <- c(91, 58, 66)
+length(weight_new)
 ```
 
-Now, you can see that `z1` contains 3 numeric values, so `z1` is a numeric vector of length 3.
-
-As expected, you can also view the newly assigned values of `z1` in the environment panel, as shown in Figure \@ref(fig:en12).
-
-```{r en12, echo=FALSE, fig.align = 'center', fig.cap="The environment (II)", out.width = '70%'}
-knitr::include_graphics("pics/2en2.png")
-```
-
-Finally, you can use the `vector(mode, length)` function to create a numeric vector of certain length. 
+To find out what kind of vector you have, use the function `class()`.
 
 ```{r}
-vector("numeric", 4)
+class(weight_one)
+class(weight_kg)
 ```
 
-Note that the default value is `0` for all elements.
+Both are `"numeric"`, whatever their length. That is why they are called numeric vectors.
 
+#### Whole numbers from `a` to `b` {-}
+
+Typing `c(1, 2, 3, 4, 5, 6)` gets tedious. For whole numbers in a row there is a shortcut: `a:b` creates the vector that starts at `a` and goes up by 1 until it reaches `b`.
+
+```{r}
+1:6
+participant_id <- 101:130
+length(participant_id)
+```
+
+Section \@ref(patterned-numeric-vectors-creation) covers `:` in more detail, along with other ways to create vectors that follow a pattern.
+
+#### What the `[1]` means {-}
+
+Since Section \@ref(Installation) every result has started with `[1]`. Now you can see why. Print a vector that is too long for one line:
+
+```{r}
+participant_id
+```
+
+The number in square brackets at the start of each line is the position (the **index**) of the first element printed on that line. The first line always starts with element 1, so it always starts with `[1]`. Where the later lines start depends on how wide your Console is. A single number is a vector of length 1, which is why `1 + 2` prints as `[1] 3`.
 
 ### Operations and recycling rule {#operation-recycling}
 
-Since numeric vectors are purely made of numbers, you can do **arithmetic operations** between them, just like the fancy calculator in Section \@ref(Calculator). If two or more vectors are of the **same length**, the operation is done **element-wisely**. In other words, R will perform the operation between elements in the same index of different vectors. First, let's create another vector `x2` of length 1 and compute the sum of `x1` and `x2`. Also recall that we've previously created a length-1 numeric vector `x1` with value 6.
+All the arithmetic operators of Section \@ref(Calculator) work on numeric vectors. When two vectors have the **same length**, the operation is done **element by element**: the first element with the first, the second with the second, and so on. So one line computes the BMI (weight in kg divided by the square of height in m) of all four people.
 
 ```{r}
-x1
-x2 <- 3
-x1 + x2
+weight_kg
+height_m
+bmi <- weight_kg / height_m^2
+bmi
+round(bmi, digits = 1)
 ```
-The result is a length-1 numeric vector with value 9, which is the sum of 6 and 3.
 
-If you assign this operation to a name, you will create a new numeric vector with the *result* of the operation as the value.
+The first element is the `79 / 1.82^2` you computed in Section \@ref(Object-Assignment), and the result is again a numeric vector of length `r length(bmi)`. Functions such as `round()`, `sqrt()`, `exp()` and `log()` also work on every element at once.
+
+Look again at `height_m^2`. It combines a vector of length 4 with the single number 2, a vector of length 1, and R squares every height. This is the **recycling rule**: when two vectors in an element-by-element operation have different lengths, R repeats (recycles) the shorter one from its beginning until it is as long as the longer one, and then operates element by element. Recycling a single value is by far the most common use, and it is safe.
 
 ```{r}
-s1 <- x1 + x2
-s1
+weight_kg * 2.2046                        # kg to pounds
+weight_kg * c(2.2046, 2.2046, 2.2046, 2.2046)   # what R does for you
+height_m * 100                            # m to cm
+weight_kg - 2                             # everyone loses 2 kg
 ```
 
-Here, `s1` is a length-1 numeric vector with value 9.
+The first two lines give the same result: R turned the single 2.2046 into four copies.
 
-Similarly, you can create another vector `y2` of the same length as vector `y1`. Then, you can do operations between `y1` and `y2`.
+The integer division `%/%` and the remainder `%%` from Section \@ref(Calculator) work the same way, and they are handy for changing units. Here are the running times of four films in minutes, turned into hours and remaining minutes.
 
 ```{r}
-y1
-y2 <- c(2, 4, 1, 3, 2)
-y1 * y2
+film_min <- c(95, 142, 201, 60)
+film_min %/% 60                 # whole hours
+film_min %% 60                  # minutes left over
 ```
 
-The result is yet another length-5 vector. To check the calculation was indeed done element-wisely, you can verify that the value of the first element is $1 * 2 = 2$, and value of the second element is $3 * 4 = 12$, etc. 
-
-You can also store the result of multiplication for future use by assigning it to a name.
+So the first film runs `r film_min[1] %/% 60` hour and `r film_min[1] %% 60` minutes. The remainder also tells you whether a number is a multiple of another: `x %% 2` is 0 exactly when `x` is even.
 
 ```{r}
-s2 <- y1 * y2
-s2
-```
-
-To have the calculation done element-wisely, R requires two or more vectors to have the same length. However, there is an important **recycling** rule in R, which is quite useful and enables us to write simpler code.
-
-**What is recycling?** When you perform an arithmetic operation between two vectors of *different* lengths, R will **repeat (recycle)** the elements of the shorter vector from the beginning until it matches the length of the longer one. Only then does R perform the element-wise operation.
-
-The most common use of recycling is an operation between a vector and a scalar (a length-1 vector). Let's see an example.
-
-```{r}
-y1 + x1
-```
-
-Here, `y1` is a length-5 vector (`c(1, 3, 3, 5, 5)`) and `x1` is a length-1 vector (`6`). R internally recycles `x1` into `c(6, 6, 6, 6, 6)` and then performs element-wise addition:
-
-```
-    y1:    1    3    3    5    5
-    x1:    6    6    6    6    6   <- recycled from length 1 to length 5
-  ----  ----  ----  ----  ----  ----
-  sum:    7    9    9   11   11
-```
-
-So the output is a length-5 numeric vector where each element of `y1` has been increased by 6.
-
-::: {.infobox .caution data-latex="{caution}"}
-By now you have created several objects, and you may find that objects will not be saved in R if you don't assign their values to names, for example, the results of `y1 + x1` is not shown in the environment.
-:::
-
-
-The followings are a few additional examples you can try.
-
-```{r, eval=FALSE}
-y1 * x2
-y1 / 5
-y2 - x1
+(1:10) %% 2
 ```
 
 ::: {.infobox .caution data-latex="{caution}"}
-In an operation between two vectors where the length of the longer vector is not a multiple of the length of the shorter vector, R will still recycle the shorter vector, but it will give a warning. For example, if you try to do `y1 + c(1, 2)`, you will get a warning message saying that the longer object length is not a multiple of the shorter object length. 
+**Recycling can be silent.** R recycles any shorter vector, not only a single value. Suppose you type only two of the four weights by mistake.
+
+```{r}
+weight_short <- c(79, 62)
+weight_short / height_m^2       # wrong: no error, no warning
+```
+
+R used the two weights twice, so persons 3 and 4 get BMI values computed from the weights of persons 1 and 2. Nothing tells you. R gives a warning only when the longer length is not a multiple of the shorter one:
+
 ```{r, warning=TRUE}
-y1 + c(1, 2)
+weight_three <- c(79, 62, 85)
+weight_three / height_m^2       # wrong, but at least R warns
+```
+
+Before you combine two vectors element by element, check that they have the same length, or that one of them has length 1.
+
+```{r}
+length(weight_short)
+length(height_m)
+length(weight_kg)
+weight_kg / height_m^2          # right: both have length 4
 ```
 :::
-
 
 ### Storage types (doubles and integers) {#storage-type}
 
-Now, it is time to learn how numeric vectors are stored in R. To find the **internal storage type** of an R object, you can use the `typeof()` function.
+`class()` tells you what kind of vector you have. The function `typeof()` tells you how R stores it internally, its **storage type**.
 
 ```{r}
-my_num <- c(1.5, 3, 4)
-typeof(my_num)         #check the internal storage type
+typeof(weight_kg)
+typeof(height_m)
 ```
 
-You can see that the internal storage type of `my_num` is **double**, meaning that `my_num` is stored as a **double precision** numeric value. In fact, R stores numeric vectors as double precision vectors by default. Let's see another example,
+R stores numbers as **double** (short for double precision, a number that may have a decimal part) by default, even when every value happens to be a whole number, as in `weight_kg`. The other storage type for numbers is **integer**, for whole numbers only. To create an integer, put the letter `L` directly after the number.
 
 ```{r}
-my_dbl <- c(3, 4)
-typeof(my_dbl)         #check the internal storage type
+visits <- c(3L, 4L, 2L, 5L)     # number of clinic visits
+visits
+typeof(visits)
+class(visits)
 ```
 
-Different from `my_num` which contains a non-integer (1.5), all elements in `my_dbl` are integers. However, the storage type of `my_dbl` is still double, same as `my_num`. When all values of a numeric vector are integers (such as `my_dbl`), you can store it as an **integer vector**, which is also a numeric vector. To do this, you only need to put an "L" after each integer in the vector. Let's create an integer vector and check its storage type as well as its class. 
+An integer vector prints just like a double vector with the same values, and it is still a numeric vector that you can do arithmetic with. For doubles the class is `"numeric"` while the storage type is `"double"`; for integers both are `"integer"`. The `:` operator also gives integers when its two ends are whole numbers:
 
 ```{r}
-my_int <- c(3L, 4L)
-typeof(my_int)
-class(my_int)
+typeof(1:6)
+typeof(c(1, 2, 3, 4, 5, 6))
 ```
-
-You can see that the internal storage type of `my_int` is indeed of `integer` type, with the `class` of it being `integer` as well. It is also worth noting that the displaying value of `my_dbl` and `my_int` are the same.
-
-```{r}
-my_dbl
-my_int
-```
-
-You can also check the vector type and values in the environment. (as shown in Figure \@ref(fig:en13))
-
-```{r en13, echo=FALSE, fig.align = 'center', fig.cap="Different storage types", out.width = '70%'}
-knitr::include_graphics("pics/2en3.png")
-```
-
-From the above image, you can see that the values of `my_int` are still 3 and 4, which are the same as those of `my_dbl`. The difference between these two vectors is that `my_int` is an integer vector since its internal storage type is integer, and such a storage type offers great *memory savings* compared to doubles.
-
-Note that a numeric vector's internal storage type is consistent for all its elements. Say if you assign multiple numeric values to an object, even when you assign an "L" to most values, as long as the object obtains at least one decimal value, the vector will be stored in R as double. This rule also implies that any numeric vector containing at least one decimal value cannot be transformed to an integer vector.
-
-
-```{r}
-my_num2 <- c(1.5, 3L, 4L)
-typeof(my_num2)
-class(my_num2)
-```
-
-Moreover, as you can see by running the code below, whenever you put an "L" after a decimal value, you will get the warning and the storage type will remain `double`.
-
-```{r, warning=TRUE}
-my_num3 <- c(1.5L, 3L, 4L)
-typeof(my_num3)
-class(my_num3)
-```
-
-In conclusion, all the numeric vectors will be stored as `double` by default. If all values in a numeric vector are integers, you can convert this numeric vector into an integer vector, and the storage type of this vector will be `integer`, which leads to memory savings compared to doubles.
 
 ::: {.infobox .caution data-latex="{caution}"}
-Despite the differences between integers and doubles, you can usually ignore their differences unless you are working on a very big data set. R will automatically convert objects between integers and doubles when necessary. 
+You can usually ignore the difference between integers and doubles. R converts between them when necessary: for example, `visits / 2` is a double. Section \@ref(coercion-rule) shows what happens when the two are mixed in one vector.
+```{r}
+visits / 2
+typeof(visits / 2)
+```
 :::
 
 ### Printing {#printing}
 
-Now, you have learned numeric vectors along with their possible storage types. In this part, let's discuss how you can customize the output digit of a number via printing. Let's start with `pi` ($\pi$), which is a mathematical constant you may be familiar with. `pi` is also a built-in numeric vector in R, meaning that you can use it right away without assigning it to a name. Because it is built in, it does not appear in the environment panel. 
+By default R prints up to `r getOption("digits")` significant digits, as you saw in `bmi`. The stored values have more. To see more or fewer, use `print()` with the argument `digits`.
 
 ```{r}
-pi
+print(bmi, digits = 10)
 ```
 
-As you can see from the output, R prints out 7 **significant digits** by default, though in fact we need infinitely many digits to faithfully represent `pi`. To print out an object with a customized significant digit number, you can use the `print()` function that contains useful argument called `digits`, which controls the number of significant digits to be printed. Let's see the following examples.
-
-```{r}
-print(pi, digits = 20)          #print pi for 20 significant digits
-print(pi, digits = 4)           #print pi for 4 significant digits
-```
-
-
+For a vector, R uses the same number of decimal places for every element: enough for the element that needs the most of them to show `digits` significant digits. Other elements may therefore show more significant digits than you asked for.
 
 ::: {.infobox .caution data-latex="{caution}"}
-Note that the `round()` function also has an argument `digits`, which has a **different** meaning, representing the number of digits after the decimal point. 
+The `round()` function also has an argument named `digits`, with a **different** meaning. In `print()` it counts significant digits, and only the display changes. In `round()` it counts digits after the decimal point, and the result holds different (rounded) values.
 ```{r}
-print(pi, digits = 4)           #print pi for 4 significant digits
-round(pi, digits = 4)           #round pi to 4 decimal places
+print(bmi, digits = 3)          # 3 significant digits
+round(bmi, digits = 3)          # 3 decimal places
 ```
-::: 
-
-
-You may be wondering what happens if `digits` is larger than the number of the actual significant digits of a number. Let's try the following example.
-
-```{r}
-print(1.2, digits = 5)
-```
-
-Clearly, the `print()` function will print out at most the significant digits of the number. 
-
-When you print a vector with more than one element, the same number of decimal places is printed for all elements. In this case, the `digits` parameter represents the **minimum** number of significant digits,  and that at least one element will be encoded with that minimum number.
-
-```{r}
-print(c(pi, exp(1), log(2)), digits = 4)
-print(c(pi, exp(1), log(2), exp(-5)), digits = 4)
-print(c(20000, 1.2, 2.34), digits = 3)
-```
-
-As you can imagine, the `print()` function will be very useful in creating tables that look more streamlined.
+:::
 
 ### Exercises
 
-Write R codes to complete the following tasks.
+1.  The systolic blood pressure (the upper number of a reading, in mmHg) of five patients is 118, 135, 142, 126 and 151. Create a numeric vector named `sbp` with these values. Get its length, its class and its storage type. Then create a second vector `sbp_int` with the same values stored as integers, and check its class and storage type.
 
-1. Create a numeric vector named `vec_1` with values $(2, 4, 6, 8)$, get its length,  find out its class, and get its storage type.
+2.  Using `weight_kg <- c(79, 62, 85, 70)` and `height_cm <- c(182, 165, 178, 160)`, compute the BMI of the four people in one line, rounded to one decimal place. BMI is the weight in kg divided by the square of the height in meters, so you have to convert the heights first.
 
-2. For the numeric vector `vec_2 <- c(1, 3, 7, 10)`, get the value of the 3rd element, multiply the 3rd element by 5, and verify the change. 
+3.  Without running the code, write down what each of the three lines prints, and whether R gives a warning. Then run them to check.
 
-3. Create a vector `vec_3` where each element is twice the corresponding element  in `vec_1` minus half the corresponding element in `vec_2`. 
+    ```{r, eval=FALSE}
+    c(1, 2, 3, 4) + c(10, 20)
+    c(1, 2, 3, 4) + c(10, 20, 30)
+    c(1, 2, 3, 4) * 10
+    ```
 
-4. Create an integer vector `int_1` that contains integers $(2, 4, 6, 8)$. Check its class and storage type.
+4.  Each of six patients takes a number of tablets per day, and each tablet has a strength in milligrams. The code below is meant to compute every patient's daily dose, and it runs without any message. Use `length()` to find out what is wrong. For which patients is the dose computed from a strength that was typed for someone else?
 
-5. Print out the vector $(\pi, \pi^2, \pi^3)$ with 5 significant digits. 
+    ```{r, eval=FALSE}
+    tablets_per_day <- c(2, 1, 3, 2, 1, 2)
+    tablet_mg <- c(50, 100, 25)
+    daily_mg <- tablets_per_day * tablet_mg
+    daily_mg
+    ```
 
+5.  Four runners finish a race in 754, 1265, 3671 and 3600 seconds. Store the times in a vector, then create one vector with the whole minutes of each time and another with the seconds left over.
 
+6.  Day 1 of a study is a Monday. Create the vector of day numbers 1 to 14 with `:` and name it `day`. Before running anything, write down what `day %% 7` and `day %/% 7` give for days 6, 7 and 8. Then run them to check. Which days have remainder 0, and what day of the week are they? What does `day %/% 7` count?
+
+7.  Print the vector $(\pi, \pi^2, \pi^3)$ with 5 significant digits. Then round it to 5 decimal places. Which of the two gives values that differ from the original ones? Look at the third value printed by `print()`: how many significant digits does it show, and why?

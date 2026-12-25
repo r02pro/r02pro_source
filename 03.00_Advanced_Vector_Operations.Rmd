@@ -1,29 +1,28 @@
-# R Objects (II): Advanced Vector Operations {#advanced-vectors}
+# Working with Vectors {#advanced-vectors}
 
 ::: {.objectives}
 **Learning Objectives**
 
 After completing this chapter, you will be able to:
 
-- Create patterned numeric and character vectors
-- Sort, rank, and order vectors
-- Compute summary statistics on vectors
-- Understand the difference between character vectors and factors
-- Perform set operations and use advanced logical operators
-- Handle missing values and other special atomic types
+- Create vectors that follow a pattern with `:`, `seq()`, and `rep()`
+- Sort, rank, and order the values of a vector
+- Summarize a vector, and count or take the proportion of values that meet a condition
+- Recognize missing values and handle them on purpose
+- Combine strings with `paste()` and print text with `cat()`
+- Store categories as factors
+- Compare two vectors as sets
 :::
 
-In Chapter \@ref(basic-vectors), we mastered the basic mechanisms of atomic vectors: creating them, understanding coercion, and subsetting them. Now, we expand our toolkit in Chapter \@ref(advanced-vectors) by diving into advanced operations that are crucial for real-world data manipulation.
-
-We will explore how to generate patterned sequences, sort and rank data, and summarize vectors statistically. This chapter also introduces factors and missing values, preparing you for the robust data wrangling you will eventually perform.
+Chapter \@ref(basic-vectors) covered what a vector is: the three main types, how R converts between them, and how to pick out values with a condition. This chapter is about what you do with a vector once you have it. Each section is one task, and most of the tools work on every type of vector.
 
 > **At a glance – Chapter ROADMAP**
 > 
-> Section \@ref(patterned-numeric-vectors-creation) & Section \@ref(char-concatenate). **Patterned Vectors**: Create repeating or patterned numeric and character sequences.  
-> Section \@ref(numeric-sort-rank-order) & Section \@ref(character-sort-rank-order). **Ordering**: Sort, rank, and order numeric and character vectors.  
-> Section \@ref(numeric-vector-statistics). **Statistics**: Calculate descriptive statistics for vectors.  
-> Section \@ref(factors). **Factors**: Understand when and how to categorical data using factors.  
-> Section \@ref(logical-patterns) & Section \@ref(logical-operators). **Logical Operations**: Combine and apply logical conditions efficiently.  
-> Section \@ref(set-operations-vectors). **Set Operations**: Perform union, intersect, and differences on vectors.  
-> Section \@ref(missing-values). **Missing Values**: Identify and manage `NA` entries.  
-> Section \@ref(other-atomic-vector). **Other Types**: Meet complex numbers and raw bits.
+> Section \@ref(patterned-numeric-vectors-creation). **Patterned vectors**: Build sequences and repeated values without typing them out.  
+> Section \@ref(numeric-sort-rank-order). **Sort, rank, order**: Put values in order, and find where each value stands.  
+> Section \@ref(numeric-vector-statistics). **Summary statistics**: Describe a vector with a few numbers, and count the values that meet a condition.  
+> Section \@ref(missing-values). **Missing values**: Find, count, and work around `NA`.  
+> Section \@ref(char-concatenate). **Combining strings**: Join pieces of text with `paste()` and print them with `cat()`.  
+> Section \@ref(factors). **Factors**: Store categories with a fixed set of levels.  
+> Section \@ref(set-operations-vectors). **Set operations**: Find the values two vectors share and the values only one has, and spot repeated values.  
+> Section \@ref(other-atomic-vector). **Other types (optional)**: Meet complex numbers and raw bytes. You can skip this section.

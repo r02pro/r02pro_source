@@ -1,178 +1,297 @@
-## Numeric vector: Summary Statistics {#numeric-vector-statistics}
+## Summary Statistics {#numeric-vector-statistics}
 
-We've spent several sections learning the features of numeric vectors. In this section, we will introduce statistical functions on numeric vectors. 
+A vector of measurements is hard to take in by reading its values one at a time. A **summary statistic** boils the whole vector down to one number, or a few: the total, a typical value, how spread out the values are. This section covers the functions R provides for that, first for numeric vectors and then for logical ones.
 
-Let's first create a numeric vector. 
-
-```{r}
-h <- c(3, 2, 75, 0, 100)
-h #check the value of h
-```
-
-Next, we will divide statistical functions into several groups, and introduce them one by one.
-
-### Minimum and Maximum
+Most of the examples use one vector: the systolic blood pressure (the upper number of a blood pressure reading, in mmHg) of nine adults at a clinic visit.
 
 ```{r}
-min(h)
-max(h)
-range(h)
+sbp <- c(118, 142, 127, 135, 160, 121, 142, 110, 131)
+length(sbp)
 ```
 
-First, you can get the **minimum** and **maximum** values of a numeric vector by calling the `min()` and `max()` functions, respectively. To get these two values at one time, you can call the `range()` function, which returns a length-2 vector with the minimum value(the first element) and maximum value(the second element).
-
+### Sum, mean and median
 
 ```{r}
-which.min(h)
-which.max(h)
+sum(sbp)
+mean(sbp)
+median(sbp)
 ```
 
-In addition to getting the minimum and the maximum values, it is often useful to get the corresponding locations of them. In `h`, the minimum value 0 is located in the fourth place, and this is why you will get a result of `4` from `which.min()`. If multiple elements are assigned with the same minimum value, `which.min()` will return the first location. Similarly, `which.max()` tells you the location of the maximum value.
+The `sum()` function adds up all the elements. The `mean()` function gives the **arithmetic mean**, the sum divided by the number of elements, so `mean(sbp)` is the same as `sum(sbp) / length(sbp)`. The `median()` function gives the **median**, the middle value once the elements are placed in increasing order. You can see it by sorting the vector with `sort()` from Section \@ref(numeric-sort-rank-order).
+
+```{r}
+sort(sbp)
+```
+
+There are `r length(sbp)` readings, so the middle one is sorted value number `r (length(sbp) + 1) / 2`, which is `r sort(sbp)[(length(sbp) + 1) / 2]`: `r sum(sbp < median(sbp))` readings are below it and `r sum(sbp > median(sbp))` are above it.
 
 ::: {.infobox .caution data-latex="{caution}"}
+When the length is even, there is no single middle element. The median is then the average of the two middle elements. Here are the waiting times, in minutes, of four people in a queue.
+
 ```{r}
-g <- c(2, 2, 1, 1)
-which.min(g)
-which.max(g)
+queue_min <- c(12, 5, 30, 8)
+sort(queue_min)
+median(queue_min)
 ```
 
-The third and fourth elements in `g` both have the minimum value, but `which.min(g)` returns a result of 3 since the minimum value firstly appears in the third element. Similarly, `which.max()` gives you a result of `1`.
+After sorting, `r sort(queue_min)[2]` and `r sort(queue_min)[3]` are in the middle, and the median is their average, `r median(queue_min)`. Note that `r median(queue_min)` is not one of the four values.
 :::
 
+These functions need every value to be known. If one value is missing, which R writes as `NA`, the result is `NA` too.
 
 ```{r}
-cummin(h)
-cummax(h)
+mean(c(118, NA, 127))
 ```
 
-In addition to calculating the minimum value of all elements, you can also use the **cumulative minimum** function, called `cummin()`. It returns a vector of the same length as the input vector, with the value at each location being the minimum of all preceding elements until that location in the original vector. For example, the first element of `cummin(h)` is `3` because the minimum of the first element in the original vector is always itself. The second element of `cummin(h)` is `2`, since the minimum of the first two elements (`3` and `2`) in `h`is 2, and so on. 
+Section \@ref(missing-values) explains missing values and how to compute a summary without them.
 
-Note that once we reach the minimum value of the original vector, the remaining elements of the cumulative minimum function will always equal to the minimum value. There is also a corresponding function for computing the cumulative maximums, called `cummax()`.
-
-### Sum and Product
+The `prod()` function is the multiplication counterpart of `sum()`: it gives the **product** of all the elements. With 3 shirts, 4 pairs of pants and 2 pairs of shoes, the number of different outfits is
 
 ```{r}
-sum(h)
-cumsum(h)
+prod(c(3, 4, 2))
 ```
 
-Next, let's look at the `sum()` function, which produces the **sum** of all elements in the vector. For the numeric vector `h`, the sum is `3+2+75+0+100`, which is `180`. Similar to `cummin()`, you can use the `cumsum()` function to compute the *cumulative sums*, which works by summing up the elements of the original vector cumulatively up to each location. In `cumsum(h)`, the first element is `3` since there is only one element (`3`) to do summation, and the second element is `5` since the summation of the first two elements (`3` and `2`) in `h` is 5. You can easily verify the values of the remaining elements by yourself.
-
+### Minimum, maximum and spread
 
 ```{r}
-prod(h)
-cumprod(h)
+min(sbp)
+max(sbp)
+range(sbp)
 ```
 
-As long as we can calculate the sum and cumulative sum of a numeric vector, we can also compute the **product** of a numeric vector's elements by the `prod()` function. In `h`, since there is `0` in `h`, the result is `0`. Similarly, we have the *cumulative product* function `cumprod()` working by multiplying the elements of the original vector cumulatively up to each location. 
+The `min()` and `max()` functions return the smallest and the largest value. The `range()` function returns both at once, as a vector of length 2 with the minimum first and the maximum second.
+
+The range uses only the two most extreme values. A measure of spread that uses all of them is the **sample variance**, computed by `var()`, and its square root, the **sample standard deviation**, computed by `sd()`.
 
 ```{r}
-h
-diff(h)
+var(sbp)
+sd(sbp)
+sqrt(var(sbp))
 ```
 
-It is worth noting that the `diff()` function doesn't work the same way as the `sum()` function. Specifically, `diff()` returns the **difference between consecutive elements** in a numeric vector. In `h`, the difference between the first and the second elements (`3` and `2`) is `-1`, whereas that between the second and the third elements (`2` and `75`) is `73`. In other words, the computations in done by subtracting the former element from the latter one in a consecutive pair.  
-
-
-### Mean and median
-
-
-```{r}
-mean(h)
-median(h)
-```
-
-The  **arithmetic mean** of a numeric vector's elements can be easily computed via the `mean()` function. To get the median of a numeric vector's elements, we would need to place them in value order and find the middle. The `sort()` function introduced previously can list elements in order from the smallest to the largest. Comparatively, the `median()` function first places the elements in value order and then returns the middle number. 
-
-If the vector length is odd, the middle number is the value of the element in the central location. In `sort(h)`, we can see that the median corresponds to the third number out of five numbers since there are two numbers larger than 3 and two numbers smaller than 3. If the vector length is even, the middle number is the average of the two middle elements after sorting.
-
-::: {.infobox .caution data-latex="{caution}"}
-
-```{r}
-sort(g)
-median(g)
-```
-Recall `g` with values of `2`, `2`, `1`, `1`. After sorting, you will see that `1` and `2` are in the middle. The median is then defined as the average of these two elements, namely 1.5.
-::: 
+For a vector with elements $x_1, \ldots, x_n$ and mean $\bar x$, the sample variance is $$\frac{1}{n-1}\sum_{i=1}^n (x_i-\bar x)^2.$$ The standard deviation is in the same unit as the data (mmHg here), which makes it the easier of the two to interpret: the larger it is, the further the values tend to lie from the mean.
 
 ### Quantiles
 
 ```{r}
-quantile(h)
+quantile(sbp)
 ```
 
-`quantile()` produces **sample quantiles** of a given numeric vector. By default, it generates 2 rows and 5 numbers. The top row represents the different percentiles, which are always the 0 percentile, 25th percentile (0.25 quantile), 50th percentile (0.5 quantile), 75th percentile (0.75 quantile), and 100th percentile. The second row consists of the corresponding values of each quantile. We next go over all five quantile values. 
+The `quantile()` function produces **sample quantiles**. By default it prints five of them. The top row of the output names them (0%, 25%, 50%, 75% and 100%), and the bottom row gives their values. The 0% and 100% quantiles are always the minimum and the maximum, and the 50% quantile is the median.
 
-First of all, 0 percentile and 100th percentile are always the minimum and the maximum values, respectively. The 50th percentile (0.5 quantile) is the same as the median.
+To find the others, R sorts the values and places them at equally spaced positions between 0 and 1: the smallest value sits at position 0 and the largest at position 1. With `r length(sbp)` values, the gap between neighbors is `r 1 / (length(sbp) - 1)`, so sorted value number `r 0.25 * (length(sbp) - 1) + 1` sits at position 0.25 and sorted value number `r 0.75 * (length(sbp) - 1) + 1` at position 0.75.
 
-To find the other quantiles, R first sorts the values, which gives `r paste(sort(h), collapse = ", ")` for `h`. It then places the sorted values at equally spaced positions between 0 and 1: the smallest value sits at position 0, the largest at position 1, and with 5 values the ones in between sit at 0.25, 0.5, and 0.75.
+The 25% quantile, also called the **first quartile** or the 25th **percentile**, is the value at position 0.25. (A percentile is a quantile named in percent, so the 0.95 quantile is the 95th percentile.) Roughly a quarter of the data lie below it. For `sbp` it is sorted value number `r 0.25 * (length(sbp) - 1) + 1`, which is `r unname(quantile(sbp, 0.25))`. The 75% quantile, or **third quartile**, is the value at position 0.75, and roughly three quarters of the data lie below it. For `sbp` it is sorted value number `r 0.75 * (length(sbp) - 1) + 1`, which is `r unname(quantile(sbp, 0.75))`.
 
-The 25-th percentile (0.25 quantile), also called the **first quartile**, is the value at position 0.25. Roughly a quarter of the data points lie below it. For vector `h`, this is the second smallest value, `r unname(quantile(h, 0.25))`.
-
-Similarly, the 75-th percentile, also called the **third quartile**, is the value at position 0.75. Roughly three quarters of the data points lie below it. For vector `h`, this is the fourth smallest value, `r unname(quantile(h, 0.75))`.
-
-You also have an important concept called **interquartile range** (IQR), defined as the difference between the 3rd quartile (75-th percentile) and the 1st quartile (25-th percentile). The interquartile range of `h` is `r IQR(h)`, which is `75 - 2`.
+The **interquartile range** (IQR) is the third quartile minus the first quartile. It is the width of the middle half of the data, and `IQR()` computes it.
 
 ```{r}
-IQR(h)
+IQR(sbp)
 ```
 
-In addition to the default five percentiles, the `quantile()` function can also compute a specific quantile between 0 and 1. To do this, you just need to specify the second argument `probs`. Let's try to find the 95th quantile.
+To get other quantiles, give the argument `probs` one or more numbers between 0 and 1.
 
 ```{r}
-quantile(h, probs = 0.95)
+quantile(sbp, probs = 0.95)
+quantile(sbp, probs = c(0.1, 0.9))
 ```
 
-Position 0.95 does not coincide with any of the five values: it falls between the fourth value (75, at position 0.75) and the fifth value (100, at position 1). In such cases, R **interpolates** between the two neighbors. Position 0.95 is 80 percent of the way from 0.75 to 1, so the result is $75 + 0.8 \times (100 - 75) = 95$. Note that 95 is not one of the values in `h`.
+Position 0.95 does not coincide with any of the values. It falls between sorted value number `r length(sbp) - 1` (`r sort(sbp)[length(sbp) - 1]`, at position `r (length(sbp) - 2) / (length(sbp) - 1)`) and the largest value (`r max(sbp)`, at position 1). In such cases R **interpolates**: position 0.95 is `r (0.95 - 0.875) / 0.125 * 100` percent of the way from 0.875 to 1, so the result is `r sort(sbp)[8]` plus `r (0.95 - 0.875) / 0.125 * 100` percent of the gap of `r sort(sbp)[9] - sort(sbp)[8]`, which is `r unname(quantile(sbp, 0.95))`. A quantile therefore need not be one of the values in the vector. With many values the meaning is easier to see: of 1000 values, about `r 0.95 * 1000` are at or below the 0.95 quantile.
 
-Because you only have 5 values in this vector, the percentile may not be very intuitive. However, if you have more elements in a vector, say 1000, about 950 of them (95 percent of 1000) will be less than or equal to the 95th percentile.
-
-In addition, the second argument can be a vector of probabilities, which will produce a numeric vector of the corresponding quantiles.
+### All at once with `summary()` {#vector-summary}
 
 ```{r}
-quantile(h, probs = c(0.1, 0.2, 0.99))
+summary(sbp)
 ```
 
-### Summary statistics {#vector-summary}
+The `summary()` function is the one to reach for first. In one call it returns the minimum, the first quartile, the median, the mean, the third quartile and the maximum, each with a label. Comparing `Median` and `Mean` is a quick check on the shape of the data: one unusually large value pulls the mean up but leaves the median almost unchanged. With one mistyped reading of 300 added, the mean jumps while the median barely moves.
 
 ```{r}
-summary(h)
+summary(c(sbp, 300))
 ```
 
-Compared with `quantile()`, the `summary` function produces a more comprehensive picture of a numeric vector. Applying `summary()`, you can get the 5 percentiles and the arithmetic mean at one time.    
-(Min: 0 percentile, 1st Qu: 25-th percentile, Median: 50-th percentile, 3rd Qu: 75-th percentile, Max: 100-th percentile)
-
-### Variance and standard deviation
+### Where is the minimum or maximum?
 
 ```{r}
-var(h)
-sd(h)
+which.min(sbp)
+which.max(sbp)
 ```
 
-The last group of functions are `var()` and `sd()`, which compute the **sample variance** and **sample standard deviation** of a numeric vector, respectively. The formula of sample variance of vector $h$ is $$var(h) = \frac{1}{n-1}\sum_{i=1}^n (h_i-\bar h)^2,$$ where $n$ is the length of $h$ and $\bar h$ is the average of all elements. By definition, the sample standard deviation is the square root of sample variance, which you can verify by `sqrt(var(h))`.
+It is often useful to know not only the smallest or largest value but also where it is. The `which.min()` and `which.max()` functions return the position of the minimum and of the maximum. Here the lowest reading is element `r which.min(sbp)` and the highest is element `r which.max(sbp)`.
 
+::: {.infobox .caution data-latex="{caution}"}
+When the minimum or maximum occurs more than once, `which.min()` and `which.max()` return only the **first** position.
 
-For your convenience, we would like to provide a summary of all the functions introduced in the following table. 
+```{r}
+quiz_score <- c(8, 10, 7, 10, 7)
+which.min(quiz_score)
+which.max(quiz_score)
+```
+
+The lowest score, `r min(quiz_score)`, appears in elements `r which(quiz_score == min(quiz_score))[1]` and `r which(quiz_score == min(quiz_score))[2]`, but `which.min(quiz_score)` returns only `r which.min(quiz_score)`. In the same way, `which.max(quiz_score)` returns `r which.max(quiz_score)`, although element `r which(quiz_score == max(quiz_score))[2]` has the top score too.
+:::
+
+### Counts and proportions from logical vectors {#functions-logi}
+
+A comparison such as `sbp >= 140` gives a logical vector (Section \@ref(create-logical-vector)). Here 140 mmHg is a commonly used cut-off for high blood pressure.
+
+```{r}
+sbp >= 140
+```
+
+You saw in Section \@ref(coercion-rule) that in arithmetic `TRUE` counts as 1 and `FALSE` as 0. The summary functions follow the same rule, which leads to two idioms you will use all the time.
+
+```{r}
+sum(sbp >= 140)
+mean(sbp >= 140)
+```
+
+- **`sum(condition)` is a count.** Adding up 1s and 0s counts the 1s, so `sum(sbp >= 140)` is the number of readings of 140 or above.
+- **`mean(condition)` is a proportion.** The mean of 1s and 0s is the number of 1s divided by the length, so `mean(sbp >= 140)` is the proportion of readings of 140 or above.
+
+In words, `r sum(sbp >= 140)` of the `r length(sbp)` adults, a proportion of `r round(mean(sbp >= 140), 2)`, have a reading of 140 or above. Multiply the proportion by 100 for a percentage.
+
+::: {.infobox .caution data-latex="{caution}"}
+To count, the condition goes directly inside `sum()`. Using the condition to subset first gives a different answer: the total of the values that meet it.
+
+```{r}
+sum(sbp[sbp >= 140])    # adds up the high readings
+sum(sbp >= 140)         # counts them
+```
+:::
+
+Two more functions answer yes-or-no questions about a condition. The `any()` function returns `TRUE` if at least one element is `TRUE`, and `all()` returns `TRUE` only if every element is `TRUE`.
+
+```{r}
+any(sbp >= 160)
+all(sbp >= 120)
+all(sbp < 180)
+```
+
+At least one reading is 160 or above, not every reading is 120 or above, and every reading is below 180. The same questions come up outside the clinic. Did everyone pass a quiz where 7 is the pass mark, and did anyone get full marks?
+
+```{r}
+all(quiz_score >= 7)
+any(quiz_score == 10)
+```
+
+Finally, `summary()` on a logical vector does not give quantiles. It reports how many elements are `FALSE` and how many are `TRUE`. The first column, `Mode`, only says that the vector is logical.
+
+```{r}
+summary(sbp >= 140)
+```
+
+### Counting values with `table()` and `unique()`
+
+Some vectors hold a few values that repeat, and the natural summary is how often each one occurs. Here are the blood types of ten donors.
+
+```{r}
+blood_type <- c("O", "A", "O", "B", "A", "O", "AB", "O", "A", "O")
+unique(blood_type)
+length(unique(blood_type))
+```
+
+The `unique()` function returns each distinct value once, in the order of first appearance, so `length(unique(blood_type))` is the number of distinct values. To count how often each value occurs, use `table()`.
+
+```{r}
+table(blood_type)
+```
+
+The output starts with the name of the vector. Below it, one row lists the distinct values in sorted order and the next row gives the count of each: `r sum(blood_type == "O")` of the donors have type O. Both functions work on vectors of any type.
+
+```{r}
+table(quiz_score)
+table(sbp >= 140)
+```
+
+The last line is another way to get the count from the previous subsection, with the `FALSE` count alongside. Its first output line is empty because the input is an expression and not a vector with a name.
+
+### Cumulative functions and differences
+
+The functions so far return one number, or a few. The functions in this subsection return a vector as long as the input, or one element shorter. Suppose a small clinic records the number of flu vaccinations it gives on each day of a week.
+
+```{r}
+doses <- c(12, 30, 25, 0, 41, 18, 9)
+cumsum(doses)
+cummax(doses)
+cummin(doses)
+diff(doses)
+cumprod(c(1, 2, 3, 4))
+```
+
+- `cumsum()` gives the **cumulative sum**: element 3 is the total of the first three days, `r cumsum(doses)[3]`. The last element equals `sum(doses)`.
+- `cummax()` and `cummin()` give the largest and the smallest value up to and including each position. The cumulative maximum is the record so far. Once the cumulative minimum reaches the overall minimum, it stays there.
+- `cumprod()` does the same for products: the last line gives 1, then 1 x 2, then 1 x 2 x 3, then 1 x 2 x 3 x 4, which are `r cumprod(c(1, 2, 3, 4))`.
+- `diff()` gives the difference between each element and the one before it, so its result is one element shorter than the input. Its first element is `r doses[2]` minus `r doses[1]`, which is `r diff(doses)[1]`.
+
+### Summary of the functions
+
+Table \@ref(tab:summaryFuns) lists the functions of this section. The last column, computed by running the code in the first column, is the length of the result.
 
 ```{r summaryFuns, echo=FALSE}
-Operation  <- c("min(h)", "max(h)", "range(h)", "which.min(h)", "which.max(h)", "cummin(h)", "cummax(h)", "sum(h)", "cumsum(h)", "prod(h)", "cumprod(h)", "mean(h)", "median(h)", "quantile(h)", "IQR(h)", "quantile(h, probs = 0.95)", "quantile(h, probs = c(0.1, 0.2, 0.99))", "summary(h)", "var(h)", "sd(h)")
-Explanation <- c("the minimum value", "the maximum value", "both the minimum value and the maximum value", "the (first) location of the minimum value", "the (first) location of the maximum value", "the cumulative minimum values", "the cumulative maximum values", "the sum of all elements","the cumulative sum","the product of all elements","the cumulative products","the average of all elements","the middle number in sort(h)","the 0 percentile, 25-th percentile, 50-th percentile, 75-th percentile, and 100-th percentile","the difference between the 3rd quartile and the 1st quartile","the 95-th percentile","several quantiles at a time","5 percentiles and the mean","the sample variance","the sample standard deviation")
-Length <- c(1, 1, 2, 1, 1, "same as the original numeric vector", "same as the original numeric vector", 1, "same as the original numeric vector", 1, "same as the original numeric vector", 1, 1, 5, 1, 1, "same as the argument numeric vector", 6, 1, 1)
-d <- data.frame(Operation, Explanation, Length)
-knitr::kable(d, caption = "Summary of all the introduced functions.")
+fun_list <- c(
+  "sum(sbp)" = "the sum of all elements", "prod(sbp)" = "the product of all elements",
+  "mean(sbp)" = "the arithmetic mean", "median(sbp)" = "the middle value after sorting",
+  "min(sbp)" = "the minimum", "max(sbp)" = "the maximum",
+  "range(sbp)" = "the minimum and the maximum",
+  "var(sbp)" = "the sample variance", "sd(sbp)" = "the sample standard deviation",
+  "quantile(sbp)" = "the 0%, 25%, 50%, 75% and 100% quantiles",
+  "quantile(sbp, probs = c(0.1, 0.9))" = "the quantiles asked for in probs",
+  "IQR(sbp)" = "the third quartile minus the first quartile",
+  "summary(sbp)" = "the five default quantiles and the mean",
+  "which.min(sbp)" = "the (first) position of the minimum",
+  "which.max(sbp)" = "the (first) position of the maximum",
+  "sum(sbp >= 140)" = "how many elements meet the condition",
+  "mean(sbp >= 140)" = "the proportion of elements that meet the condition",
+  "any(sbp >= 140)" = "whether at least one element meets the condition",
+  "all(sbp >= 140)" = "whether every element meets the condition",
+  "unique(sbp)" = "each distinct value once", "table(sbp)" = "the count of each distinct value",
+  "cumsum(sbp)" = "the cumulative sums", "cumprod(sbp)" = "the cumulative products",
+  "cummin(sbp)" = "the cumulative minimums", "cummax(sbp)" = "the cumulative maximums",
+  "diff(sbp)" = "the differences between neighbors")
+fun_length <- sapply(names(fun_list), function(code) length(eval(parse(text = code))))
+knitr::kable(data.frame(Code = names(fun_list), Returns = unname(fun_list), Length = unname(fun_length)),
+             caption = "Summary functions of this section, with the length of each result for the vector sbp of length 9.")
 ```
-
-
 
 ### Exercises
 
-Suppose `x <- c(5, 2, 4, 1, 2, 1)`
+1. Without running the code, write down what each of the last four lines prints. Then run the code to check.
 
-1. Write the R code to reproduce each element of the summary vector `summary(x)`
+    ```{r, eval=FALSE}
+    nap_min <- c(40, 15, 90, 15, 90, 20)
+    median(nap_min)
+    which.max(nap_min)
+    range(nap_min)
+    length(unique(nap_min))
+    ```
 
-2. Write the R code to generate the cumulative sum, cumulative product, cumulative minimum, and cumulative maximum of `x`.
+2. The total cholesterol (the amount of cholesterol in the blood, in mg/dL) of six adults is `chol <- c(201, 186, 267, 213, 159, 240)`.
 
-3. Write R code to generate a vector consisting of the 0.1, 0.2, 0.6, 0.8, 0.9 quantiles of `x`.
+    - Write R code that reproduces each of the six numbers of `summary(chol)` with another function. The two quartiles are interpolated, so they are not elements of `chol`: use `quantile()` for them.
+    - With one call, get the 0.1, 0.6 and 0.9 quantiles of `chol`.
+    - Compute the sample variance and the sample standard deviation of `chol`, and check that the second is the square root of the first.
 
-4. Write R code to calculate the sample variance and sample standard deviation of `x`.
+3. The fasting blood glucose (the sugar level in the blood after not eating overnight, in mg/dL) of ten adults is `glucose <- c(92, 131, 88, 105, 126, 97, 160, 84, 110, 99)`. A value of 126 or above is in the range used to diagnose diabetes. Write R code to find
 
+    - how many of the ten values are 126 or above,
+    - the proportion of values that are 126 or above,
+    - the proportion of values that are below 100,
+    - the position of the highest value.
+
+4. For the vector `glucose` of Exercise 3, write down whether each line returns `TRUE` or `FALSE` before you run it. Then run the lines to check.
+
+    ```{r, eval=FALSE}
+    any(glucose >= 200)
+    all(glucose >= 70)
+    all(glucose < 126)
+    any(glucose == 126)
+    ```
+
+5. Create the vector `visits <- c(1:3, 1:5, 1:7)`. Write R code to show its distinct values, how many distinct values there are, and how often each value occurs. Which values occur only once?
+
+6. A clinic records the number of new patients on each of eight days: `new_patients <- c(14, 9, 22, 17, 30, 12, 25, 19)`.
+
+    - Compute the running total after each day. What should its last element be equal to?
+    - Compute the change from each day to the next. Why does the result have only seven elements?
+    - How many days have a running total below 100? Use that count to say on which day the running total first reaches 100.

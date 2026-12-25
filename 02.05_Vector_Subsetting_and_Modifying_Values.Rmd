@@ -1,278 +1,293 @@
-## Vector Subsetting and Modifying Values {#subsetting-and-modify-values}
+## Subsetting and Modifying Values {#subsetting-and-modify-values}
 
-So far, we've learned fundamental knowledge of numeric, character, and logical vectors in Sections \@ref(intro-num-vector), \@ref(intro-char-vector), and \@ref(intro-logi-vector). In this section, we'll start with how to create named vectors. Heads up, the process of creating a named vector is different from object assignment, and you'll see the difference immediately.
+So far, you have created numeric, character, and logical vectors (Sections \@ref(intro-num-vector), \@ref(intro-char-vector), and \@ref(intro-logi-vector)) and worked with all of their values at once. Very often you need only some of the values: the first few, the ones above a cut-off, or the one that belongs to a particular person. In this section you will learn how to pick out values from a vector and how to change them.
 
-### Named Vectors
-
-Remember in Section \@ref(Object-Assignment), we learned to give a name to an object by using the **assignment operator** `<-`. Depending on what name you assign to an object, it may provide a broad but unspecified explanation of the element(s) the object contains. When necessary, we need a way to label each element of an object to have a concrete idea on what each element refers to. To do so, We can turn an vector into an **named vector**, and there are two ways to complete this task. 
-
-***a. Using the equal sign whilst creating the vector***
-
-If you have an object with a short length, you can consider using the form `name = value` inside the `c()` to create a named vector in one step.
+The running example is a vector of systolic blood pressure readings from eight participants. Systolic blood pressure is the upper number of a blood pressure reading, measured in mmHg, and a reading of 140 or higher is a common cut-off for high blood pressure.
 
 ```{r}
-x_w_name <- c(height = 165, weight = 60, BMI = 22)
-x_w_name
+sbp <- c(128, 141, 117, 152, 135, 163, 124, 139)
+length(sbp)
 ```
-
-In this example, we can see that the output includes a label for every arbitrary numeric value so that we know what these numbers mean in real life. For a named vector, you can also access its elements via the names, and update the values via the assignment operator.
-
-```{r}
-x_w_name["height"]
-x_w_name["weight"] <- x_w_name["weight"] + 10
-x_w_name
-```
-
-
-***b. Using the Names Function `names()` afterwards***
-
-While the equal sign method is straightforward, it is less effective when the object contains many elements. In such cases, we can apply the Function `names()` after the vector is created. For example, if we want to represent whether it snows on each day using a logical vector during a ten-day time period.
-
-```{r}
-y <- c(TRUE, FALSE, TRUE, TRUE, FALSE, TRUE, TRUE, FALSE, TRUE, TRUE)
-y
-names(y) <- c("Jan 1", "Jan 2", "Jan 3", "Jan 4", "Jan 5",
-              "Jan 6", "Jan 7", "Jan 8", "Jan 9", "Jan 10")
-y
-```
-
-Again, the output after applying `names()` provides more information than before. You can also access element(s) and update their values via their names as we introduced just now. Reflectively, we can create an named vector whenever we want the vector itself to include more information, and the specific way to do that is really contingent upon our preferences and what we are given in each case. 
-
-Now, it's important to be aware that the value for an element's name need to be a character vector. Actually, an element's name is also a type of attributes of R Objects. We will introduce other types of attributes as we encounter them. The name attribute provides additional information regarding the meaning of each element, and enables us to extract values using the names.
-
-```{r}
-attributes(x_w_name)
-str(x_w_name)
-
-x_wo_name <- c(165, 60, 22)
-str(x_wo_name)
-```
-
-You can see that `x_w_name` is a named numeric vector, with the names attribute. In contrast, str() function tells us `x_wo_name` is a plain numeric vector with no attributes. To directly extract certain attributes of an R object, you can use the attr() function on it with the second argument being the specific attribute you wish to extract.
-
-```{r}
-attr(x_w_name, "names")
-```
-
 
 ### Vector subsetting {#vector-subsetting}
 
-Now, let's delve into this section's main focus: vector subsetting. At some point of your analysis of a vector with more than 1 element, you may want to extract particular elements to constitute a new vector. In R, the new vector is considered as a **subvector** of the original vector. This process is called **vector subsetting**, and the subvector will be of the **same type** as the original one. 
+Extracting some of the elements of a vector is called **vector subsetting**, and the result is a **subvector** of the original vector. You write the name of the vector followed by a pair of square brackets `[ ]`, and what you put inside the brackets says which elements you want. There are three ways to say it: by position, by condition, and by name. In all three, the result is a vector of the **same type** as the original, and the original vector is not changed.
 
-In this part, we will introduce two common ways to do vector subsetting in R. Before we get started, let's create a vector which will be used throughout this part. 
+***a. By position***
 
-```{r}
-h <- c(3, 1, 4, 2, 90)
-```
-
-
-***a. Use logical vectors to do vector subsetting***
-
-Firstly, let's see how we can apply logical vectors to do vector subsetting. Following the original vector's name, a pair of square brackets `[ ]` is used to include a logical vector of the **same length** as the original vector. Here is an example,
+Every element of a vector has a position, also called its **index**. In R, the first element has position 1. To get one element, put its position inside the brackets.
 
 ```{r}
-h[c(TRUE, FALSE, TRUE, FALSE, TRUE)]
+sbp[3]
 ```
 
-From the result, you can see that the values from `h` with the same positions of `TRUE`s are extracted. Since `3`, `4` and `90` are parts of the values of `h`, the vector composed of `3 4 90` is a subvector of `h`. When assigning these three values to a name, you will get a named subvector `sub1`. While `sub1` is developed from `h`, they are now stored as two different vectors.
+To get several elements, put a numeric vector of positions inside the brackets. You can build it with `c()` or with `a:b` from Section \@ref(intro-num-vector). The elements come back in the order you ask for them, and you can ask for the same position more than once.
 
 ```{r}
-sub1 <- h[c(TRUE, FALSE, TRUE, FALSE, TRUE)]
-sub1
+sbp[c(1, 3)]
+sbp[2:4]
+sbp[c(8, 1, 1)]
 ```
 
-In addition to writing the logical vector in an explicit form, you can also use a named logical vector or an expression whose result is a logical vector. Let's say we want to find the subvector of `h` for all elements in `h` that are larger than 2.  Then, you can first compare  `h` with `2`, getting a logical vector, which is named `big3` here. 
+Two functions give a quick look at the two ends of a vector: `head()` returns the first elements and `tail()` the last ones. The second argument is the number of elements you want (if you leave it out, you get six).
 
 ```{r}
-h > 2
-big3 <- h > 2
-big3
-```
-
-Then you may notice that both `big3` and `h > 2` are identical to `c(TRUE, FALSE, TRUE, FALSE, TRUE)`. So, you can clearly put either `big3` or `h > 2` into `[ ]`, which generates the same subvector with `3 4 90` as its elements. 
-
-```{r}
-h[c(TRUE, FALSE, TRUE, FALSE, TRUE)]
-h[big3]
-h[h > 2]
-```
-
-Don't restrict yourself in thinking that only numeric vectors can be subsetted. If you create a character vector `home` and compare it to `"pig"`, you will get another logical vector `same3`. Let's try to use `same3` to do vector subsetting on `h`.
-
-```{r}
-home <- c("pig", "monkey", "pig", "monkey", "pig")
-same3 <- home == "pig"
-sub2 <- h[same3]
-sub2
-```
-
-Awesome! You still get the result of `3 4 90`! As a result, as long as the logical vector you apply in subsetting have the same logical values, you will get the same result after doing vector subsetting. 
-
-Of course, you can do vector subsetting on character vectors or logical vectors. Keep in mind that the result will be the same type as the original one. Try the following code by yourself.
-
-```{r}
-home[same3]
-home[big3]
-lg <- c(TRUE, FALSE, FALSE, FALSE, TRUE)
-lg[same3]
-lg[big3]
-```
-
-***b. Use indices to do vector subsetting***
-
-Next, we will introduce how to use indices to do vector subsetting. To achieve this goal, you need to put a numeric vector inside `[ ]`, for example,
-
-```{r}
-h #let's refresh ourself with what elements h contains
-h[c(2,4)]  #return values of the 2nd and 4th elements of h
-```
-
-As it shows, the values of the 2nd and 4th elements in `h` are returned. Notice that, in R, the first element in a vector has index 1, whereas other programming languages may have different indexing fashion. In that sense, the numeric vector inside the `[ ]` represents relative indices instead of actual numeric values. If you add a minus sign `-` before the numeric vector, you will get all elements except the 2nd and 4th ones in `h`.
-
-```{r}
-h[-c(2,4)]  #return values except the 2nd and 4th elements of h
-```
-
-Similar to using a named logical vectors, you can also use a named numeric vector to do vector subsetting.
-
-```{r, eval=TRUE}
-ind <- c(2,4)
-sub3 <- h[ind]
-sub3
-```
-
-The first line of this example looks like a new object assignment that assigns two numeric values, 2 and 4, to the name `ind`. However, what we really attempt is to restrict `ind`, a random name, to represent the 2nd and the 4th index.
-
-Also, you can get subvectors of character vectors or logical vectors via indices.
-
-```{r}
-home[ind]
-lg[ind]
+head(sbp, 3)
+tail(sbp, 2)
 ```
 
 ::: {.infobox .caution data-latex="{caution}"}
-In conclusion, there are two ways to get a subvector of `h` with values bigger than 2.
+If you ask for a position past the end of the vector, R does not give an error. It returns `NA`, the missing value you met in Section \@ref(coercion-rule).
 ```{r}
-h <- c(3,1,4,2,90)
-h[h > 2]      #h > 2 will return TRUE if the element in h has value bigger than 2
-h[c(1,3,5)]   #It's clear to see that the first, third and fifth elements have values bigger than 2
+sbp[10]
+sbp[7:10]
 ```
-::: 
+When you see an unexpected `NA` after subsetting, compare the positions you asked for with `length(sbp)`.
+:::
 
-***c. using names to do vector subsetting***
-
-For a named vector, we can also use character vectors consisting of the names as indices to do vector subsetting. The elements' names and their corresponding indices are interchangeable.
-```{r}
-x_w_name <- c(height = 165, weight = 60, BMI = 22)
-x_w_name["height"]
-x_w_name[c("weight", "BMI")]
-# c("weight", "BMI") and c(2, 3) refer to the same elements,
-# so the next line gives the same output as the previous one
-x_w_name[c(2,3)]
-```
-
-
-
-### Access and modify values in vectors and sub-vectors
-
-We'll end this section by learning the way to access and modify values in a vector. This is a fairly basic data manipulation, and the reason we wait until now to introduce it is because we use the same ways to access and modify values in atomic vectors that we presented in previous sections.
-
-Let's begin with extracting one element from a vector. To access a specific element, you can apply vector indexing by using the index of the element with a pair of square brackets `[ ]` surrounding it following by the vector name. After accessing an element, you can also update its value by using the assignment operator with the extraction expression on the left and the new value on the right. Let's say you want to access the third element of `y1`  and update its value to 100.
+A **negative** position means "everything except this one". The next lines drop the first reading, and then the second and the fourth.
 
 ```{r}
-y1 <- c(1, 3, 3, 5, 5)
-y1
-y1[3]
-y1[3] <- 100
-y1
-```
-
-
-It is as straightforward as it looks like! From the result, you can see that you've updated the third element's value is updated to 100. Now, if you did look through the first half of this section, at this point you may find that accessing a vector's element(s) is completed similarly compared to vector subsetting. It turns out we can update the values of multiple elements of a vector in a similarly way. 
-
-***a. Change all values in subsets of vectors***
-
-Firstly, let's review values of vector `h` and get a subset of it. 
-
-```{r}
-h <- c(3, 1, 4, 2, 90)
-h[c(2, 4)]
-```
-
-Obviously, you will get a numeric vector with `1` and `2` as the values. Let's see how to change values for a subset of `h`. You just need to assign new values to the subset, then you can verify the values of `h`. Let's see an example,
-
-```{r}
-h[c(2, 4)] <- c(10, 20)
-h
-h[c(2, 4)] <- 10         #recycling rule applies
-h
-```
-
-In the first two lines, you can see that you have changed `1` and `2` to `10` and `20`, respectively. In the last two lines, however, since you assign multiple values to one new value, R will apply recycling rule to complete the value updating process. In both cases, you have successfully change parts of `h`!
-
-***b. Define the vector again***
-
-Another way to change values in vectors is to do object assignment again using the same name, then you can change any values of it.
-
-Let's first reset the values of `h`.
-```{r}
-h <- c(3, 1, 4, 2, 90)
-```
-
-
-From Section \@ref(Object-Assignment), you learned that you can check all objects you assigned and their values in the **environment panel**. So let's review values of vector `h` from this panel together.
-
-```{r h1, echo=FALSE, fig.align = 'center', fig.cap="Values of h (1)", out.width = '70%'}
-knitr::include_graphics("pics/2h1.png")
-```
-
-We should agree that `h` is a numeric vector with 5 values Then let's try to do an object assignment again, this time you can assign different values to `h` and see what will happen to `h`.  
-
-```{r}
-h <- c(1, 2, 3, 4, 5)
-h
-```
-
-
-```{r h2, echo=FALSE, fig.align = 'center', fig.cap="Values of h (2)", out.width = '70%'}
-knitr::include_graphics("pics/2h2.png")
-```
-
-You can assign any values to `h` as you want, then `h` may change the vector type or even the object type according to the values assigned. By running the following code, `h` will be a character vector with three strings.
-
-```{r}
-h <- c("pig", "monkey", "panda")
-```
-
-```{r h3, echo=FALSE, fig.align = 'center', fig.cap="Values of h (3)", out.width = '70%'}
-knitr::include_graphics("pics/2h3.png")
+sbp[-1]
+sbp[-c(2, 4)]
 ```
 
 ::: {.infobox .caution data-latex="{caution}"}
+A negative position removes an element. It does **not** count from the end, as it does in some other programming languages. So `sbp[-1]` is not the last reading, it is everything but the first one. To get the last element, use the length of the vector or `tail()`.
+```{r}
+sbp[length(sbp)]    # the last reading
+tail(sbp, 1)
+```
+:::
 
-If you assign values of a subvector to a name, you will create a new vector. Now `hs` is not the subset of `h`, it is a vector with the same value as the subset. If you assign different value(s) to `hs`, there will be no change on `h`.
+::: {.infobox .caution data-latex="{caution}"}
+To drop the second to the fourth reading, you may be tempted to write `sbp[-2:4]`. R reads `-2:4` as "from -2 to 4", which mixes negative and positive positions, and R cannot both remove and keep elements in one step, so it stops with an error.
+```{r, error = TRUE}
+-2:4
+sbp[-2:4]
+```
+Put the positions in parentheses so that the minus sign applies to all of them.
+```{r}
+-(2:4)
+sbp[-(2:4)]
+```
+:::
+
+***b. By condition***
+
+Most of the time you do not know the positions in advance. You know a condition, such as "the readings of 140 or higher". Let's do it in two steps. First, a comparison (Section \@ref(create-logical-vector)) gives a logical vector with one `TRUE` or `FALSE` for each reading.
 
 ```{r}
-h <- c(3, 1, 4, 2, 90)
-hs <- h[c(2, 4)]
-hs <- 10
-h
+high <- sbp >= 140
+high
 ```
 
-::: 
+Second, put that logical vector inside the brackets. R keeps the elements where it is `TRUE` and drops the ones where it is `FALSE`.
 
+```{r}
+sbp[high]
+```
 
+Once this is clear, you can write the comparison directly inside the brackets. Read `sbp[sbp >= 140]` as "the values of `sbp` for which `sbp` is at least 140".
+
+```{r}
+sbp[sbp >= 140]
+```
+
+Conditions can be combined with the logical operators `&`, `|` and `!` from Section \@ref(logical-operators). Write each comparison in full, and use parentheses when you negate a whole comparison.
+
+```{r}
+sbp[sbp >= 120 & sbp < 140]   # from 120 up to, but not including, 140
+sbp[sbp < 120 | sbp >= 160]   # below 120 or at least 160
+sbp[!(sbp >= 140)]            # not 140 or higher
+```
+
+The condition does not have to be about the vector you are subsetting. It only needs one value per element. Suppose you also recorded the clinic where each participant was measured.
+
+```{r}
+clinic <- c("north", "south", "north", "east", "south", "north", "east", "west")
+sbp[clinic == "north"]
+sbp[clinic %in% c("north", "east")]
+clinic[sbp >= 140]
+```
+
+The first line gives the readings taken at the north clinic, and the second uses `%in%` to keep the readings from either of two clinics. The third subsets the character vector `clinic` and returns a character vector: the clinics of the participants with a reading of 140 or higher.
+
+If you want the **positions** rather than the values, use `which()`. It takes a logical vector and returns the positions of its `TRUE` values.
+
+```{r}
+which(sbp >= 140)
+which(clinic == "north")
+```
+
+::: {.infobox .caution data-latex="{caution}"}
+The logical vector inside the brackets should have the same length as the vector you are subsetting. If it is shorter, R recycles it (Section \@ref(operation-recycling)) without any warning. Here the condition is built by mistake from a vector that holds only the first four readings.
+```{r}
+first_four <- c(128, 141, 117, 152)
+sbp[first_four >= 140]
+```
+R reused the four logical values for readings five to eight, so the result contains a reading below 140. Build the condition from the vector itself, or from one of the same length, and check with `length()` when in doubt.
+```{r}
+length(first_four >= 140)
+length(sbp)
+```
+:::
+
+All the vectors in this section are complete. When a vector contains missing values, a condition inside the brackets also returns `NA` elements; Section \@ref(missing-values) shows what happens and how to handle it.
+
+::: {.infobox .caution data-latex="{caution}"}
+A condition and a vector of positions can give the same subvector.
+```{r}
+sbp[sbp >= 140]
+sbp[c(2, 4, 6)]
+```
+Prefer the condition. The positions `2, 4, 6` were read off by eye and are right only for these eight readings, while `sbp >= 140` stays right when the data change.
+:::
+
+***c. By name***
+
+The elements of a vector can have names. A vector whose elements have names is called a **named vector**. One way to create it is to write `name = value` inside `c()`. Here are the prices, in dollars, of three items at a coffee shop.
+
+```{r}
+price <- c(coffee = 3.5, tea = 2.75, bagel = 4)
+price
+```
+
+The names are printed above the values. For a longer vector, or one that already exists, use the function `names()` on the left of `<-` and give it a character vector with one name per element. Let's make a copy of `sbp` and label each reading with a participant ID.
+
+```{r}
+sbp_by_id <- sbp
+names(sbp_by_id) <- c("P01", "P02", "P03", "P04", "P05", "P06", "P07", "P08")
+sbp_by_id
+names(sbp_by_id)
+```
+
+To subset a named vector by name, put a character vector of names inside the brackets. Remember the quotes.
+
+```{r}
+price["tea"]
+sbp_by_id[c("P06", "P02")]
+```
+
+A named vector is still an ordinary vector, so positions and conditions work as before, and the names travel with the values.
+
+```{r}
+sbp_by_id[2]
+sbp_by_id[sbp_by_id >= 140]
+names(sbp_by_id)[sbp_by_id >= 140]
+```
+
+The names are stored with the vector as an **attribute**, a piece of extra information attached to an object. Three functions let you look at this: `str()` gives a compact description of the structure of an object, `attributes()` lists all its attributes, and `attr()` extracts one attribute by its name.
+
+```{r}
+str(sbp)                 # a plain numeric vector
+str(sbp_by_id)           # a named numeric vector
+attributes(sbp_by_id)
+attr(sbp_by_id, "names")
+```
+
+In the `str()` output, `num` is the type (numeric) and `[1:8]` says that the vector has positions 1 to 8. For the named vector, the second line shows the names attribute, a character (`chr`) vector of which only the first few are printed.
+
+You will meet other attributes in Chapter \@ref(object-other-type).
+
+***d. Summary***
+
+The following table summarizes the ways to subset a vector, with `sbp`, `sbp_by_id` and `clinic` as defined above.
+
+```{r echo=FALSE}
+codes <- c("sbp[c(1, 3)]", "sbp[-c(1, 3)]", "head(sbp, 3)", "tail(sbp, 2)",
+           "sbp[sbp >= 140]", "sbp[sbp >= 120 & sbp < 140]",
+           "sbp[clinic %in% c(\"north\", \"east\")]", "which(sbp >= 140)",
+           "sbp_by_id[c(\"P06\", \"P02\")]")
+meanings <- c("elements at these positions", "all elements except these positions",
+              "the first three elements", "the last two elements",
+              "elements that meet a condition", "elements that meet two conditions",
+              "elements matched by a condition on another vector",
+              "positions (not values) that meet a condition",
+              "elements with these names")
+results <- sapply(codes, function(code) paste(eval(parse(text = code)), collapse = " "))
+knitr::kable(data.frame(code = paste0("`", codes, "`"), meaning = meanings, result = unname(results)))
+```
+
+### Modifying values
+
+To change values in a vector, write a subsetting expression on the **left** of the assignment operator `<-` and the new values on the right. Any of the three ways to subset can be used. So that the original readings stay available, let's work on a copy, `sbp_fixed`.
+
+Suppose the data entry sheet shows that the fourth reading was mistyped and should be 125. You can correct it by position.
+
+```{r}
+sbp_fixed <- sbp
+sbp_fixed[4]
+sbp_fixed[4] <- 125
+sbp_fixed
+```
+
+Several elements can be changed at once. Give one new value per selected element, or a single value, which R recycles to all of them. Just to see how it works, let's overwrite the first two readings of the copy.
+
+```{r}
+sbp_fixed[c(1, 2)] <- c(130, 140)
+sbp_fixed
+sbp_fixed[c(1, 2)] <- 120          # the recycling rule applies
+sbp_fixed
+```
+
+Replacement by condition is the most useful form, because you do not need to know where the values are. Suppose the analysis plan says that any reading above 160 is to be recorded as 160. This is called **capping**.
+
+```{r}
+sbp_capped <- sbp
+sbp_capped[sbp_capped > 160] <- 160
+sbp_capped
+```
+
+The same idea corrects a value that was typed wrongly wherever it appears. In the next vector, `"nroth"` should be `"north"`.
+
+```{r}
+site <- c("north", "nroth", "east", "nroth", "south")
+site[site == "nroth"] <- "north"
+site
+```
+
+For a named vector, you can change a value by name.
+
+```{r}
+price["tea"] <- 3
+price
+```
+
+::: {.infobox .caution data-latex="{caution}"}
+When you assign a vector, or a subvector, to a new name, you create a new vector that is a **copy**. Changing the copy does not change the original, and changing the original does not change the copy.
+```{r}
+first_three <- sbp[1:3]
+first_three[1] <- 999
+first_three
+sbp
+```
+This is why the changes to the blood pressure readings were made on the copies `sbp_fixed` and `sbp_capped`: `sbp` still holds the eight readings as they were entered.
+:::
 
 ### Exercises
 
-Consider the vector `v1 <- c(7, 2, 4, 9, 7)`, `v2 <- c(6, 2, 8, 7, 9)`, and `v3 <- 1:50`. 
+1. A named vector holds the number of steps a person walked on five days: `steps <- c(mon = 8200, tue = 4100, wed = 10350, thu = 7600, fri = 9900)`. Without running the code, write down the result of each line. Then run them to check.
 
+    - `steps[2]`
+    - `steps[-2]`
+    - `steps[c("fri", "mon")]`
+    - `steps[steps > 8000]`
+    - `tail(steps, 2)`
+    - `steps[6]` (look at the name as well as the value)
+    - `steps[c(TRUE, FALSE)]`
 
-1. Find the locations in `v1` where the corresponding value is smaller than `v2`.
+2. For the numeric vector `dose_mg <- c(1, 3, 7, 10)`, get the value of the 3rd element, multiply the 3rd element by 5 (store the result back in `dose_mg`), and verify the change.
 
-2. Find the subvector of `v2` such that the corresponding location in `v1` is larger than 5. 
+3. Five patients rated their pain from 0 to 10 before and after a treatment: `pain_before <- c(7, 2, 4, 9, 7)` and `pain_after <- c(6, 2, 8, 7, 9)`. Find the positions of the patients whose pain score before the treatment is smaller than the score after it.
 
-3. Find the subvector of `v3` such that it is divisible by 7. (Hint: the result of `7%%7` is equal to 0 since 7 is divisible by 7)
+4. With the vectors of Exercise 3, find the subvector of `pain_after` for the patients whose score before the treatment was larger than 5.
 
-4. For all elements of `v3` that is divisible by 8, replace it by 100. 
+5. A study numbers its participants from 1 to 50: `participant <- 1:50`. Every participant whose number is divisible by 7 gets a follow-up call. Find the subvector of `participant` with those numbers. (Hint: `participant %% 7` is the remainder of each number after division by 7.)
 
+6. Make a copy of `participant` from Exercise 5 called `recoded`. In `recoded`, replace every element that is divisible by 8 by 100, and check that `participant` did not change.
+
+7. Fasting blood glucose (the sugar level in the blood after at least eight hours without food, in mg/dL) and age in years were recorded for eight people: `glucose <- c(95, 142, 180, 88, 210, 115, 101, 104)` and `age <- c(34, 61, 58, 27, 66, 49, 52, 45)`. A value from 100 to 125 is often called the prediabetes range. In an exercise of Section \@ref(intro-logi-vector) you built a logical vector for this range; now you extract the values.
+
+    - Find the subvector of `glucose` with values of at least 100 and less than 126, and assign it to the name `prediabetes`.
+    - Find the subvector of `age` for the people whose glucose is less than 90 or at least 126.

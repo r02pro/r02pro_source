@@ -14,6 +14,15 @@ The build workflow (`.github/workflows/bookdown.yml`) copies these files into
     Rscript -e 'bookdown::render_book("index.Rmd", "bookdown::gitbook")'
     cp redirects/*.html _book/
 
-To add a redirect, copy an existing file, name it after the removed label, and
-change the two places that hold the new address. The build fails if a redirect
-has the same name as a page the book still produces.
+To add a redirect, copy an existing file and name it after the removed label.
+The new address sits in three places: the canonical link (the full address,
+without any `#part`), the refresh line, and the link in the body. Rewrite the
+sentence in the body as well, so that it says where this section went.
+
+A redirect may point at a subsection: `page.html#label`. Only chapters and
+sections become pages; a subsection label never does. So when a removed
+section lives on as a subsection of another page, the subsection may keep the
+old label, and the redirect of the same name sends readers to it.
+
+The build fails if a redirect has the same name as a page the book still
+produces.

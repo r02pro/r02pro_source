@@ -134,7 +134,7 @@ cbind(m1, m2)
 
 ### Matrix subsetting {#matrix-subsetting}
 
-Like vector subsetting introduced in \@ref(vector-subsetting), we can do matrix subsetting as well. 
+Like vector subsetting introduced in Section \@ref(vector-subsetting), we can do matrix subsetting as well. 
 
 ***a. using indices to do matrix subsetting***
 

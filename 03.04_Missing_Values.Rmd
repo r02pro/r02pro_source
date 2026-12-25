@@ -1,0 +1,275 @@
+## Missing Values (`NA`) {#missing-values}
+
+Real data is rarely complete. A participant skips a clinic visit, a lab test is not done, a survey question is left blank. R has a special value for "this was not recorded": `NA`, short for **not available**. You met it briefly in Section \@ref(coercion-rule); this section shows how `NA` behaves and how to work with it safely.
+
+Suppose a participant was scheduled for six clinic visits, and the systolic blood pressure (the upper number of a reading, in mmHg) was not recorded at two of them.
+
+```{r}
+sbp <- c(128, NA, 142, 135, NA, 151)
+sbp
+length(sbp)
+```
+
+An `NA` holds a place in the vector, so it counts toward the length. It is not zero and it is not the text `"NA"`: it says that a value exists but we do not know it.
+
+A bare `NA` is a logical value, but inside a vector it takes the type of that vector. That is why `sbp` is still an ordinary numeric vector, and why `NA` can sit in a character vector as well.
+
+```{r}
+typeof(NA)
+typeof(sbp)
+typeof(c("north", NA, "south"))
+```
+
+R also has typed versions such as `NA_real_` and `NA_character_`. You rarely need to type them, but you will see them in help pages.
+
+### `NA` is contagious
+
+Since the value behind an `NA` is unknown, almost any calculation that involves it has an unknown answer, and R reports that answer as `NA`. We say that `NA` is **contagious**.
+
+```{r}
+NA + 3
+sbp - 120
+NA == 3
+NA == NA
+```
+
+The last line surprises many people. Both sides are unknown, so there is no way to tell whether they are equal, and the answer is again `NA`.
+
+The same thing happens in the summary functions of Section \@ref(numeric-vector-statistics). One missing value is enough to make the result unknown.
+
+```{r}
+sum(sbp)
+mean(sbp)
+sd(sbp)
+```
+
+Most summary functions have an argument `na.rm` ("NA remove"). With `na.rm = TRUE`, the missing values are dropped before the calculation.
+
+```{r}
+sum(sbp, na.rm = TRUE)
+mean(sbp, na.rm = TRUE)
+sd(sbp, na.rm = TRUE)
+```
+
+The same holds for a logical vector. Here `took_dose` records whether a pill was taken on each of four days, and the last day is unknown.
+
+```{r}
+took_dose <- c(TRUE, FALSE, TRUE, NA)
+sum(took_dose)
+sum(took_dose, na.rm = TRUE)
+```
+
+The `summary()` function is an exception: it leaves out the missing values on its own, and adds a last element that tells you how many there were.
+
+```{r}
+summary(sbp)
+```
+
+::: {.infobox .caution data-latex="{caution}"}
+A puzzle. Before you run the two lines below, think about what `1^NA` and `0^NA` should be.
+
+```{r}
+1^NA
+0^NA
+```
+
+`NA` is contagious only when the answer depends on the unknown value. The number 1 raised to any power is 1, so `1^NA` is known. For `0^NA` the answer depends on the exponent (`0^0` is `r 0^0` in R, but `0^1` is `r 0^1`), so it stays `NA`.
+:::
+
+You may also meet `NaN`, **not a number**. It is not a value that somebody failed to record. It is the result of a calculation with no defined answer, such as `0 / 0`. (Dividing a nonzero number by zero gives `Inf` or `-Inf`, R's way of writing infinity, not `NaN`.) R treats `NaN` as missing: `is.na()`, introduced below, is `TRUE` for it, so `na.rm = TRUE` removes it too. Section \@ref(NaN) has the details.
+
+```{r}
+0 / 0
+is.na(0 / 0)
+5 / 0
+mean(c(128, 0 / 0, 142), na.rm = TRUE)
+```
+
+### Find and count missing values
+
+To ask which values are missing, it is tempting to compare with `NA`.
+
+```{r}
+sbp == NA      # wrong: every answer is NA
+```
+
+Every comparison with `NA` is `NA`, so this tells you nothing. The right tool is `is.na()`, which returns `TRUE` exactly where a value is missing.
+
+```{r}
+is.na(sbp)     # right
+```
+
+Because `is.na()` returns a logical vector, everything you know about logical vectors applies. `which()` gives the positions of the missing values, and the count and proportion idiom of Section \@ref(functions-logi) gives the number of missing values and the share of values that are missing.
+
+```{r}
+which(is.na(sbp))
+sum(is.na(sbp))      # how many are missing
+mean(is.na(sbp))     # share that is missing
+sum(!is.na(sbp))     # how many were recorded
+```
+
+If you only want to know whether a vector has any missing value at all, use `anyNA()`.
+
+```{r}
+anyNA(sbp)
+anyNA(c(120, 118))
+```
+
+### Remove missing values
+
+To keep only the recorded values, subset with the opposite of `is.na()`, as in Section \@ref(vector-subsetting).
+
+```{r}
+sbp_recorded <- sbp[!is.na(sbp)]
+sbp_recorded
+mean(sbp_recorded)
+```
+
+The mean of `sbp_recorded` equals `mean(sbp, na.rm = TRUE)` above. The function `na.omit()` also drops the missing values, and you will see it again with data frames.
+
+```{r}
+na.omit(sbp)
+```
+
+The values are the same, but the result is not a plain vector: `na.omit()` attaches a note, printed as `attr(,"na.action")`, that records the positions of the values it removed. When you want a plain vector, use `sbp[!is.na(sbp)]`.
+
+### `NA` in comparisons and subsetting {#na-subsetting}
+
+A systolic blood pressure of 140 mmHg or higher is a common cut-off for high blood pressure. Which readings reach it? For the two unrecorded visits R cannot tell, so the comparison is `NA` there.
+
+```{r}
+sbp >= 140
+```
+
+When a logical vector with `NA` is used for subsetting, each `NA` produces an `NA` element in the result.
+
+```{r}
+sbp[sbp >= 140]                  # wrong: two NA elements come along
+```
+
+Only two readings are 140 or higher, but the result has `r length(sbp[sbp >= 140])` elements. There are two ways to get what we want. `which()` returns the positions of the `TRUE` values only and skips every `NA`. Or you can add the guard `!is.na(sbp) &` in front of the condition.
+
+```{r}
+which(sbp >= 140)
+sbp[which(sbp >= 140)]           # right
+sbp[!is.na(sbp) & sbp >= 140]    # right
+```
+
+The guard works because of how `NA` combines with `&` and `|`. As in the `1^NA` puzzle, the result is `NA` only when it depends on the unknown value.
+
+```{r}
+NA & FALSE     # FALSE whatever the unknown value is
+NA & TRUE      # depends on the unknown value
+NA | TRUE      # TRUE whatever the unknown value is
+NA | FALSE     # depends on the unknown value
+```
+
+At a missing position, `!is.na(sbp)` is `FALSE`, so `FALSE & NA` gives `FALSE` and the element is left out.
+
+Counting with a condition has the same problem and the usual cure. With `na.rm = TRUE`, the proportion is taken among the recorded readings only.
+
+```{r}
+sum(sbp >= 140)
+sum(sbp >= 140, na.rm = TRUE)    # number of recorded readings at 140 or higher
+mean(sbp >= 140, na.rm = TRUE)   # proportion among the recorded readings
+```
+
+The three functions of Section \@ref(numeric-sort-rank-order) each treat `NA` in their own way. Here are the minutes of a commute on five days, one of which was not timed.
+
+```{r}
+commute_min <- c(34, 27, NA, 41, 30)
+sort(commute_min)                    # NA is dropped
+sort(commute_min, na.last = TRUE)    # NA is kept, at the end
+order(commute_min)                   # the position of NA comes last
+rank(commute_min)                    # NA gets the last rank
+rank(commute_min, na.last = "keep")   # the rank of NA is NA
+```
+
+Note that `sort()` silently returns a shorter vector when values are missing: `sort(commute_min)` has `r length(sort(commute_min))` elements, while `commute_min[order(commute_min)]` has `r length(commute_min[order(commute_min)])`.
+
+### Recode a missing-value code to `NA`
+
+Data files often mark a missing value with a code such as -99 or 999 in place of `NA`. R does not know that the code is special. Here are seven blood pressure readings in which -99 means "not recorded".
+
+```{r}
+sbp_raw <- c(118, -99, 262, 135, -99, 146, 127)
+mean(sbp_raw)                    # wrong: the two -99 codes are averaged in
+```
+
+Always turn such codes into `NA` before any analysis. We work on a copy, so that the raw data stays as it was.
+
+```{r}
+sbp_clean <- sbp_raw
+sbp_clean[sbp_clean == -99] <- NA
+sbp_clean
+mean(sbp_clean, na.rm = TRUE)    # right
+```
+
+::: {.infobox .caution data-latex="{caution}"}
+When you want to compare an object before and after some changes, first create a new object with the same value (here `sbp_clean`), and change the new one. The original (`sbp_raw`) is not affected.
+:::
+
+Cleaning often takes a second step. Suppose the analysis plan caps every reading at 250 mmHg, because higher values are outside the range of the monitor. Now `sbp_clean` contains `NA`, so we write the condition with the guard. For a single replacement value R would give the same result without it, but the guard is the safe habit, as the box below shows.
+
+```{r}
+sbp_clean[!is.na(sbp_clean) & sbp_clean > 250] <- 250
+sbp_clean
+```
+
+::: {.infobox .caution data-latex="{caution}"}
+Recode first. If the missing-value code were 999, capping first would turn every 999 into a reading of 250, and the missing values could no longer be told apart from real readings. After recoding, the vector contains `NA`, so write later conditions with the guard. Without the guard, the condition contains `NA`. When a single value is assigned, R happens to skip those positions, but with a longer replacement it stops with an error. Below, the two readings above 140 were measured again as 138 and 136.
+
+```{r, error=TRUE}
+sbp_check <- c(118, NA, 262, 135, NA, 146, 127)
+sbp_check[sbp_check > 140] <- c(138, 136)                       # wrong
+sbp_check[!is.na(sbp_check) & sbp_check > 140] <- c(138, 136)   # right
+sbp_check
+```
+:::
+
+When several codes stand for a missing value, use `%in%` from Section \@ref(intro-logi-vector). Here both 999 and -999 mark a night for which the hours of sleep were not reported.
+
+```{r}
+sleep_hours <- c(7, 999, 6.5, -999, 8, 999)
+sleep_hours[sleep_hours %in% c(999, -999)] <- NA
+sleep_hours
+```
+
+### Exercises
+
+1.  Fasting blood glucose (in mg/dL, measured after a night without food) was measured for six people, and two results are missing. A value of 126 or higher indicates diabetes. Without running the code, write down what each of the last six lines prints. Then run it to check, and explain any line you got wrong.
+
+    ```{r, eval=FALSE}
+    glucose <- c(95, NA, 180, 88, NA, 210)
+    length(glucose)
+    mean(glucose)
+    sum(glucose >= 126)
+    glucose[glucose >= 126]
+    NA == NA
+    NA & FALSE
+    ```
+
+2.  Let `pain_score <- rep(c(1, 2, NA), times = 3:5)`.
+
+    a.  Compute the mean and the standard deviation of `pain_score` with and without `na.rm = TRUE`, and explain the difference.
+    b.  Find the positions of the missing values.
+    c.  What share of the values is missing?
+    d.  Create a vector `pain_recorded` that contains the non-missing values of `pain_score`.
+    e.  Create a copy of `pain_score` in which each missing value is replaced by the median of the non-missing values.
+
+3.  Filling each missing value with the mean of the recorded values is called mean imputation. For `sbp <- c(128, NA, 142, 135, NA, 151)`, create a copy named `sbp_filled` in which the missing values are replaced by the mean of the recorded ones. Compare the mean and the standard deviation of `sbp_filled` with those of the recorded values. Which one changed, and why? (This is a warning: mean imputation makes the data look less variable than it is, and it is not a recommended way to analyze data with missing values.)
+
+4.  In `smoking <- c("never", "unknown", "current", "", "former", "unknown", "never")`, both `"unknown"` and the empty string `""` mean that the answer is missing. Recode them to `NA`, then find the positions of the missing values and count them.
+
+5.  In `glucose_raw <- c(95, 142, 180, 88, 210, 115, -1, 104)`, a negative number is a code for "not measured". Use the cut-off of 126 mg/dL from Exercise 1.
+
+    a.  Create a copy named `glucose_clean` in which every negative value is replaced by `NA`.
+    b.  Extract the readings in `glucose_clean` that are 126 or higher. The result must not contain `NA`.
+    c.  Among the people who were measured, how many have a reading of 126 or higher, and what proportion is that?
+
+6.  Let `commute_min <- c(34, 27, NA, 41, 30)`. Predict the length of `sort(commute_min, decreasing = TRUE)` and of `commute_min[order(commute_min, decreasing = TRUE)]`, and where the `NA` appears in each. Then run both to check.
+
+7.  Use `rep()` to create the logical vector with values `r c(FALSE, TRUE, NA, FALSE, TRUE, NA)`, and name it `answered`. Then use `rep()` to create a second vector with values `r c(FALSE, FALSE, TRUE, TRUE, TRUE, NA)`.
+
+    a.  What do `sum()` and `mean()` return for `answered`, with and without `na.rm = TRUE`?
+    b.  Apply `unique()` and `table()` from Section \@ref(numeric-vector-statistics) to each of the two vectors. Which of the two functions shows the `NA`, and which one leaves it out?

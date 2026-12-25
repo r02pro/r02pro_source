@@ -1,24 +1,34 @@
-# R Objects (I): Basic Vectors {#basic-vectors}
+# Vectors {#basic-vectors}
 
 ::: {.objectives}
 **Learning Objectives**
 
 After completing this chapter, you will be able to:
 
-- Create and manipulate numeric, character, and logical vectors
-- Understand the type coercion rules R uses to convert between vector types
-- Use subsetting and modifying techniques to precisely control vector values
+- Create numeric, character, and logical vectors
+- Do arithmetic on whole vectors at once, and say what happens when two vectors differ in length
+- Write a condition and combine conditions with `&`, `|`, and `!`
+- Predict how R converts between vector types, and convert them yourself
+- Pick out and change values by position, by condition, and by name
 :::
 
 
-Object assignment (Chapter \@ref(Object-Assignment)) gave you the power to name and reuse values. The next step is to understand what those named values actually are. In R, almost every data structure you meet ultimately reduces to an **atomic vector**: a one-dimensional sequence of values that all share the same underlying type.
+Object assignment (Section \@ref(Object-Assignment)) let you name a value and reuse it. So far each object held a single value. Real data come many values at a time: the weights of all participants in a study, the names of the clinics they visited, whether each of them smokes. In R, a set of values of the same kind, kept in order, is an **atomic vector**, or **vector** for short. Vectors are what every larger object in R is built from, including the data sets you will work with later.
 
-Chapter \@ref(basic-vectors) is about mastering the basic building blocks. You will learn how to create vectors from scratch, apply R's vectorized operations confidently, and subset them to extract specific values. Along the way you will discover how R stores different kinds of information (numbers, text, and logical flags) and how to keep those types straight as you analyze data. For more complex operations on vectors like sorting, statistics, set operations, and dates, we will cover them in Chapter \@ref(advanced-vectors).
+Here is a preview of the three kinds of vectors you will use most. You are not expected to follow the code yet; you will be able to read every line of it by the end of the chapter.
+
+```{r}
+weight_kg <- c(79, 64.5, 91)              # numbers
+clinic <- c("north", "south", "north")    # text
+smoker <- c(FALSE, TRUE, FALSE)           # yes or no
+```
+
+This chapter covers what a vector is and how to pick values from it. Chapter \@ref(advanced-vectors) then covers what to do with vectors: building patterned ones, sorting, summarizing, handling missing values, and more.
 
 > **At a glance – Chapter ROADMAP**
 > 
-> Section \@ref(intro-num-vector). **Numeric vectors**: Create numeric sequences and perform arithmetic in a vectorized way.  
-> Section \@ref(intro-char-vector). **Character vectors**: Build strings and work with textual data.  
-> Section \@ref(intro-logi-vector). **Logical vectors**: Record yes/no information.  
-> Section \@ref(coercion-rule). **Type coercion**: Predict how R converts between vector types when they meet in the same object.  
-> Section \@ref(subsetting-and-modify-values). **Vector subsetting**: Subset and modify values precisely.
+> Section \@ref(intro-num-vector). **Numeric vectors**: Create vectors of numbers and do arithmetic on all the values at once.  
+> Section \@ref(intro-char-vector). **Character vectors**: Store and clean up text.  
+> Section \@ref(intro-logi-vector). **Logical vectors and logical operators**: Ask a yes-or-no question of every value, and combine questions with `&`, `|`, and `!`.  
+> Section \@ref(coercion-rule). **Coercion**: Predict what R does when types are mixed, and convert between types.  
+> Section \@ref(subsetting-and-modify-values). **Subsetting and modifying values**: Pick out and change values by position, by condition, and by name.

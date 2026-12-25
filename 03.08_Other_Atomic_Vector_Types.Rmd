@@ -1,0 +1,204 @@
+## Other Atomic Vector Types (Optional) {#other-atomic-vector}
+
+This section is optional: nothing later in the book depends on it, so you can skip it without losing anything.
+
+So far you have met four types of atomic vectors: logical, integer, double and character. R has two more, which are much rarer in data analysis: **complex** vectors, which hold complex numbers, and **raw** vectors, which hold bytes. This section shows how to create each of them and where they fit in the coercion order of Section \@ref(coercion-rule).
+
+### Complex vectors
+
+A complex number has a real part and an imaginary part, and R writes the imaginary part with the letter `i` directly after a number. You can create a complex vector with `c()`.
+
+```{r}
+signal <- c(1 + 2i, 3 + 4i, -3 - 4i)
+signal
+typeof(signal)
+length(signal)
+```
+
+For a complex vector, `is.complex()` returns `TRUE`, and `is.numeric()` returns `FALSE`.
+
+```{r}
+is.complex(signal)
+is.numeric(signal)
+```
+
+Arithmetic works element by element, as it does for integers and doubles. Keep in mind that $i \times i = -1$.
+
+```{r}
+shift <- c(2 + 1i, 2i, 2 + 3i)
+signal + shift
+signal * shift
+signal / shift
+```
+
+Five functions take a complex vector apart.
+
+```{r}
+Re(signal)      # the real part
+Im(signal)      # the imaginary part
+Mod(signal)     # the modulus: the distance from 0
+Arg(signal)     # the argument: the angle from the positive real axis, in radians
+Conj(signal)    # the conjugate: the sign of the imaginary part is flipped
+```
+
+You can also build a complex vector from its real and imaginary parts with the `complex()` function.
+
+```{r}
+complex(real = 1:3, imaginary = 3:1)
+```
+
+Or you can build it from a modulus and an argument. Giving back the modulus and the argument of `signal` rebuilds `signal`.
+
+```{r}
+complex(modulus = Mod(signal), argument = Arg(signal))
+```
+
+### Raw vectors
+
+A **raw** vector holds **bytes**. A byte is the basic unit in which a computer stores data. It is made of eight bits (zeros and ones), so it can take `r 2^8` different values, the whole numbers from 0 to 255. The `raw()` function creates a raw vector of a given length, filled with zeros.
+
+```{r}
+door_code <- raw(2)
+door_code
+typeof(door_code)
+```
+
+R prints each byte as two characters, here `00`. To turn whole numbers into bytes, use `as.raw()`, and to turn bytes back into whole numbers, use `as.integer()`.
+
+```{r}
+some_bytes <- as.raw(c(0, 9, 10, 11, 15, 16, 135, 255))
+some_bytes
+as.integer(some_bytes)
+```
+
+The two characters are the byte written in the **hexadecimal** system, which counts in sixteens: the digits `0` to `9` stand for themselves and the letters `a` to `f` stand for 10 to 15. Compare the two outputs above element by element to see how the printed bytes match the numbers.
+
+A number below 0 or above 255 does not fit in one byte. R turns it into `00` and gives a warning.
+
+```{r, warning = TRUE}
+as.raw(256)
+```
+
+Raw vectors are stricter than the other types. When you assign a number to an element of a raw vector, R does not coerce it for you, and you get an error.
+
+```{r, error = TRUE}
+door_code[1] <- 200
+```
+
+Convert the number yourself with `as.raw()` and the assignment works. You can check whether an object is a raw vector with `is.raw()`.
+
+```{r}
+door_code[1] <- as.raw(200)
+door_code
+as.integer(door_code)
+is.raw(door_code)
+is.raw(200)
+```
+
+#### Text is stored as bytes {-}
+
+The most useful thing to know about bytes is that a computer stores text as bytes. The function `charToRaw()` shows the bytes behind a string, and `rawToChar()` turns bytes back into a string. Going from text to bytes is called **encoding**, and going back is called **decoding**.
+
+```{r}
+greeting <- "Hi, R!"
+greeting_bytes <- charToRaw(greeting)
+greeting_bytes
+as.integer(greeting_bytes)
+rawToChar(greeting_bytes)
+```
+
+Each character of this string takes one byte, including the comma and the space. For example, the letter `H` is stored as the number `r as.integer(charToRaw("H"))`, the space as `r as.integer(charToRaw(" "))`, and `!` as `r as.integer(charToRaw("!"))`.
+
+The same works for any string, such as a participant ID in a study.
+
+```{r}
+as.integer(charToRaw("P-017"))
+```
+
+Note that the digits in a string are characters like any other: the character `"0"` is stored as the number `r as.integer(charToRaw("0"))`, not as 0.
+
+The numbers 0 to 127 follow a standard called **ASCII**, on which all common computers agree. The first 32 of them, and the last one (127), are control characters that cannot be printed, so the visible ones run from 32 to 126. You can ask R to decode all of them at once.
+
+```{r}
+rawToChar(as.raw(32:126))
+```
+
+You can see the space, the digits, the upper and lower case letters, and the common symbols. Characters outside this list, such as accented letters, are stored in a way that depends on the encoding in use, and they can take more than one byte each.
+
+### The coercion order for all six types
+
+In Section \@ref(coercion-rule), you learned that when types are mixed, R coerces the values to the most general type present, in this order.
+
+$$\mbox{logical} \;\rightarrow\; \mbox{integer} \;\rightarrow\; \mbox{double} \;\rightarrow\; \mbox{character}$$
+
+When you combine values with `c()`, the two new types fit into the order as follows.
+
+$$\mbox{raw} \;\rightarrow\; \mbox{logical} \;\rightarrow\; \mbox{integer} \;\rightarrow\; \mbox{double} \;\rightarrow\; \mbox{complex} \;\rightarrow\; \mbox{character}$$
+
+Let's combine the raw vector `door_code` with a logical, an integer and a character value in turn.
+
+```{r}
+door_code
+c(door_code, TRUE)
+c(door_code, 2L)
+c(door_code, "open")
+```
+
+With a logical value, a zero byte becomes `FALSE` and any other byte becomes `TRUE`. With an integer, the bytes become whole numbers. With a string, the bytes become the two characters you see when they are printed.
+
+Complex sits between double and character. A real number gains an imaginary part of zero, and next to a string everything becomes character. `TRUE` first becomes 1 and the bytes of `door_code` become 200 and 0, and then each gains an imaginary part of zero.
+
+```{r}
+c(signal, TRUE)
+c(signal, 8L)
+c(signal, 3.14)
+c(signal, door_code)
+c(signal, "open")
+```
+
+::: {.infobox .caution data-latex="{caution}"}
+For raw vectors, this order holds in `c()` and in comparisons, but not in arithmetic. R does not coerce a raw vector in arithmetic at all, so the second line below is an error. Convert the bytes to integers yourself first.
+```{r, error = TRUE}
+door_code == 200             # a comparison coerces the bytes
+door_code + 1                # wrong: no coercion in arithmetic
+as.integer(door_code) + 1    # right
+```
+:::
+
+### Exercises
+
+1.  Without running the code, write down the result of each line. Then run the code to check your answers.
+
+    ```{r, eval=FALSE}
+    (2 + 1i) + (1 - 3i)
+    (1i)^2
+    Re(5 - 2i) + Im(5 - 2i)
+    Mod(3 + 4i)
+    typeof(c(1L, 2.5, 1i))
+    ```
+
+2.  A friend encodes a short message: she converts the string to a raw vector and then converts the raw vector to the integer vector below. Write R code to recover the message.
+
+    ```{r, echo=FALSE, comment=""}
+    cat("c(", paste(as.integer(charToRaw("Have a nice day!")), collapse = ", "), ")", sep = "")
+    ```
+
+3.  Find the integer codes of the lower case letters in `"bmi"` (short for body mass index) and of the upper case letters in `"BMI"`. By how much do the codes of a lower case letter and its upper case letter differ? Use this to turn the string `"who"` into `"WHO"` with `charToRaw()`, `as.integer()`, `as.raw()` and `rawToChar()`.
+
+4.  Suppose you have the following objects.
+
+    ```{r, eval=FALSE}
+    one_byte <- as.raw(62)
+    enrolled <- TRUE
+    visit_count <- 6L
+    wave <- 3 + 14i
+    wish <- "Good luck!"
+    ```
+
+    Without running the code, write down the value and the type of each line below. Then run the code and check with `typeof()`. Do the first two lines give the same result? Explain why or why not.
+
+    ```{r, eval=FALSE}
+    c(c(one_byte, enrolled), visit_count)
+    c(one_byte, c(enrolled, visit_count))
+    c(one_byte, enrolled, visit_count, wave, wish)
+    ```

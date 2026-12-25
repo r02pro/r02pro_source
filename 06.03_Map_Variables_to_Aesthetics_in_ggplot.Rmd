@@ -203,7 +203,7 @@ ggplot(data = remove_missing(gm2004, vars = "continent")) +
                            color = continent))
 ```
 
-Looking at the legend, you can see that different `continent` values are in alphabetical order as introduced in Section \@ref(character-sort-rank-order) when you learned the ordering of character vectors. Sometimes, you may want to arrange these values in a different order in the plot. To achieve this, you can add a layers `scale_color_discrete()` with the argument `breaks` that specifies the desired order on the legend.
+Looking at the legend, you can see that different `continent` values are in alphabetical order, the ordering of character vectors that you learned in Section \@ref(ordering-rules). Sometimes, you may want to arrange these values in a different order in the plot. To achieve this, you can add a layers `scale_color_discrete()` with the argument `breaks` that specifies the desired order on the legend.
 
 ```{r}
 ggplot(data = remove_missing(gm2004, vars = "continent")) + 
