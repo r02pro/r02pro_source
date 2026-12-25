@@ -1,158 +1,187 @@
-## Character Vectors, Factors & Ordered Factors {#factors}
+## Factors {#factors}
 
-Having learned various aspects of character vectors, we will introduce a very important class of objects in this section, named **factors**. First, let's create a character vector to be used in this section. 
+Many variables take only a few possible values: the treatment group in a study, a blood type, an answer on a five-point scale. Such a variable is called **categorical**, and its possible values are its categories. You can store one in a character vector, but R has a type of object made for the job, the **factor**. A factor knows the full set of allowed values, keeps them in an order you choose, and refuses anything else.
+
+Here is the treatment group of eight participants in a small study. Some received the drug being tested and the others a placebo, a pill with no active ingredient.
 
 ```{r}
-animals <- c("sheep", "pig", "monkey", "sheep", "sheep", "pig")
+arm <- c("placebo", "drug", "drug", "placebo", "drug", "placebo", "drug", "drug")
 ```
 
-### Create a factor from a vector
+### Create a factor
 
-So, what is exactly a **factor**? It can be viewed as a special type of vector whose elements take on a **fixed and known** set of different values. You can create a factor from a vector using the `factor()` function. To understand the output of a factor, it is helpful to compare the results with the original vector `animals`. 
+You create a factor from a vector with the function `factor()`. Print the factor and the original vector to compare them.
+
 ```{r}
-animals_fac <- factor(animals)
-animals_fac
-animals
+arm_fac <- factor(arm)
+arm_fac
+arm
 ```
 
-First, note that the strings in the character vector all have quotation marks around the elements, while the corresponding factor doesn't have them. Second, we see an additional row in the factor, starting with "Levels:". This shows the unique elements of `animals` ordered alphabetically. 
+There are two differences. The values of the factor are printed without quotation marks, and there is an extra line that starts with `Levels:`. The **levels** are the allowed values of the factor. By default, `factor()` takes the distinct values of the vector and sorts them, so for strings they follow the ordering rules of Section \@ref(ordering-rules).
 
+The function `class()` confirms that `arm_fac` is a factor, `is.factor()` asks the same as a yes or no question (like the `is.*()` functions of Section \@ref(explicit-coercion)), and `levels()` returns its levels as a character vector.
 
-If you use the `class()` function on `animals_fac`, you will see it is indeed a factor. 
 ```{r}
-class(animals_fac)
-class(animals)
+class(arm_fac)
+is.factor(arm_fac)
+is.factor(arm)
+levels(arm_fac)
 ```
 
-To retrieve the levels of a factor, you can use the function `levels()` on it.
+Inside, a factor does not store the strings. It stores one whole number per element, called a **code**, which is the position of that element's value in the levels.
+
 ```{r}
-levels(animals_fac)
+typeof(arm_fac)
+as.integer(arm_fac)
 ```
 
-To have a deeper understanding on factors, it is helpful to check its internal storage type using `typeof()`. 
+The first code is `r as.integer(arm_fac)[1]` because the first participant is in the `r as.character(arm_fac)[1]` group, and `"placebo"` is level number `r as.integer(arm_fac)[1]`. To go back to a character vector, use `as.character()`.
 
 ```{r}
-typeof(animals_fac)
-as.numeric(animals_fac)
+as.character(arm_fac)
 ```
 
-Perhaps a bit surprisingly, a factor is stored as integers. The integers represent the corresponding locations of each element in the levels. For example, the first value of `as.numeric(animals_fac)` is 3, since the first element of `animals_fac` is `"sheep"`, which is the third element in the levels. The particular storage mechanism for factors is very appealing in the sense that storing integers takes much less space than storing all the same levels repeatedly in the original character vector. As the same time, you can easily reproduce the original character vector using the integers and the factor levels using vector subsetting via indices. 
+A factor also protects you from values that are not among its levels. Suppose you correct the second participant's group and type `"Drug"` with a capital letter by mistake, first in a copy of the factor and then in a copy of the character vector.
+
+```{r, warning = TRUE}
+arm_fac_copy <- arm_fac
+arm_fac_copy[2] <- "Drug"
+arm_fac_copy
+
+arm_copy <- arm
+arm_copy[2] <- "Drug"
+arm_copy
+```
+
+The factor gives a warning and stores a missing value, which a factor prints as `<NA>`. As you saw in Section \@ref(missing-values), a missing value is easy to find later with `is.na()`. The character vector accepts the typo without a word, and you now have a third group that should not exist.
+
+You can also make a factor from a numeric vector, for example the release years of four films. Then the numbers become levels, and they are no longer numbers.
+
+::: {.infobox .caution data-latex="{caution}"}
+Arithmetic on a factor gives `NA` with a warning, and `as.numeric()` on a factor returns the codes, not the numbers you see printed.
+
+```{r, warning = TRUE}
+film_year <- c(2019, 2021, 2021, 2024)
+year_fac <- factor(film_year)
+year_fac
+year_fac + 1            # not meaningful for a factor
+as.numeric(year_fac)    # wrong: the codes
+```
+
+R gives no warning on the last line, so a mean computed from it would be silently wrong. To get the numbers back, convert to character first and then to numeric.
+
 ```{r}
-levels(animals_fac)[as.numeric(animals_fac)]
+as.numeric(as.character(year_fac))    # right
+```
+:::
+
+### Levels and labels
+
+To choose the levels and their order yourself, use the argument `levels`. Here the placebo group is put first, which is the usual choice for a comparison group.
+
+```{r}
+arm_fac <- factor(arm, levels = c("placebo", "drug"))
+arm_fac
+```
+
+The values are the same as before; only the order of the levels has changed. That order is the order in which tables and plots show the groups.
+
+Any value that is not listed in `levels` becomes `NA`, this time with no warning, so check your spelling.
+
+```{r}
+factor(arm, levels = c("placebo", "Drug"))
+```
+
+Data are often recorded as short codes. The argument `labels` gives each level a readable name, matched to `levels` one by one.
+
+```{r}
+arm_code <- c("P", "D", "D", "P", "D", "P", "D", "D")
+factor(arm_code, levels = c("P", "D"), labels = c("placebo", "drug"))
+```
+
+You can also rename the levels of an existing factor by assigning a new character vector to `levels()`.
+
+```{r}
+arm_renamed <- arm_fac
+levels(arm_renamed) <- c("control", "treated")
+arm_renamed
 ```
 
 ::: {.infobox .caution data-latex="{caution}"}
-To show that factors indeed could take less memory than the corresponding character vectors when the levels are repeated many times, let's see the following example where we use the `object.size()` function to check the estimate of memory used to store the corresponding object.
-```{r}
-many_animals <- rep(c("sheep", "pig", "monkey"), c(100,200,300))
-many_animals_fac <- factor(many_animals)
-object.size(many_animals)
-object.size(many_animals_fac)
-```
-
-From this example, we can see that storing the information as a factor could offer substantial memory savings (about `r round(100 * (1 - as.numeric(object.size(many_animals_fac)) / as.numeric(object.size(many_animals))))`% in this example) compared to storing it as a character vector.
-::: 
-
-
-
-
-Another advantage of factors over vectors is that it will detect any input that is outside of the levels. Let's try to assign the string "Tiger" to the first element of both `animals_fac` and `animals`.
-```{r}
-animals_fac_new <- animals_fac
-animals_fac_new[1] <- "Tiger"
-animals_fac_new
-animals_new <- animals
-animals_new[1] <- "Tiger"
-animals_new
-```
-
-Since `"Tiger"` is not inside the levels set, we see a warning in the assignment process and the value of the first element is modified to `<NA>`, indicating it is "Not Available". We will cover `NA` in detail in Section \@ref(missing-values). When the same assignment is done on the vector `animals`, there is no warning and the first element of `animals` is changed to "Tiger" as instructed. This is an attractive feature of factors that can prevent input errors. 
-
-In addition to creating factors from character vectors, you can also create them from numeric vectors as well as logical vectors.
-```{r}
-x <- rep(3:1, 1:3)
-x_fac <- factor(x)
-y <- rep(c(TRUE, FALSE), c(5, 3))
-y_fac <- factor(y)
-```
-
-It is worth noting that after converting a numeric vector into a factor, the usual arithmetic operation can no longer be applied since the numbers become levels. 
-```{r, warning=TRUE}
-x_fac[1] + 1
-```
-
-The result is `NA` with a warning message that `+` is not meaningful for factors.
-
-### Set the factor levels and labels
-
-As we have seen, the `factor()` function extracts the unique elements from a vector and sort them as its levels. To manually specify the levels and their order, you can set the `levels` argument. For example, if you only want `"sheep"` and `"pig"` in the level, you can use the following code.
-
-```{r}
-factor(animals_fac, levels = c("pig", "sheep"))
-```
-
-As you can see, the third element is now `NA`, since the corresponding value `"monkey"` is not in the set of levels. 
-
-You can also create labels to represent each level of the factor by setting the `labels` argument in the `factor()` function.
-```{r}
-factor(animals_fac, levels = c("pig", "sheep"), labels = c("pretty_pig", "smart_sheep"))
-```
-
-An alternative way to modify the levels of the factor is to assign the desired level vector to the `levels()` function with the factor as its argument. For example, if you want to translate the animals names into Spanish, you can use
-
-```{r}
-levels(animals_fac) <- c("mona", "cerda", "oveja")
-animals_fac
-```
-
+`levels(f) <- ` matches the new names to the old levels by position, not by meaning. Had you written `c("treated", "control")` above, every participant would now carry the wrong group, and R would not complain. Print `levels()` first, or use `labels` together with `levels` in `factor()`, where each pair is written out side by side.
+:::
 
 ### Ordered factors
 
-By default, the function `factor()` creates an **unordered factor**, which is usually used when there are no natural ordering among the levels. Sometimes, there may be a natural ordering among the levels. Let's see an example. 
+The two treatment groups have no natural order. Other categorical variables do. Suppose seven people are asked to rate their own health as poor, fair, good or excellent, and nobody answers "poor".
 
 ```{r}
-conditions <- c("excellent", "good", "excellent", "good", "average")
-factor(conditions)
+health <- c("good", "excellent", "fair", "good", "good", "excellent", "fair")
+factor(health)
 ```
 
-Different from the animals in `animals`, the conditions have a natural ordering. We know average < good < excellent. To encode this information in a factor, you can create a so-called **ordered factor** by setting `ordered = TRUE` in the `factor()` function and specify the levels in the ascending order of the desired ordering. 
+The default levels are sorted as strings, which is not the order of the scale, and the level `"poor"` is missing. To tell R that poor < fair < good < excellent, list the levels from lowest to highest and add `ordered = TRUE`. The result is an **ordered factor**.
+
 ```{r}
-condition_ordered_fac <- factor(conditions,
-                                ordered = TRUE,
-                                levels = c("average", "good", "excellent"))
-condition_ordered_fac
+health_ord <- factor(health,
+                     levels = c("poor", "fair", "good", "excellent"),
+                     ordered = TRUE)
+health_ord
+class(health_ord)
 ```
 
-We can see that there is an ordering shown in the "Levels". You can also make comparisons on ordered factors.
+The `Levels:` line now shows the order with `<` signs. With an ordered factor you can compare values, to each other or to a level, and count with the idiom from Section \@ref(functions-logi).
+
 ```{r}
-condition_ordered_fac[1] < condition_ordered_fac[2]
+health_ord[1] < health_ord[2]     # is good below excellent?
+health_ord >= "good"
+sum(health_ord >= "good")         # how many rated good or better
 ```
 
-The result is `FALSE` since excellent > good. Let's check what would be the result if we don't specify `ordered = TRUE`.
-```{r, warning=TRUE}
-condition_fac <- factor(conditions,
-                        levels = c("average", "good", "excellent"))
-condition_fac[1] < condition_fac[2]
+The string must be spelled exactly as one of the levels; otherwise every comparison is `NA`.
+
+Without `ordered = TRUE` the comparison is not meaningful, and R says so.
+
+```{r, warning = TRUE}
+health_fac <- factor(health, levels = c("poor", "fair", "good", "excellent"))
+health_fac[1] < health_fac[2]
 ```
 
-The result is again `NA`, since the comparison `<` is not meaningful for **unordered** factors.
+### Count the values of a factor
 
-We will revisit the topic of factor ordering when generating bar charts in Section \@ref(reordering-bar-chart). 
+In Section \@ref(numeric-vector-statistics) you counted values with `table()`. On a factor, `table()` follows the order of the levels, and it reports every level, including one that nobody chose.
 
+```{r}
+table(health_ord)
+table(health)
+```
+
+The first table has a column for `"poor"` with a count of `r unname(table(health_ord)["poor"])`, and its columns run from the lowest to the highest rating. The table of the character vector knows only the values that occur, sorted as strings. For a report of survey answers, the first table is the one you want.
+
+Reordering the levels of a factor by hand becomes tedious when there are many of them. The **forcats** package has functions for that task, and it is used in Section \@ref(reordering-bar-chart) to reorder the bars of a bar chart.
 
 ### Exercises
 
-1. What are the advantages of factors over vectors?
-2. Suppose we define `x <- factor(1:5)`, what is the result of `x[1] < x[2]`? Please try to answer this question without R. 
-- (a): `TRUE`
-- (b): `FALSE`
-- (c): `NA`
-3. Suppose we define `x <- factor(1:5, ordered = TRUE)`, what is the result of `x[1] < x[2]`? Please try to answer this question without R. 
-- (a): `TRUE`
-- (b): `FALSE`
-- (c): `NA`
-4. Suppose we define `x <- factor(1:5, ordered = TRUE, levels = 5:1)`, what is the result of `x[1] < x[2]`? Please try to answer this question without R. 
-- (a): `TRUE`
-- (b): `FALSE`
-- (c): `NA`
-5. Suppose `size <- rep(c("big", "small", "medium"), 3:1)`, convert it to an ordered factor with levels small < medium < big. 
+1.  The blood types of ten donors are `c("O", "A", "A", "B", "O", "AB", "O", "A", "O", "B")`. Store them in a vector named `blood`, turn it into a factor, and print it. What are the levels, and in what order? Use `table()` to count the donors of each type.
+
+2.  Write down your answer for each part before running any code, then run the code to check. In each part, is the result `TRUE`, `FALSE` or `NA`?
+
+    a.  `score <- factor(1:5)`, then `score[1] < score[2]`
+    b.  `score <- factor(1:5, ordered = TRUE)`, then `score[1] < score[2]`
+    c.  `score <- factor(1:5, ordered = TRUE, levels = 5:1)`, then `score[1] < score[2]`
+
+3.  Suppose `size <- rep(c("big", "small", "medium"), times = 3:1)`. Convert it to an ordered factor with levels small < medium < big, and use it to count how many elements are at least medium.
+
+4.  Four doses in mg are stored as a factor.
+
+    ```{r, eval=FALSE}
+    dose_fac <- factor(c(50, 100, 100, 25))
+    as.numeric(dose_fac)
+    ```
+
+    Without running the code, predict what the second line prints. Then run it to check. Write the code that gets the four doses back as numbers, and compute their mean.
+
+5.  Six patients rate their pain as `c("mild", "none", "moderate", "mild", "none", "mild")`. The scale is none < mild < moderate < severe. Create an ordered factor that knows all four levels and tabulate it. Which level has a count of zero? How many patients report at least mild pain?
+
+6.  The answers to a yes or no question were typed in by hand: `c("yes", "no", "Yes", "no", "yes ", "yes")`. Create a factor from them with the levels `"no"` and `"yes"`. Which answers became `NA`, and why? Count them with a function from Section \@ref(missing-values).

@@ -1,162 +1,292 @@
-## Introduction to Logical Vectors {#intro-logi-vector} 
+## Logical Vectors and Logical Operators {#intro-logi-vector}
 
-Having learned numeric vectors (Section \@ref(intro-num-vector)) and character vectors (Section \@ref(intro-char-vector)), it is time to master **logical vectors**, which is another important type of atomic vectors, containing only logical values. 
+You have met numeric vectors (Section \@ref(intro-num-vector)) and character vectors (Section \@ref(intro-char-vector)). The third basic type is the **logical vector**, whose values are `TRUE` and `FALSE`. Logical vectors are how R answers yes-or-no questions about data: is this reading too high, did this visit happen at that clinic, is this day part of the weekend?
 
-### Logical vectors: creation by comparisons, class, and storage type{#create-logical-vector} 
+This section has two parts. The first shows how comparisons create logical vectors. The second shows how to combine several conditions into one.
 
+### Comparisons {#create-logical-vector}
 
-A **logical vector** is an atomic vector containing only **logical values**, mostly `TRUE` and `FALSE`. Logical vectors are most omnipresent when we check whether a comparison statement is true or false. Generally,  comparisons are more common between numeric vectors since it is easy to compare numbers so that we will take the comparisons between numeric vectors as examples in this section. 
-
-For two length-1 vectors, the comparison is simply done between the only element of each vector. Let's create a numeric vector `x` with value `3`, and then compare it with `2` and `1`. (Here `2` and `1` are both length-1 numeric vectors) 
-
-```{r}
-x <- 3
-x < 2
-x > 1
-```
-
-The value of `x < 2` is `FALSE` since 3 is not smaller than 2, and the value of `x > 1` is `TRUE` since 3 is larger than 1. So `x < 2` and `x > 1` are both vectors of length 1. Just like numeric and character vectors, you can check the class, length, and storage type of the result of this comparison. Let's take `x > 1` for example.
+A comparison asks a question, and R answers `TRUE` or `FALSE`.
 
 ```{r}
-class(x > 1)
-length(x > 1)
-typeof(x > 1)
+5 > 3
+5 < 3
 ```
 
-In addition, you can assign values of logical vectors to names for future use.
+Comparisons become useful when one side is a vector. Systolic blood pressure is the upper number of a blood pressure reading, measured in mmHg, and a value of 140 or more is a commonly used cut-off for high blood pressure. Here are the readings of six participants.
 
 ```{r}
-big_1 <- x > 1
-big_1
-class(big_1)
-typeof(big_1)
+sbp <- c(118, 142, 135, 121, 160, 109)
+sbp >= 140
 ```
 
-Now, it is clear that `x > 1` and `big_1` are both logical vectors with length of 1.
+R compares every element of `sbp` with 140, using the recycling rule of Section \@ref(operation-recycling), and returns one answer per participant. Note what you get back: a `TRUE` or `FALSE` for **every** element, not the readings that pass the test. Pulling out those readings is called subsetting, the topic of Section \@ref(subsetting-and-modify-values).
 
-
-There are a few other commonly used operators for doing comparisons, which all result in `TRUE` when the statement is correct, and `FALSE` otherwise.
+Like any other value, the result can be stored under a name. It is a vector of the same length as `sbp`, with class and storage type (Section \@ref(storage-type)) both `logical`.
 
 ```{r}
-x < 2      #less than
-x <= 2     #less than or equal to
-x > 1      #bigger than
-x >= 1     #bigger than or equal to
-x == 3     #equal to
-#x = 3     #another assignment operator in addition to `<-`, NOT comparison
-x != 3     #not equal to
+high_bp <- sbp >= 140
+high_bp
+length(high_bp)
+class(high_bp)
+typeof(high_bp)
 ```
 
-Note that if you want to check whether two vectors are equal, you have to use **two equal signs** (with no space in-between) as a single operator, which is `==`, to do comparisons. If only one equal sign is used, it would work as an assignment operator.  In addition, you can use an exclamation mark together with one equal sign, which is `!=`, to find out whether two vectors are not equal.
- 
-
-In addition to making comparisons involving vectors of length 1, you can also do it with vectors containing more than one elements. When we make comparisons between two vectors that contain more than one elements, R will make an **element-wise** comparison just like the arithmetic operations between two numeric vectors in Section \@ref(operation-recycling).
+R has six comparison operators.
 
 ```{r}
-x2 <- c(1, 2, 6)
-x3 <- c(2, 2, 4)
-logi_1 <- x2 <= x3
-logi_1
+sbp < 121     # less than
+sbp <= 121    # less than or equal to
+sbp > 121     # greater than
+sbp >= 121    # greater than or equal to
+sbp == 121    # equal to
+sbp != 121    # not equal to
 ```
 
-As `x2` and `x3` are of the same length, **element-wise** comparison will be applied. The result of this comparison `logi_1` will be a logical vector of the same length, and only contain `TRUE` and `FALSE.` You can also manually check that the values of `logi_1` agree with the comparisons `1 <= 2`, `2 <= 2`, and `6 <= 4`.
+The two-character operators `<=`, `>=`, `==` and `!=` are typed with no space inside.
 
-Similar to the arithmetic operations on numeric vectors, the **recycling rule** (introduced in Section \@ref(operation-recycling)) also applies to the comparison when the two vectors do not have the same length.  This recycling is most often used for a comparison between a vector **with length greater than 1** and a vector **with length of 1**. Let's see an example.
+When both sides have the same length, the comparison is done element by element: the first with the first, the second with the second, and so on. Suppose the same six participants are measured again at a second visit.
 
 ```{r}
-x3 <- c(2, 2, 4)
-x3 != 2
+sbp_visit2 <- c(120, 136, 135, 117, 151, 112)
+sbp_visit2 < sbp
 ```
 
-Here, `x3` is a numeric vector with length of 3, and `2` is a numeric vector of length 1. From the result, you can see that `2` is compared with each element in `x3`, producing a length-3 logical vector. You can simply check the values by doing the following comparisons: `2 != 2`, `2 != 2` and `4 != 2`.
-
-Now you must be familiar with logical vectors. Similar to numeric vectors and character vector, you can also use the `c()` function along with the logical values `TRUE` (or `T` for short) and `FALSE` (or `F` for short) as elements. 
-
-```{r}
-logi_2 <- c(TRUE, FALSE, TRUE)
-logi_2
-class(logi_2)
-```
-
-The values of logical vectors can also be written as `T` or `F`. You can check the class of `logi_3` by using `class()`.
-
-```{r}
-logi_3 <- c(F, T, F, T)
-logi_3
-class(logi_3)
-typeof(logi_3)
-```
-
-Although the shorthands work, we recommend always writing `TRUE` and `FALSE` in full. `TRUE` and `FALSE` are reserved words whose values can never change, while `T` and `F` are ordinary names: after running `T <- 0`, every later use of `T` would mean `0`.
-
+The answer is `TRUE` for the participants whose reading went down.
 
 ::: {.infobox .caution data-latex="{caution}"}
-It is worth emphasizing that, in creating numeric vectors and logical vectors, quotation marks aren't necessary like they are in creating character vectors. If you put quotation marks around `TRUE` or `FALSE`, you will create a character vector instead. 
+Testing for equality takes **two** equal signs. A single `=` is an assignment, like `<-`, so it silently replaces the value you meant to test.
 ```{r}
-char_1 <- c("TRUE", "FALSE", "TRUE")
-char_1
-class(char_1)
+pulse <- 72
+pulse = 80     # one equal sign: this assigns 80 to pulse
+pulse
+pulse == 72    # two equal signs: this asks a question
 ```
 :::
 
+#### Writing logical values yourself {-}
 
-It is worth mentioning that, R is case-sensitive in terms of the expression of `TRUE` and `FALSE`. Any expression other than `TRUE`, `FALSE`, `T`, or `F` will be recognized as character values or name of an object in R, not logical values. Please see the example below. 
+You can also type logical values directly and combine them with `c()`.
+
+```{r}
+took_dose <- c(TRUE, FALSE, TRUE)
+took_dose
+class(took_dose)
+```
+
+`TRUE` and `FALSE` must be in capital letters. Any other spelling is read as the name of an object, and R reports that it cannot find one.
 
 ```{r, error = TRUE}
-# Valid Expression
-class(c(TRUE, T))
-
-# Invalid Expression
-class(true)
-class(True)
-class("true")
+true
 ```
 
-Finally, you can use the `vector(mode, length)` function to create a logical vector of certain length. 
+::: {.infobox .caution data-latex="{caution}"}
+Logical values are written without quotation marks. With quotation marks you get a character vector, which only looks similar.
 ```{r}
-vector("logical", 2)
+took_dose_text <- c("TRUE", "FALSE", "TRUE")
+took_dose_text
+class(took_dose_text)
 ```
+:::
 
-Note that the default value is `FALSE`.
-
-
-### Logical vectors: creation when testing for types
-
-In addition to comparison operations, another situation that you will encounter logical vectors is when we test whether an object belongs to certain type.
-
-First of all, you can use `is.numeric()` to check whether an object is numeric, i.e. can be interpreted as numbers. It will return  `TRUE` if the object is numeric, and will otherwise return `FALSE`. Note that both double vectors and integer vectors (Section \@ref(storage-type)) are numeric since they can both be interpreted as numbers. To further differentiate between double vectors and integer vectors, you can use `is.double()` and `is.integer()`. 
-
+::: {.infobox .caution data-latex="{caution}"}
+You will see `T` and `F` used in place of `TRUE` and `FALSE` in older code. Always write the full words. `TRUE` and `FALSE` are reserved words (Section \@ref(Naming)) whose values can never change, while `T` and `F` are ordinary names that anyone can overwrite.
 ```{r}
-x1 <- c(1, 2)
-x2 <- c(1L, 2L)
-c(is.numeric(x1), is.double(x1), is.integer(x1))
-c(is.numeric(x2), is.double(x2), is.integer(x2))
+T
+T <- 0       # allowed, because T is only a name
+T
+rm(T)       # remove our T; the built-in one is back
+T
 ```
+Between the second line and `rm(T)`, every `T` in the code would have meant `0`.
+:::
 
-From the result, you can see that both `x1` and `x2` are numeric, only `x1` is of double type, and only `x2` is of integer type.
+#### Comparing strings {-}
 
-Similarly, you can use `is.character()` to check whether an object is character, and `is.logical()` to check whether an object is logical.
-
-Let's look at some examples.
+The operators `==` and `!=` also work on character vectors. Two strings are equal only when they match character by character, and that includes upper and lower case.
 
 ```{r}
-x1 <- c(1, 2)
-x2 <- c("this", "is", "great")
-x3 <- c(TRUE, FALSE)
-c(is.numeric(x1), is.character(x1), is.logical(x1))
-c(is.numeric(x2), is.character(x2), is.logical(x2))
-c(is.numeric(x3), is.character(x3), is.logical(x3))
+clinic <- c("Downtown", "Harbor", "downtown", "Uptown", "Harbor", "Downtown")
+clinic == "Downtown"
 ```
 
-We can see that all results from those check functions are logical values and they agree with the corresponding object types. 
+The third element is `FALSE` because `"downtown"` and `"Downtown"` are different strings. When case should not matter, convert both sides to the same case first, with `tolower()` from Section \@ref(intro-char-vector).
 
+```{r}
+tolower(clinic) == "downtown"
+```
 
+#### Is each value one of these? The `%in%` operator {-}
 
+Often the question is not "equal to this value" but "equal to any of these values". The operator `%in%` answers it: for each element on the left, is it found anywhere in the vector on the right?
+
+```{r}
+visit_day <- c("Monday", "Saturday", "Wednesday", "Sunday", "Friday")
+visit_day %in% c("Saturday", "Sunday")
+```
+
+The result has one value for each element of `visit_day`, and it is `TRUE` for the weekend visits. The same works for numbers.
+
+```{r}
+sbp %in% c(118, 121, 135)
+```
+
+Do not use `==` for this job. With a vector of several values on the right, `==` compares element by element and recycles the shorter vector: the first clinic is compared with `"Downtown"`, the second with `"Harbor"`, the third with `"Downtown"` again, and so on. No warning is given, and the answer is not the one you wanted.
+
+```{r}
+clinic == c("Downtown", "Harbor")       # wrong tool
+clinic %in% c("Downtown", "Harbor")     # each clinic checked against both names
+```
+
+The first line misses the last two participants: the fifth, whose clinic is `"Harbor"` but who happened to be compared with `"Downtown"`, and the sixth, whose clinic is `"Downtown"` but who was compared with `"Harbor"`.
+
+#### Comparing decimal numbers {-}
+
+::: {.infobox .caution data-latex="{caution}"}
+A computer stores most decimal numbers only approximately, so two calculations that should give the same number can differ by a tiny rounding amount. The operator `==` does not forgive that difference.
+```{r}
+0.1 + 0.2 == 0.3
+```
+To ask whether two numbers are equal up to such rounding, use `all.equal()`. It returns `TRUE` when the numbers agree, but a description of the difference (not `FALSE`) when they do not, so wrap it in `isTRUE()`, which gives `TRUE` only for a plain `TRUE` and `FALSE` for anything else.
+```{r}
+isTRUE(all.equal(0.1 + 0.2, 0.3))
+all.equal(0.1 + 0.2, 0.31)
+isTRUE(all.equal(0.1 + 0.2, 0.31))
+```
+The function `identical()` is even stricter than `==`: the two objects must match exactly, including their storage type (Section \@ref(storage-type)). It compares two whole objects and always returns a single value.
+```{r}
+identical(0.1 + 0.2, 0.3)
+identical(c(1, 2, 3), c(1, 2, 3))
+2L == 2
+identical(2L, 2)    # an integer and a double are not identical
+```
+Whole numbers such as counts and ages are stored exactly, and comparing them with `==` is safe.
+:::
+
+### Combining conditions {#logical-operators}
+
+One comparison answers one question. Real questions often have several parts: a reading that is above normal **and** below the cut-off for high, a participant who smokes **or** has high blood pressure, a participant who does **not** smoke. The **logical operators** `&` (AND), `|` (OR) and `!` (NOT) build such conditions out of logical vectors.
+
+To the six blood pressure readings, add each participant's age in years and whether the participant smokes.
+
+```{r}
+age <- c(34, 71, 58, 66, 45, 80)
+smoker <- c(TRUE, FALSE, FALSE, FALSE, TRUE, FALSE)
+```
+
+**NOT.** The operator `!` goes in front of a logical vector and flips every value.
+
+```{r}
+smoker
+!smoker
+```
+
+**AND.** With `&` between two logical vectors, an element of the result is `TRUE` only when **both** sides are `TRUE` at that position.
+
+```{r}
+sbp >= 140
+smoker
+sbp >= 140 & smoker
+```
+
+Only the fifth participant both has a reading of 140 or more and smokes.
+
+**OR.** With `|`, an element of the result is `TRUE` when **at least one** side is `TRUE`.
+
+```{r}
+sbp >= 140 | smoker
+```
+
+Now the first, second and fifth participants qualify: each of them smokes, has a high reading, or both.
+
+Like arithmetic and comparisons, `&` and `|` work element by element and recycle a single value. With `TRUE` on one side of `|`, the result is `TRUE` for everyone.
+
+```{r}
+smoker | TRUE
+```
+
+The table below gives the result for every combination of a left value and a right value. It also includes the function `xor()`, the "exclusive or", which is `TRUE` when exactly one of its two arguments is `TRUE`. The only column where `|` and `xor()` disagree is the first one, where both values are `TRUE`.
+
+```{r, echo=FALSE}
+truth_left <- c(TRUE, TRUE, FALSE, FALSE)
+truth_right <- c(TRUE, FALSE, TRUE, FALSE)
+truth_table <- data.frame(
+  c("left & right", "left | right", "xor(left, right)"),
+  rbind(truth_left & truth_right,
+        truth_left | truth_right,
+        xor(truth_left, truth_right))
+)
+names(truth_table) <- c("Expression",
+                        paste0("left ", truth_left, ", right ", truth_right))
+knitr::kable(truth_table, align = "lcccc")
+```
+
+The most common use of `&` is a range. Many guidelines treat a systolic pressure of at least 120 but below 140 as above normal without yet being high. Each end of the range is one comparison, and `&` joins the two.
+
+```{r}
+sbp >= 120 & sbp < 140
+```
+
+::: {.infobox .caution data-latex="{caution}"}
+In everyday language you can say "at least 120 and below 140" and mention the pressure only once. R needs a complete comparison on each side of `&`. R cannot read the next line and stops with an error: after `&` it finds `<` with nothing to its left.
+```{r, error=TRUE}
+sbp >= 120 & < 140
+```
+Write the name of the vector again, as in `sbp >= 120 & sbp < 140` above.
+:::
+
+A condition can have more than two parts. When it does, the order in which R works matters: comparisons are done first, then `!`, then `&`, and `|` last, in the same way that multiplication is done before addition.
+
+::: {.infobox .caution data-latex="{caution}"}
+Because `&` is done before `|`, a condition that mixes the two may not mean what it seems to say when read from left to right. Suppose you want the participants aged 65 or older who smoke or have high blood pressure.
+```{r}
+smoker | sbp >= 140 & age >= 65      # read by R as smoker | (sbp >= 140 & age >= 65)
+(smoker | sbp >= 140) & age >= 65    # what was wanted
+```
+The first line also lets in the two smokers, who are 34 and 45 years old. Whenever a condition mixes `&` and `|`, add parentheses so that the grouping is on the page and not in your memory.
+:::
 
 ### Exercises
 
-Write the R code to complete the following tasks.
+**Comparisons**
 
-1. Suppose we have `x1 <- c(1, 2, 3)`, create a logical vector with name `logi_1` that represents whether each element of `x1` is less than or equal to its square.
+1.  Without running the code, write down what each of the last two lines prints. Then run them to check. The values are body temperatures in degrees Celsius, and 38 or more is usually counted as a fever.
 
-2. Suppose we have `logi_2 <- c(TRUE, TRUE, FALSE)`. Create a logical vector of length 4 with name `logi_3` with elements representing whether `logi_2` is of integer type, double type, character type, and logical type, respectively.
+    ```{r, eval=FALSE}
+    temp_c <- c(36.4, 38.2, 37.0, 39.1, 38.0)
+    temp_c >= 38
+    temp_c != 37
+    ```
+
+2.  Suppose we have `side <- c(0.5, 1, 3)`. Create a logical vector named `below_square` that shows whether each element of `side` is less than or equal to its square. Which element gives `FALSE`, and why?
+
+3.  A colleague wants to know which resting pulse values (beats per minute) are equal to 88 and writes the code below. What does the second line do instead? Write the two lines as they should be.
+
+    ```{r, eval=FALSE}
+    pulse_bpm <- c(72, 88, 64, 88)
+    pulse_bpm = 88
+    ```
+
+4.  The blood types of six donors were typed in by hand: `blood_type <- c("A", "O", "ab", "B", "o", "AB")`.
+
+    a.  Write a comparison that shows which donors have type `"O"`, whatever the case it was typed in.
+    b.  Using `%in%`, create a logical vector that shows which donors have type `"A"` or type `"AB"`, again whatever the case.
+
+**Combining conditions**
+
+5.  Without running the code, write down what each line prints. Then run the lines to check.
+
+    ```{r, eval=FALSE}
+    !c(TRUE, FALSE, FALSE)
+    c(TRUE, TRUE, FALSE) & c(TRUE, FALSE, FALSE)
+    c(TRUE, TRUE, FALSE) | c(TRUE, FALSE, FALSE)
+    TRUE | TRUE & FALSE
+    (TRUE | TRUE) & FALSE
+    ```
+
+6.  Fasting blood glucose (the sugar level in the blood after at least eight hours without food, in mg/dL) was measured for seven patients: `glucose <- c(95, 142, 180, 88, 210, 115, 104)`. Values from 100 to 125, both ends included, are often called the prediabetes range.
+
+    a.  Create a logical vector named `prediabetes` that is `TRUE` for the values in that range.
+    b.  Create a logical vector that is `TRUE` for the values **outside** that range, in two ways: once with `|`, and once by applying `!` to `prediabetes`. Check with `==` that the two ways agree.
+
+7.  Let `first <- c(TRUE, TRUE, FALSE, FALSE)` and `second <- c(TRUE, FALSE, TRUE, FALSE)`. Show that `xor(first, second)` gives the same four values as `(first & !second) | (!first & second)`. Then put the second expression into words.

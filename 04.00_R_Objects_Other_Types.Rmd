@@ -1,4 +1,4 @@
-# R Objects (III): Other Types {#object-other-type}
+# Other Objects {#object-other-type}
 
 ::: {.objectives}
 **Learning Objectives**

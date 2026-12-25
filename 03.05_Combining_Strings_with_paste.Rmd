@@ -1,139 +1,159 @@
-## Character Vectors: Create with Repetition and Concatenate {#char-concatenate} 
+## Combining Strings with `paste()` {#char-concatenate}
 
-From this section, we will dive deep into **character vectors**.
+A participant ID such as `P-101`, a file name such as `clinic_north_2024.csv`, and a sentence that reports a mean all have the same structure: several pieces joined into one string. In this section you will learn to build such strings with `paste()`, and to print them with `cat()`.
 
-### Create character vectors with repetition
+### Join several strings with `paste()`
 
-Just like numeric vectors, you can also create character vectors with **repetition** via the `rep()` function. 
+The `paste()` function joins its arguments into one string, with a space between them.
 
 ```{r}
-rep("sheep", 5)
+greeting <- paste("I", "love", "R")
+greeting
+length(greeting)
 ```
 
-If the first argument is of length larger than 1, and the second argument is a single integer, the `rep()` function will **repeat** the first vector the corresponding number of times. 
+Compare this with `c("I", "love", "R")`, which keeps the pieces as separate strings in a vector of length `r length(c("I", "love", "R"))`. `paste()` returns a single string, so the length is `r length(greeting)`.
+
+The space is the default value of the argument `sep`, the **separator** placed between the arguments. You can set `sep` to any string. If you want no separator at all, use `sep = ""` or its shortcut `paste0()`.
 
 ```{r}
-rep(c("sheep", "monkey"), 3)
+paste("2024", "03", "15", sep = "-")
+paste("clinic", "north", sep = "")
+paste0("clinic", "north")
 ```
 
-Another option is to specify the second argument as a numeric vector of the same length as the vector to be repeated. In this case, each element of the character vector will be sequentially repeated the corresponding number of times. Please see the following examples. 
+The arguments do not have to be strings. `paste()` converts every argument to character first, following the coercion rule (Section \@ref(coercion-rule)), so numbers and logical values can be pasted directly.
 
 ```{r}
-rep(c("sheep", "monkey"), rep(3, 2))
-rep(c("sheep", "monkey"), c(3, 4))
+paste("Visit", 3, "completed:", TRUE)
 ```
 
-### Concatenate strings with `paste()`
+### Paste vectors element by element
 
-Next, we will introduce how to **concatenate** several strings into a single string. To do this, you can use the `paste()` function. First, let's create a character vector with four elements,       
+When the arguments are vectors, `paste()` works element by element: the first elements are joined together, then the second elements, and so on. The result is a character vector, not a single string.
 
 ```{r}
-four_strings <- c("I", "love", "r02pro", "!")
-four_strings
-length(four_strings) #verify the number of strings
+paste(c("July", "August"), c(2007, 2008))
 ```
 
-To concatenate the four strings in to a single string, you can use `paste()` instead of `c()`:
+A shorter argument is recycled (Section \@ref(operation-recycling)). This is the usual way to build a set of ID codes or file names: one fixed piece and one piece that changes.
 
 ```{r}
-one_long_string <- paste("I", "love", "r02pro", "!")
-one_long_string
+participant_id <- paste0("P-", 101:105)
+participant_id
+paste0("clinic_", c("north", "south", "east"), "_2024.csv")
 ```
 
-You can verify the class and length of the new object. 
+Pasting is also a convenient way to report a result in words. Here are five readings of systolic blood pressure (the upper number of a blood pressure reading, in mmHg).
 
 ```{r}
-class(one_long_string)
-length(one_long_string) #verify the number of strings
+sbp <- c(118, 135, 142, 127, 151)
+paste("The mean systolic blood pressure is", round(mean(sbp), digits = 1), "mmHg")
+paste(participant_id, "has a reading of", sbp, "mmHg")
 ```
 
-From the results, you can see that `one_long_string` is a character vector with length 1, and the value of `one_long_string` is a single string with spaces between the individual strings.
+If you change a value in `sbp` and run the lines again, the sentences update by themselves, which typing the numbers by hand would not do.
 
-In `paste()`, the default **separator** between the individual strings is space. Take a look at the documentation of the `paste()` function with any form of getting help (Section \@ref(Calculator)) that we previously introduced. What does the `sep = " "` argument mean? In fact, you can change the separator by setting the `sep` argument as a string in `paste()`. For example, you can separate the individual strings with comma or `!&!`.
+### Collapse a vector into one string
+
+Suppose the pieces are already stored in one vector, and you want them in a single string. The argument `sep` cannot do this, because it only goes between different arguments. Use the argument `collapse` instead, which joins the elements of the result.
 
 ```{r}
-comma <- paste("I", "love", "r02pro", "!", sep = ",")
-comma
-paste("I", "love", "r02pro", "!", sep = "!&!")
+symptoms <- c("fever", "cough", "fatigue")
+paste(symptoms, collapse = ", ")
+paste(symptoms, collapse = "")
 ```
 
-If you don't want to use a separator, you can set `sep = ""` or use the `paste0()` function. 
+::: {.infobox .caution data-latex="{caution}"}
+`sep` goes between the arguments; `collapse` goes between the elements of the result. Giving `sep` to a single vector has no effect, and R does not warn you: you get the same three strings back.
+```{r}
+paste(symptoms, sep = ", ")        # still three strings
+paste(symptoms, collapse = ", ")   # one string
+```
+:::
+
+Here are the two arguments side by side on the same input, three medicines and their daily doses in milligrams, and then together. When both are given, R first pastes element by element using `sep`, and then joins the pieces using `collapse`.
 
 ```{r}
-paste("I", "love", "r02pro", "!", sep = "")
-paste0("I", "love", "r02pro", "!")
+dose_mg <- c(5, 10, 20)
+drug <- c("amlodipine", "lisinopril", "atorvastatin")
+paste(drug, dose_mg, sep = " ")
+paste(drug, dose_mg, collapse = "; ")
+paste(drug, dose_mg, sep = ": ", collapse = "; ")
 ```
 
-You may noticed the next argument for `paste()` is `collapse = NULL` in the documentation. If you would like to concatenate the elements of a vector into a longer string, you need to specify the `collapse` argument as the separator instead of `sep` in the `paste()` function. 
+The first call returns `r length(paste(drug, dose_mg, sep = " "))` strings, and the other two return `r length(paste(drug, dose_mg, collapse = "; "))` string each.
+
+The stringr package has a function `str_c()` that works like `paste0()` and has the same two arguments, `sep` and `collapse`. You will meet it in Section \@ref(combine-subset-strings).
+
+### Print text with `cat()`
+
+When you print a string by typing its name, R shows it with quotes and an index such as `[1]`. The `cat()` function prints the text itself, without either. Like `paste()`, it converts its arguments to character and separates them with a space unless you change `sep`.
 
 ```{r}
-paste(four_strings, collapse = "")
-paste(four_strings, collapse = ",")
-paste(four_strings)                 ##doesn't work without the collapse argument
+cat("The mean is", mean(sbp), "mmHg")
+cat("2024", "03", "15", sep = "-")
 ```
 
+The two functions have different jobs: `paste()` gives back a string that you can store in an object and use later, while `cat()` only prints text on the screen and gives back nothing to store.
 
-In addition to pasting several strings into one long string, you can also use the `paste()` function to concatenate two or more character vectors, where the pair of strings will be pasted element-wisely. 
+Two special characters are useful inside strings. The **newline character** `\n` starts a new line, and the **tab character** `\t` jumps to the next tab stop. Typing the name of a string shows them as they were typed; `cat()` carries them out.
+
 ```{r}
-paste(c("July", "August"),  c("2007", "2008"))
+two_lines <- "Reading 1: 118\nReading 2: 135"
+two_lines
+cat(two_lines)
 ```
 
-Note that you can take advantage of the **recycling rule** by using single strings in the character vectors.
 ```{r}
-paste("Do", c("I", "you", "they"), "love r02pro?")
-paste("Yes!", c("I", "You", "They"), "love r02pro!")
+cat("Patient\tSBP\nP-101\t118\nP-102\t135\n")
 ```
 
-By default, the arguments in the `paste()` function are all character vectors. However, if you mix vectors of different types, all elements will be converted to characters based on the coercion rule (Section \@ref(coercion-rule)) before being concatenated.
+::: {.infobox .caution data-latex="{caution}"}
+`cat()` puts its separator between every two pieces it prints, even when a piece ends with `\n`. With the default separator, each new line then starts with an unwanted space. To print one element per line, set `sep = "\n"` instead.
 ```{r}
-paste(c("Peter", "James", "Mary"), "has been learning R for", 2:4, "years.")
-paste("The statement is", c(TRUE, FALSE))
+cat("Line 1\n", "Line 2\n", "Line 3\n")      # lines 2 and 3 start with a space
+cat("Line 1", "Line 2", "Line 3", sep = "\n")
 ```
+:::
 
-
-### Output via `cat()`
-
-Another commonly used function related to character vectors is the `cat()` function, which converts its arguments to character vectors, concatenates them to a single character vector, appends the given **separator** specified in the optional argument `sep` to each element, and then outputs them. The default separator is space. 
+Here `cat()` differs from `paste()`: it prints the elements of a vector one after another and puts `sep` between them as well, so it needs no `collapse`. A common pattern is therefore to build the lines with `paste()` and print them with `cat()`.
 
 ```{r}
-cat("I", "am", "a", "long", "string")
-```
-
-Let's try to specify the separator `sep = "$"`. 
-```{r}
-cat("I", "am", "a", "long", "string", sep = "$")
-```
-
-The `cat()` function is super useful when one wants to print a message in user-defined functions. Some important characters are the **newline character** `\n`, and the **tab character** `\t`. Let's try it in action. Please pay special attention to the effects of `\n` and `\t` characters.
-
-```{r}
-cat("I", "am", "\n", "starting \t line 2....", 
-    "a", "long", "\n", "starting line 3....", "string")
-```
-
-Similar to the `paste()` function, implicit coercion will also apply before the concatenate process.
-```{r}
-cat(c("Peter", "James", "and Mary"), "\n",
-"have been learning R for\n", 2:4, "years,\n",
-    "respectively.")
+cat(paste(participant_id, sbp, sep = "\t"), sep = "\n")
 ```
 
 ### Exercises
-1. Write R codes using the  `rep()` function to reproduce the following three vectors with alphabetic letter values. Avoid repeating the same letters in your code.
 
-- a b c d a b c d a b c d
-- a a a b b b c c c d d d 
-- a a a a b b b c c d
+1. Without running the code, write down the result of each line, including how many strings it contains. Then run them to check.
 
-2. Please use the `paste()` function to reproduce the following sentences. Avoid repeating the same words in your code.
+    - `paste("Group", c("A", "B"), 1:2)`
+    - `paste0("Group", c("A", "B"), 1:2)`
+    - `paste("Group", c("A", "B"), sep = "_", collapse = " and ")`
+    - `paste(c("A", "B"), 1:4, sep = "")`
 
-Alice has been playing tennis for 4 years in London.
-Bob has been playing soccer for 3 years in New York.
-Charlie has been playing baseball for 2 years in Berlin.
+2. Create a character vector named `words` with the values `"I"`, `"am"`, `"learning"`, `"R!"`. Write R code to join its elements into a single string with a space as the separator. What is the length of `words`, and what is the length of the result?
 
-3. Please use the `paste()` and `cat()` functions to reproduce the following message. Avoid repeating the same words in your code.
+3. A study stores one file of blood pressure readings per week, named `week1_sbp.csv`, `week2_sbp.csv`, and so on up to week 6. Write R code to create the vector of the six file names without typing any name in full.
 
-```{r, echo = FALSE}
-cat(paste("Starting i = ", 1:10, "\n", sep = ""))
-```
+4. Five participants weigh 61.5, 72.3, 80.1, 68.4 and 90.2 kg. Store the weights in a vector, then write R code that uses the vector to print the sentence below. The number of participants and the mean, rounded to 1 digit after the decimal point, must be computed, not typed.
 
+    ```{r, echo = FALSE}
+    weight_kg <- c(61.5, 72.3, 80.1, 68.4, 90.2)
+    writeLines(sprintf("The mean weight of the %d participants is %.1f kg.",
+                       length(weight_kg), mean(weight_kg)))
+    ```
+
+5. Use `paste()` with vectors, and then `cat()`, to print the following three lines. (Hint: attach the period to the city with `paste0()` first.) Avoid typing the repeated words more than once.
+
+    ```{r, echo = FALSE}
+    writeLines(sprintf("%s has been playing %s for %d years in %s.",
+                       c("Alice", "Bob", "Charlie"), c("tennis", "soccer", "baseball"),
+                       4:2, c("London", "New York", "Berlin")))
+    ```
+
+6. Use `paste0()` and `cat()` to print the following ten lines. No line may start with a space.
+
+    ```{r, echo = FALSE}
+    writeLines(sprintf("Starting i = %d", 1:10))
+    ```

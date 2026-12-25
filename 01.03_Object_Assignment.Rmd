@@ -159,7 +159,7 @@ So far we have assigned single numeric values to objects. In practice an object 
 
 ```{r echo = FALSE}
 Type  <- c("Atomic Vector","Matrix","Array","Data Frame", "Tibble", "List")
-Section <- c("\\@ref(basic-vectors)","\\@ref(matrix)","\\@ref(array)","\\@ref(dataframe)","\\@ref(tibble)","\\@ref(list)")
+Section <- c("\\@ref(basic-vectors) and \\@ref(advanced-vectors)","\\@ref(matrix)","\\@ref(array)","\\@ref(dataframe)","\\@ref(tibble)","\\@ref(list)")
 d <- data.frame(Type, Section)
 knitr::kable(d)
 ```

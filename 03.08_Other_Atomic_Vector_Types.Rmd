@@ -1,191 +1,204 @@
-## Other Atomic Vector Types {#other-atomic-vector}
+## Other Atomic Vector Types (Optional) {#other-atomic-vector}
 
-So far, we have covered the most commonly used  atomic vector types, including logical, integer, numeric, and character, which we order by complexity. In this section, we will introduce two more atomic vector types: **complex** vectors and **raw** vectors.
+This section is optional: nothing later in the book depends on it, so you can skip it without losing anything.
 
-### Complex Vectors
+So far you have met four types of atomic vectors: logical, integer, double and character. R has two more, which are much rarer in data analysis: **complex** vectors, which hold complex numbers, and **raw** vectors, which hold bytes. This section shows how to create each of them and where they fit in the coercion order of Section \@ref(coercion-rule).
 
-Another atomic vector type in R is **complex**, which stores complex numbers. Let's create a complex vector using the `c()` function.
-```{r}
-my_complex <- c(1 + 2i, 3 + 4i, -3 - 4i)
-my_complex
-class(my_complex)
-typeof(my_complex)
-str(my_complex)
-```
+### Complex vectors
 
-You can do operations on complex vectors. Like integers and doubles, the operations are performed componentwisely. Keep in mind that $i \times i = -1$.
-```{r}
-my_complex_2 <- c(2 + 1i,   2i, 2 + 3i)
-my_complex + my_complex_2
-my_complex * my_complex_2
-my_complex / my_complex_2
-```
-
-It is worth to emphasize that for complex vectors, `is.numeric()` returns `FALSE` and `is.complex()` returns `TRUE`.
-```{r}
-is.numeric(my_complex)
-is.complex(my_complex)
-```
-
-For a complex vector $z = x + i y$ with real $x$ and $y$, we have the following table for variable components along with the functions in R.
-```{r summaryFunsComplex, echo=FALSE}
-Operation  <- c("Re(z)", "Im(z)", "Mod(z)", 
-                "Arg(z)", "Conj(z)")
-Explanation <- c("the real part", "the imaginary part", "the modulus", "the argument", "the conjugate vector")
-Values <- c("$x$", "$y$", "$\\sqrt{x^2 + y^2}$",
-            "$arccos(\\frac{x}{\\sqrt{x^2 + y^2}})$ if $y \\ge 0$; $-arccos(\\frac{x}{\\sqrt{x^2 + y^2}})$ if $y < 0$", "$x - i y$")
-d <- data.frame(Operation, Explanation, Values)
-knitr::kable(d)
-```
-
-Here, the modulus and argument are also called the **polar coordinates**. For $r = Mod(z)$, and $\phi = Arg(z)$, we have $x = r*\cos(\phi)$ and $y = r*\sin(\phi)$. 
-
-Now, let's try these functions on our complex vector `my_complex`.
+A complex number has a real part and an imaginary part, and R writes the imaginary part with the letter `i` directly after a number. You can create a complex vector with `c()`.
 
 ```{r}
-Re(my_complex)
-Im(my_complex)
-Mod(my_complex)
-Arg(my_complex)
-Conj(my_complex)
+signal <- c(1 + 2i, 3 + 4i, -3 - 4i)
+signal
+typeof(signal)
+length(signal)
 ```
 
+For a complex vector, `is.complex()` returns `TRUE`, and `is.numeric()` returns `FALSE`.
 
-Another way to create complex vectors is to use the `complex()` function where you can specify two out of the four arguments, namely the real part, the imaginary part, the modulus, and the argument. Usually, we use a combination of `real` and `imaginary`, or `modulus` and `argument`.
 ```{r}
-complex(real = 1:5, imaginary = 5:1)
-complex(modulus = 1:5, argument = 1:5)
+is.complex(signal)
+is.numeric(signal)
 ```
 
-Finally, you can use the `vector(mode, length)` function to create a complex vector of certain length. 
+Arithmetic works element by element, as it does for integers and doubles. Keep in mind that $i \times i = -1$.
+
 ```{r}
-vector("complex", 4)
+shift <- c(2 + 1i, 2i, 2 + 3i)
+signal + shift
+signal * shift
+signal / shift
 ```
 
-Note that the default value is `0+0i`.
+Five functions take a complex vector apart.
 
-### Raw Vectors
-
-The **raw** type of vector holds raw bytes. To create a raw vector, you can use the `raw()` function with the desired length as its argument, which will be initialized as a zero vector. You can check the class and storage type of the created object are indeed raw.
 ```{r}
-my_raw <- raw(2)
-my_raw
-class(my_raw)
-typeof(my_raw)
+Re(signal)      # the real part
+Im(signal)      # the imaginary part
+Mod(signal)     # the modulus: the distance from 0
+Arg(signal)     # the argument: the angle from the positive real axis, in radians
+Conj(signal)    # the conjugate: the sign of the imaginary part is flipped
 ```
 
-Working with the raw vector type is not as easy as the other types we have covered so far. In particular, the implicit coercion doesn't work here and leads to an error if you try to assign a number to a raw type vector.
-```{r, error=TRUE}
-my_raw[1] <- 20
-```
+You can also build a complex vector from its real and imaginary parts with the `complex()` function.
 
-You may be wondering, how do we modify the values of a raw type vector? To do that, you can use the `as.raw()` function with an integer vector as its argument. 
 ```{r}
-as.raw(c(0:20, 135, 255))
+complex(real = 1:3, imaginary = 3:1)
 ```
 
-It is worth to explain the mechanism of this explicit coercion. The input integer is converted to a length-two string-like value, taking the numeric values 0-9, and the lower case letters a-f. In fact, the representation can be viewed as a **Hexadecimal System**, which is the numbering system with base 16. The numeric values 0-9 coincide with the corresponding numbers 0-9, while the lower case letters a-f correspond to numbers 10-15. Let's look at a few examples.
-\begin{align}
-0b &= 0*16 + 11 = 11\\
-87 &= 8*16 + 7 = 135\\
-ff &= 15*16 + 15 = 255
-\end{align}
+Or you can build it from a modulus and an argument. Giving back the modulus and the argument of `signal` rebuilds `signal`.
 
-Note that when the input is less than 0 or larger than 255, the output will be always `00` with a warning displayed.
-```{r, warning=TRUE}
-as.raw(-1)
+```{r}
+complex(modulus = Mod(signal), argument = Arg(signal))
+```
+
+### Raw vectors
+
+A **raw** vector holds **bytes**. A byte is the basic unit in which a computer stores data. It is made of eight bits (zeros and ones), so it can take `r 2^8` different values, the whole numbers from 0 to 255. The `raw()` function creates a raw vector of a given length, filled with zeros.
+
+```{r}
+door_code <- raw(2)
+door_code
+typeof(door_code)
+```
+
+R prints each byte as two characters, here `00`. To turn whole numbers into bytes, use `as.raw()`, and to turn bytes back into whole numbers, use `as.integer()`.
+
+```{r}
+some_bytes <- as.raw(c(0, 9, 10, 11, 15, 16, 135, 255))
+some_bytes
+as.integer(some_bytes)
+```
+
+The two characters are the byte written in the **hexadecimal** system, which counts in sixteens: the digits `0` to `9` stand for themselves and the letters `a` to `f` stand for 10 to 15. Compare the two outputs above element by element to see how the printed bytes match the numbers.
+
+A number below 0 or above 255 does not fit in one byte. R turns it into `00` and gives a warning.
+
+```{r, warning = TRUE}
 as.raw(256)
 ```
 
+Raw vectors are stricter than the other types. When you assign a number to an element of a raw vector, R does not coerce it for you, and you get an error.
 
-Once you have a raw vector, you can use `as.integer()` to coerce it to an integer vector. In addition, you can use `is.raw()` to check whether the input is a raw vector.
+```{r, error = TRUE}
+door_code[1] <- 200
+```
+
+Convert the number yourself with `as.raw()` and the assignment works. You can check whether an object is a raw vector with `is.raw()`.
+
 ```{r}
-my_raw[1] <- as.raw(200)
-as.integer(my_raw)
-is.raw(my_raw)
+door_code[1] <- as.raw(200)
+door_code
+as.integer(door_code)
+is.raw(door_code)
 is.raw(200)
 ```
 
-Interestingly, the integer values 0-127 correspond to the **ASCII characters**. However, note that the first 32 values correspond to ASCII control characters, which are not printable. Therefore, the most useful ones are values 32-126. The values 128-255 are not part of ASCII; what they represent depends on the encoding. For more details, you can find the corresponding table of the ASCII code and the characters via https://www.ascii-code.com/.
+#### Text is stored as bytes {-}
 
-You can use the function `charToRaw()` to convert a string to a raw vector. And its inverse function `rawToChar()` will decode a raw vector into the corresponding string. This pair of operations is an example of **encoding** and **decoding**. 
+The most useful thing to know about bytes is that a computer stores text as bytes. The function `charToRaw()` shows the bytes behind a string, and `rawToChar()` turns bytes back into a string. Going from text to bytes is called **encoding**, and going back is called **decoding**.
+
 ```{r}
-r02pro_str <- "I love r02pro!"
-r02pro_raw <- charToRaw(r02pro_str)
-r02pro_raw
-rawToChar(r02pro_raw)
+greeting <- "Hi, R!"
+greeting_bytes <- charToRaw(greeting)
+greeting_bytes
+as.integer(greeting_bytes)
+rawToChar(greeting_bytes)
 ```
 
-For example, the character `I` corresponds to raw value 49, and number 73, the space corresponds to raw value 20, and number 32, and the `!` corresponds to raw value 21, and number 33.
+Each character of this string takes one byte, including the comma and the space. For example, the letter `H` is stored as the number `r as.integer(charToRaw("H"))`, the space as `r as.integer(charToRaw(" "))`, and `!` as `r as.integer(charToRaw("!"))`.
 
-Now, let's try something interesting.
+The same works for any string, such as a participant ID in a study.
+
+```{r}
+as.integer(charToRaw("P-017"))
+```
+
+Note that the digits in a string are characters like any other: the character `"0"` is stored as the number `r as.integer(charToRaw("0"))`, not as 0.
+
+The numbers 0 to 127 follow a standard called **ASCII**, on which all common computers agree. The first 32 of them, and the last one (127), are control characters that cannot be printed, so the visible ones run from 32 to 126. You can ask R to decode all of them at once.
+
 ```{r}
 rawToChar(as.raw(32:126))
 ```
 
-You can see that the numbers, lower and upper case letters, and commonly used symbols correspond to values from 32 to 126.
+You can see the space, the digits, the upper and lower case letters, and the common symbols. Characters outside this list, such as accented letters, are stored in a way that depends on the encoding in use, and they can take more than one byte each.
 
-### Full Coercion Ordering
+### The coercion order for all six types
 
-In Section \@ref(coercion-rule), we learned the following coercion rule:
-$$\mbox{logical} < \mbox{integer} < \mbox{double} < \mbox{character}$$
+In Section \@ref(coercion-rule), you learned that when types are mixed, R coerces the values to the most general type present, in this order.
 
-You may be wondering where do the complex and raw vectors lie in this sequence. Let's first present the rule and show some examples.
+$$\mbox{logical} \;\rightarrow\; \mbox{integer} \;\rightarrow\; \mbox{double} \;\rightarrow\; \mbox{character}$$
 
-$$\mbox{raw} < \mbox{logical} < \mbox{integer} < 
-\mbox{double} < \mbox{complex} < \mbox{character}$$
+When you combine values with `c()`, the two new types fit into the order as follows.
 
-Let's mix `my_raw` with logical, integer, and character values, respectively.
+$$\mbox{raw} \;\rightarrow\; \mbox{logical} \;\rightarrow\; \mbox{integer} \;\rightarrow\; \mbox{double} \;\rightarrow\; \mbox{complex} \;\rightarrow\; \mbox{character}$$
+
+Let's combine the raw vector `door_code` with a logical, an integer and a character value in turn.
+
 ```{r}
-c(my_raw, TRUE)
-c(my_raw, 2L)
-c(my_raw, "test")
+door_code
+c(door_code, TRUE)
+c(door_code, 2L)
+c(door_code, "open")
 ```
 
-Now, let's mix `my_complex` with raw, logical, integer, and character, respectively.
+With a logical value, a zero byte becomes `FALSE` and any other byte becomes `TRUE`. With an integer, the bytes become whole numbers. With a string, the bytes become the two characters you see when they are printed.
+
+Complex sits between double and character. A real number gains an imaginary part of zero, and next to a string everything becomes character. `TRUE` first becomes 1 and the bytes of `door_code` become 200 and 0, and then each gains an imaginary part of zero.
+
 ```{r}
-c(my_complex, my_raw)
-c(my_complex, TRUE)
-c(my_complex, 8L)
-c(my_complex, 3.14)
-c(my_complex, "test")
+c(signal, TRUE)
+c(signal, 8L)
+c(signal, 3.14)
+c(signal, door_code)
+c(signal, "open")
 ```
+
+::: {.infobox .caution data-latex="{caution}"}
+For raw vectors, this order holds in `c()` and in comparisons, but not in arithmetic. R does not coerce a raw vector in arithmetic at all, so the second line below is an error. Convert the bytes to integers yourself first.
+```{r, error = TRUE}
+door_code == 200             # a comparison coerces the bytes
+door_code + 1                # wrong: no coercion in arithmetic
+as.integer(door_code) + 1    # right
+```
+:::
 
 ### Exercises
-1. Use complex vectors to verify Euler's formula:
-$$e^{iy} = \cos(y) + i sin(y).$$
-Hint: for a sequence of `y` values (eg. `y_seq <- pi *seq(from = -2, to = 2, by = 0.1)`), compute the left hand side and right hand side respectively, and compare them.
-<!--
-```{r}
-y_seq <- pi *seq(from = -2, to = 2, by = 0.1)
-left_side <- exp(complex(real = 0, imaginary = y_seq))
-right_side <- complex(real = cos(y_seq), imaginary = sin(y_seq))
-left_side - right_side
-```
--->
 
-2. Tom wants to send out a message and he want to encypt it using raw vectors. He first convert the message into raw vectors, and then convert the raw vector into an integer vector. Suppose he got the following integer vector: `r as.integer(charToRaw("Have a nice day!"))`, please write R code to recover the message. 
+1.  Without running the code, write down the result of each line. Then run the code to check your answers.
 
-3. Suppose we have the following vectors of different types. 
-```{r}
-my_raw <- as.raw(62)
-my_logi <- TRUE
-my_int <- 6L
-my_complex <- 3 + 14i
-my_char <- "Good luck!"
-```
+    ```{r, eval=FALSE}
+    (2 + 1i) + (1 - 3i)
+    (1i)^2
+    Re(5 - 2i) + Im(5 - 2i)
+    Mod(3 + 4i)
+    typeof(c(1L, 2.5, 1i))
+    ```
 
-Guess the values of the following operations and confirm them in R.
-```{r, eval=FALSE}
-c(c(my_raw, my_logi), my_int)
-c(my_raw, c(my_logi, my_int))
-c(c(my_raw, my_logi), my_char)
-c(my_raw, c(my_logi, my_char))
-c(c(my_raw, my_complex), my_char)
-c(my_raw, my_complex, my_char)
-c(c(my_raw, my_logi), c(my_int, my_complex), my_char)
-c(c(my_raw, my_logi), my_int, my_complex, my_char)
-c(my_raw, my_logi, my_int, my_complex, my_char)
-c(my_raw, my_logi, c(my_int, my_complex), my_char)
-```
+2.  A friend encodes a short message: she converts the string to a raw vector and then converts the raw vector to the integer vector below. Write R code to recover the message.
 
+    ```{r, echo=FALSE, comment=""}
+    cat("c(", paste(as.integer(charToRaw("Have a nice day!")), collapse = ", "), ")", sep = "")
+    ```
+
+3.  Find the integer codes of the lower case letters in `"bmi"` (short for body mass index) and of the upper case letters in `"BMI"`. By how much do the codes of a lower case letter and its upper case letter differ? Use this to turn the string `"who"` into `"WHO"` with `charToRaw()`, `as.integer()`, `as.raw()` and `rawToChar()`.
+
+4.  Suppose you have the following objects.
+
+    ```{r, eval=FALSE}
+    one_byte <- as.raw(62)
+    enrolled <- TRUE
+    visit_count <- 6L
+    wave <- 3 + 14i
+    wish <- "Good luck!"
+    ```
+
+    Without running the code, write down the value and the type of each line below. Then run the code and check with `typeof()`. Do the first two lines give the same result? Explain why or why not.
+
+    ```{r, eval=FALSE}
+    c(c(one_byte, enrolled), visit_count)
+    c(one_byte, c(enrolled, visit_count))
+    c(one_byte, enrolled, visit_count, wave, wish)
+    ```

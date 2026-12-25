@@ -1,145 +1,187 @@
 ## Set Operations on Vectors {#set-operations-vectors}
 
-### Set operations on vectors
-We've spent a couple sections introducing numeric, character, and logical vectors separately. In this section, we'll continue discussing set operations between two vectors of the **same type**. However, all set operators in this section are applicable to all three types of vectors. For later convenience, let's create some numeric, character, and logical vectors now.
+Many questions about two vectors are questions about which values they share. Which fruits are in both baskets? Which participants of a study came to the first visit but not to the second? In this section, you will treat a vector as a **set**, that is, a collection of distinct values in which neither the order nor the number of copies matters, and learn the functions that compare two sets.
+
+Let's start with two fruit baskets. Some fruits appear more than once.
 
 ```{r}
-num1 <- c(1, 2, 1, 3, 1)
-num2 <- c(1, 1, 3, 4, 4, 5)
-
-char1 <- c("sheep", "monkey", "sheep", "chicken")
-char2 <- c("sheep", "pig", "pig")
-
-log1 <- c(TRUE, FALSE, FALSE, TRUE)
-log2 <- c(TRUE, TRUE, TRUE)
+basket_amy <- c("apple", "banana", "apple", "pear")
+basket_ben <- c("pear", "kiwi", "apple", "kiwi")
 ```
 
+### Intersection, union, and difference
 
-***a. Intersection*** 
-
-When attempting to inspect values appeared in **both** vectors, you can use the `intersect()` function. Such values can be anything that can be put inside numeric vectors, character vectors, or logical vectors. 
-
+The function `intersect()` returns the values that appear in **both** vectors.
 
 ```{r}
-intersect(num1,num2)
-intersect(char1,char2)
-intersect(log1,log2)
+intersect(basket_amy, basket_ben)
 ```
 
-Taking a closer look at the outputs, you will notice that the intersection procedure discards duplicate values in two vectors of the same type. In other words, only the **unique elements** are retained in the output. 
+Amy has two apples, but `"apple"` is listed once. The four set functions of this section, `intersect()`, `union()`, `setdiff()` and `setequal()`, treat each vector as its distinct values, as `unique()` gives them (Section \@ref(numeric-vector-statistics)), so no value is ever repeated in a result.
 
-
-***b. Union***           
-
-While `intersect()` gives values appeared in both vectors of interest, the `union()` function outputs all values that appear in at least one vector in the arguments.
+The function `union()` returns the values that appear in **at least one** of the two vectors.
 
 ```{r}
-union(num1, num2)
-union(char1,char2)
-union(log1,log2)
+union(basket_amy, basket_ben)
 ```
 
-Again, only one copy of each value is retained in the output.
-
-
-***c. Set difference***               
-To get values that are only included in one of the two vectors of interest, you can use the `setdiff()` function. Now, it's important to keep in mind that, inside the function, the first argument will be the one you'd like to inspect its unique values. 
-
-Let's start with `num1` and `num2`, two numeric vectors we created at the beginning of this section. To get values that only appear in `num1` but not `num2`, `num1` will become the first argument and `num2` will be the second/last argument.
+The function `setdiff()` returns the values of the first vector that are **not** in the second one.
 
 ```{r}
-setdiff(num1, num2)
+setdiff(basket_amy, basket_ben)
 ```
 
-Then you will get the result of `2`! Reflecting on the output, you should realize that the `setdiff()` function only cares whether a value only appears, not if a value appears more or less frequently, in the specific vector of interest (in our case, `num1`). The rationale is that the `setdiff()` function will get unique elements in the arguments before setting the difference between them.
+Only Amy has a banana. The apples and the pear are dropped because Ben has those fruits too.
 
-Similarly, if you want to get values in `num2` but not in `num1`, `num2` should be in the first argument and `num1` is in the second. These rules also apply to character vectors and logical vectors.
+::: {.infobox .caution data-latex="{caution}"}
+For `intersect()` and `union()`, swapping the two vectors gives the same values, possibly in a different order. For `setdiff()` the order of the arguments changes the answer: the result always comes from the **first** vector.
+```{r}
+setdiff(basket_amy, basket_ben)   # in Amy's basket, not in Ben's
+setdiff(basket_ben, basket_amy)   # in Ben's basket, not in Amy's
+```
+Before you run `setdiff()`, say the question aloud: "in the first, but not in the second".
+:::
+
+The three functions work the same way on numeric and logical vectors.
 
 ```{r}
-setdiff(num2, num1)
-setdiff(char1, char2)
-setdiff(log2, log1)
+intersect(c(1, 2, 1, 3, 1), c(1, 1, 3, 4, 4, 5))
+setdiff(c(1, 2, 1, 3, 1), c(1, 1, 3, 4, 4, 5))
+union(c(TRUE, FALSE, FALSE), c(TRUE, TRUE))
 ```
 
-***d. Set equality***                              
-To check whether two vectors are the same, you can use the `setequal()` function. Similar to the `setdiff()` function, the `setequal()` function works by looking at whether the two vectors have same set of unique values. 
+If the two vectors have different types, R compares them after converting to a common type by the coercion rule of Section \@ref(coercion-rule), and the type of the result can surprise you, so use vectors of the same type.
+
+### Set equality
+
+To check whether two vectors contain the same distinct values, use `setequal()`. It returns a single `TRUE` or `FALSE`, whatever the order and the number of copies.
 
 ```{r}
-setequal(num1, num2)
-setequal(char1, char2)
-setequal(log1, log2)
+setequal(basket_amy, basket_ben)
+setequal(c("apple", "apple", "pear"), c("pear", "apple"))
 ```
 
-Of course you will get `FALSE` in each operation: `num1` has a unique value `2`, `char1` and `char2` each have their unique values, and `FALSE` only appears in `log1`. However, you will get `TRUE` in the following examples,
+The second result is `TRUE` although the two vectors have different lengths: both contain an apple and a pear, and nothing else.
+
+### An example: who came back?
+
+Set operations are a natural tool for following the participants of a study. Suppose each participant has an ID, and you have the IDs recorded at the first visit and at a later visit.
 
 ```{r}
-setequal(c(1, 1, 2), c(1, 2))
-setequal(c("apple", "apple", "peach"), c("apple", "peach"))
-setequal(c(TRUE, TRUE, FALSE, FALSE), c(TRUE, FALSE))
+visit1_ids <- c("P01", "P02", "P03", "P04", "P05", "P06", "P07")
+visit2_ids <- c("P02", "P09", "P04", "P07", "P10")
 ```
 
-***e. Membership determination***
-
-Finally, to check whether each element of one vector is inside the other vector in the arguments, you can use the `is.element()` function or the `%in%` operator. They are identical to each other. The order of vectors is also important for membership determination.
+Who came to both visits, and who came to the first visit but did not come back?
 
 ```{r}
-is.element(num1, num2)
-char2 %in% char1
-log1 %in% log2
+came_back <- intersect(visit1_ids, visit2_ids)
+came_back
+not_back <- setdiff(visit1_ids, visit2_ids)
+not_back
 ```
 
-For `is.element()` and `%in%`, the output will be a logical vector and its length will be the same as the first argument. 
-
-In the first example above, the output is a logical vector of length-5, the same length as `num1`. The first element of `num1` is `1`, and `num2` also has elements with value 1, so the first element of the logical vector is `TRUE`. The second element of `num1` is `2`, but `num2` doesn't have any elements with value 2, hence the result is `FALSE`. You can verify the other elements by yourself.
-
-Even if the first value of `num2` is not `1`, as long as `1` appears somewhere in `num2`, the first element of the output would still be `TRUE`. In other words, `is.element()` and `%in%` don't take the values' indices into consideration.  
-
-### Application of the coercion rule
-
-At the beginning of this section, we've stressed that set operations are performed on two vectors of the **same type**. What about set operations on two vectors of different types? Are such operations achievable?
-
-The answer is Yes! Remember in Section \@ref(coercion-rule), you learned the **coercion rule**, which basically indicates that R will *unify* all elements into the **most general type**. When you apply set operations on two vectors of different types, R will coerce the vector of the more specific type to the more general type and subsequently perform set operations of the same type. Below is the order of generality, from the most specific to the most general.
-$$\mbox{logical} < \mbox{numeric} < \mbox{character}$$
-Let's try some examples.
+So `r length(came_back)` of the `r length(visit1_ids)` participants seen at the first visit came back, and `r length(not_back)` did not. Swapping the arguments of `setdiff()` answers a different question: who was seen at the later visit only?
 
 ```{r}
-x <- 1:6
-y <- c(TRUE, TRUE, FALSE, TRUE)
-intersect(x, y)
-union(x, y)
-setdiff(x, y)
-setequal(x, y)
-is.element(x, y)
+setdiff(visit2_ids, visit1_ids)
 ```
 
-In the example above, `x` and `y` are a numeric vector and a logical vector, respectively. When they become the arguments of set operations, the vector of the more specific type, `y`, is coerced to the more general type, numeric type in this case. Specifically, `TRUE` is coerced to `1` and `FALSE` is coerced to `0`. Since `0` isn't in `x`, `intersect(x, y)` is just `1`. This is why you get a value of `0` at the end of `union(x, y)`, since `0` is now a value that appears in the coerced `y` but not in `x`. From there, set operations are basically performed on two numeric vectors.
+Finally, `union()` collects everyone seen at least once, and `length()` counts them.
 
+```{r}
+seen_ids <- union(visit1_ids, visit2_ids)
+length(seen_ids)
+```
+
+### Membership: `%in%` and `is.element()`
+
+You met the operator `%in%` in Section \@ref(intro-logi-vector): for each element on its left, it tells you whether that value is found anywhere in the vector on its right. The function `is.element()` does the same thing in function form.
+
+```{r}
+visit1_ids %in% visit2_ids
+is.element(visit1_ids, visit2_ids)
+```
+
+Unlike the set functions, `%in%` returns one `TRUE` or `FALSE` for each element of the first vector, so you can use it to subset, to count, and to compute a proportion.
+
+```{r}
+visit1_ids[visit1_ids %in% visit2_ids]   # the same IDs as came_back
+mean(visit1_ids %in% visit2_ids)         # proportion who came back
+```
+
+### Finding repeated values with `duplicated()`
+
+The set functions drop repeated values without telling you. Often you want to know about them first: an ID that appears twice on a sign-in sheet may be a data entry mistake. The function `duplicated()` returns `TRUE` for each element that repeats an **earlier** element.
+
+```{r}
+sign_in <- c("P02", "P09", "P04", "P02", "P07", "P10", "P04")
+duplicated(sign_in)
+```
+
+The first `"P02"` gives `FALSE` and the second one gives `TRUE`. You can use the result like any other logical vector.
+
+```{r}
+sum(duplicated(sign_in))        # how many repeated entries
+sign_in[duplicated(sign_in)]    # which IDs are repeated
+sign_in[!duplicated(sign_in)]   # first entry of each ID, same as unique(sign_in)
+```
 
 ### Summary
-Please find a summary of the set operations between `x` and `y` in the following table. `x` and `y` are two vectors of the **same type**. If two vectors are of different vector types, the coercion rule will be applied as introduced above.
+
+The following table shows the functions that take two vectors, applied to the two fruit baskets (written `amy` and `ben` for short). The last column shows whether swapping the two vectors gives the same values (the order may differ).
 
 ```{r echo=FALSE}
-Operation  <- c("Intersection", "Union", "Set Difference", "Set Equality", "Membership Determination")
-Code <- c("`intersect(x, y)`", "`union(x, y)`", "`setdiff(x, y)`", "`setequal(x, y)`", "`is.element(x, y)`")
-Argument_Order <- c("insensitive", "insensitive", "sensitive", "insensitive", "sensitive")
-d <- data.frame(Operation, Code, Argument_Order)
-knitr::kable(d)
+local({
+  amy <- basket_amy
+  ben <- basket_ben
+  run <- function(code) eval(parse(text = code))
+  same_set <- function(v, w) if (is.logical(v)) identical(v, w) else setequal(v, w)
+  code <- c("intersect(amy, ben)", "union(amy, ben)", "setdiff(amy, ben)",
+            "setequal(amy, ben)", "amy %in% ben", "is.element(amy, ben)")
+  swapped <- c("intersect(ben, amy)", "union(ben, amy)", "setdiff(ben, amy)",
+               "setequal(ben, amy)", "ben %in% amy", "is.element(ben, amy)")
+  meaning <- c("values in both", "values in at least one",
+               "values in the first, not in the second", "same distinct values?",
+               "is each element of the first found in the second?", "same as `%in%`")
+  result <- sapply(code, function(k) paste(run(k), collapse = ", "))
+  same <- mapply(function(k, m) if (same_set(run(k), run(m))) "yes" else "no",
+                 code, swapped)
+  knitr::kable(data.frame(paste0("`", code, "`"), meaning, result, same),
+               row.names = FALSE,
+               col.names = c("Code", "Meaning", "Result", "Same values after swapping?"))
+})
 ```
 
+Section \@ref(set-operations-datasets) applies the same ideas to the rows of two data sets.
 
 ### Exercises
 
-Consider the vector `s1 <- seq(from = 1, to = 100, length.out = 7)`.
+1.  Without running the code, write down what each of the last four lines prints. Then run all six lines to check, and explain why the two `setdiff()` results differ.
 
-1. Compare `s1` to 50 to see whether the values of `s1` are bigger than 50, then assign the result to name s2. Compare `s1` to 80 to see whether the values of `s1` are less or equal to 80, then assign the result to name s3.
+    ```{r, eval=FALSE}
+    morning_doses <- c(5, 10, 10, 20, 5)
+    evening_doses <- c(10, 40, 20, 20)
+    setdiff(morning_doses, evening_doses)
+    setdiff(evening_doses, morning_doses)
+    union(morning_doses, evening_doses)
+    setequal(c(5, 10, 20), morning_doses)
+    ```
 
-2. Use two methods (logical operators and set operations) to find the subvector of `s1` with values bigger than 50 and less or equal to 80. 
+2.  Consider the vector `readings <- seq(from = 1, to = 100, length.out = 7)`. Use two methods to find the values of `readings` that are bigger than 50 and less than or equal to 80: first one condition built with a logical operator, then `intersect()` applied to two subvectors.
 
-3. For `x <- 1:200`, use two methods (logical operators and set operations) to find the subvector of `x` that is divisible by 7, but not divisible by 2.
+3.  For `whole_numbers <- 1:200`, use two methods (logical operators, then a set operation) to find the values that are divisible by 7 but not divisible by 2. Check with `setequal()` that the two methods agree.
 
+4.  A study enrolled the participants in `enrolled_ids`, and the questionnaires that were returned carry the IDs in `returned_ids`.
 
+    ```{r, eval=FALSE}
+    enrolled_ids <- c(101, 102, 103, 104, 105, 106, 107, 108)
+    returned_ids <- c(104, 101, 108, 110, 102, 104)
+    ```
 
+    a.  Which enrolled participants did not return a questionnaire? How many are there?
+    b.  Which returned ID does not belong to any enrolled participant?
+    c.  Which ID was returned more than once?
+    d.  What proportion of the enrolled participants returned a questionnaire? Use `%in%`.
 
-
-
-
+5.  Two friends are planning a dinner. One cannot eat `c("peanut", "shrimp", "milk")` and the other cannot eat `c("milk", "egg", "peanut")`. Write code to get the foods that at least one of them must avoid, and the foods that both must avoid. Are the two lists of foods equal as sets?

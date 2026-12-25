@@ -1,89 +1,90 @@
-## Coercion Rule {#coercion-rule}
+## Coercion {#coercion-rule}
 
+You have now met four storage types: logical (Section \@ref(intro-logi-vector)), integer and double (Section \@ref(storage-type)), and character (Section \@ref(intro-char-vector)). An atomic vector holds values of one type only. So what happens when types are mixed, in `c()`, in arithmetic or in a comparison? R does not stop. It quietly converts the values to one common type, and this conversion is called **coercion**. The common type is always the most general type present, in the following order.
 
-At this point,  we have introduced three types of atomic vectors: numeric (Section \@ref(intro-num-vector)) (containing double and integer types), character (Section \@ref(intro-char-vector)), and logical vectors (Section \@ref(intro-logi-vector)). Recall that by definition, the **atomic vectors** always contain elements of a single type. You may wonder what will happen if we try to create a vector with values of **mixed types** and that is exactly what we are going to answer in this section. 
+$$\mbox{logical} \;\rightarrow\; \mbox{integer} \;\rightarrow\; \mbox{double} \;\rightarrow\; \mbox{character}$$
 
-### Coercion with `c()`
+Each type can represent every value of the types to its left: `TRUE` and `FALSE` can be written as the numbers 1 and 0, a whole number can be stored as a double, and any number can be written as a string such as `"1"`. The other direction does not always work (the string `"unknown"` is not a number), so when values of different types are combined in `c()`, in arithmetic or in a comparison, R only coerces to the right.
 
-When we supply arguments of different types in the `c()` function, R will *unify* all elements into the **most general type**, which is usually called the **coercion rule**. "More general" means: a type that can represent every value of the simpler types. For example, every logical value (`TRUE` or `FALSE`) can be written as a number (`1` or `0`), and every number can be written as a string (`"1"`, `"0"`). The other direction is not possible: not every string is a number, and not every number is a logical value. So R always coerces toward the more general type.
+### Coercion in `c()`
 
-The order of generality, from most specific to most general, is:
-$$\mbox{logical} \;\rightarrow\; \mbox{numeric} \;\rightarrow\; \mbox{character}$$
-
-Let's see a few examples to learn how the coercion works. The first example mixes logical values with numbers. 
+The first example mixes logical values with numbers.
 
 ```{r}
-mix_1 <- c(TRUE, 7, 4, FALSE)
-mix_1
-typeof(mix_1)
-class(mix_1)
+flags_and_counts <- c(TRUE, 7, 4, FALSE)
+flags_and_counts
+typeof(flags_and_counts)
 ```
 
-You can see that the logical values are converted to numbers, in particular, `TRUE` is converted to 1 and `FALSE` is converted to 0, when they mix with numbers. At the end, you can see `mix_1` is a numeric vector with four numbers. The result of coercion can be confirmed with the `typeof()` and `class()` function. 
+The numbers are doubles, which are more general than logical values, so `TRUE` is converted to 1 and `FALSE` to 0.
 
-
-The second example mixes numbers with strings. 
+The same happens between the two numeric types. A vector of whole numbers written with the `L` suffix is an integer vector, but one decimal value is enough to make the whole vector double.
 
 ```{r}
-mix_2 <- c("today", "is", "Jan", 15, "2022")
-mix_2
-class(mix_2)
-typeof(mix_2)
+typeof(c(3L, 4L))
+typeof(c(1.5, 3L, 4L))
 ```
 
-You can see that both `15` and `2022` are converted into strings since strings are more general than numbers. Then, `mix_2` will be a character vector.
-
-
-The next example mixes logical values, numbers and strings. 
+For the same reason, a decimal value cannot be an integer. If you write `1.5L`, R warns you in the Console that it is using a double, and that is what you get.
 
 ```{r}
-mix_3 <- c(16, TRUE, "pig")
-mix_3
+typeof(1.5L)
 ```
 
-You can see in `mix_3`, both `16` and `TRUE` are converted to strings! That's because values of character type are the most general among all values. 
-
-
-Next, let's see an interesting example in which we have two layers of coercion. 
+The next example is a shopping list that mixes strings with numbers.
 
 ```{r}
-mix_4 <- c(c(16, TRUE), "pig")
-mix_4
+shopping <- c("eggs", 12, "milk", 2)
+shopping
+typeof(shopping)
 ```
 
-Nested `c()` will collapse into a single vector recursively and during the process, the coercion rule will apply whenever needed. First, `c(16, TRUE)` will be converted to `c(16, 1)` since numbers are more complex than logical values. Then, the expression becomes `c(c(16, 1), "pig")`. Since characters are more complex than numbers, `c(16, 1)` will be converted to `c("16", "1")` when you combine it with `"pig"`, leading to the results of `mix_4`. To help you understand the process, let's look at another example. 
+Character is the most general type, so both numbers are converted to strings. The quotation marks in the output are the sign: `"12"` is text, not a number.
+
+::: {.infobox .caution data-latex="{caution}"}
+One text entry silently turns a whole numeric vector into a character vector. Suppose three doses of a drug, in milligrams, are typed in, and the one that was not recorded is entered as a word. R gives no warning when the vector is created. The problem only shows when you calculate with it.
+```{r, error = TRUE}
+dose_mg <- c(12, 7.5, "unknown")
+dose_mg
+dose_mg * 2
+```
+When you see this error message, check the type of the vector before anything else.
+```{r}
+typeof(dose_mg)
+```
+Section \@ref(explicit-coercion) shows how to turn such a vector back into numbers.
+:::
+
+Coercion happens each time `c()` runs, so with one `c()` inside another the order matters.
 
 ```{r}
-mix_5 <- c(16, c(TRUE, "pig"))
-mix_5
+c(3, TRUE, "apples")
+c(c(3, TRUE), "apples")
 ```
 
-Here, the first layer is `c(TRUE, "pig")` which is coerced to `c("TRUE", "pig")`. Then, 16 will be coerced to `"16"` in `c(16, c("TRUE", "pig"))`, leading to the final result. The difference between `mix_4` and `mix_5` reflects the sequential coercion process.
+In the first line all three values meet at once, and `TRUE` is converted directly to the string `"TRUE"`. In the second line the inner `c(3, TRUE)` runs first and gives the numbers 3 and 1, and only then are those two numbers converted to strings.
 
-Lastly, let's talk about the coercion within numeric values. In particular, we have learned that there are two kinds of types numeric values are stored: namely **integers** and **doubles**. In the coercion rule, we have 
-$$\mbox{integer} < \mbox{double}.$$
+### Coercion in arithmetic and comparisons
 
-Let's see the following examples.
-
-```{r}
-typeof(c(1, 5L))
-typeof(c(TRUE, 5L))
-```
-
-Let's now summarize the coercion rule of all types we have learned.
-$$\mbox{logical} < \mbox{integer} < \mbox{double} < \mbox{character}$$
-
-
-
-### Coercion in operators
-
-When you use operators, R will also apply the coercion rule to unify the types of all elements involved in the operation. For example, if you add a numeric vector with a logical vector, R will convert the logical vector into a numeric vector first.
+Operators apply the same rule to the values on their two sides. In arithmetic, a logical value counts as a number: `TRUE` counts as 1 and `FALSE` as 0.
 
 ```{r}
+TRUE + TRUE
 typeof(1L + 3)
-2 + TRUE + FALSE + TRUE
-(TRUE * 30 + FALSE * 29)/2
 ```
+
+In the second line an integer meets a double, so the integer is converted and the sum is a double.
+
+This is more useful than it looks. The two logical vectors below record, for five study participants, whether each one smokes and whether each one has high blood pressure. Adding them gives the number of these two risk factors that each participant has.
+
+```{r}
+smoker <- c(TRUE, FALSE, TRUE, FALSE, FALSE)
+high_bp <- c(TRUE, TRUE, FALSE, FALSE, TRUE)
+smoker + high_bp
+```
+
+Section \@ref(numeric-vector-statistics) uses the same idea to count how many values in a vector meet a condition.
+
 ::: {.infobox .caution data-latex="{caution}"}
 R applies coercion only when it is needed. Adding or multiplying two integers gives an integer, but dividing them gives a double, because the result may not be a whole number.
 ```{r}
@@ -91,62 +92,125 @@ typeof(1L + 5L)
 typeof(1L * 5L)
 typeof(1L / 5L)
 ```
-::: 
+:::
 
-
-
-When comparing vectors of different types, the coercion rule also will apply. Take the following vectors as example:
+Comparisons follow the rule too. Below, a numeric vector is compared with a logical vector. R first converts the logical vector to the numbers 1, 0 and 1, and then compares numbers with numbers.
 
 ```{r}
-a <- c(-1, 0, 1)
-b <- c(TRUE, FALSE, TRUE)
-a == b
+scores <- c(-1, 0, 1)
+passed <- c(TRUE, FALSE, TRUE)
+scores == passed
 ```
 
-In this example, `a` is a numeric vector and `b` is a logical vector. When we compare them, R will first convert `b` into a numeric vector, which results in `c(1, 0, 1)`. Then the comparison will be done between two numeric vectors.
-
-
-You can make comparisons between vectors of other types, the following example shows that the classic transitive property in math ($a = b$ and $b = c$ imply $a = c$) doesn't hold in R. 
-
+::: {.infobox .caution data-latex="{caution}"}
+When a number is compared with a string, the number is converted to a string, and the two are then compared as text, character by character. That is why `1 == "1"` is `TRUE`, and also why the second line below is `FALSE`: the text `"1"` is not the same as the text `"1.0"`.
+```{r}
+1 == "1"
+1 == "1.0"
+```
+It also explains a strange trio. `1 == TRUE` compares 1 with 1, and `TRUE == "TRUE"` compares `"TRUE"` with `"TRUE"`, but `1 == "TRUE"` compares the text `"1"` with the text `"TRUE"`.
 ```{r}
 1 == TRUE
 TRUE == "TRUE"
 1 == "TRUE"
 ```
-
-
-
-
-### Explicit Coercion {#explicit-coercion}
-
-Besides the coercion rule which automatically converts all elements into the most general type, you can also use functions to do the conversion **explicitly**. In particular, 
-`as.numeric()`, `as.integer()`, `as.character()`, and `as.logical()` convert its argument into numeric, integer, character, and logical, respectively.
+Do not rely on such comparisons. If a number is stored as text, convert it to a number first (with `as.numeric()`, introduced next) and then compare.
 ```{r}
-as.numeric(c(TRUE, FALSE))
-as.character(c(TRUE, FALSE))
-as.integer(c(TRUE, FALSE))
-as.logical(c(1, 0))
-as.logical(c("TRUE", "FALSE"))
+1 == as.numeric("1.0")
+```
+:::
+
+### Explicit coercion: check, then convert {#explicit-coercion}
+
+You do not have to wait for R to coerce. You can ask what type a vector has, and you can convert it yourself.
+
+To check, use the `is.*()` functions. Each one answers a yes or no question with a single `TRUE` or `FALSE`: `is.logical()`, `is.integer()`, `is.double()` and `is.character()` test for one storage type, and `is.numeric()` is `TRUE` for a vector that is either integer or double.
+
+```{r}
+weight_kg <- c(79, 85.5, 62)
+visit_count <- c(2L, 5L, 1L)
+c(is.numeric(weight_kg), is.double(weight_kg), is.integer(weight_kg))
+c(is.numeric(visit_count), is.double(visit_count), is.integer(visit_count))
+c(is.numeric(shopping), is.character(shopping), is.logical(shopping))
 ```
 
+To convert, use the `as.*()` functions: `as.logical()`, `as.integer()`, `as.numeric()` and `as.character()` convert their argument to the type in their name (`as.numeric()` gives a double). Converting to a more general type always works.
 
+```{r}
+as.integer(c(TRUE, FALSE))
+as.numeric(c(TRUE, FALSE))
+as.character(c(TRUE, FALSE))
+as.character(weight_kg)
+```
+
+The `as.*()` functions can also go against the ordering, which R does not do on its own in `c()`, arithmetic or comparisons. From numbers to logical values, 0 becomes `FALSE` and every other number becomes `TRUE`. Strings that spell a logical value or a number are converted as you would expect.
+
+```{r}
+as.logical(c(0, 1, 2))
+as.logical(c("TRUE", "FALSE"))
+as.numeric(c("12", "7.5"))
+```
+
+A string that is not a number cannot be converted. Here are the three doses again, as the character vector that `c()` produced. Check first, then convert.
+
+```{r, warning = TRUE}
+is.numeric(dose_mg)
+dose_num <- as.numeric(dose_mg)
+dose_num
+dose_num * 2
+```
+
+The two real doses are numbers again, so arithmetic works. In place of `"unknown"` R has put `NA`, which stands for "not available": a placeholder for a value that is missing. The warning tells you that this happened. Read it, because it means that some entries were not numbers. Calculating with `NA` gives `NA` again, as the last line shows, and Section \@ref(missing-values) explains how to work with missing values.
+
+::: {.infobox .caution data-latex="{caution}"}
+The same coercion is behind a common mistake with `|`. The vector below holds the visit number of six clinic visits, and we want to know which of them are visit 1 or visit 2. Writing the condition the way it is said in English returns `TRUE` for every visit.
+```{r}
+visit <- c(1, 2, 3, 1, 4, 2)
+visit == 1 | 2
+```
+R reads this as `(visit == 1) | 2`. The operator `|` needs logical values, so this is the one place in this section where R converts against the ordering without being asked: the number 2 is coerced to `TRUE`, as in `as.logical(c(0, 1, 2))` above, and "anything or `TRUE`" is always `TRUE`. Write a complete comparison on each side of `|`, or use `%in%` from Section \@ref(create-logical-vector).
+```{r}
+visit == 1 | visit == 2
+visit %in% c(1, 2)
+```
+:::
 
 ### Exercises
 
-1. Looking at the following codes without running in R, what are the storage types of `mix_1`, `mix_2`, `mix_3`, `mix_4`, `mix_5`, and `mix_6`? Verify your answers by running the code in R and explain the reason.
-```{r, eval=FALSE}
-int_1 <- 5L
-int_2 <- 6L
-num_1 <- 2
-char_1 <- "pig"
-logi_1 <- TRUE
-mix_1 <- int_1 + int_2 
-mix_2 <- int_1 + num_1
-mix_3 <- int_1/int_2
-mix_4 <- c(num_1, char_1)
-mix_5 <- c(num_1, logi_1)
-mix_6 <- c(num_1, char_1, logi_1)
-```
+1.  Without running the code, write down the storage type, as `typeof()` would report it, of each of `ex_1` to `ex_6`. Then run the code, check each answer with `typeof()`, and explain any that surprised you.
 
-2. If `logi_2 <- c(TRUE, FALSE, TRUE)` and `logi_3 <- TRUE`,
-what are the values of `3 * logi_2 + logi_3` and `logi_2 - logi_3`? 
+    ```{r, eval=FALSE}
+    count_a <- 5L
+    count_b <- 6L
+    height_m <- 1.82
+    clinic <- "north"
+    enrolled <- TRUE
+    ex_1 <- count_a + count_b
+    ex_2 <- count_a + height_m
+    ex_3 <- count_a / count_b
+    ex_4 <- c(height_m, clinic)
+    ex_5 <- c(height_m, enrolled)
+    ex_6 <- c(count_a, enrolled)
+    ```
+
+2.  Four patients are recorded with `diabetes <- c(TRUE, FALSE, TRUE, FALSE)` and `takes_statin <- c(TRUE, TRUE, FALSE, FALSE)` (a statin is a drug that lowers cholesterol). Predict the values of `diabetes + takes_statin` and of `2 * diabetes - takes_statin`, then check in R. What does each element of the first result tell you about a patient?
+
+3.  Suppose `clinic_open <- c(TRUE, TRUE, FALSE)`. Create a logical vector of length 4 named `type_checks` whose elements say whether `clinic_open` is of integer, double, character and logical type, in that order. Then create `type_checks_num` in the same way for `as.numeric(clinic_open)`. Which elements differ?
+
+4.  The ages of four participants were typed in as `age_text <- c("34", "51", "n/a", "47")`.
+
+    a.  Run `age_text + 1`. What happens, and why?
+    b.  Check the type of `age_text` with an `is.*()` function, then convert it to a numeric vector named `age_years`.
+    c.  Which element of `age_years` is `NA`, and what does the warning tell you?
+
+5.  Without running the code, predict whether each line gives `TRUE` or `FALSE`. Write your answers down, then run the code to check. For each line, say which value was coerced and to what.
+
+    ```{r, eval=FALSE}
+    2 == "2"
+    2 == "2.0"
+    TRUE == 1
+    TRUE == "1"
+    as.logical("TRUE") == 1
+    ```
+
+6.  Participants were assigned to one of three study arms (the groups of a study that receive different treatments): `arm <- c(1, 3, 2, 2, 1, 3)`. To find the participants in arm 1 or arm 3, someone writes `arm == 1 | 3`. Predict the result, run the code, and explain what R did. Then write the condition correctly in two different ways.

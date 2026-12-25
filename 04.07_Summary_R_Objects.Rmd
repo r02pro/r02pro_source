@@ -1,11 +1,11 @@
 ## Summary of R Objects {#summary-r-objects}
 
-Through the last chapter and this one, we have covered all major types of R objects including vectors, matrices, arrays, data frames (tibbles), and lists. In this section, we would like to summarize what we have covered and highlight the main differences of the different types of objects in terms of their **dimensions** and the **data types** they can contain. 
+Through the last two chapters and this one, we have covered all major types of R objects including vectors, matrices, arrays, data frames (tibbles), and lists. In this section, we would like to summarize what we have covered and highlight the main differences of the different types of objects in terms of their **dimensions** and the **data types** they can contain. 
 
 ```{r echo = FALSE}
 library(tibble)
 Type  <- c("Vector","Matrix","Array","Data Frame/Tibble", "List")
-Section <- c("\\@ref(basic-vectors)","\\@ref(matrix)","\\@ref(array)","\\@ref(dataframe) - \\@ref(tibble)","\\@ref(list)")
+Section <- c("\\@ref(basic-vectors) and \\@ref(advanced-vectors)","\\@ref(matrix)","\\@ref(array)","\\@ref(dataframe) - \\@ref(tibble)","\\@ref(list)")
 Dim <- c(1, 2, ">=3", 2, 1)
 data_type <- c("Single", "Single","Single", "Multiple", "Multiple")
 d <- tibble(Type, Section, Dim, `Data Type` = data_type )

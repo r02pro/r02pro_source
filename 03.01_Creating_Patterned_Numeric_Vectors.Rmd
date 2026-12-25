@@ -1,241 +1,290 @@
-## Numeric Vectors: Creating numeric vectors with patterns {#patterned-numeric-vectors-creation} 
+## Creating Patterned Vectors {#patterned-numeric-vectors-creation}
 
-In Section \@ref(intro-num-vector), you learned how to create numeric vectors with length more than 1 by using the `c()` function. When the number of elements become too big, you may feel redundant manually typing in all those elements. Luckily, as long as the assigned elements have certain patterns, R allows you to create the desired numeric vectors more efficiently.
+In Chapter \@ref(basic-vectors), you built every vector by typing its values inside `c()`. That works for five values, but not for the hours of a three-day dosing schedule or the group labels of 200 study participants. When the values follow a pattern, R can generate them for you. This section covers the two most common patterns: values that are equally spaced, and values that repeat.
 
-### The colon operator `:` -- Equally-spaced numeric vectors with increment of 1 or -1
+### The colon operator `:`
 
-An equally-spaced numeric vector is a numeric vector with the same distance between adjacent elements. Suppose you want to assign consecutive integers from 1 to 5 to the name pattern1. Coming from Section \@ref(intro-num-vector), you may do the following:
-
-```{r}
-pattern1 <- c(1, 2, 3, 4, 5)
-```
-
-However, when the number of elements changes from 5 consecutive integers to 100 consecutive integers, manually typing in would be really time-consuming and inefficient. In R, you can use the colon operator `:` to create equally-spaced numeric vectors. Note that you don't need to use `:` together with `c()`.
+You met the colon operator briefly in Section \@ref(intro-num-vector): `a:b` gives the whole numbers from `a` to `b`. It is the quickest way to number things, for example the 10 participants of a small study.
 
 ```{r}
-pattern2 <- 1:5
+participant_id <- 1:10
+participant_id
 ```
 
-You can interpret the colon operator as "a numeric vector starting from 1 and ending at 5, with the increment between adjacent elements of 1". The colon operator is very powerful and convenient, as it can be used to create numeric vectors with any length of consecutive integers.
-
-
-
-If you compare `pattern1` and `pattern2`, you will realize that they are both numeric vectors with elements of consecutive integers from 1 to 5. Let's experiment `:` with more attempts.
-
+If the first number is larger than the second, the sequence counts down.
 
 ```{r}
-pattern3 <- 5:1
-pattern3
-pattern4 <- 1.2:5.2
-pattern4
+countdown <- 5:1
+countdown
 ```
 
-Here, `pattern3` is a numeric vector with elements of consecutive integers from 5 to 1, and `pattern4` is a numeric vector with elements of consecutive decimals from 1.2 to 5.2.
- 
-
-However, as you can see below, R will store numeric vectors with equally-spaced integers as **type integer** and those with equally-spaced decimals as **type double**.
+The step is always 1 or -1, and the colon operator is meant for whole numbers. If you start from a number with a decimal part, R still moves in steps of 1 and stops before it would pass the end value, so the end value may not be reached.
 
 ```{r}
-class(pattern3)
-class(pattern4)
+1.5:4
 ```
 
-
-### The `seq()` function -- Equally-spaced numeric vectors with any increment
-
-As powerful as the colon operator `:` is, it is really restricted to creating equally-spaced numeric vectors with an increment 1 or -1. By contrast, the `seq()` function doesn't have such a restriction, and it will come into play when you want to create equally-spaced numeric vectors with increments other than 1 or -1.
-
-***a. Create sequences with the `by` argument*** 
-
-The `seq()` function can include three arguments: `from`, `to`, and `by`. The `from` and `to` arguments specify the start and limited end values, respectively, while the `by` argument specifies the increment of the sequence. 
+To reverse any vector, use `rev()`. It works on every type of vector, not only on sequences.
 
 ```{r}
-seq(from = 1, to = 5, by = 1)
-seq(to = 5)
+rev(participant_id)
+clinic_days <- c("Mon", "Tue", "Wed", "Thu", "Fri")
+rev(clinic_days)
 ```
 
+### Sequences with any step: `seq()` and `by`
 
+The colon operator can only move in steps of 1. The `seq()` function has no such limit. Its arguments `from` and `to` give the start and the end, and `by` gives the step size.
 
+Suppose a patient receives an antibiotic every 8 hours during a 72-hour hospital stay, starting at hour 0. The dosing times are
 
+```{r}
+dose_hours <- seq(from = 0, to = 72, by = 8)
+dose_hours
+length(dose_hours)
+```
 
-You can interpret the above example as "an equally-spaced numeric vector starting at 1 and ending at 5, with the increment between adjacent elements of 1". If you don’t specify the optional `from` and `by` arguments, `seq()` will use the default value 1 for both arguments.
+so the patient receives `r length(dose_hours)` doses in total.
+
+The value of `to` is a limit, not a promise. The sequence stops at the last value that does not pass `to`. If the stay is shortened to 60 hours, the last dose is given before hour 60, because the next one would fall after it.
+
+```{r}
+seq(from = 0, to = 60, by = 8)
+```
+
+The step can be a decimal number. Here are candidate doses of a drug, in mg, from 2.5 to 5 in steps of 0.5.
+
+```{r}
+seq(from = 2.5, to = 5, by = 0.5)
+```
+
+For a decreasing sequence, use a negative `by`.
+
+```{r}
+seq(from = 10, to = 0, by = -2.5)
+```
+
+The sign of `by` has to agree with the direction from `from` to `to`. Asking R to go from 10 down to 0 in positive steps is an error.
+
+```{r, error=TRUE}
+seq(from = 10, to = 0, by = 2.5)
+```
 
 ::: {.infobox .caution data-latex="{caution}"}
-Now you have had four methods to create vectors with consecutive integers. 
-```{r, eval = FALSE}
-c(1, 2, 3, 4, 5, 6)           #write all numbers down
-1:6                           #use colon operator
-seq(from = 1, to = 6, by = 1) #use seq()
-seq(to = 6)                   #use seq()
+You now know several ways to create the whole numbers from 1 to 6.
+
+```{r}
+c(1, 2, 3, 4, 5, 6)             # type every number
+1:6                             # the colon operator
+seq(from = 1, to = 6, by = 1)   # seq() with a step of 1
+```
+
+The printed values are the same, but the storage types are not. As you saw in Section \@ref(storage-type), `1:6` is stored as integer, while `c()` gives a double. `seq()` with `by` gives a double too. This rarely matters in practice.
+
+```{r}
+typeof(seq(from = 1, to = 6, by = 1))
 ```
 :::
 
-Next, let's assign a different value to the `by` argument in the `seq()` function. What you will get a numeric vector with `1 3 5` as its values.
+### Sequences with a given length: `seq()` and `length.out`
+
+Sometimes you know how many values you want, not how far apart they should be. In that case, replace `by` with `length.out`, and R works out the step for you. For example, to measure a patient's blood glucose (the sugar level in the blood) at 5 equally spaced times between 0 and 2 hours after a meal:
 
 ```{r}
-seq(from = 1, to = 5, by = 2)
-seq(from = 1, to = 6, by = 2)
+glucose_hours <- seq(from = 0, to = 2, length.out = 5)
+glucose_hours
 ```
 
-Note that the ending value of the sequence doesn’t always match the value assigned to the `to` argument. If you change the limit end value to 6, you still get the same sequence, because the next value in the sequence would be 7, which exceeds the limit of 6. This is why `to` specifies the upper limit, not necessarily the last value in the sequence.
-
-
-Of course, you can assign decimal numbers to arguments in the `seq()` function. Below, you will first get a sequence which starts with 1, increases by 0.5 each time until it is larger than 6. Subsequently, you will get a numeric vector with `1.1 1.8 2.5 3.2` as its values.
+With `length.out`, the sequence always starts exactly at `from` and ends exactly at `to`. It works for decreasing sequences too.
 
 ```{r}
-seq(from = 1, to = 6, by = 0.5)
-seq(from = 1.1, to = 3.2, by = 0.7)
+seq(from = 100, to = 0, length.out = 6)
 ```
-
-Besides ascending sequences, you can also create descending sequences via `seq()` by using a negative value in the `by` argument. 
-
-```{r, error=TRUE}
-seq(from = 1.5, to = -1, by = -0.5)
-seq(from = -3.5, to = -3, by = 0.1)
-seq(from = 1.5, to = -1, by = 0.5)
-```
-
-It's worth noting that the arguments in `seq()` function should make algebraic sense. For example, in the last example above, it doesn't make sense to use a positive value in the `by` argument when the start value is bigger than the limited end value, which implies a decreasing sequence. In such cases, you will get an error message telling you that the sign in the `by` argument is wrong.
-
-
-***b. Create sequences with the `length.out` argument*** 
-
-In `seq()`, in addition to setting the increment via the `by` argument, you can also specify the `length.out` argument, which creates a equally-spaced sequence with the assigned length (a.k.a. the number of elements in the numeric vector). R will automatically calculate the difference between two neighboring elements according to values of three arguments in `seq()`.
-
-```{r}
-seq(from = 1, to = 5, length.out = 9)
-```
-
-Here, you will get an equally-spaced sequence of length 9 from 1 to 5. You can also create a decreasing sequence by using the `length.out` argument.
-
-```{r}
-seq(from = 5, to = -5, length.out = 9)
-seq(from = 5, to = -5, length.out = 8.9)
-```
-
-The two lines give the same sequence: when `length.out` is not a whole number, R rounds it up, so `8.9` is treated as `9`.
 
 ::: {.infobox .caution data-latex="{caution}"}
-Unlike creating sequences with `by` argument, if you specify the `length.out` argument in `seq()`, the start value and limited end value of the sequence you get will be exactly match the input arguments. 
-::: 
-
-***c. Create sequences with both the `by` and `length.out` arguments*** 
-
-Lastly, if you provide both the `by` and `length.out` arguments, only one of the `from` and `to` arguments is necessary. With one value (the start value or the limit end value) fixed, `seq()` will create a vector with specified increment and length.
-
-If you only have the `from` argument, you will get a sequence starting from the value you set, with the increment in the `by` argument, until you get a sequence with a length specified in the `length.out` argument.
-
-If you only have the `to` argument, you will get a sequence ending with the value you set, with the increment in the `by` argument, until you get a sequence with a length specified in the `length.out` argument.
+**`by` or `length.out`?** The two arguments are easy to mix up. `by` is the distance between neighboring values, and `length.out` is the number of values. Suppose you want 5 equally spaced values from 0 to 100.
 
 ```{r}
-seq(from = 1, by = 2, length.out = 5)
-seq(to = 1, by = 2, length.out = 5)
+seq(from = 0, to = 100, by = 5)           # wrong: a step of 5
+seq(from = 0, to = 100, length.out = 5)   # right: 5 values
 ```
 
-Before finishing the `seq()` function, note that you should **at most** provide three arguments. For example, you will see an error when running the following example since all four arguments are specified.
+The first line returns `r length(seq(from = 0, to = 100, by = 5))` values, not 5. Also remember that with `by` the last value may fall short of `to`, while with `length.out` both ends are always reached.
+:::
+
+You can also give `by` and `length.out` together with only a starting value. A participant who comes to the clinic on day 0 and then every 7 days, for 6 visits in total, has these visit days:
+
+```{r}
+visit_day <- seq(from = 0, by = 7, length.out = 6)
+visit_day
+```
+
+The same works with only an end value. If the last of the 6 visits is on day 35, R counts back from `to`, and you get the same six days.
+
+```{r}
+seq(to = 35, by = 7, length.out = 6)
+```
+
+Of the four arguments `from`, `to`, `by` and `length.out`, give at most three. With all four, R reports an error, because the first three already decide the sequence.
 
 ```{r, error=TRUE}
-seq(from = 1, to = 3, by = 1, length.out = 3)
+seq(from = 0, to = 35, by = 7, length.out = 6)
 ```
 
+### Counting from 1: `seq_len()`
 
-### The sequence generator `seq_along()` -- Matching numeric vectors
-
-Now, we will introduce one function derived from the `seq()` function. Let’s first create a numeric vector `extend`.
+`seq_len(n)` gives the whole numbers from 1 to `n`. For `n` of 1 or more this is the same as `1:n`. For `n = 0` it gives a vector with no elements, where `1:0` would count down (see the caution below).
 
 ```{r}
-extend <- seq(from = 2, to = 8, length.out = 7)
-extend
+seq_len(6)
 ```
 
-By the value assigned to the `length.out` argument, you know that the length of `extend` is 7. You also know that `2 3 4 5 6 7 8` are the elements of `extend`. Next, let’s put `extend` in `seq_along()`.
+A related function, `seq_along()`, takes a vector and returns the positions of its elements, from 1 to the length of the vector.
 
 ```{r}
-seq_along(extend)
+seq_along(visit_day)
 ```
 
-As you can tell from the result, `seq_along()` takes a vector (of any type) as its argument, generating consecutive integers from 1 to the length of the input vector. The `seq_along()` function is commonly used when writing loops, which will be covered at a later time.
+Both functions are mostly used when writing loops, which Section \@ref(loop) introduces. You will see `seq_along()` in a loop in Section \@ref(apply-purrr).
 
 ::: {.infobox .caution data-latex="{caution}"}
-You can also use `1:length(extend)` to get the same result as `seq_along(extend)`.  However, `seq_along()` is more efficient and safer than `1:length(extend)` when the input vector is empty. For example, if you run `1:length(empty)` with an empty vector `empty`, you will get `1:0`, which counts down from 1 to 0 and so has two elements. In contrast, `seq_along()` will correctly return a vector with no elements.
+`1:length(visit_day)` gives the same result as `seq_along(visit_day)`, but only when the vector has at least one element. For a vector with no elements, `1:length()` becomes `1:0`, which counts down from 1 to 0. `seq_along()` correctly returns no positions, which R prints as `integer(0)`.
+
 ```{r}
-1:length(extend)   # same as seq_along(extend) when extend is not empty
-empty <- c()
-1:length(empty)    # not what we want
-seq_along(empty)   # a vector with no elements
+no_visits <- visit_day[visit_day > 100]   # no visit after day 100: no elements
+length(no_visits)
+1:length(no_visits)                       # wrong: two positions for an empty vector
+seq_along(no_visits)                      # right: no positions
 ```
 :::
 
-### The `rep()` Function -- Numeric vectors with repeated values
+### Repeated values: `rep()`
 
-The `rep()` function is designed for another type of patterned numeric vectors, which are with replicated values as their elements. To do repetition, you can use the `rep()` function, which works by repeating the first argument for the number of times indicated in the second argument. Suppose you want to assign four 2s to the name num1. You can use the `rep()` function here:
-
-```{r}
-num1 <- rep(2, 4)
-num1
-```
-
-You can interpret the function as "creating a numeric vector in which 2 is repeated four times". The resulting vector is a length-4 numeric vector with all elements of value 2. In addition to one single value, a numeric vector with several values can be assigned in the first argument.
+The `rep()` function creates vectors by repetition. Its first argument is the vector to repeat. The argument `times` says how many times to repeat it.
 
 ```{r}
-num2 <- rep(c(1, 4, 2), 3)
-num2
+rep(2, times = 4)
 ```
 
-Here, the `rep()` will repeat the whole vector c(1, 4, 2) three times. Note that the vector is **repeated as a whole**, not element-wisely. Reflectively, you may be wondering what happens the second argument also has several elements? Let’s try together.
+`times` is the second argument of `rep()`, so you can leave out its name. You will often see this shorter form.
 
 ```{r}
-num3 <- rep(c(1, 5, 7), c(3, 2, 1))
-num3
+rep(2, 4)
 ```
 
-In `rep()`, when the second argument is also a numeric vector, R will do an element-repeat-operation by repeating each element in the first argument the number of times indicated in the corresponding index of the second argument and combine the repeated vectors to a single numeric vector. In this example, 1 is repeated 3 times, 5 is repeated twice, and 7 is repeated once. It is equivalent to
+When the first argument has several elements, there are two ways to repeat it. `times` repeats the **whole vector**, one copy after another. `each` repeats **each element** before moving on to the next one. Here are both on the same input, three dose levels in mg.
 
 ```{r}
-c(rep(1, 3), rep(5, 2), rep(7, 1))
+dose_mg <- c(5, 10, 20)
+rep(dose_mg, times = 2)
+rep(dose_mg, each = 2)
 ```
 
-It is important that, to assign two numeric vectors as the two arguments in `rep()`, the two numeric vectors should have the same length. Otherwise, you will see an error message telling you the second argument (a.k.a. the `times` argument) is invalid.
+Both results have `r length(rep(dose_mg, times = 2))` elements, but in a different order.
+
+::: {.infobox .caution data-latex="{caution}"}
+**`times` or `each`?** Swapping the two is the most common mistake with `rep()`, and R cannot warn you, because both are valid. Suppose the first two participants take 5 mg, the next two take 10 mg, and the last two take 20 mg.
+
+```{r}
+rep(dose_mg, times = 2)   # wrong: the dose changes with every participant
+rep(dose_mg, each = 2)    # right: two participants in a row per dose
+```
+
+Always print the result and check it against the pattern you had in mind.
+:::
+
+`times` can also be a vector with one count per element. Then each element is repeated its own number of times. Here 5 is repeated 3 times, 10 twice, and 20 once.
+
+```{r}
+rep(dose_mg, times = c(3, 2, 1))
+```
+
+This is the same as combining three separate calls.
+
+```{r}
+c(rep(5, times = 3), rep(10, times = 2), rep(20, times = 1))
+```
+
+When `times` is a vector with more than one count, it must have exactly one count per element. Two counts for three dose levels is an error.
 
 ```{r, error=TRUE}
-num4 <- rep(c(1, 5, 7), c(3, 2))
+rep(dose_mg, times = c(3, 2))
 ```
 
-Last but not least, you can also apply `each` and `times` arguments in the `rep()` command. The former implies how many times each element in the vector of interest will be repeated per round, while the latter determines how many rounds the repeating will include.
+Finally, you can use `each` and `times` together. R first repeats each element, then repeats the whole result.
 
 ```{r}
-rep(c(1, 2), each = 3, times = 3)
+rep(dose_mg, each = 2, times = 2)
 ```
 
-### The `unique()` and `table()` Functions -- Getting unique elements and their frequencies
+### `rep()` works on any type of vector
 
-So far, you have learned how to create vectors with specific patterns. Sometimes, you may want to inspect the unique elements (elements with different values) in a numeric vector and their corresponding frequencies. Let’s use `num3` as an example. 
+Nothing in `rep()` is special to numbers. In practice it is used most often on character vectors, to create group labels. Suppose a trial has 6 participants, and the treatment is assigned in blocks: the first three receive a placebo (a pill with no active drug) and the last three receive the drug.
 
 ```{r}
-num3
+treatment <- rep(c("placebo", "drug"), each = 3)
+treatment
 ```
 
-You can use `unique()` to show all unique elements in a vector.
+If instead the two treatments alternate, or the groups have different sizes, change the arguments.
 
 ```{r}
-unique(num3)
+rep(c("placebo", "drug"), times = 3)
+rep(c("placebo", "drug"), times = c(2, 4))
 ```
 
-From the result, you know the unique elements in `num3` are `1`, `5`, and `7`. To get the frequency of each element, you can use the `table()` function.
+Logical vectors can be repeated in the same way.
 
 ```{r}
-table(num3)
+rep(c(TRUE, FALSE), times = c(3, 2))
 ```
 
-Here, the first row is the numeric vector's name. The second row shows all unique elements, and the third row is their corresponding frequencies. In num3, there are three 1s, two 5s and one 7.
+### Rotating patterns with `%%`
 
+In Section \@ref(intro-num-vector), you saw that the remainder operator `%%` works on a whole vector at once. The remainders of `1, 2, 3, ...` after division by 3 cycle through 1, 2, 0, so `%%` is a handy way to create a rotating pattern. To send 12 participants to 3 groups in rotation, compute
+
+```{r}
+group <- (1:12) %% 3 + 1
+group
+```
+
+Adding 1 turns the remainders 0, 1, 2 into the group numbers 1, 2, 3. Note that the rotation starts at group 2, since the remainder of 1 is 1. If you want it to start at group 1, either start counting from 0 or use `rep()`.
+
+```{r}
+(0:11) %% 3 + 1
+rep(1:3, times = 4)
+```
 
 ### Exercises
 
-1. Use five different ways to create an equally-spaced sequence with `2 4 6 8 10` as result.
+1. Without running the code, write down the result of each line. Then run them to check.
 
-2. Use two different ways to create the patterned sequence with `2 2 6 6 8 8 2 2 6 6 8 8` as result.
+    - `rep(c(3, 7), times = 3)`
+    - `rep(c(3, 7), each = 3)`
+    - `seq(from = 0, to = 1, by = 0.3)`
+    - `seq(from = 0, to = 1, length.out = 3)`
+    - `rev(seq_len(4))`
+    - `(1:6) %% 2`
 
-3. Use two different ways to create a numeric vector with `1 2 3 1 2 3 4 5 1 2 3 4 5 6 7` as result. Show the unique elements and their corresponding frequency.
+2. Create the vector with values `r c(2, 4, 6, 8, 10)` in three different ways: with `seq()` and `by`, with `seq()` and `length.out`, and with the colon operator together with arithmetic.
 
+3. Write R code to create each of the following vectors without typing every value.
 
+    - `r c(2, 2, 6, 6, 8, 8, 2, 2, 6, 6, 8, 8)`, with a single call to `rep()`.
+    - `r c(1, 2, 3, 1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 6, 7)`, with `c()` and the colon operator or `seq_len()`.
+
+4. A pain medication is given every 6 hours, starting at hour 0, during a 48-hour hospital stay. Create the vector of dosing hours and use `length()` to find the number of doses. Then create 5 equally spaced measurement times covering the same 48 hours, starting at hour 0 and ending at hour 48.
+
+5. Use `rep()` and the built-in vector `letters` to create each of the following character vectors. Do not type any letter yourself.
+
+    - `r c("a", "b", "c", "d", "a", "b", "c", "d", "a", "b", "c", "d")`
+    - `r c("a", "a", "a", "b", "b", "b", "c", "c", "c", "d", "d", "d")`
+    - `r c("a", "a", "a", "a", "b", "b", "b", "c", "c", "d")`
+
+6. Use `rep()` to create the logical vector with values `r c(FALSE, FALSE, TRUE, TRUE, TRUE)`. Then create the vector `r c(TRUE, FALSE, TRUE, FALSE)` with `rep()`, and change only the name of one argument in your code to get `r c(TRUE, TRUE, FALSE, FALSE)` instead.
+
+7. A vaccine trial has 12 participants, numbered 1 to 12.
+
+    - Create the treatment labels when the first 4 participants are in the group `"Control"`, the next 4 in `"Low dose"`, and the last 4 in `"High dose"`.
+    - Create the labels again when the groups have 6, 4 and 2 participants.
+    - The participants also rotate through 4 exam rooms: participant 1 goes to room 1, participant 2 to room 2, and so on, with participant 5 back in room 1. Create the vector of room numbers with `%%`, and use `which()` to find which participants go to room 1.

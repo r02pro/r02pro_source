@@ -29,7 +29,7 @@ You will then meet your first truly *R-native* skill: **creating and assigning o
 > Section \@ref(first-quarto). **Your First Quarto Document**: Combine text, code, and results in one file and render it.  
 > Section \@ref(markdown-formatting). **Formatting Text with Markdown**: Write headings, lists, links, equations, and tables.
 
-Each subsequent chapter builds on this foundation. Chapter \@ref(basic-vectors) introduces basic atomic vectors, Chapter \@ref(advanced-vectors) covers more vector operations, and Chapter \@ref(object-other-type) dives into other object types including matrices, data frames, tibbles and lists. Later chapters tackle visualization, data wrangling, and programming patterns. 
+Each subsequent chapter builds on this foundation. Chapter \@ref(basic-vectors) introduces vectors, Chapter \@ref(advanced-vectors) covers the everyday work you do with them, and Chapter \@ref(object-other-type) introduces the other kinds of objects, including matrices, data frames, tibbles and lists. Later chapters tackle visualization, data wrangling, and programming patterns. 
 
 Feel free to read linearly or jump straight to the topic you need; every section is written so that examples run independently once you have completed the installation step.
 
