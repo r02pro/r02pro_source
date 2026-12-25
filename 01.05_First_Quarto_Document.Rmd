@@ -6,12 +6,16 @@ An R script holds code and short comments. A real analysis also needs explanatio
 
 ### Create a Quarto document
 
-Open a project (Section \@ref(projects)), then choose *File > New File > Quarto Document...*. Type a title and your name, keep *HTML* as the format, and click *Create*. Save the new file in the project with *Cmd + S* (Mac) or *Ctrl + S* (Windows), for example as `first-report.qmd`.
+Open a project (Section \@ref(projects)), then choose *File > New File > Quarto Document...*. In the window that opens (Figure \@ref(fig:newquarto)), type a title and your name, keep *HTML* as the format, and click *Create*. Save the new file in the project with *Cmd + S* (Mac) or *Ctrl + S* (Windows), for example as `first-report.qmd`.
+
+```{r newquarto, echo=FALSE, fig.align = 'center', fig.cap="The New Quarto Document window. Type a title and your name, keep HTML selected, and click Create.", out.width = '60%'}
+knitr::include_graphics("pics/rstudio_new_quarto_document.png")
+```
 
 RStudio fills the new document with a short example. If it does not look like plain text with `---` on the first line, click *Source* at the top left of the Editor (see the box below). Delete everything below the first block and you are ready to write your own.
 
 ::: {.infobox .caution data-latex="{caution}"}
-RStudio can show a Quarto document in two ways, chosen with the *Source* and *Visual* buttons at the top left of the Editor. *Source* shows the file exactly as it is stored, and it is what this book shows. *Visual* shows a preview of the formatting while you type, like a word processor. Both edit the same file, and you can switch at any time.
+RStudio can show a Quarto document in two ways, chosen with the *Source* and *Visual* buttons at the top left of the Editor (Figure \@ref(fig:renderbutton)). *Source* shows the file exactly as it is stored, and it is what this book shows. *Visual* shows a preview of the formatting while you type, like a word processor. Both edit the same file, and you can switch at any time.
 :::
 
 ### The three parts of a Quarto document {#quarto-three-parts}
@@ -46,7 +50,11 @@ While you write, you can run the code without rendering the whole document: *Cmd
 
 ### Render the document
 
-Click the **Render** button, marked with a blue arrow, in the toolbar at the top of the Editor, or press *Cmd + Shift + K* (Mac) or *Ctrl + Shift + K* (Windows).
+Click the **Render** button, marked with a blue arrow, in the toolbar at the top of the Editor (Figure \@ref(fig:renderbutton)), or press *Cmd + Shift + K* (Mac) or *Ctrl + Shift + K* (Windows).
+
+```{r renderbutton, echo=FALSE, fig.align = 'center', fig.cap="The top of the Editor with a Quarto document open. The Render button is in the toolbar, and the Source and Visual buttons are below it on the left.", out.width = '90%'}
+knitr::include_graphics("pics/rstudio_render_button.png")
+```
 
 Quarto runs every chunk in order, puts the results into the text, and writes the report to a new file next to your document, here `first-report.html`. RStudio shows it in the *Viewer* tab or in your browser. Figure \@ref(fig:firstreport) shows the result.
 
