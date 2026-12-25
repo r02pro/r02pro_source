@@ -1,0 +1,173 @@
+## Your First Quarto Document {#first-quarto}
+
+An R script holds code and short comments. A real analysis also needs explanation, results, and figures, and they usually end up in a report. One common way to write the report is to run the code, copy each number and figure into a word processor, and type the text around them. It works until the data change: then every number has to be copied again, and nothing guarantees that you caught them all.
+
+**Quarto** removes the copying. A Quarto document is a single plain text file, with a name ending in `.qmd`, that holds your writing *and* your code. When you **render** it, Quarto runs the code from top to bottom and builds a finished report that contains the text, the code, and the results the code produced. If the data change, you render again and every number and figure is brought up to date. 
+
+### Create a Quarto document
+
+Open a project (Section \@ref(projects)), then choose *File > New File > Quarto Document...*. Type a title and your name, keep *HTML* as the format, and click *Create*. Save the new file in the project with *Cmd + S* (Mac) or *Ctrl + S* (Windows), for example as `first-report.qmd`.
+
+RStudio fills the new document with a short example. If it does not look like plain text with `---` on the first line, click *Source* at the top left of the Editor (see the box below). Delete everything below the first block and you are ready to write your own.
+
+::: {.infobox .caution data-latex="{caution}"}
+RStudio can show a Quarto document in two ways, chosen with the *Source* and *Visual* buttons at the top left of the Editor. *Source* shows the file exactly as it is stored, and it is what this book shows. *Visual* shows a preview of the formatting while you type, like a word processor. Both edit the same file, and you can switch at any time.
+:::
+
+### The three parts of a Quarto document {#quarto-three-parts}
+
+Here is a complete Quarto document. It is the file `first-report.qmd`, shown exactly as it is stored.
+
+```{r, echo=FALSE, comment=""}
+cat(readLines("examples/quarto/first-report.qmd"), sep = "\n")
+```
+
+It has three kinds of content.
+
+***a. The header***
+
+The first lines, between the two `---` marks, form the **header**. It is written in a simple format called YAML, as `key: value` pairs, one per line. Here the header sets the title, the author, and the **format** of the finished report. Another common key is `date`; the line `date: today` puts the date of rendering under the title. `format: html` asks for a web page, which opens in any browser and is the best format to start with.
+
+::: {.infobox .caution data-latex="{caution}"}
+The header is strict about its layout. Each key starts at the beginning of the line, the colon is followed by a space, and text with special characters is safest inside quotation marks. A missing space after a colon is the most common reason a document fails to render.
+:::
+
+***b. The text***
+
+Outside the header and the code, you write as you would in any text editor. No `#` is needed in front of each line, as it would be in an R script. A few marks add formatting: `## The calculation` makes a section heading, `**body mass index**` makes the words bold, and `*healthy weight*` makes them italic. This way of marking up text is called **Markdown**, and Section \@ref(markdown-formatting) covers it.
+
+***c. The code chunks***
+
+R code lives in **code chunks**. A chunk starts with a line containing ```` ```{r} ```` and ends with a line containing ```` ``` ````. Everything in between is R code, exactly as you would write it in a script. A document can have as many chunks as you like, and each one can use the objects created by the chunks before it.
+
+To add a chunk, type the two fence lines yourself, or press *Cmd + Option + I* (Mac) or *Ctrl + Alt + I* (Windows).
+
+While you write, you can run the code without rendering the whole document: *Cmd + Return* (Mac) or *Ctrl + Enter* (Windows) runs the current line, just as in a script, and the green arrow at the top right of a chunk runs the whole chunk. The results appear below the chunk.
+
+### Render the document
+
+Click the **Render** button, marked with a blue arrow, in the toolbar at the top of the Editor, or press *Cmd + Shift + K* (Mac) or *Ctrl + Shift + K* (Windows).
+
+Quarto runs every chunk in order, puts the results into the text, and writes the report to a new file next to your document, here `first-report.html`. RStudio shows it in the *Viewer* tab or in your browser. Figure \@ref(fig:firstreport) shows the result.
+
+```{r firstreport, echo=FALSE, fig.align = 'center', fig.cap="The rendered first-report.qmd.", out.width = '80%'}
+knitr::include_graphics("pics/quarto_first_report.png")
+```
+
+Compare the rendered report with the source. The header became the title and the author line, the headings and the bold and italic text are formatted, and the chunk shows both its code and the value of the last line, `round(bmi, digits = 1)`.
+
+To change the report, change the `.qmd` file and render again. Never edit the `.html` file: it is replaced at every render.
+
+::: {.infobox .caution data-latex="{caution}"}
+**Rendering starts from nothing.** Quarto runs your document in a new R session, which has none of the objects in your Environment and none of the packages you loaded in the Console. A document that uses an object must create it in a chunk, and a document that uses a package must load it with `library()` in a chunk, above the place where it is first needed. If rendering stops with `object 'bmi' not found`, the object was made in the Console but never in the document.
+
+This is a feature. A document that renders is a complete record of how its results were produced.
+:::
+
+::: {.infobox .caution data-latex="{caution}"}
+Keep `install.packages()` out of your documents. It would download the package again at every render, and it can stop the render altogether. Install in the Console, once (Section \@ref(install-packages)), and load with `library()` in the document.
+:::
+
+### Chunk options
+
+By default, a chunk shows its code followed by its results. **Chunk options** change that. They are written at the top of a chunk, one per line, each starting with the two characters `#|` (a hash and a vertical bar) and a space.
+
+````markdown
+`r ''````{r}
+#| echo: false
+round(79 / 1.82^2, digits = 1)
+```
+````
+
+This chunk runs, and its result appears in the report, but the code is hidden. The options you will use most often are in the table below.
+
+| Option | What it does | Default |
+|---|---|---|
+| `echo: false` | Hide the code, show the results | `true` |
+| `eval: false` | Show the code, do not run it | `true` |
+| `include: false` | Run the code, show neither code nor results | `true` |
+| `warning: false` | Hide warnings produced by the code | `true` |
+| `message: false` | Hide messages, such as those printed when a package loads | `true` |
+| `fig-cap: "..."` | Add a caption below a figure | none |
+| `fig-width: 5` | Width of a figure, in inches | 7 |
+| `fig-height: 3.5` | Height of a figure, in inches | 5 |
+| `fig-align: center` | Place a figure at the `left`, `center`, or `right` | `default` |
+| `out-width: "80%"` | Width of a figure on the page | none |
+| `label: bmi-calc` | A name for the chunk, shown in error messages and in RStudio's outline | none |
+
+Options are written in YAML, like the header, so the convention is the lowercase `true` and `false`, not R's `TRUE` and `FALSE`. The full list of options is in the Quarto reference at <https://quarto.org/docs/reference/cells/cells-knitr.html>.
+
+The document below, `chunk-options.qmd`, uses several of these options, and Figure \@ref(fig:chunkoptions) shows what it renders to. The dataset `women` comes with R.
+
+```{r, echo=FALSE, comment=""}
+cat(readLines("examples/quarto/chunk-options.qmd"), sep = "\n")
+```
+
+```{r chunkoptions, echo=FALSE, fig.align = 'center', fig.cap="The rendered chunk-options.qmd. The second chunk shows only its result, the third only its code, and the fourth only its figure.", out.width = '70%'}
+knitr::include_graphics("pics/quarto_chunk_options.png")
+```
+
+***Options for the whole document***
+
+When every chunk should behave the same way, set the option once in the header, under `execute:`, as `chunk-options.qmd` does for `warning`. The lines under `execute:` are indented by two spaces. A chunk can still set its own value, which wins over the document's. For example, a report for readers who do not want to see code would have
+
+```yaml
+execute:
+  echo: false
+```
+
+in its header, and `#| echo: true` in the one chunk whose code should be shown.
+
+### Other formats
+
+The same document can be rendered to other formats by changing one line of the header.
+
+- `format: docx` makes a Word document.
+- `format: pdf` makes a PDF. This needs a LaTeX installation. If you do not have one, click the *Terminal* tab next to the Console, run `quarto install tinytex`, and render again.
+
+We recommend writing in HTML, which renders fastest, and switching to another format when you need to hand the report to someone.
+
+::: {.infobox .caution data-latex="{caution}"}
+**If you know R Markdown.** Quarto is the successor to R Markdown, whose files end in `.Rmd`. You will still meet many `.Rmd` files, and nearly everything in this section carries over.
+
+| | R Markdown (`.Rmd`) | Quarto (`.qmd`) |
+|---|---|---|
+| Format in the header | `output: html_document` | `format: html` |
+| Build the report | *Knit* button | *Render* button |
+| Chunk options | inside the braces: `{r, echo=FALSE}` | below the fence: <code>#&#124; echo: false</code> |
+| Option names | with periods: `fig.width` | with hyphens: `fig-width` |
+| Options for all chunks | `knitr::opts_chunk$set(echo = FALSE)` in a chunk | `execute:` in the header |
+
+Quarto also renders `.Rmd` files, and a `.qmd` file accepts chunk options written the older way, so you can move from one to the other gradually.
+:::
+
+### Exercises
+
+1. Create a Quarto document with the title "My First Report" and your name as the author. Delete the example text below the header, add one sentence of your own and a chunk that computes `1 + 2`, save the file in a project, and render it to HTML. Where is the `.html` file saved?
+
+2. Without rendering, predict what the report shows for each of the three chunks below: the code, the result, both, or neither. Then put them in a document and render it to check.
+
+    ````markdown
+    `r ''````{r}
+    #| echo: false
+    10 + 20
+    ```
+
+    `r ''````{r}
+    #| eval: false
+    10 + 20
+    ```
+
+    `r ''````{r}
+    #| include: false
+    total <- 10 + 20
+    ```
+    ````
+
+3. Add a fourth chunk containing only the line `total` below the three chunks of Exercise 2. Does the document still render? What does that tell you about a chunk with `include: false`?
+
+4. In the Console, run `my_rate <- 0.2`. Then add a chunk containing only the line `exp(-my_rate * 6)` to a Quarto document and render it. What happens, and why? Change the document so that it renders.
+
+5. Add a chunk that draws the figure `plot(women)`. Give the figure the caption "Weight and height of 15 women", a width of 5 inches and a height of 4 inches, and hide the code.
+
+6. Your document has ten chunks, and the code should be hidden in all of them except the first. Describe two ways to do this. Which one needs fewer lines?

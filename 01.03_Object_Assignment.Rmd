@@ -4,27 +4,27 @@
 rm(list=ls())
 ```
 
-In the last section, you saw how R handles one-off calculations. To carry out a full analysis, though, you almost always need to preserve the output from one step so you can use it again later.
+In the last section, you saw how R handles one-off calculations. To carry out a full analysis, though, you almost always need to keep the output of one step so you can use it again later.
 
-Consider the following three calculations, each of which repeats the expression `exp(3) / log(20, 3) * 7`.
+Consider the body mass index from Section \@ref(Calculator), for a person who weighs 79 kg and is 1.82 m tall. Suppose you want the BMI itself, the BMI rounded to one decimal place, and how far it is above 18.5, the lower end of the healthy range.
 
 ```{r}
-(exp(3) / log(20, 3) * 7) + 3 #addition
-(exp(3) / log(20, 3) * 7) - 3 #subtraction
-(exp(3) / log(20, 3) * 7) / 3 #division
+79 / 1.82^2                       # BMI
+round(79 / 1.82^2, digits = 1)    # rounded
+79 / 1.82^2 - 18.5                # distance above 18.5
 ```
 
-Typing the same expression three times invites typos and makes future edits painful. Object assignment lets you store that intermediate value once and reuse it wherever you need it.
+Typing the same expression three times invites typos, and if the weight changes you have to edit three lines. Object assignment lets you store a value once and reuse it wherever you need it.
 
 ### What is an R Object?
 
-Before we talk about assignment, we need to clarify what an **object** is. In R, everything you work with is an object: the number `5`, the expression `1 + 2`, and even the result of `exp(3) / log(20, 3) * 7`.
+Before we talk about assignment, we need to clarify what an **object** is. In R, everything you work with is an object: the number `5`, the result of `1 + 2`, and the result of `79 / 1.82^2`.
 
-Running one of those expressions prints its value. In these simple examples each object has a single element, but objects can also hold multiple elements (for example, a vector of several numbers), each retaining its own value. You will soon learn how to create named objects and control what they store.
+Running one of those expressions prints its value, and then the value is gone. In these simple examples each object has a single element, but objects can also hold many elements (for example, a vector of several numbers). You will now learn how to give an object a name so that you can use it again.
 
 ### Assignment Operation with `<-` {#assignment}
 
-With objects in mind, the next step is to learn how to create a named object. The basic pattern is `name <- value`: choose a descriptive name, place the assignment operator `<-` in the middle, and supply the value you want to store. Once the object exists, you can reuse the name in later expressions without retyping the original value. Here is the simplest possible example.
+The basic pattern is `name <- value`: choose a descriptive name, place the assignment operator `<-` in the middle, and supply the value you want to store. Here is the simplest possible example.
 
 ```{r}
 x_num <- 5
@@ -32,48 +32,53 @@ x_num <- 5
 
 The expression has three parts: the **object name** (`x_num`), the **assignment operator** (`<-`, written with no space between `<` and `-`), and the **value** being stored (the number `5`). Naming rules are covered in Section \@ref(Naming).
 
+In RStudio, the keyboard shortcut *Option + -* (Mac) or *Alt + -* (Windows), that is, the Option or Alt key together with the minus key, types ` <- ` for you, spaces included.
+
 ::: {.infobox .caution data-latex="{caution}"}
 Keep the two characters of `<-` together. Although R also accepts `=`, we strongly recommend reserving `=` for function arguments (as in `round(7 / 3, digits = 3)` from Section \@ref(Calculator)); mixing the two styles easily leads to confusing code.
 :::
 
-Running the assignment prints nothing to the console (Figure \@ref(fig:noa)), unlike `1 + 2` which displays `3`. The object is created quietly in the background.
+Running the assignment prints nothing in the Console, unlike `1 + 2`, which displays `3`. The object is created quietly.
 
-```{r noa, echo=FALSE, fig.align = 'center', fig.cap="No output during the assignment operation.", out.width = '70%'}
-knitr::include_graphics("pics/2noa.png")
-```
-
-
-To confirm the value stored in an object, run a line containing only its name. R prints the contents of the object to the console.
+To see the value stored in an object, run a line containing only its name.
 
 ```{r}
 x_num
 ```
 
-Great! The output `5` shows that the name `x_num` now stores the value `5`. Anywhere you would have typed the literal number, you can now reference `x_num` instead.
+The output `5` shows that the name `x_num` now stores the value `5`. Anywhere you would have typed the number, you can now write `x_num` instead.
 
-Note that R object names are **case-sensitive**. For example, you defined `x_num`, but if you type `X_num`, the console returns an error because R treats those names as different objects.
+Note that R object names are **case-sensitive**. You defined `x_num`, but if you type `X_num`, R returns an error because it treats the two names as different objects.
 
 ```{r, error = TRUE}
 X_num
 ```
 
-You can also assign the **result** of an expression to a name. Let's simplify the three expressions we showed at the beginning of this section. Each one shares the common term `exp(3) / log(20, 3) * 7`, so we will store that term in an object.
+You can also assign the **result** of an expression to a name, and use objects you have already made in the expression. Let's simplify the three BMI calculations from the beginning of this section.
 
 ```{r}
-y_num <- exp(3) / log(20, 3) * 7
-y_num
+weight_kg <- 79
+height_m <- 1.82
+bmi <- weight_kg / height_m^2
+bmi
 ```
 
-Now you have successfully created an object `y_num` that stores the numeric value `r y_num`. Using the named object `y_num`, you can simplify the three calculations as follows.
+The object `bmi` now stores the result. With it, the three calculations become
 
-```{r, eval=FALSE}
-y_num + 3
-y_num - 3
-y_num / 3
+```{r}
+bmi
+round(bmi, digits = 1)
+bmi - 18.5
 ```
 
 ::: {.infobox .caution data-latex="{caution}"}
-During assignment, the expression on the right-hand side is evaluated first and only the resulting value is stored. Running `y_num` therefore returns the numeric result, not the text of the original expression.
+During assignment, the expression on the right-hand side is evaluated first and only the resulting value is stored. So `bmi` holds a number, not the formula, and it does **not** update by itself when `weight_kg` changes later.
+```{r}
+weight_kg <- 85
+bmi                             # still the old value
+bmi <- weight_kg / height_m^2   # run the assignment again
+bmi
+```
 :::
 
 Try the following examples to see a few more assignment patterns.
@@ -85,11 +90,9 @@ z_num2 <- 7 %/% 3
 z_num2
 ```
 
-Clearly, object assignment greatly simplifies the code and avoids redundant typing.
-
 ### Object Naming Rules {#Naming}
 
-R is fairly flexible about object names, but three rules are non-negotiable. Practicing them early will save you from obscure bugs later.
+R is fairly flexible about object names, but three rules are non-negotiable.
 
 ***a. Start with a letter or a single . (period)***
 
@@ -97,7 +100,7 @@ If you start a name with `.`, the second character cannot be a number.
 
 ***b. Use only letters, numbers, `_` (underscore), or `.` (period)***
 
-A consistent style improves readability. We recommend all-lowercase names separated with underscores, such as `this_is_name_6` or `super_rich_88`.
+A consistent style makes code easier to read. We recommend lowercase names with words separated by underscores, such as `weight_kg` or `mean_age_2024`, and names that say what the object holds: `height_m` tells you more than `h` or `x2`.
 
 ***c. Avoid reserved keywords***
 
@@ -123,36 +126,32 @@ To get a complete list of reserved words, you can run the following code.
 
 ### Review objects in environment
 
-You can inspect your objects visually in the **Environment** pane, located in the top-right area of RStudio (panel 3 in Figure \@ref(fig:four) from Section \@ref(Installation)).
+You can see your objects in the **Environment** tab, in the top right pane of RStudio. It lists every object you have created, each with its current value. Figure \@ref(fig:en) shows it right after the three BMI objects were first created. If you ran all the examples above, yours also lists `x_num` and the others, and shows the values after `weight_kg` was changed to 85. Reserved keywords like `TRUE` never appear there.
 
-If you ran the earlier examples, you should now see objects such as `x_num`, `y_num`, and `z_num1` listed in the Environment tab (Figure \@ref(fig:en)). Reserved keywords like `TRUE` never appear because R refuses to overwrite them.
-
-```{r en, echo=FALSE, fig.align = 'center', fig.cap="The environment (I)", out.width = '70%'}
-knitr::include_graphics("pics/1en.png")
+```{r en, echo=FALSE, fig.align = 'center', fig.cap="The Environment tab lists the objects you have created and their values.", out.width = '70%'}
+knitr::include_graphics("pics/rstudio_environment.png")
 ```
 
-From the screenshot above you can see that `x_num` currently stores the value 5. Let's update it to 6 and observe what changes.
+Let's change `x_num` from 5 to 6.
 
 ```{r}
 x_num <- 6
 x_num  #check its value
 ```
 
-The Environment now shows `x_num` with value 6. Assigning a new value replaces the old one; R does not keep past values once you reassign the name.
+The Environment tab now shows `x_num` with value 6. Assigning a new value replaces the old one; R does not keep past values once you reassign the name.
 
-```{r en2, echo=FALSE, fig.align = 'center', fig.cap="The environment (II)", out.width = '70%'}
-knitr::include_graphics("pics/1en2.png")
-```
+Only named objects appear in the Environment; unnamed results vanish as soon as they are printed.
 
-Keep an eye on the Environment pane while you work to confirm objects contain what you expect. Only named objects appear there; unnamed results vanish as soon as they are printed.
-
-You can also list the names programmatically with the built-in `ls()` function. The function returns a character vector, which means you can combine it with other functions (`length(ls())`, `rm(list = ls())`, and so on) when you want to audit or tidy your workspace from the console.
+You can also list the names of your objects with the function `ls()`, and remove an object you no longer need with `rm()`.
 
 ```{r}
 ls()
+rm(z_num2)
+ls()
 ```
 
-Everything shown in the Environment pane or returned by `ls()` lives in memory, ready for reuse in later code. Assigning important results to objects and removing ones you no longer need keep your workspace organized and your scripts reproducible.
+Everything shown in the Environment tab or returned by `ls()` lives in R's memory for the current session and is gone when you close R. (When you quit, RStudio may offer to save these objects in a file named `.RData`. Choose *Don't Save*; Section \@ref(projects) shows how to turn the question off.) What lasts is the code that created the objects, which is why you save your code in a script or a document and not the objects themselves.
 
 ### Object types
 
@@ -167,7 +166,7 @@ knitr::kable(d)
 
 We will focus on atomic vectors in Chapters \@ref(basic-vectors) and \@ref(advanced-vectors) and explore the remaining object types in Chapter \@ref(object-other-type).
 
-Some object types look more intuitive than others, but the next three chapters walk through each in detail. Objects are the building blocks of R programming, so the time you invest in understanding them will pay off quickly.
+Objects are the building blocks of R programming, so the time you invest in understanding them will pay off quickly.
 
 ### Exercises
 
@@ -175,9 +174,24 @@ Some object types look more intuitive than others, but the next three chapters w
 
 2.  Which of the following is a valid object name in R?
 
--   `2.True`
--   `else`
--   `I_am_not_a_valid_name`
--   `I_am_a_Pretty#_name`
+    -   `2.True`
+    -   `else`
+    -   `I_am_not_a_valid_name`
+    -   `I_am_a_Pretty#_name`
 
-3.  Write the R code to get the list of all objects in the environment.
+3.  Without running the code, predict what the last line prints. Then run it to check, and explain the result.
+
+    ```{r, eval=FALSE}
+    dose_mg <- 50
+    total_mg <- dose_mg * 3
+    dose_mg <- 100
+    total_mg
+    ```
+
+4.  A study enrolls 240 participants. Each one makes 4 clinic visits, and each visit costs 35 dollars. Store the three numbers in objects with descriptive names, then use the objects to compute the total cost of the study and store it in an object named `total_cost`. Print `total_cost`.
+
+5.  A person is 5 feet 9 inches tall and weighs 160 pounds. One foot is 12 inches, one inch is 0.0254 meters, and one pound is 0.4536 kilograms. Create objects for the height in meters and the weight in kilograms, and use them to compute the BMI rounded to one decimal place.
+
+6.  After running `my_value <- 3`, what happens when you run `My_value`? Why?
+
+7.  Write the R code to get the list of all objects in the environment.

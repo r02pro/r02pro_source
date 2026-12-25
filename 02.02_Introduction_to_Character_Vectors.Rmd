@@ -109,7 +109,7 @@ upper_strings
 
 ### A Deeper Look at R Help Documentation
 
-In Section \@ref(get-help), we introduced three common ways to get help in R, which can help you know more about a particular function. In this section, we will review these methods by taking `toupper` and `tolower` as examples.
+In Section \@ref(get-help), we introduced several ways to get help in R, which can help you know more about a particular function. In this section, we will review these methods by taking `toupper` and `tolower` as examples.
 
 - Use a question mark followed by the function name `?tolower`
 - Use help function `help(tolower)` 

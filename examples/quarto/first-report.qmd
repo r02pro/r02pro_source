@@ -1,0 +1,21 @@
+---
+title: "Body mass index"
+author: "Your Name"
+format: html
+---
+
+## The calculation
+
+A participant weighs 79 kg and is 1.82 m tall. The **body mass index** (BMI)
+is the weight in kilograms divided by the square of the height in meters.
+
+```{r}
+weight_kg <- 79
+height_m <- 1.82
+bmi <- weight_kg / height_m^2
+round(bmi, digits = 1)
+```
+
+## What it means
+
+For adults, a BMI from 18.5 up to 25 is in the *healthy weight* range.

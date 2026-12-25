@@ -1,0 +1,199 @@
+## Formatting Text with Markdown {#markdown-formatting}
+
+In Section \@ref(first-quarto) you saw that the text of a Quarto document is written in **Markdown**: plain text with a few marks that say how it should look once rendered. This section collects the marks you will use most. Each example shows what you type, followed by what the reader sees.
+
+Markdown is not specific to Quarto. The same marks work in R Markdown documents, on GitHub, and in many note-taking and messaging tools.
+
+### Headings
+
+Start a line with one or more hash symbols and a space to make a heading. More `#` symbols mean a lower level.
+
+``` markdown
+# Level 1: a main section
+## Level 2: a section
+### Level 3: a subsection
+#### Level 4: a sub-subsection
+```
+
+Leave an empty line before and after a heading. To number the sections of a report automatically, add the line `number-sections: true` to the header of the document.
+
+::: {.infobox .caution data-latex="{caution}"}
+The `#` symbol has two meanings in a Quarto document. In the text it starts a heading; inside a code chunk it starts an R comment (Section \@ref(Calculator)).
+:::
+
+### Emphasis
+
+| What you type | What the reader sees |
+|---------------------|----------------------------------|
+| `*italic*` or `_italic_` | *italic* |
+| `**bold**` or `__bold__` | **bold** |
+| `~~strikethrough~~` | ~~strikethrough~~ |
+| `` `code` `` | `code` |
+
+Use the code font for anything the reader might type: function names such as `round()`, object names such as `bmi`, and file names.
+
+### Paragraphs and line breaks
+
+An empty line starts a new paragraph. A single line break in the source does not: Markdown joins the lines into one paragraph. This lets you break long lines wherever you like while writing.
+
+``` markdown
+These two lines
+form one paragraph.
+
+This is a second paragraph.
+```
+
+These two lines
+form one paragraph.
+
+This is a second paragraph.
+
+### Lists
+
+- **Unordered lists**: start each item with `-`, `*`, or `+`.
+- **Ordered lists**: start each item with a number and a period. The items are numbered in order when rendered, whatever numbers you typed.
+- **Nested lists**: indent the items of the inner list by four spaces.
+
+Leave an empty line before the first item of a list.
+
+``` markdown
+1.  First, collect the data.
+2.  Second, clean the data.
+    -   Check for missing values.
+    -   Check the type of each column.
+3.  Finally, analyze the data.
+```
+
+1.  First, collect the data.
+2.  Second, clean the data.
+    -   Check for missing values.
+    -   Check the type of each column.
+3.  Finally, analyze the data.
+
+
+### Links
+
+A link has the text to show in square brackets followed by the address in parentheses.
+
+```markdown
+I am learning R from the book [R Programming: Zero to Pro](https://r02pro.github.io/).
+```
+
+I am learning R from the book [R Programming: Zero to Pro](https://r02pro.github.io/).
+
+### Blockquotes
+
+Start a line with `>` to set a passage apart, for example a quotation.
+
+```markdown
+> The best thing about being a statistician is that you get to play in everyone's backyard. (John Tukey)
+```
+
+> The best thing about being a statistician is that you get to play in everyone's backyard. (John Tukey)
+
+
+### Footnotes
+
+A footnote has two parts: a marker such as `[^1]` in the text, and the note itself on a separate line that starts with the same marker and a colon. For a short note, you can write it in place with `^[Text of the note.]`.
+
+```markdown
+BMI does not distinguish muscle from fat.[^1]
+
+[^1]: It is a screening measure, not a diagnosis.
+```
+
+BMI does not distinguish muscle from fat.[^1]
+
+[^1]: It is a screening measure, not a diagnosis.
+
+
+### Mathematics
+
+Formulas are written in LaTeX notation, between dollar signs.
+
+***a. Inline formulas***
+
+Wrap a formula in single dollar signs to keep it inside a sentence.
+
+```markdown
+The body mass index is $w / h^2$, where $w$ is the weight in kilograms and $h$ is the height in meters.
+```
+
+The body mass index is $w / h^2$, where $w$ is the weight in kilograms and $h$ is the height in meters.
+
+***b. Displayed formulas***
+
+Wrap a formula in double dollar signs to give it a line of its own.
+
+
+```markdown
+The density of the normal distribution $N(\mu, \sigma^2)$ is
+$$ f(x) = \frac{1}{\sqrt{2\pi\sigma^2}} e^{-\frac{(x-\mu)^2}{2\sigma^2}} $$
+```
+
+The density of the normal distribution $N(\mu, \sigma^2)$ is
+$$ f(x) = \frac{1}{\sqrt{2\pi\sigma^2}} e^{-\frac{(x-\mu)^2}{2\sigma^2}} $$
+
+A few pieces of notation cover most needs: `x^2` for a superscript, `x_1` for a subscript, `\frac{a}{b}` for a fraction, `\sqrt{x}` for a square root, `\times` for a multiplication sign, and names such as `\mu`, `\sigma`, and `\pi` for Greek letters.
+
+
+### Tables
+
+A simple table uses vertical bars between columns and a line of hyphens under the column names.
+
+```markdown
+| BMI             | Category       |
+|-----------------|----------------|
+| below 18.5      | Underweight    |
+| 18.5 up to 25   | Healthy weight |
+| 25 up to 30     | Overweight     |
+| 30 or above     | Obesity        |
+```
+
+| BMI             | Category       |
+|-----------------|----------------|
+| below 18.5      | Underweight    |
+| 18.5 up to 25   | Healthy weight |
+| 25 up to 30     | Overweight     |
+| 30 or above     | Obesity        |
+
+Typing a table by hand is fine for a few fixed entries like these. A table of *results* should be produced by code, so that it changes when the data change.
+
+### Results inside a sentence {#inline-code}
+
+The same holds for a single number in a sentence. A piece of **inline code** is R code placed inside the text: it starts with a backtick and the letter `r`, and ends with a backtick. When the document is rendered, the code is replaced by its value.
+
+```markdown
+A person who weighs 79 kg and is 1.82 m tall has a BMI of `r knitr::inline_expr('round(79 / 1.82^2, digits = 1)')`.
+```
+
+A person who weighs 79 kg and is 1.82 m tall has a BMI of `r round(79 / 1.82^2, digits = 1)`.
+
+The number in the rendered sentence was computed, not typed. Inline code can use any object created in a chunk above it, so if a chunk has stored the result in `bmi`, the sentence can simply contain `` `r knitr::inline_expr('round(bmi, 1)')` ``. When the weight in the chunk changes, the sentence follows.
+
+::: {.infobox .caution data-latex="{caution}"}
+Backticks have two uses in the text of a document. Without the letter `r`, as in `` `1 + 1` ``, they only show the code in the code font: the reader sees `1 + 1`. With the letter `r`, the code is run and the reader sees its value. Inside a code chunk you need neither: do not wrap the code in a chunk in backticks.
+:::
+
+### Exercises
+
+1. Without rendering, describe what the reader sees for each of the following lines. Then render them to check.
+
+    ```markdown
+    ## Methods
+    We measured **systolic** and *diastolic* pressure.
+    Use the function `mean()`.
+    The area of a circle is $\pi r^2$.
+    ```
+
+2. Write a short paragraph, of two sentences, on why a report should be reproducible. Include at least one phrase in bold and one word in italics, and follow the paragraph with a bulleted list of two advantages of a Quarto document over copying results into a word processor.
+
+3. Write the Markdown for a numbered list of three steps in which the second step has two sub-items.
+
+4. Write the Mosteller formula for the body surface area as a displayed formula: the square root of a fraction, with height times weight on top and 3600 below.
+
+5. Write the Markdown for a table with two columns, `Operator` and `Meaning`, and four rows for `+`, `-`, `*`, and `/`.
+
+6. In a Quarto document, create the objects `cases <- 37` and `population <- 52000` in a chunk. Below the chunk, write a sentence that reports the incidence per 100,000 people, rounded to one decimal place, with inline code. Render the document, then change `cases` to 41 and render again. Which parts of the report changed?
+
+7. Build a one-page report on your favorite mathematical constant: a level 1 heading, a sentence in bold naming the constant, a blockquote with a fact about it, an ordered list of two reasons you like it, a sentence with an inline calculation that uses the constant, and a footnote with a link to a page about it.
