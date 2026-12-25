@@ -22,10 +22,14 @@ An RStudio **project** is an ordinary folder that contains a small file whose na
 
 ### Create a project
 
-1. Choose *File > New Project...*, then *New Directory*, then *New Project*.
+1. Choose *File > New Project...*. In the window that opens (Figure \@ref(fig:newproject)), choose *New Directory*, then *New Project*.
 2. Type a name for the project folder, for example `bp-study`. Use letters, numbers, and hyphens, with no spaces.
 3. Choose where the folder goes with *Create project as subdirectory of*. It pays to keep all your projects in one place, for example a folder named `r-projects` in your home folder.
 4. Click *Create Project*.
+
+```{r newproject, echo=FALSE, fig.align = 'center', fig.cap="The first step of creating a project. Choose New Directory to start a project in a new folder.", out.width = '60%'}
+knitr::include_graphics("pics/rstudio_new_project.png")
+```
 
 RStudio creates the folder, puts the file `bp-study.Rproj` in it, and opens the project. You can check that it worked in three places, all visible in Figure \@ref(fig:four), which shows a project named `bp-study`: the project name is at the top right corner of the RStudio window (it reads *Project: (None)* when no project is open), the *Files* tab in the bottom right pane shows the project folder, and the line at the top of the Console shows the working directory. Running `getwd()` prints the same folder.
 
