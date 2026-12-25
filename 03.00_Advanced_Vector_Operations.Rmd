@@ -10,12 +10,12 @@ After completing this chapter, you will be able to:
 - Compute summary statistics on vectors
 - Understand the difference between character vectors and factors
 - Perform set operations and use advanced logical operators
-- Handle missing values, dates, and other special atomic types
+- Handle missing values and other special atomic types
 :::
 
 In Chapter \@ref(basic-vectors), we mastered the basic mechanisms of atomic vectors: creating them, understanding coercion, and subsetting them. Now, we expand our toolkit in Chapter \@ref(advanced-vectors) by diving into advanced operations that are crucial for real-world data manipulation.
 
-We will explore how to generate patterned sequences, sort and rank data, and summarize vectors statistically. This chapter also transitions into more complex data types like dates, times, and factors, preparing you for the robust data wrangling you will eventually perform.
+We will explore how to generate patterned sequences, sort and rank data, and summarize vectors statistically. This chapter also introduces factors and missing values, preparing you for the robust data wrangling you will eventually perform.
 
 > **At a glance – Chapter ROADMAP**
 > 
@@ -26,5 +26,4 @@ We will explore how to generate patterned sequences, sort and rank data, and sum
 > Section \@ref(logical-patterns) & Section \@ref(logical-operators). **Logical Operations**: Combine and apply logical conditions efficiently.  
 > Section \@ref(set-operations-vectors). **Set Operations**: Perform union, intersect, and differences on vectors.  
 > Section \@ref(missing-values). **Missing Values**: Identify and manage `NA` entries.  
-> Section \@ref(date-time). **Dates**: Work with timestamps and date objects.  
 > Section \@ref(other-atomic-vector). **Other Types**: Meet complex numbers and raw bits.

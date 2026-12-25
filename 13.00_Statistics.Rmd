@@ -1,0 +1,24 @@
+# Probability and Simulation {#statistics}
+
+::: {.objectives}
+**Learning Objectives**
+
+After completing this chapter, you will be able to:
+
+- Compute probabilities, quantiles, and random samples from the normal distribution
+- Work with other common distributions (binomial, Poisson, exponential)
+- Generate random permutations and samples using `sample()`
+- Simulate and visualize multivariate normal data
+:::
+
+In this chapter, you will dive into the world of probability and statistics. As a language initially designed for statistical computing, R undoubtedly provides a wide range of functions related to all aspects of probability and statistics. You will start with functions related to normal distribution in Section \@ref(normal-distribution), and then move on to other distributions, random sampling, and the multivariate normal distribution. Chapter \@ref(inference-modeling) builds on this chapter to cover hypothesis tests and linear regression.
+
+> **At a glance – Chapter ROADMAP**
+> 
+> Section \@ref(normal-distribution). **Normal Distribution**: Work with PDF, CDF, quantiles, and random generation.  
+> Section \@ref(other-distributions). **Other Distributions**: Explore the binomial, Poisson, and exponential distributions.  
+> Section \@ref(sampling). **Sampling**: Perform random permutations and sampling with or without replacement.  
+> Section \@ref(multivariate-normal). **Multivariate Normal**: Generate and visualize multivariate data.
+
+
+

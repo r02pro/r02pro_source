@@ -9,7 +9,7 @@ $$
 
 ### Generate Multivariate Normal Distribution
 
-To randomly generate ${\bf x} \sim N({\bf \mu}, {\bf \Sigma})$, you can use the `mvrnorm(n = 1, mu, Sigma)` function in the **MASS** package, which ships with base R but must be loaded explicitly with `library(MASS)`. The function `mvrnorm()` takes three arguments.
+To randomly generate ${\bf x} \sim N({\bf \mu}, {\bf \Sigma})$, you can use the `mvrnorm(n = 1, mu, Sigma)` function in the **MASS** package, which is installed together with R. Here, we call it as `MASS::mvrnorm()`: the `MASS::` prefix uses a function from the package without loading the whole package with `library(MASS)`. Loading **MASS** would hide the `select()` function of **dplyr** behind a function of the same name in **MASS**. The function `mvrnorm()` takes three arguments.
 
 - `n`: targeted sample size
 - `mu`: mean vector
@@ -23,12 +23,11 @@ $${\bf \Sigma} = \left[\begin{matrix}
 \end{matrix}\right]$$
 
 ```{r, results=TRUE}
-library(MASS)
 set.seed(87)
 n <- 1000
 mu <- c(1, 2)
 Sigma <- matrix(c(1, 0.8, 0.8, 1), 2, 2)
-x <- mvrnorm(n, mu, Sigma)
+x <- MASS::mvrnorm(n, mu, Sigma)
 head(x)
 ```
 

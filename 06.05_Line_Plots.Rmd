@@ -175,7 +175,7 @@ ggplot(data = sahp) +
 
 ### Exercises
 
-First, create a data set `sahp_2006` by running the following code
+First, create a data set `sahp_2006` by running the following code. Here, `format(sahp$dt_sold, "%Y")` extracts the year from each sale date (see Section \@ref(date-time) for more on dates).
 ```{r, eval=FALSE}
 sahp_2006 <- sahp[as.numeric(format(sahp$dt_sold, "%Y")) < 2007, ] #all houses sold before 2007
 ```

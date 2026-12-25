@@ -128,7 +128,7 @@ All three approaches produce the same result. The `sapply()` and `map_dbl()` ver
 
 2. Repeat Exercise 1 using `map_dbl()` from the **purrr** package.
 
-3. Create a matrix with 4 rows and 5 columns filled with random numbers (use `matrix(rnorm(20), nrow = 4)`). Use `apply()` to compute the standard deviation of each column.
+3. Create a matrix with 4 rows and 5 columns filled with random numbers (use `matrix(rnorm(20), nrow = 4)`; the function `rnorm()` generates random numbers from a normal distribution, see Section \@ref(normal-distribution)). Use `apply()` to compute the standard deviation of each column.
 
 4. Using the `sahp` dataset, select the numeric columns `sale_price`, `liv_area`, `lot_area`, and `oa_qual`. Use `map()` and `list_rbind()` to create a summary data frame with the mean, median, and standard deviation of each variable.
 
