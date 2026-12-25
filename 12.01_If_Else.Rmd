@@ -89,8 +89,8 @@ switch("monkey", sheep = 2, pig = 3, monkey = "mona")  # Returns "mona"
 
 Logical operators like `&` (AND) and `|` (OR) work element-wise on logical vectors. However, in `if` statements, their counterparts `&&` and `||` are typically used:
 
-- `&&` (AND): Checks only the first element of the logical vectors and stops evaluation as soon as the result is determined.
-- `||` (OR): Similarly checks only the first element and short-circuits evaluation when the result is determined.
+- `&&` (AND): Works on single `TRUE`/`FALSE` values and stops evaluation as soon as the result is determined.
+- `||` (OR): Similarly works on single values and short-circuits evaluation when the result is determined.
 
 #### Example: Comparing Operators
 
@@ -102,19 +102,17 @@ logi_2 <- c(FALSE, TRUE, TRUE, FALSE)
 logi_1 & logi_2  # Returns c(FALSE, FALSE, TRUE, FALSE)
 logi_1 | logi_2  # Returns c(TRUE, TRUE, TRUE, FALSE)
 
-# First-element-only operations
-# On R < 4.3: uses only the first element, returning FALSE and TRUE
-# On R >= 4.3: raises an error, since logi_1 and logi_2 have length > 1
+# && and || need single values: these two lines give an error
 logi_1 && logi_2
 logi_1 || logi_2
 ```
 
-On R 4.2 and earlier, the last two lines above return a single logical value computed from just the first element of each vector. Starting with R 4.3.0, the same code raises an error instead, as explained in the caution box below.
+The last two lines above raise an error, since `logi_1` and `logi_2` have length greater than one. (In R 4.2 and earlier, they returned a single logical value computed from just the first element of each vector.)
 
 ::: {.infobox .caution data-latex="{caution}"}
-**Common pitfall.** Use `&&` and `||` **only** in `if` / `else` conditions, where you need a single `TRUE`/`FALSE` answer. For data operations that should apply to every row of a vector or data frame, such as inside `filter()`, always use the single-character versions `&` and `|`. Writing `filter(df, x == 1 || y == 2)` will silently return the wrong rows because `||` collapses to a single logical value. Write `filter(df, x == 1 | y == 2)` instead.
+**Common pitfall.** Use `&&` and `||` **only** in `if` / `else` conditions, where you need a single `TRUE`/`FALSE` answer. For data operations that should apply to every row of a vector or data frame, such as inside `filter()`, always use the single-character versions `&` and `|`. Writing `filter(df, x == 1 || y == 2)` is a mistake because `||` does not work element by element. Write `filter(df, x == 1 | y == 2)` instead.
 
-Starting with R 4.3.0, using `&&` or `||` on vectors of length greater than one raises an error, which helps catch this mistake.
+Starting with R 4.3.0, using `&&` or `||` on vectors of length greater than one raises an error, which helps catch this mistake. In earlier versions, such code used only the first elements and returned the wrong rows.
 :::
 
 #### Short-Circuit Evaluation
@@ -199,7 +197,7 @@ pet <- "cat"
 "Cats are independent and curious."
 ```
 
-4.Maximum of Three Numbers
+4. Maximum of Three Numbers
 
 Write a program that uses nested `if-else` statements to find the largest of three numbers, `a`, `b`, and `c`.
 

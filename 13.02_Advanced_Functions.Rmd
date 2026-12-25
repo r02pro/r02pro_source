@@ -103,7 +103,7 @@ When writing functions, it's important to handle errors gracefully to ensure tha
 
 **Example: Adding Error Handling**
 
-```{r, eval=FALSE}
+```{r, error=TRUE}
 safe_division <- function(a, b) {
   if (b == 0) {
     stop("Error: Division by zero is not allowed!")
@@ -116,7 +116,7 @@ safe_division(10, 2)  # Valid
 safe_division(10, 0)  # Error
 ```
 
-Here, the function `safe_division()` checks if the divisor `b` is zero and raises an error if division by zero is attempted. This prevents the function from returning an incorrect result or crashing due to invalid input.
+Here, the function `safe_division()` checks if the divisor `b` is zero and raises an error if division by zero is attempted. Without the check, `10 / 0` would quietly return `Inf` in R, which could go unnoticed in later computations.
 
 ### Exercises
 
@@ -124,7 +124,7 @@ Here, the function `safe_division()` checks if the divisor `b` is zero and raise
 
 2. Write a higher-order function `repeat_n()` that takes a function and a number `n`, and applies the function `n` times to the initial input.
 
-3. Write a function `safe_sqrt()` that calculates the square root of a numeric input. The function should return `NA` if the input is negative and print an error message.
+3. Write a function `safe_sqrt()` that calculates the square root of a numeric input. The function should return `NA` with a warning (see `warning()`) if the input is negative.
 
 4. Write a higher-order function `apply_n_times()` that takes a function and a number `n`, and applies the function `n` times to the initial input. If `n` is not a positive integer, the function should return an error message.
 

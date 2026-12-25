@@ -27,7 +27,7 @@ for(i in 3:10){        #loop i from 3 to 10
 fib_seq                #print the sequence
 ```
 
-Here, we first initialize the desired sequence to be a zero vector of length 10. Then, initialize the first element to be 0 and second element of 1. After that, the `for` loop is will initially set `i` to the value of 3, and go over all the values in the sequence `3:10`. At the end, we get the length-10 Fibonacci sequence.
+Here, we first initialize the desired sequence to be a zero vector of length 10. Then, initialize the first element to be 0 and second element of 1. After that, the `for` loop will initially set `i` to the value of 3, and go over all the values in the sequence `3:10`. At the end, we get the length-10 Fibonacci sequence.
 
 ### Combine the conditional statements with loops
 
@@ -62,7 +62,7 @@ cat("There are ", sum(!even_ind), " odd values.\n")   #print the count  of odd v
 
 Inside the `if` and `else` clause, you can use `next` and `break` to further control the flow.
 
-The `next` function goes directly to the next loop cycle, while `break` jumped out of the current loop.
+The `next` keyword goes directly to the next loop cycle, while `break` jumps out of the current loop.
 
 Let's see an example of `next`. For each value of the `fib_seq`, if it is even, we will skip to the next value. 
 
@@ -88,7 +88,7 @@ for(fib_val in fib_seq){  #go over all the values in fib_seq
 cat(fib_val) #check the current fib_val
 ```
 
-You can see that the `fib_val` is `r fib_val`, indicating that we have breaked from the loop since it is larger than 4.
+You can see that the `fib_val` is `r fib_val`, indicating that we have broken out of the loop since it is larger than 4.
 
 ### Nested Loops
 
@@ -107,7 +107,7 @@ A
 
 Let's try another example where we want to create the correlation matrix in the so-called AR(1) model. In particular, the corresponding matrix $A$ is of dimension $p\times p$ where $A_{ij} = \rho^{|i-j|}$. 
 
-Let's say an example of $p = 4$ and $\rho = 0.5$
+Let's see an example with $p = 4$ and $\rho = 0.5$
 
 ```{r, results = TRUE}
 p <- 4
@@ -122,7 +122,7 @@ A
 
 ### Nested Loop via the `outer()` Function
 
-It turns out for the two examples we showed in the last part, you can use avoid the loop by the `outer()` function.
+It turns out for the two examples we showed in the last part, you can avoid the loop by using the `outer()` function.
 
 ```{r, results=TRUE}
 outer(1:5, 1:5, "+")

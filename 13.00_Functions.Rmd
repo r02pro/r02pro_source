@@ -8,10 +8,11 @@ After completing this chapter, you will be able to:
 - Define custom functions with arguments and default values
 - Understand variable scoping and how R searches for variables
 - Write anonymous functions for concise, one-off operations
-- Use `...` (dot-dot-dot) to pass additional arguments flexibly
+- Iterate over vectors and lists with the apply family and **purrr**
+- Handle errors and warnings with `tryCatch()`
 :::
 
-In theory, you can already write very complicated codes, accomplishing a lot of data analysis tasks. In this chapter, you will learn a very powerful tool, **functions**.
+In theory, you can already write very complicated code, accomplishing a lot of data analysis tasks. In this chapter, you will learn a very powerful tool, **functions**.
 
 > **At a glance – Chapter ROADMAP**
 > 

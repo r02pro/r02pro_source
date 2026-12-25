@@ -11,7 +11,7 @@ for (val in val_seq){
 }
 ```
 
-Here, we have to specify the `val_seq` along which we will assign each element to `val` and execute the statements, unless `break` is called. Sometimes, it is not clear what the `val_seq` would be. For example, if we want to find the Fibonacci sequence up to 100, it is not clear how many elements we will have in the `val_seq`. In this case, the `while` loop comes to rescue. Let's take a look of the syntax of `while` loop.
+Here, we have to specify the `val_seq` along which we will assign each element to `val` and execute the statements, unless `break` is called. Sometimes, it is not clear what the `val_seq` would be. For example, if we want to find the Fibonacci sequence up to 100, it is not clear how many elements we will have in the `val_seq`. In this case, the `while` loop comes to the rescue. Let's take a look at the syntax of `while` loop.
 
 ```{r, eval=FALSE}
 while(cond_expr){
@@ -20,7 +20,7 @@ while(cond_expr){
 }
 ```
 
-In the `while` loop, we put a logical statement in the `cond_expr`. The loop will continue as long as `cond_expr` take the value of `TRUE`. Let's see the actual code in action.
+In the `while` loop, we put a logical statement in the `cond_expr`. The loop will continue as long as `cond_expr` takes the value of `TRUE`. Let's see the actual code in action.
 ```{r, results=TRUE}
 fib_seq <- c(0, 1)
 fib_last_value <- fib_seq[1]
@@ -28,27 +28,27 @@ fib_cur_value <- fib_seq[2]
 fib_next_value <- fib_last_value + fib_cur_value
 while(fib_next_value < 100){      
   fib_seq <- c(fib_seq, fib_next_value)
-  fib_cur_value <- fib_next_value
   fib_last_value <- fib_cur_value
+  fib_cur_value <- fib_next_value
   fib_next_value <- fib_last_value + fib_cur_value
 }
 fib_seq                #print the sequence
 ```
 
 ::: {.infobox .caution data-latex="{caution}"}
-**avoid infinite loops**: it is very important to ensure that  `cond_expr` will eventually be `TRUE` at some iterations. Otherwise, the loop will be infinite. The following is an **infinite** loop. 
-```{r, error = TRUE, eval=FALSE}
+**avoid infinite loops**: it is very important to ensure that `cond_expr` will eventually be `FALSE` at some iteration. Otherwise, the loop will be infinite. The following is an **infinite** loop. 
+```{r, eval=FALSE}
 counter <- 1
-     while (counter > 0) {
-       print(counter)
-       counter <- counter + 1  
-     }
+while (counter > 0) {
+  print(counter)
+  counter <- counter + 1  
+}
 ```
 :::
 
 ### `repeat` Loop
 
-The last type of loops is the `repeat` loop, which doesn't have neither the range of values, nor the logical expression. The syntax is as below.
+The last type of loops is the `repeat` loop, which has neither the range of values nor the logical expression. The syntax is as below.
 ```{r, eval = FALSE}
 repeat{
   expr1
@@ -71,8 +71,8 @@ fib_cur_value <- fib_seq[2]
 fib_next_value <- fib_last_value + fib_cur_value
 repeat{      
   fib_seq <- c(fib_seq, fib_next_value)
-  fib_cur_value <- fib_next_value
   fib_last_value <- fib_cur_value
+  fib_cur_value <- fib_next_value
   fib_next_value <- fib_last_value + fib_cur_value
   if(fib_next_value >= 100){
     break
@@ -167,7 +167,7 @@ threshold <- 15
 
 3.  Repeat Until Correct
 
-Use a `repeat` loop to simulate a simple guessing game. The loop should keep running until the user guesses the correct number, which is predefined (e.g., `target <- 7`). Use `break` to exit the loop when the guess is correct. Hint: `guess <- readline("Guess a number: ")` will prompt the user to enter a number and assigned it to the object `guess`. 
+Use a `repeat` loop to simulate a simple guessing game. The loop should keep running until the user guesses the correct number, which is predefined (e.g., `target <- 7`). Use `break` to exit the loop when the guess is correct. Hint: `guess <- readline("Guess a number: ")` will prompt the user to enter a number and assign it to the object `guess`. 
 
 **Example Input:**
 ```r
@@ -192,6 +192,6 @@ limit <- 50
 
 **Expected Output:**
 ```plaintext
-1, 1, 2, 3, 5, 8, 13, 21, 34
+0, 1, 1, 2, 3, 5, 8, 13, 21, 34
 ```
 

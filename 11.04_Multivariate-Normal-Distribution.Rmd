@@ -9,7 +9,7 @@ $$
 
 ### Generate Multivariate Normal Distribution
 
-To randomly generate ${\bf x} \sim N({\bf \mu}, {\bf \Sigma})$, you can use the `mvrnorm(n = 1, mu, Sigma)` function in the **MASS** package, which ships with base R but must be loaded explicitly with `library(MASS)`. The function `mvnorm()` takes three arguments.
+To randomly generate ${\bf x} \sim N({\bf \mu}, {\bf \Sigma})$, you can use the `mvrnorm(n = 1, mu, Sigma)` function in the **MASS** package, which ships with base R but must be loaded explicitly with `library(MASS)`. The function `mvrnorm()` takes three arguments.
 
 - `n`: targeted sample size
 - `mu`: mean vector
@@ -32,7 +32,7 @@ x <- mvrnorm(n, mu, Sigma)
 head(x)
 ```
 
-`x` contains $n=1,000$ two-dimensional normal distributed variable, where each row represents one observation. Let's try to visualize the data using a scatterplot.
+`x` contains $n=1,000$ two-dimensional normally distributed observations, where each row represents one observation. Let's try to visualize the data using a scatterplot.
 
 ```{r, results=TRUE}
 normal_data <- as.data.frame(x)
@@ -133,7 +133,7 @@ cor(x)
 sigma_hat[1,2] / sqrt(sigma_hat[1, 1] * sigma_hat[2, 2]) #verify the [1,2] element
 ```
 
-Similar to the `cov()` function, you can also us the `cor()` function to compute the sample correlation between two vectors.
+Similar to the `cov()` function, you can also use the `cor()` function to compute the sample correlation between two vectors.
 ```{r, results=TRUE}
 cor(x[,1], x[,2])
 cor(x)[1, 2]

@@ -79,14 +79,17 @@ map_chr(my_list, ~ paste("Mean:", round(mean(.x), 1)))
 
 In the second example, we used a **formula notation** (`~ ...`) to define an anonymous function inline. The `.x` refers to the current element being processed.
 
-#### `map_df()`: Return a Data Frame
+#### `list_rbind()`: Return a Data Frame
 
-When each element returns a data frame (or a named vector), you can use `map_df()` to combine the results into a single data frame.
+When each element returns a data frame, you can use `map()` followed by `list_rbind()` to combine the results into a single data frame. The `names_to` argument stores the names of the list in a new column.
 
 ```{r, results=TRUE}
-library(r02pro)
-map_df(my_list, ~ tibble(mean = mean(.x), sd = sd(.x)), .id = "group")
+library(tibble)
+map(my_list, ~ tibble(mean = mean(.x), sd = sd(.x))) |>
+  list_rbind(names_to = "group")
 ```
+
+In older code, you may see `map_df()` or `map_dfr()` used for this purpose. They are superseded by `map()` followed by `list_rbind()`.
 
 ### Comparison: For Loops vs. Apply vs. Purrr
 
@@ -127,6 +130,6 @@ All three approaches produce the same result. The `sapply()` and `map_dbl()` ver
 
 3. Create a matrix with 4 rows and 5 columns filled with random numbers (use `matrix(rnorm(20), nrow = 4)`). Use `apply()` to compute the standard deviation of each column.
 
-4. Using the `sahp` dataset, select the numeric columns `sale_price`, `liv_area`, `lot_area`, and `oa_qual`. Use `map_df()` to create a summary data frame with the mean, median, and standard deviation of each variable.
+4. Using the `sahp` dataset, select the numeric columns `sale_price`, `liv_area`, `lot_area`, and `oa_qual`. Use `map()` and `list_rbind()` to create a summary data frame with the mean, median, and standard deviation of each variable.
 
 5. Write a function `scale_vec(x)` that scales a numeric vector to have mean 0 and standard deviation 1. Use `lapply()` to apply this function to each numeric column of the `sahp` subset from Exercise 4.

@@ -78,11 +78,15 @@ local_scope_example <- function() {
 # Test the function
 print(local_scope_example())
 
-# Attempting to access local_var outside the function will result in an error
-# print(local_var) # Uncomment to see the error
 ```
 
-Here, `local_var` is a local variable within the function `local_scope_example`. If you try to access `local_var` outside the function, it will result in an error.
+Attempting to access `local_var` outside the function results in an error.
+
+```{r, error=TRUE}
+print(local_var)
+```
+
+Here, `local_var` is a local variable within the function `local_scope_example`, so it does not exist outside the function.
 
 **Example: Global Scope**
 
@@ -91,6 +95,7 @@ global_var <- 10
 global_scope_example <- function() {
   print(global_var)
 }
+global_scope_example()
 ```
 
 Here, `global_var` is a global variable accessible inside the function `global_scope_example`.
@@ -139,7 +144,7 @@ modify_global_var <- function() {
 modify_global_var()
 print(global_var)
 ```
-Here, the function `modify_global_var` prints and modifies the global variable `global_var`. However, the modification is local to the function and does not affect the global variable. If you want to change the global variable, you need to use the `<<-` operator.
+Here, the function `modify_global_var` first prints the global variable `global_var`. The assignment inside the function then creates a new local variable with the same name, so the second `print()` shows 20, but the global variable is not affected: it is still 10 after the call. If you want to change the global variable from inside the function, you need to use the `<<-` operator.
 
 **Modifying Global Variables**
 
@@ -154,7 +159,7 @@ modify_global_var()
 print(global_var)
 ```
 
-Now, the global variable `global_var` is modified using the `<<-` operator, which changes the global value.
+Now, the global variable `global_var` is modified using the `<<-` operator. Instead of creating a local variable, `<<-` looks for an existing variable of that name in the enclosing environments (here, the global environment) and assigns to it.
 
 ### Exercises
 

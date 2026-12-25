@@ -7,7 +7,7 @@ Functions are reusable blocks of code designed to perform a specific task. They:
 - Help avoid repetition.
 - Accept inputs (arguments) and return outputs.
 
-In fact, we have being using functions extensively in this book. For example, the `mean()` function calculates the average of a vector:
+In fact, we have been using functions extensively in this book. For example, the `mean()` function calculates the average of a vector:
 ```{r}
 mean(c(1, 2, 3, 4, 5))
 ```
@@ -37,7 +37,7 @@ function_name <- function(arguments) {
 }
 ```
 
-Here, we have the following key ingridients of a function:
+Here, we have the following key ingredients of a function:
 
 - `function_name`: The name of the function.
 - `arguments`: Inputs to the function.
@@ -81,7 +81,7 @@ Here, the `calculate_area` function calculates the area of a rectangle.
 
 - If no arguments are provided, it assumes a square with side length `1`.
 - If both arguments are provided, it calculates the area of a rectangle with the given dimensions.
-- If only one argument is provided, it assumes a rectangle with width `1`.
+- If only one argument is provided, the other one keeps its default value `1`. An unnamed single argument is matched to `length`, the first argument.
 - If you provide the argument names, you can override the defaults in any order.
 
 
