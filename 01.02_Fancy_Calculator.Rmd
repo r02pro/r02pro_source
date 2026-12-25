@@ -1,22 +1,22 @@
 ## Use R as a Fancy Calculator {#Calculator}
 
-After learning how to run codes in R, we will introduce how to use R as a fancy calculator.
+Now that you can run code, let's use R as a calculator.
 
 ### Add comments using "#"
 
-Before we get started, the first item we will cover is adding comments for codes. In R, you can use the hash character `#` at any position of a given line to initiate a comment, and anything after `#` will be ignored by R. Let's see an example,
+Before we get started, the first item we will cover is adding comments to code. In R, you can use the hash character `#` at any position of a line to start a comment, and anything after `#` is ignored by R. Let's see an example,
 
 ```{r}
 6 - 1 / 2 # first calculate 1/2=0.5, then 6-0.5=5.5
 ```
 
-By running this line of code (either in the console or in the editor), you will get a value of 5.5, which is the answer of `6 - 1 / 2`. As demonstrated, R will not run syntax after the hash character `#`. Comments after the `#` are typically added to make codes easier to understand. 
+Running this line (either in the Console or from the Editor) gives `r 6 - 1 / 2`, the value of `6 - 1 / 2`. R does not run anything after the `#`. 
 
-In general, adding comments to codes is a very good practice, as it greatly increases readability and make collaboration easier. We will also add necessary comments in our codes to help you learn R.
+Adding comments is a very good practice: it makes code easier to read, for others and for yourself a month from now. We will add comments throughout the book to help you learn R.
 
 ### Basic calculation
 
-Now let's start to use R as a calculator. R supports the basic operations of addition, subtraction, multiplication, and division, as well as combinations of them. Additionally, you can calculate the square root, the absolute value, and the sign of a number. The table below shows the code for each operation together with its result.
+R supports addition, subtraction, multiplication, and division, as well as combinations of them. You can also calculate the square root, the absolute value, and the sign of a number. The table below shows the code for each operation together with its result.
 
 ```{r echo=FALSE}
 ops  <- c("1 + 2", "1 - 2", "2 * 4", "2 / 4", "6 - 1 / 2",
@@ -28,64 +28,61 @@ d <- data.frame(code = ops, operation = names, result = unname(results))
 knitr::kable(d)
 ```
 
-### Get help in R {#get-help}
+As in arithmetic, multiplication and division are done before addition and subtraction, and parentheses change the order. A body temperature of 98.6 degrees Fahrenheit is converted to Celsius by subtracting 32 and then multiplying by 5/9, so the subtraction needs parentheses.
 
-While the first seven operations in the above table look intuitive, you may be wondering, what does the `sign()` function mean there? Is that a stop sign?       
-
-
-```{r stop, echo=FALSE, fig.align = 'center', out.width = '16%'}
-knitr::include_graphics("pics/1stop.jpg")
+```{r}
+(98.6 - 32) * 5 / 9   # correct: subtract first
+98.6 - 32 * 5 / 9     # not what we want: 32 * 5 / 9 is calculated first
 ```
 
+### Get help in R {#get-help}
 
-Sometimes, you may have no idea how a particular function works. Fortunately, R provides a detailed documentation for each function.
+The first seven operations in the table above look familiar, but what does the `sign()` function do? When you meet a function you do not know, R's documentation is the first place to look.
 
 ***a. Ask for help***
 
-First, we will introduce how to ask for help in R, and below are three common ways to seek for more information.
+There are four common ways to learn about a function.
 
 - Use a question mark followed by the function name, e.g. `?sign`  
-- Use help function, e.g. `help(sign)`
-- Use the help window in RStudio, as shown in Figure \@ref(fig:help). The help window is the panel 4 of Figure \@ref(fig:four) in Section \@ref(Installation). You can type  the function name in the box to the right of the magnifying glass and press Return/Enter.
-
-```{r help, echo=FALSE, fig.align = 'center', fig.cap="Ask for help", out.width = '70%'}
-knitr::include_graphics("pics/1help.png")
-```
+- Use the help function, e.g. `help(sign)`
+- Type the function name in the search box of the *Help* tab, in the bottom right pane of RStudio (Figure \@ref(fig:four)), and press *Return*.
+- Run the examples from the function's help page with `example()`, e.g. `example(sign)`.
 
 ***b. Documentation for functions***
 
-After asking for help in R, you will get the documentation of the function in the help window. The documentation consists of different parts, let's take the `sign()` function as an example (Figure \@ref(fig:d)),
+The first three ways open the same help page in the *Help* tab. Most help pages have the same parts:
 
-```{r d, echo=FALSE, fig.align = 'center', fig.cap="Documentation for function", out.width = '70%'}
-knitr::include_graphics("pics/1d.png")
+- *Description*: what the function does, in a sentence or two.
+- *Usage*: how to call the function, with the names of its arguments and their default values.
+- *Arguments*: what each argument means.
+- *Details*: background, less common uses, and special cases.
+- *Value*: what the function returns.
+- *See Also*: related functions.
+- *Examples*: code you can copy and run, or run all at once with `example()`.
+
+From the help page of `sign()` you learn that it returns the sign of a number: 1 for a positive number, 0 for zero, and -1 for a negative number.
+
+```{r}
+sign(5)
+sign(0)
+sign(-3)
 ```
-
-This documentation contains the following parts:
-
-- *Description*: A text-format introduction of the function. The introduction describes the function's mechanism, the acceptable input and output types, and some notes of the function.
-- *Usage*: The way the function looks like.
-- *Arguments*: A detailed description of the input.
-- *Details*: A detailed description of the function, including the background, some complicated usage, and special cases of the function.
-- *See Also*: Some functions related or similar to the function.
-- *Examples*: Sample codes and their corresponding answers. You can simply copy codes in the *Examples* part and run them in the editor or in the console. Note that all words after `#` are comments and will be ignored by R.
-
-Here, from the documentation of the `sign()` function, you will know that the `sign()` function returns the signs of numbers, which means it will return 0 for zero, return 1 for positive numbers, and return -1 for negative numbers.
 
 ### Approximation
 
-Next, let's move on to the approximation in R. When computing `7 / 3`, the answer is not a whole number as 7 is not divisible by 3. Approximation will come in handy under such circumstances. Let's take `7 / 3` as the example.
+When computing `7 / 3`, the answer is not a whole number. R has several ways to approximate it.
 
 ***a. Get the integer part and the remainder***
 
 ```{r echo=FALSE}
-codes  <- c("7%/%3", "7%%3")
+codes  <- c("7 %/% 3", "7 %% 3")
 names <- c("integer division", "modulus")
 results <- sapply(codes, function(op) format(eval(parse(text = op))))
 d <- data.frame(code = codes, operation = names, result = unname(results))
 knitr::kable(d)
 ```
 
-We all know that 7 = 3 * **2** + **1**. So the *integer division* will pick up the integer part, which is 2 here; and the *modulus* will get the remainder, which is 1.
+We all know that 7 = 3 * **2** + **1**. *Integer division* gives the integer part, which is 2 here, and the *modulus* gives the remainder, which is 1. For example, 200 minutes is `r 200 %/% 60` hours (`200 %/% 60`) and `r 200 %% 60` minutes (`200 %% 60`).
 
 
 ***b. Get the nearby integer***
@@ -94,7 +91,7 @@ floor(7 / 3)
 ceiling(7 / 3)
 ```
 
-Since **2** <= 7/3 <= **3**, you can use the `floor` function to find the *largest integer* <= 7/3, which is 2; and the `ceiling` function gives the *smallest integer* >= 7/3, which is 3.
+Since **2** <= 7/3 <= **3**, the `floor()` function gives the *largest integer* <= 7/3, which is 2, and the `ceiling()` function gives the *smallest integer* >= 7/3, which is 3.
 
 
 ***c. Round to the nearest number***
@@ -103,13 +100,18 @@ round(7 / 3)
 round(7 / 3, digits = 3)
 ```
 
-The `round()` function follows the **rounding principle**. By default, you will get the nearest integer to `7 / 3`, which is `r round(7 / 3)`. If you want to control the approximation accuracy, you can add a `digits` argument to specify how many digits you want after the decimal point. For example, you will get `r round(7 / 3, digits = 3)` after setting `digits = 3`.
+By default, `round()` gives the nearest integer to `7 / 3`, which is `r round(7 / 3)`. To keep some decimal places, add the `digits` argument: with `digits = 3` you get `r round(7 / 3, digits = 3)`. Here `digits = 3` is a **named argument**: the name before the `=` says which input of the function the value 3 is for. The *Usage* part of a help page lists the argument names of a function.
+
+Rounding is usually the last step of a calculation. The **body mass index** (BMI) of an adult is the weight in kilograms divided by the square of the height in meters. For a person who weighs 79 kg and is 1.82 m tall:
+
+```{r}
+79 / 1.82^2
+round(79 / 1.82^2, digits = 1)
+```
 
 ### Power & logarithm
 
-You can also use R to do *power* and *logarithmic* operations.  
-
-Generally, you can use `^` to do power operations. For example, `10^5` will give us 10 to the power of 5. Here, 10 is the *base* value, and 5 is the *exponent*.
+In the BMI calculation, `1.82^2` is 1.82 squared. In general, `^` raises a number to a power: `10^5` is 10 to the power of 5. Here, 10 is the *base*, and 5 is the *exponent*.
 
 ```{r}
 10^5
@@ -118,7 +120,7 @@ Generally, you can use `^` to do power operations. For example, `10^5` will give
 The result is one hundred thousand, but R does not print it with five zeros. That's because R uses the so-called *scientific notation*.
 
 ::: {.infobox .caution data-latex="{caution}"}
-**scientific notation**: a common way to express numbers which are too large or too small to be conveniently written in decimal form.  Generally, it expresses numbers in forms of $m \times 10^n$ and R uses the **e notation**. Note that the **e notation** has nothing to do with the natural number $e$. Let's see some examples, 
+**scientific notation**: a common way to express numbers which are too large or too small to be conveniently written in decimal form.  Generally, it expresses numbers in forms of $m \times 10^n$ and R uses the **e notation**. Note that the **e notation** has nothing to do with the mathematical constant $e$. Let's see some examples, 
 \begin{align}
 1 \times 10^5 &= \mbox{1e+05}\\
 2 \times 10^4 &= \mbox{2e+04}\\
@@ -128,70 +130,77 @@ The result is one hundred thousand, but R does not print it with five zeros. Tha
 Another thing to note is that we don't use commas when writing a big number in R as we do in reports and essays. For example, we need to write 1000000 for a million instead of 1,000,000.
 :::
 
-In mathematics, the *logarithmic operations* are inverse to the power operations. If $b^y = x$ and you only know $b$ and $x$, you can do logarithmic operations to solve $y$ using the general form $y = \log(x, b)$, which is called the logarithm of $x$ with base $b$. 
+You can also type a number in e notation, which is handy for rates. If a city of 8.4 million people records 1250 new cases of a disease in a year, the incidence per 100,000 people is
 
-In R, logarithm functions with base value of 10, 2, or the mathematical constant $e$ have shortcuts `log10()`, `log2()`, and `log()`, respectively. Let's see an example of `log10()`, the logarithm function with base *10*. Here, we have added a comment to help you have a better understanding of `log10()`.
+```{r}
+1250 / 8.4e6 * 1e5
+```
+
+In mathematics, the *logarithm* is the inverse of the power operation. If $b^y = x$ and you only know $b$ and $x$, you can solve for $y$ with $y = \log_b(x)$, the logarithm of $x$ with base $b$. In R this is `log(x, base = b)`.
+
+Logarithms with base 10, 2, and the mathematical constant $e$ have the shortcuts `log10()`, `log2()`, and `log()`, respectively. Let's see an example of `log10()`.
 
 ```{r}
 10^6
-log10(1e6) #log10(x) = log(x, 10)
+log10(1e6) #log10(x) = log(x, base = 10)
+```
+
+Base 10 logarithms are common in health data. A viral load of 250,000 copies per milliliter is usually reported on the log scale:
+
+```{r}
+log10(250000)
 ```
 
 Next, let's see `log2()`, the logarithm function with base *2*. 
 
 ```{r}
 2^10
-log2(1024)  #log2(x) = log(x, 2)
+log2(1024)  #log2(x) = log(x, base = 2)
 ```
 
-Before moving on to the natural logarithm, note that R does not store the constant $e$ directly. Instead, you obtain it with `exp(1)`. The `exp()` function always returns $e$ raised to the power you provide, so `exp(3)` is $e^3$. The companion function `log()` computes logarithms, and when you omit the `base` argument it defaults to the natural logarithm (base $e$). The examples below show these ideas side by side.
+R has the constant $\pi$ built in under the name `pi`, but it has no name for the constant $e$. You get $e$ with `exp(1)`: the `exp()` function returns $e$ raised to the power you provide, so `exp(3)` is $e^3$. The function `log()` computes logarithms, and when you omit the `base` argument it uses the natural logarithm (base $e$). 
 
 ```{r}
+pi
 exp(1)
 exp(3)
 log(exp(3))              # natural logarithm: log(x, base = exp(1))
 log(exp(3), base = exp(1))
 ```
 
-### Trigonometric function
+The exponential function describes processes that grow or decay at a constant rate. If a drug leaves the body at a rate of 0.2 per hour, the fraction of a dose that remains after 6 hours is
 
-R also provides the common trigonometric functions. 
+```{r}
+exp(-0.2 * 6)
+```
+
+### Trigonometric functions
+
+R also provides the trigonometric functions `sin()`, `cos()`, and `tan()`, which take an angle in radians, and their inverses `asin()`, `acos()`, and `atan()`.
 
 ```{r}
 cos(pi)
 acos(-1)
+sin(pi / 2)
 ```
-
-Here, `acos()` is the inverse function of `cos()`. If we set $\cos(a) = b$, then we will get $\arccos(b) = a$.
-
-```{r}
-sin(pi/2)
-asin(1)
-```
-
-Similarly, `asin()` is the inverse function of `sin()`. If we set $\sin(a) = b$, then we will get $\arcsin(b) = a$.
-
-```{r}
-tan(pi/4)
-atan(1)
-```
-
-Also, `atan()` is the inverse function of `tan()`. If we set $\tan(a) = b$, then we will get $\arctan(b) = a$.
 
 ### Exercises
 
-1. Write R code to compute $\sqrt{5 \times 5}$.
+1. Without running the code, predict the result of each line. Then run them to check.
 
+    - `2 + 3 * 4`
+    - `(2 + 3) * 4`
+    - `17 %/% 5`
+    - `17 %% 5`
 
-2. Write R code to get help on the function `floor`.
+2. Write R code to get help on the function `floor`. According to its help page, what does `floor(-2.5)` return? Check your answer.
 
+3. A newborn's weight is recorded as 7.7 pounds. One pound is 0.4536 kilograms. Write R code to convert the weight to kilograms, rounded to 2 digits after the decimal point.
 
-3. Write R code to compute the square of $\pi$ and round it to 4 digits after the decimal point. 
+4. A person is 170 cm tall and weighs 70 kg. The Mosteller formula for the body surface area in square meters is $\sqrt{\text{height in cm} \times \text{weight in kg} / 3600}$. Write R code to compute it, rounded to 2 digits after the decimal point.
 
+5. A study counts 37 new cases in a town of 52,000 people during one year. Write R code to compute the incidence per 100,000 people, rounded to 1 digit after the decimal point.
 
+6. Write R code to compute the logarithm of 1 billion with base 1000. 
 
-4. Write R code to compute the logarithm of 1 billion with base 1000. 
-
-
-
-5. Write R code to verify $\sin^2(x) + \cos^2(x) = 1$, for $x = 724$. 
+7. Write R code to verify $\sin^2(x) + \cos^2(x) = 1$, for $x = 724$. 

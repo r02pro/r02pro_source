@@ -1,0 +1,36 @@
+---
+title: "Chunk options"
+format: html
+execute:
+  warning: false
+---
+
+## Code and result
+
+```{r}
+round(79 / 1.82^2, digits = 1)
+```
+
+## Result only
+
+```{r}
+#| echo: false
+round(79 / 1.82^2, digits = 1)
+```
+
+## Code only
+
+```{r}
+#| eval: false
+round(79 / 1.82^2, digits = 1)
+```
+
+## A figure with a caption
+
+```{r}
+#| echo: false
+#| fig-cap: "Average weight (lb) by height (in) for American women aged 30 to 39."
+#| fig-width: 5
+#| fig-height: 3.5
+plot(women)
+```

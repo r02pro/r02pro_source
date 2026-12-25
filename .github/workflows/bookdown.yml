@@ -79,6 +79,19 @@ jobs:
             exit 1
           fi
 
+      - name: Add redirect pages for removed sections
+        run: |
+          # redirects/ holds one small page per section that no longer exists,
+          # so old links keep working. A redirect must never replace a page
+          # the book still builds.
+          for f in redirects/*.html; do
+            if [ -e "_book/$(basename "$f")" ]; then
+              echo "::error::$f has the same name as a page the book builds"
+              exit 1
+            fi
+            cp "$f" _book/
+          done
+
       - name: Deploy to r02pro.github.io
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: peaceiris/actions-gh-pages@v4

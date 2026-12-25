@@ -56,7 +56,7 @@ By the end of this book, you will be able to:
 - Work with strings, regular expressions, and dates.
 - Write your own functions, handle errors, and organize code with control flow.
 - Apply fundamental statistical methods (distributions, hypothesis tests, linear regression).
-- Produce reproducible reports in R Markdown.
+- Produce reproducible reports with Quarto.
 
 ### How chapters are organized {-}
 

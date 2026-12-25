@@ -1,0 +1,87 @@
+## Working in Projects {#projects}
+
+So far your code has needed nothing but R itself. Soon it will read data files and save figures and reports, and then one question decides whether the code works: *where on the computer is R looking?* This section shows a habit that answers the question once and for all: keep each piece of work in its own folder, and let RStudio treat that folder as a **project**.
+
+### The working directory
+
+At any moment, R has one folder that it treats as "here", called the **working directory**. When your code mentions a file by name, R looks for it in that folder. The function `getwd()` prints the working directory.
+
+```{r, eval=FALSE}
+getwd()
+```
+
+We do not show the output, because it is different on every computer: it is the full address of a folder on *your* disk, something like `/Users/ana/r-projects/bp-study` on a Mac or `C:/Users/ana/r-projects/bp-study` on Windows.
+
+### What a project is
+
+An RStudio **project** is an ordinary folder that contains a small file whose name ends in `.Rproj`. When you open a project, RStudio does three things for you.
+
+- **It sets the working directory to the project folder.** Every file in the project can then be found from the same starting point.
+- **It starts a fresh R session for that project**, with its own objects and its own history. Work on one analysis does not leak into another.
+- **It reopens the files you had open** the last time you worked on the project.
+
+### Create a project
+
+1. Choose *File > New Project...*, then *New Directory*, then *New Project*.
+2. Type a name for the project folder, for example `bp-study`. Use letters, numbers, and hyphens, with no spaces.
+3. Choose where the folder goes with *Create project as subdirectory of*. It pays to keep all your projects in one place, for example a folder named `r-projects` in your home folder.
+4. Click *Create Project*.
+
+RStudio creates the folder, puts the file `bp-study.Rproj` in it, and opens the project. You can check that it worked in three places, all visible in Figure \@ref(fig:four), which shows a project named `bp-study`: the project name is at the top right corner of the RStudio window (it reads *Project: (None)* when no project is open), the *Files* tab in the bottom right pane shows the project folder, and the line at the top of the Console shows the working directory. Running `getwd()` prints the same folder.
+
+To return to the project another day, double-click the `.Rproj` file in your file browser, or choose it from *File > Recent Projects*.
+
+::: {.infobox .caution data-latex="{caution}"}
+Always open your work by opening the **project**, not by double-clicking a single `.R` or `.qmd` file. A file opened on its own gives you the Editor without the project's working directory, and the file names in your code may then point nowhere.
+:::
+
+### Relative paths
+
+A **path** is the address of a file. Suppose your project looks like this:
+
+```
+bp-study/
+├── bp-study.Rproj
+├── data/
+│   └── readings.csv
+├── figures/
+└── first-report.qmd
+```
+
+There are two ways to write the address of the data file.
+
+- An **absolute path** starts from the top of the disk: `/Users/ana/r-projects/bp-study/data/readings.csv`. It works only on a computer that has exactly those folders, which usually means only on Ana's.
+- A **relative path** starts from the working directory: `data/readings.csv`. Because opening the project sets the working directory to the project folder, this short path works on your laptop, on a colleague's computer, and on yours again after you move or rename the folder.
+
+Write every path in your code relative to the project folder, and use the forward slash `/` between folder names. The forward slash works on Windows too.
+
+One detail matters once you write Quarto documents (Section \@ref(first-quarto)): when a document is rendered, its code runs from the folder that holds the document. Keep your documents at the top level of the project, as `first-report.qmd` is here, and the same relative paths work in the Console and in the rendered report.
+
+You will put this to use in Chapter \@ref(import-export), where you read data files into R and write results back to disk.
+
+::: {.infobox .caution data-latex="{caution}"}
+You may see older code that begins with `setwd()`, a function that changes the working directory, followed by an absolute path. Avoid it. A script that starts with `setwd("/Users/ana/r-projects/bp-study")` stops with an error on every computer but Ana's, and on Ana's own computer as soon as she renames a folder. A project with relative paths does the same job and keeps working.
+:::
+
+### A tidy project
+
+A few habits keep a project easy to work in.
+
+- **One project per analysis**, and all of its files inside the project folder.
+- **Sub-folders by role**: for example `data/` for the files you were given, `figures/` for the plots you save, and your scripts and documents at the top level.
+- **Treat the original data as read-only.** Read it into R and save anything you change under a new name, so that you can always start again from the source.
+- **Start clean.** In *Tools > Global Options > General*, uncheck *Restore .RData into workspace at startup* and set *Save workspace to .RData on exit* to *Never*. R then starts every session with an empty Environment, and your results come from the code you saved, not from objects left over from last week.
+
+### Exercises
+
+1. Create a project named `r02pro-practice` in a folder of your choice. After RStudio opens it, run `getwd()` in the Console. Does the result end with the name of your project?
+
+2. In the *Files* tab, use the *New Folder* button to create a folder named `data` inside your project. Close RStudio, then open the project again by double-clicking its `.Rproj` file. Which three things can you look at to confirm that the project, and not just RStudio, is open?
+
+3. A project folder named `sleep-study` contains a folder `data`, which contains the file `diary.csv`. For each of the paths below, say whether it is absolute or relative, and whether it would still work after the whole project is copied to another computer.
+
+    - `data/diary.csv`
+    - `C:/Users/lee/Desktop/sleep-study/data/diary.csv`
+    - `/Users/lee/Desktop/sleep-study/data/diary.csv`
+
+4. A script you receive begins with the line `setwd("/Users/sam/Desktop/trial")` and then reads the file `data/visits.csv`. It fails on your computer. Explain why, and describe how you would organize the files so that the script runs for both you and Sam without that first line.

@@ -2,204 +2,151 @@
 
 ### Download and Install {#download-install}
 
-First, download **R** and **RStudio** using the links below. Select the installer that matches your operating system.
+You need two programs. They are easy to confuse, so it helps to know what each one is before you download anything.
 
-Download R: <https://cloud.r-project.org/>
+| Program | What it is | Do you open it? |
+|---|---|---|
+| **R** | The language, and the engine that runs your code | No. RStudio talks to it for you |
+| **RStudio** | The editor you work in: an *Integrated Development Environment* (IDE) for R | Yes. This is the icon you click |
 
-Download RStudio: <https://posit.co/download/rstudio-desktop/>
+A third tool, **Quarto**, turns your work into reports (Section \@ref(first-quarto)). It comes inside RStudio, so you do not install it separately.
 
-RStudio is an *Integrated Development Environment* for R, which is powerful yet easy to use. It places the console, a syntax-highlighting editor, a workspace browser, and many other tools in a single window.
+Install the two programs in this order, accepting the default options in each installer.
+
+1. **R**, from <https://cloud.r-project.org/>.
+    - On **macOS**, pick the installer that matches your chip. A Mac with Apple silicon (the M series) needs the **arm64** build, and an older Intel Mac needs the **x86_64** build. To find out which you have, open the Apple menu and choose *About This Mac*. The arm64 build does not run on an Intel Mac, and the x86_64 build runs on Apple silicon only slowly, through a translation layer.
+    - On **Windows**, click *install R for the first time*, then download and run the installer.
+    - On **Linux**, follow the instructions for your distribution on the same page.
+2. **RStudio Desktop**, the free edition, from <https://posit.co/download/rstudio-desktop/>.
+
+Now open RStudio. It finds R by itself and prints a few lines in a pane called the **Console**, starting with the R version. If the Console is empty or says that R cannot be found, R did not install correctly: install it again and restart RStudio.
+
+Once you have learned how to run code (in the next few minutes), you can ask R for its version at any time. The line below was run when this book was built, so your version may be newer.
+
+```{r}
+R.version.string
+```
+
+::: {.infobox .caution data-latex="{caution}"}
+RStudio is the most widely used editor for R and the one this book describes. Other editors, such as Positron and Visual Studio Code, run the same R code. If you use one of them, the code in this book works unchanged; only the menus and buttons differ.
+:::
 
 ### RStudio Interface {#rstudio-interface}
 
-After opening RStudio for the first time, you may find that the font and button size is a bit small. Let's see how to customize the appearance.
+The RStudio window is divided into four **panes** (Figure \@ref(fig:four)). You can change the size of each pane by dragging the borders between them.
 
-***a. Customize appearance***
-
-On the RStudio menu bar, you can click *Tools*, and then click on *Global Options* as shown below.
-
-```{r font, echo=FALSE, fig.align = 'center', fig.cap="Global Options", out.width = '90%'}
-knitr::include_graphics("pics/1font.png")
+```{r four, echo=FALSE, fig.align = 'center', fig.cap="The four panes of RStudio. Top left: the Editor. Bottom left: the Console. Top right: the Environment. Bottom right: Files, Plots, and Help.", out.width = '100%'}
+knitr::include_graphics("pics/rstudio_four_panes.png")
 ```
 
-Then, you will see a window popping up like Figure \@ref(fig:size). After clicking on *Appearance*, you can see several drop-down menus including *Zoom* and *Editor font size* among other choices shown.
+- **Editor** (top left): where you write and save code and documents.
+- **Console** (bottom left): where R runs code and prints results.
+- **Environment** (top right): the objects you have created (Section \@ref(Object-Assignment)).
+- **Files, Plots, Help** (bottom right): the files in your folder, the plots you draw, and the help pages (Section \@ref(get-help)).
 
-- *Zoom* controls the overall scale for all elements in the RStudio interface, including the sizes of the menu, buttons, as well as fonts.
+When you open RStudio for the first time, the Editor may be hidden, with the Console filling the whole left side. It appears as soon as you open or create a file.
 
-- *Editor font size* controls the size of the font only in the code editor.
+If the text is too small, open *Tools > Global Options > Appearance* (on macOS, *RStudio > Settings > Appearance*). *Zoom* scales everything in the window, and *Editor font size* changes only the code.
 
-Once finishing customizing the appearance, you need to click on *Apply* to save the adjustments.
+***a. Console***
 
-```{r size, echo=FALSE, fig.align = 'center', fig.cap="Zoom and Editor font size", out.width = '70%'}
-knitr::include_graphics("pics/1size.png")
+The **Console** is the place to type code and get the result at once. Click on the line after the `>` symbol, called the **prompt**. A blinking cursor shows that R is ready. Type `1 + 2` and press *Return* (on Mac) or *Enter* (on Windows).
+
+```{r}
+1 + 2
 ```
 
-Here, we change the *Zoom* to 150% and set the *Editor font size* to 18.
+Hooray! You have run your first piece of R code and got the answer 3. The prompt appears again on the next line, ready for more code. When the Console gets crowded, clear it with the broom button at its top right corner or with *Ctrl + L*. Clearing only wipes the display; it does not undo anything.
 
-***b.  Four panels of RStudio***
-
-Although RStudio has four panels, some may be hidden initially (Figure \@ref(fig:open)).
-
-```{r open, echo=FALSE, fig.align = 'center', fig.cap="Unfold panels", out.width = '100%'}
-knitr::include_graphics("pics/1open.png")
-```
-
-In Figure \@ref(fig:open), we have labeled three useful buttons as 1, 2, and 3. By clicking buttons 1 and 3, you can reveal the two hidden panels.
+In this book, code appears in a gray box as above, and the result follows on lines that start with `#>`. In your Console you will see the result without the `#>`.
 
 ::: {.infobox .caution data-latex="{caution}"}
-Note that you may see different panels hidden when you open RStudio for the first time, depending on the RStudio version. However, you can always reveal the hidden panels by clicking the corresponding buttons like Buttons 1 and 3 in Figure \@ref(fig:open).
-::: 
-
-By clicking button 2, we can clear the content in the bottom left panel (Panel 2 in Figure \@ref(fig:four)) as shown in the following figure. 
-
-```{r four, echo=FALSE, fig.align = 'center', fig.cap="Four panels", out.width = '100%'}
-knitr::include_graphics("pics/1four.png")
-```
-
-Now, let's take a close look at all four panels, which are labeled as 1-4 in Figure \@ref(fig:four). You can change the size of each panel by dragging the two blue slides *up* or *down* and the green slide *left* or *right*.
-
--   Located to the left of the green line, Panels 1 and 2 together compose the **Code Area**. We will introduce them in the following parts of this section.
-
--   Located to the right of the green line, Panels 3 and 4 together make up the **R Support Area**. We will introduce these two panels in later sections. 
-
-***c.  Console***
-
-Firstly, we will introduce panel 2 in Figure \@ref(fig:four), which is usually called the **Console**. The console window is the place for you to type in codes (i.e. the things you want R to do) and you will get the results immediately once you run the codes.
-
-By clicking the mouse on the line after the `>` symbol, you can see a blinking cursor, indicating that R is ready to accept codes. Let's type `1 + 2` and press *Return* (on Mac) or *Enter* (on Windows).
-
-::: {.infobox .caution data-latex="{caution}"}
-It is a good habit to add spaces around an operator to increase the readability of the code.
+It is a good habit to add spaces around an operator such as `+` to make the code easier to read. R gives the same answer for `1+2` and `1 + 2`.
 :::
 
-```{r code, echo=FALSE, fig.align = 'center', fig.cap="Writing code in the console", out.width = '70%'}
-knitr::include_graphics("pics/1code.png")
-```
-
-
-```{r answer, echo=FALSE, fig.align = 'center', fig.cap="R code(2)", out.width = '70%'}
-knitr::include_graphics("pics/1answer.png")
-```
-
-Hooray! You have successfully run the first piece of R code and gotten the correct answer 3. Note that the blinking cursor now appears on the next line, ready to accept a new line of code.
-
 ::: {.infobox .caution data-latex="{caution}"}
-The curious you may found that there is a `[1]` showing before the result `3`.  In fact, the `[1]` is an index indicator, showing the next element has an index of 1 in this particular object. We will revisit this point when we introduce vectors in Chapter \@ref(basic-vectors).
+There is a `[1]` before the result `3`. The `[1]` is an index: it says that the value next to it is element number 1 of the result. We will come back to this when we introduce vectors in Chapter \@ref(basic-vectors).
 :::
 
+::: {.infobox .caution data-latex="{caution}"}
+If you press *Return* before a command is complete, for example after typing `(1 + 2` without the closing parenthesis, the prompt changes from `>` to `+`. R is waiting for the rest of the command. Either type what is missing, here `)`, or press *Esc* to cancel and start again.
+:::
 
-Although the console may work well for some quick calculations, you need to resort to panel 1 in Figure \@ref(fig:four) (known as the **Editor**) to save our work and run multiple lines of code at once.
+***b. Editor and R scripts***
 
-***d. Editor***
+The Console is fine for a quick calculation, but it does not keep your work. To save code and run several lines at once, write it in the **Editor**. The simplest kind of file is an **R script**, a plain text file of R code whose name ends in `.R`. (Section \@ref(first-quarto) introduces a second kind of file, the Quarto document, which also holds text and results.)
 
-The **Editor** panel is the go-to place to write complicated R codes, which you can save as R files for repeated use in the future. Several kinds of files are available in RStudio. In particular, **R script** and **R Markdown**  are the two most common file formats. We will start with R script since it is the simplest format. In Section \@ref(intro-r-markdown), we will introduce R Markdown in detail.
+- **Create a script.** Choose *File > New File > R Script*, or click the button with a green plus sign at the left end of the toolbar and choose *R Script*.
+- **Run one line.** Put the cursor on the line and click *Run* at the top of the Editor, or press *Cmd + Return* (Mac) or *Ctrl + Enter* (Windows). RStudio sends the line to the Console and runs it there.
+- **Run several lines.** Select them, then use *Run* or the same shortcut. The Console runs them in order and prints each result.
+- **Save the script.** Press *Cmd + S* (Mac) or *Ctrl + S* (Windows) and give the file a name such as `lesson1.R`. The name then shows on the tab at the top of the Editor. When you open the file again, your code is there.
 
-In the editor panel, you may notice that RStudio has created a file by default (Figure \@ref(fig:P1)). The default file RStudio provided is **R script**.
- 
-```{r P1, echo=FALSE, fig.align = 'center', fig.cap="R script", out.width = '70%'}
-knitr::include_graphics("pics/1P1.png")
+Type the three lines below in a script, select them all, and run them.
+
+```{r}
+1 + 2
+6 * 7
+100 / 8
 ```
 
+### Install and load R packages {#install-packages}
 
-Next, we will introduce how to run codes in scripts. Let's go to the editor and type `1 + 2`. To run this line of code, you can select this line of code and click the *Run* button. The keyboard shortcut of running this line of code is Cmd+Return on Mac or Ctrl+Enter on Windows. RStudio will then send the line of code to the console and execute the code. 
+Now that you can run code, it is time to meet **R packages**, which extend what R can do. A package is a collection of functions, data, and documentation that someone has written and shared. The Comprehensive R Archive Network (CRAN) alone hosts many thousands of them, with many others located in Bioconductor, GitHub, and other repositories.  
 
-```{r run, echo=FALSE, fig.align = 'center', fig.cap="Run codes in script (I)", out.width = '70%'}
-knitr::include_graphics("pics/1run.png")
-```
+To install an R package, you use a built-in R **function**, `install.packages()`. A **function** takes in **arguments** (inputs) and performs a specific task. After the function name, we always put **a pair of parentheses** with the arguments inside. 
 
-You can also run multiple lines of code by selecting the corresponding lines and clicking the *Run* button or using the keyboard shortcut. (Figure \@ref(fig:mcodes))
+R has many built-in functions, packages add more, and you can also write your own, as you will see in Chapter \@ref(functions).  
 
-```{r mcodes, echo=FALSE, fig.align = 'center', fig.cap="Run codes in script (II)", out.width = '70%'}
-knitr::include_graphics("pics/1mcodes.png")
-```
-
-Here, three lines of codes are selected. After running these three lines of code together, you can see that the console executes all three lines of code and you will get the corresponding outputs one by one. 
-
-To save your work for later use, you can click the *Save* button as shown in Figure \@ref(fig:save1). The keyboard shortcut of saving files is Cmd+S on Mac or Ctrl+S on Windows.
-
-```{r save1, echo=FALSE, fig.align = 'center', fig.cap="Save (I)", out.width = '70%'}
-knitr::include_graphics("pics/1save1.png")
-```
-
-Then you would see a pop-up file dialog box, asking you for a file name and location to save it to. Let's call it `lesson1.1` here.
-
-```{r save2, echo=FALSE, fig.align = 'center', fig.cap="Save (II)", out.width = '70%'}
-knitr::include_graphics("pics/1save2.png")
-```
-
-After saving the file successfully, you can confirm the name of the R script on the top.
-
-```{r save3, echo=FALSE, fig.align = 'center', fig.cap="Save (III)", out.width = '70%'}
-knitr::include_graphics("pics/1save3.png")
-```
-
-Now, when you close this script and open it again, you would directly see the previous three lines of codes.
-
-Lastly, if you want to create a new R script, you can click the `+` button on the menu, then select *R Script*. Note that there are quite a few other options including *R Markdown*, which will be introduced in Section \@ref(intro-r-markdown). 
-
-```{r new, echo=FALSE, fig.align = 'center', fig.cap="create a new script (I)", out.width = '70%'}
-knitr::include_graphics("pics/1new.png")
-```
-
-Consequently, you will see a new file created. 
-
-```{r new2, echo=FALSE, fig.align = 'center', fig.cap="create a new script (II)", out.width = '70%'}
-knitr::include_graphics("pics/1new2.png")
-```
-
-
-
-
-
-
-### Install and load R packages
-
-Now, you have had a basic understanding of RStudio, it is time to meet **R packages**, which greatly extend the capabilities of base R. There are a large number of publicly available R packages. The Comprehensive R Archive Network (CRAN) alone hosts many thousands of them, with many others located in Bioconductor, GitHub, and other repositories.  
-
-To install an R package, you need to use a built-in R **function**, which is  `install.packages()`. A **function** takes in **arguments** (inputs) and performs a specific task accordingly. After the function name, we always need to put **a pair of parentheses** with the arguments inside. 
-
-While there are many built-in R functions, R packages usually contain many useful functions as well, and we can also write our own functions, which will be introduced in Chapter \@ref(functions).  
-
-With `install.packages()`, the argument is the package name with **a pair of quotation marks** around it. The task it performs is installing the specific package into R.  Here, you will install the companion package for this book, named `r02pro`, a.k.a. *R Zero to Pro*. The `r02pro` package contains several data sets that will be used throughout the book.
+With `install.packages()`, the argument is the package name with **a pair of quotation marks** around it. Here, you will install the companion package for this book, named `r02pro`, a.k.a. *R Zero to Pro*. It contains the datasets used throughout the book. Type the line below in the **Console**.
 
 ```{r, eval=FALSE}
 install.packages("r02pro")
 ```
 
-::: {.infobox .caution data-latex="{caution}"}
-If you miss the right parenthesis, R will return a plus in the next line (as shown in Figure \@ref(fig:right1)), waiting for more input to complete the command. If this happens, you can either enter the right parenthesis, or press ESC to escape this command. When you see a blinking cursor after the `>` symbol, you can write new codes again.
-:::
+Two things often worry people during an installation, and neither is a problem.
 
-```{r right1, echo=FALSE, fig.align = 'center', fig.cap="Miss the right parenthesis", out.width = '70%'}
-knitr::include_graphics("pics/1right.png")
-```
+- **Red text.** Depending on your settings, some of the progress messages are printed in red. Red does not mean an error. The installation worked if the last lines say that the package was downloaded or unpacked and the prompt `>` comes back. The sure test is the next step: if `library()` loads the package without complaint, it is installed.
+- **"Do you want to install from sources the package which needs compilation?"** Answer `no`. You will get a version that is slightly older and installs without extra tools.
 
-After a package is installed, you still need to load it into R before using it. To load a package, you can use the `library()` function with the package name as its argument. Here, quotation marks are not necessary.
+After a package is installed, you still need to load it before using it. To load a package, use the `library()` function with the package name as its argument. Here, quotation marks are not necessary.
 
 ```{r}
 library(r02pro)
 ```
 
-Note that once a package is installed, you **don't need to** install it again on the same machine. However, when starting a new R session, you would need to load the package again.
+::: {.infobox .caution data-latex="{caution}"}
+**Install once, load every session.** A package stays installed on your computer, so you run `install.packages()` for it only once, and you run it in the Console, not in a script or a document. `library()` is different: it lasts only until you close R, so it belongs at the top of every script or document that uses the package.
+:::
 
 ::: {.infobox .caution data-latex="{caution}"}
-Quotation marks are necessary for installing R packages, but are not necessary for loading packages. When installing packages without quotation marks, you will see an error message saying that the object is *not found*, because R looks for an object named `r02pro` instead of a package with that name.
+Quotation marks are necessary for installing a package but not for loading one. Without them, `install.packages()` looks for an *object* named `r02pro` instead of a package with that name, and stops with an error.
 ```{r, eval=FALSE}
 install.packages(r02pro)
 ```
 
 :::
 
+Loading `r02pro` gives you its datasets. One of them, `sahp`, describes houses sold in Ames, Iowa. The function `head()` shows the first six rows of a dataset.
+
+```{r}
+head(sahp)
+```
+
+Each row is one house and each column is one measurement. You will learn what kind of object this is in Chapter \@ref(object-other-type), and you will meet the book's health datasets, `gm2004` and the larger `gm`, which hold health and development measurements for countries around the world, starting in Chapter \@ref(import-export).
 
 ### Exercises
 
-1. Which of the following code used to install packages into R will return an error?
+1. In your own words, what is the difference between R and RStudio? Which of the two do you open to do your work?
 
-- `install.packages("r02pro")`
-- `install.packages(r02pro)`
+2. Without running them, say which of the following lines returns an error, and why. Then check in the Console.
 
-2. Write R code to load the package **r02pro**
+    - `install.packages("r02pro")`
+    - `install.packages(r02pro)`
+    - `library(r02pro)`
+    - `library("r02pro")`
 
-3. Write R code to calculate `2 + 3`.
+3. A friend's script begins with `install.packages("r02pro")` followed by `library(r02pro)`. The script works. Which of the two lines would you remove from the script, and where should it be run instead? Explain why.
 
+4. Create a new R script. Type the three lines `10 + 5`, `10 - 5`, and `10 * 5` on separate lines, save the script as `first_script.R`, and run all three lines at once. How many results does the Console print?
 
+5. Type `(3 + 4` in the Console and press *Return*. What do you see in place of the `>` prompt, and what are two ways to get the prompt back?
