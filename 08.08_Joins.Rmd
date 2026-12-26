@@ -1,139 +1,294 @@
 ## Joins {#joins}
 
-So far, we have been working on a single data set. In applications, however, we often have the need to combine multiple data sets into a single one before doing data analysis. Let's prepare two data sets to show the various ways we can **join two data sets**. 
+So far every analysis started from a single table. Real projects keep their data in pieces: one table of patients, one of clinics, one of prescriptions. A **join** puts two tables together by matching their rows on a column that both have. This section starts with the join you will use most, `left_join()`, then shows how to choose the matching column and how to check that a join did what you wanted.
+
+The two tables below are invented and small, so that you can predict every result by hand.
 
 ```{r}
-library(tidyverse)
 library(r02pro)
-top_pop <- gm %>% 
-  filter(year == 2008 & !is.na(continent)) %>%
-  mutate(r = rank(desc(population), ties.method = "first")) %>%
-  filter(r <= 5) %>%
-  select(country, population, HDI_category) %>%
-  arrange(desc(population))
-HDI_cate_dict <-
-  tibble(HDI_category = c("low", "medium", "high"), 
-         HDI_description = c("below 0.549",
-                             "between 0.550–0.699",
-                             "between 0.700–0.799"))
+library(dplyr)
+patients <- tibble(patient_id = c("P1", "P2", "P3", "P4"),
+                   age = c(34, 58, 41, 29),
+                   clinic_id = c("C1", "C2", "C1", "C3"))
+clinics <- tibble(clinic_id = c("C1", "C2", "C4"),
+                  city = c("Riverton", "Lakeside", "Hillview"))
+patients
+clinics
 ```
 
-Here, `top_pop` is a tibble of the top 5 countries with the highest population in 2008. `HDI_cate_dict` is a tibble that provides the description of the Human Development Index (HDI) categories.
+`patients` has one row per patient and says which clinic each one visits. `clinics` has one row per clinic and says where it is. In which city is each patient seen? The answer needs both tables, and the column `clinic_id` connects them. A column that connects two tables is called a **key**. Before you read on, compare the two key columns: clinic C3 is missing from `clinics`, and no patient visits clinic C4.
 
-It is clear that the two tibbles share a variable named `HDI_category`. It could be interesting to join the two tibbles into a single one by including all variables while matching the values of `HDI_category`. The bridging variable `HDI_category` is usually called the **key** to the joining operation.
+### Add columns with `left_join()` {#left-join}
 
-Next, we will discuss several different join operations between `top_pop` and `HDI_cate_dict`, with the key being `HDI_category`.
-
-### Inner Join {#inner-join}
-
-The first type of **join** operation on two tables  with a set of keys is called **inner join**. You can use the `inner_join(tb1, tb2)` function, which returns all rows in `tb1` such that there are matching values of the corresponding keys in `tb2`.
+`left_join()` takes two tables and, in `by`, the name of the key in quotes. It keeps every row of the first table, the one on the left, and adds the columns of the second.
 
 ```{r}
-inner <- inner_join(top_pop, HDI_cate_dict, by = "HDI_category")
-inner
+left_join(patients, clinics, by = "clinic_id")
 ```
 
-From the result, you can see that there are 4 observations. Each observation corresponds to one row in `top_pop` that has a matching value in `HDI_cate_dict` for `HDI_category`. The observation corresponding to United States in `top_pop` is dropped in the result since its `HDI_category` value is `"very high"`, which doesn't have a matched row in `HDI_cate_dict`.
+For each patient, R looks up the clinic in the second table and copies its city. Patients P1 and P3 share clinic C1, so both get `r clinics$city[1]`. Patient P4 stays in the table, but clinic C3 was not found, so the city is `NA`. Clinic C4 does not appear, because no patient asked for it.
 
+Make `left_join()` your default. Your main table goes first, none of its rows is lost, and whatever could not be found is visible as `NA`. Like the other verbs of this chapter, a join takes a table first and returns a new table, so it fits into a pipeline: `patients |> left_join(clinics, by = "clinic_id")` is the same call. From here on we write it this way.
 
-### Left Join {#left-join}
+### Matches only, and what is left over {#inner-join}
 
-The second type of **join** operation on two tables with a set of keys is called **left join**. You can use the `left_join(tb1, tb2)` function, which returns all rows in `tb1`, **no matter** whether there are matching values of the corresponding keys in `tb2`. 
-
+`inner_join()` keeps only the rows that have a match in the other table.
 
 ```{r}
-left <- left_join(top_pop, HDI_cate_dict, by = "HDI_category")
-left
+patients |> inner_join(clinics, by = "clinic_id")
 ```
 
-As you can see from the result, all rows in `top_pop` are kept, even though United States doesn't have a matching observation in `HDI_cate_dict` for the variable `HDI_category`. In this case, the corresponding value for `HDI_description` is `NA`.
-
-
-### Right Join {#right-join}
-
-The third type of **join** operation on two tables with a set of keys is called **right join**, which works in a similar fashion as left join. You can use the `right_join(tb1, tb2)` function, which returns all rows in `tb2`, **no matter** whether there are matching values of the corresponding keys in `tb1` or not. 
-
+Now there are `r nrow(inner_join(patients, clinics, by = "clinic_id"))` rows instead of `r nrow(patients)`: patient P4 is gone, and nothing in the output says so. `anti_join()` asks the opposite question: who found no match?
 
 ```{r}
-right <- right_join(top_pop, HDI_cate_dict, by = "HDI_category")
-right
+patients |> anti_join(clinics, by = "clinic_id")
 ```
 
-As you can see from the result, all rows in `HDI_cate_dict` are kept, even though there aren't any  matching observations in `top_pop` for  `HDI_category == "low"`. In this case, the corresponding values for `country` and `population` are `NA`.
-
-
-### Full Join {#full-join}
-
-The fourth type of **join** operation on two tables with a set of keys is called **full join**. You can use the `full_join(tb1, tb2)` function, which returns all rows in both `tb1` and `tb2`, **no matter** whether there are matching values of the keys in either `tb1` or  `tb2`. 
+It returns the rows of the first table without a match, here patient P4, and adds no columns. An `anti_join()` only selects rows of the first table, so it can never repeat them. Ask the question the other way round by exchanging the tables.
 
 ```{r}
-full <- full_join(top_pop, HDI_cate_dict, by = "HDI_category")
-full
+clinics |> anti_join(patients, by = "clinic_id")
 ```
 
-As you can see from the result, all rows in both `top_pop` and `HDI_cate_dict` are kept. The rows in `top_pop` that don't have matching values in `HDI_cate_dict` are filled with `NA` for the variables in `HDI_cate_dict`, and vice versa.
+Clinic C4 has no patient. Whether these two leftovers are a problem is for you to decide: a new clinic may have no patients yet, but a patient at an unknown clinic points to an incomplete list or a typing error.
 
-### Filtering Joins {#filtering-join}
+### Choose the key {#join-keys}
 
-For the previous four types of joins, the resulting table contains columns from both input tables. Sometimes, you may want to only keep the columns from one of the input tables. This is called **filtering joins**, meaning that it is actually doing the filtering operations like the `filter()` function we learned in Section \@ref(filter-observations). 
-
-***a. Semi Join***
-
-The first type of  filtering joins is called **semi join**, in which `semi_join(tb1, tb2)` returns all rows from `tb1` where there are matching values in `tb2` for the **keys**.
+**Two columns together.** Sometimes one column is not enough to say which rows belong together. The next two invented tables hold the systolic blood pressure (`sbp`, the higher number of a reading, in millimeters of mercury, mmHg) and the weight in kilograms of two patients at two visits.
 
 ```{r}
-semi_join(top_pop, HDI_cate_dict, by = "HDI_category")
+pressures <- tibble(patient_id = c("P1", "P1", "P2", "P2"),
+                    visit = c(1, 2, 1, 2),
+                    sbp = c(142, 138, 129, 125))
+weights <- tibble(patient_id = c("P1", "P1", "P2", "P2"),
+                  visit = c(1, 2, 1, 2),
+                  weight = c(81, 79, 64, 63))
+pressures |> left_join(weights, by = c("patient_id", "visit"))
 ```
 
-From the result, you can see that only the rows in `top_pop` that have matching values in `HDI_cate_dict` for `HDI_category` are kept. Again, the columns from `HDI_cate_dict` are not included in the output, making it a filtering operation.
+A row is a patient at a visit, so the key is the patient and the visit, given as a vector of two names. With the patient alone, every visit in one table is matched with every visit of the same patient in the other.
 
-***b. Anti Join***
+```{r, warning=TRUE}
+pressures |> left_join(weights, by = "patient_id")
+```
 
-Another type of  filtering joins is called **anti join**, in which `anti_join(tb1, tb2)` returns all rows from `tb1` where there **don't exist** matching values in `tb2` on the **keys**. 
+The result has `r nrow(suppressWarnings(left_join(pressures, weights, by = "patient_id")))` rows, and half of them combine a pressure with a weight from a different visit. Here dplyr warns, because rows were repeated in both directions: a row of each table matched several rows of the other.
+
+**Different names.** The key may be called `clinic_id` in one table and `id` in the other. Then write `"name in the first table" = "name in the second"` inside `c()`.
 
 ```{r}
-anti_join(top_pop, HDI_cate_dict, by = "HDI_category")
+clinics_2 <- clinics |> rename(id = clinic_id)
+patients |> left_join(clinics_2, by = c("clinic_id" = "id"))
 ```
 
-From the result, you can see that only the rows in `top_pop` that don't have matching values in `HDI_cate_dict` for `HDI_category` are kept. The columns from `HDI_cate_dict` are not included in the output, making it a filtering operation.
+**The same name for something else.** Two tables can also share a column that is *not* a key. Below, each visit has its own table, and both call the pressure `sbp`. The result needs two different names, and `suffix` says what to add to each.
 
-### A Summary of All Joins
+```{r}
+visit_1 <- tibble(id = c("P1", "P2", "P3"), sbp = c(142, 129, 155))
+visit_2 <- tibble(id = c("P1", "P2", "P3"), sbp = c(138, 129, 149))
+visit_1 |> left_join(visit_2, by = "id", suffix = c("_visit1", "_visit2"))
+```
 
-Finally, we summarize all the six joins in the following table, in terms of which rows and columns are selected in the final output.
+Without `suffix`, the two columns are called `sbp.x` and `sbp.y`.
 
-```{r echo = FALSE}
-Type  <- c("`inner_join(tb1, tb2, by)`","`left_join(tb1, tb2, by)`","`right_join(tb1, tb2, by)`","`full_join(tb1, tb2, by)`","`semi_join(tb1, tb2, by)`","`anti_join(tb1, tb2, by)`")
-Rows <- c("Rows in both `tb1` and `tb2`", "Rows in `tb1`", "Rows in `tb2`", "All rows in `tb1` or `tb2`", "Rows in `tb1` with matching keys in `tb2`", "Rows in `tb1` without matching keys in `tb2`")
-Columns <- rep(c("Columns in either `tb1` or `tb2`", "Only columns in `tb1`"), c(4,2))
-d <- tibble(`Code` = Type, Rows, Columns )
-knitr::kable(d)%>%kableExtra::collapse_rows(columns = 3)
+::: {.infobox .caution data-latex="{caution}"}
+**Always write `by`.** If you leave it out, dplyr uses all columns that have the same name in both tables, whether or not they are keys.
+
+```{r}
+visit_1 |> left_join(visit_2)
+```
+
+The message names the columns that were used: `id` and `sbp`. R looked for rows with the same patient *and* the same pressure. All `r nrow(visit_1)` patients come back, so the row count looks right, but the second reading is nowhere in the result.
+:::
+
+In other people's code you may meet `by = join_by(clinic_id)`, a newer way to write the key (with different names, `join_by(clinic_id == id)`), and `merge()`, the join function of base R, which keeps only the matching rows unless told otherwise.
+
+### Check your join {#check-join}
+
+A join that runs without an error can still be wrong. A common reason is a key that occurs several times in the table you add.
+
+::: {.infobox .caution data-latex="{caution}"}
+**A join can multiply rows.** The table below, also invented, has one row per prescription (statins lower cholesterol, lisinopril lowers blood pressure, metformin lowers blood sugar, and aspirin can prevent blood clots). We join it to the four patients.
+
+```{r}
+prescriptions <- tibble(patient_id = c("P1", "P2", "P2", "P2", "P3"),
+                        drug = c("statin", "statin", "aspirin", "lisinopril", "metformin"))
+patients_drugs <- patients |> left_join(prescriptions, by = "patient_id")
+patients_drugs
+mean(patients$age)
+mean(patients_drugs$age)
+```
+
+The `r nrow(patients)` patients have become `r nrow(patients_drugs)` rows, because P2 has `r sum(prescriptions$patient_id == "P2")` prescriptions and is repeated once for each. The mean age moves from `r mean(patients$age)` to `r round(mean(patients_drugs$age), 1)` years, because the oldest patient is now counted `r sum(patients_drugs$patient_id == "P2")` times. There is no warning: one row matching several is often what you want, for instance to list all drugs.
+
+If you want one row per patient, bring the second table to one row per patient first, and then join. In `count()`, `name` sets the name of the new column.
+
+```{r}
+n_drugs <- prescriptions |> count(patient_id, name = "n_drugs")
+patients |> left_join(n_drugs, by = "patient_id")
+```
+
+The table has `r nrow(left_join(patients, n_drugs, by = "patient_id"))` rows again. P4 has no prescription on file and shows `NA`. Is that a zero or an unknown? Section \@ref(more-on-missing-values) returns to this question.
+:::
+
+Three checks find most of these problems. **First, compare the number of rows before and after.** After a `left_join()` that only looks something up, the two must be equal. Above, `nrow(patients)` is `r nrow(patients)`, but `nrow(patients_drugs)` is `r nrow(patients_drugs)`.
+
+**Second, look for repeated keys in the table you add,** with `count()` (Section \@ref(count-rows)). No rows means that every key occurs once, as in `clinics`.
+
+```{r}
+clinics |> count(clinic_id) |> filter(n > 1)
+prescriptions |> count(patient_id) |> filter(n > 1)
+```
+
+**Third, use `anti_join()` in both directions** (Section \@ref(inner-join)) to see what found no match.
+
+You can also state what you expect and let R check it. `relationship = "many-to-one"` says that many rows of the first table may share a row of the second, but that each of them matches at most one. If that is not true, the join stops.
+
+```{r, error=TRUE}
+patients |>
+  left_join(prescriptions, by = "patient_id", relationship = "many-to-one")
+```
+
+::: {.infobox .caution data-latex="{caution}"}
+**Missing keys match each other.** We compute the median life expectancy (the average number of years a newborn would live if death rates stayed as they are) of each continent in 2008 and join it to the countries. Some countries of `gm` have no continent recorded, and `group_by()` puts them into a group called `NA`.
+
+```{r}
+gm08 <- gm |> filter(year == 2008)
+med_all <- gm08 |>
+  group_by(continent) |>
+  summarize(median_le = median(life_expectancy, na.rm = TRUE))
+gm08_med <- gm08 |>
+  select(country, continent, life_expectancy) |>
+  left_join(med_all, by = "continent")
+gm08_med |> filter(is.na(continent)) |> head(3)
+```
+
+All `r sum(is.na(gm08_med$continent))` countries without a continent receive `r round(med_all$median_le[is.na(med_all$continent)], 1)` years, the median of a group that is no continent at all. The three checks do not find this: the row count is still `r nrow(gm08_med)`, no key is repeated and none is without a match. Look for missing keys with `is.na()` before you join. With the argument `na_matches = "never"`, a missing key matches nothing and these countries get `NA`.
+:::
+
+::: {.infobox .caution data-latex="{caution}"}
+**Keys must agree in type and in spelling.** Here the participant numbers are numbers in one invented table and text in the other.
+
+```{r, error=TRUE}
+ages <- tibble(id = c(1, 2, 3), age = c(52, 47, 63))
+sites <- tibble(id = c("1", "2", "03"), site = c("North", "South", "North"))
+ages |> left_join(sites, by = "id")
+```
+
+A number does not join to text, and R says so. After a conversion the join runs, but a different spelling simply finds no match.
+
+```{r}
+ages |>
+  mutate(id = as.character(id)) |>
+  left_join(sites, by = "id")
+```
+
+To R, `"3"` and `"03"` are two different texts, as are `"C1"` and `"c1"`. There is no error and no warning, only an `NA`, so run `anti_join()`.
+:::
+
+### The other joins {#other-joins}
+
+Three joins remain. You will need them less often.
+
+```{r}
+patients |> right_join(clinics, by = "clinic_id")
+patients |> full_join(clinics, by = "clinic_id")
+patients |> semi_join(clinics, by = "clinic_id")
+```
+
+- [`right_join()`]{#right-join} keeps every row of the *second* table: clinic C4 is there without a patient, and patient P4 is gone.
+- [`full_join()`]{#full-join} keeps every row of both tables and fills the gaps on both sides with `NA`.
+- [`semi_join()`]{#filtering-join} keeps the rows of the first table that have a match and adds no columns. Together with `anti_join()` it is called a **filtering join**: like `filter()`, the two only decide which rows of the first table stay, so they never repeat a row, however often a key occurs in the second table.
+
+The table below sums up all six. The last column holds the number of rows for `patients` and `clinics`, computed by running each join.
+
+```{r, echo=FALSE}
+join_summary <- data.frame(
+  Join = c("`left_join()`", "`inner_join()`", "`right_join()`",
+           "`full_join()`", "`semi_join()`", "`anti_join()`"),
+  Rows = c("Every row of the first table, repeated once per match",
+           "Rows of the first table with a match, repeated once per match",
+           "Every row of the second table, repeated once per match",
+           "Every row of both tables, repeated once per match",
+           "Rows of the first table with a match, never repeated",
+           "Rows of the first table without a match, never repeated"),
+  Columns = rep(c("Both tables", "First table only"), c(4, 2)),
+  Count = sapply(list(left_join, inner_join, right_join, full_join, semi_join, anti_join),
+                 function(f) nrow(f(patients, clinics, by = "clinic_id")))
+)
+knitr::kable(join_summary,
+             col.names = c("Join", "Which rows come back", "Columns", "Rows here"))
 ```
 
 ### Exercises
 
-First, let's prepare two data sets for the exercises.
+1.  Predict, then check. `d1` holds five houses from `ahp` with their basement area (in square feet) and basement height rating, and `d2` explains the ratings.
 
-```{r}
-library(tidyverse)
-library(r02pro)
-d1 <- ahp %>% 
-  select(dt_sold, bsmt_area, bsmt_ht) %>%
-  head(n = 5)
-d2 <- tibble(bsmt_ht = c("Excellent", "Good", "Average", "Poor"), 
-             height = c("100+ inches", "90-99 inches", "80-89 inches", "<70 inches"))
-d1
-d2
-```
+    ```{r}
+    d1 <- ahp |>
+      select(dt_sold, bsmt_area, bsmt_ht) |>
+      head(5)
+    d2 <- tibble(bsmt_ht = c("Excellent", "Good", "Average", "Poor"),
+                 height = c("100 inches or more", "90 to 99 inches",
+                            "80 to 89 inches", "below 70 inches"))
+    d1
+    d2
+    ```
 
-1. Perform an inner join between `d1` and `d2` by the key `bsmt_ht`. What are the rows and columns in the final output?
-2. Perform a left join between `d1` and `d2` by the key `bsmt_ht`. What are the rows and columns in the final output?
-3. Perform a right join between `d1` and `d2` by the key `bsmt_ht`. What are the rows and columns in the final output?
-4. Perform a full join between `d1` and `d2` by the key `bsmt_ht`. What are the rows and columns in the final output?
-5. Perform a semi join between `d1` and `d2` by the key `bsmt_ht`. What are the rows and columns in the final output?
-6. Perform an anti join between `d1` and `d2` by the key `bsmt_ht`. What are the rows and columns in the final output?
-7. Define `d2_new` by adding a new column to `d2` called `height_code` with values 1, 2, 3, and 4 corresponding to `"Excellent"`, `"Good"`, `"Average"`, and `"Poor"` in `bsmt_ht`, respectively. Perform an inner join between `d1` and `d2_new` by `bsmt_ht`. Does adding this new column affect the join results?
-8. Define `d1_filter` by filtering `d1` to only include rows where `bsmt_area` is between 600 and 800. Perform a left join between `d1_filter` and `d2` by `bsmt_ht`. How many rows in the joined dataset come from `d2`?
-9. Define `d1_na` by replacing `bsmt_ht` in the first row of `d1` with `NA`.
-Perform a full join between `d1_na` and `d2` by `bsmt_ht`. How does this missing value affect the join result?
-10. Add a row in `d2` with `bsmt_ht` = `"Very Good"` and `height = "95-99 inches"`. Perform an anti join between `d1` and the updated `d2` by `bsmt_ht`. Explain which rows are retained in the output and why.
+    a.  Before running any join, write down how many rows each of the six joins of `d1` and `d2` by `bsmt_ht` will return, with `d1` as the first table.
+    b.  Check your six numbers. Which rating of `d1` is not explained in `d2`?
 
+2.  In the next two tables the rating of the first house is missing, and the list of ratings has a row for a missing value.
+
+    ```{r}
+    d1_na <- d1
+    d1_na$bsmt_ht[1] <- NA
+    d2_na <- tibble(bsmt_ht = c("Excellent", "Good", "Average", "Poor", NA),
+                    height = c("100 inches or more", "90 to 99 inches",
+                               "80 to 89 inches", "below 70 inches", "no basement"))
+    ```
+
+    a.  Join `d2_na` to `d1_na` with `left_join()`. What does the first house receive, and why?
+    b.  Look at the `bsmt_area` of that house. Is the result right?
+    c.  Repeat the join so that a missing rating matches nothing.
+
+3.  Create `d2_new`, a copy of `d2` from Exercise 1 with a fifth row: the rating `"Very Good"` with the height `"95 to 99 inches"`. Type the whole table again with `tibble()`. Does the new row change your answer to Exercise 1b? Then run `anti_join()` with `d2_new` as the first table, and explain why each of the rows is returned.
+
+4.  A network of clinics stores visits and laboratory results in separate tables (invented data). `glucose` is the blood sugar in milligrams per deciliter (mg/dL).
+
+    ```{r}
+    visits <- tibble(
+      visit_id = c("V01", "V02", "V03", "V04", "V05", "V06"),
+      clinic = c("Downtown", "Downtown", "Uptown", "Uptown", "Midtown", "Midtown"),
+      age = c(52, 34, 68, 45, 59, 71)
+    )
+    lab_results <- tibble(
+      visit_id = c("V01", "V03", "V04", "V06"),
+      glucose = c(112, 145, 98, 160)
+    )
+    ```
+
+    a.  Add the results to the visits with `left_join()`. How many rows do you get, and why?
+    b.  List the visits that have no result on file.
+    c.  Join the tables with `inner_join()` and compute, for each clinic, the mean glucose and the number of results behind it. How far would you trust a comparison of the three means?
+
+5.  `gm2004` has the mean cholesterol (a fat-like substance in the blood, in millimoles per liter, mmol/L) of the women and of the men of each country. Somebody adds these values to the countries of 2004 and then computes the population of the world. The column `population` is in thousands of people, so dividing by 1e6 gives billions.
+
+    ```{r}
+    gm04 <- gm |> filter(year == 2004)
+    chol <- gm2004 |> select(country, gender, cholesterol)
+    gm04 |>
+      left_join(chol, by = "country") |>
+      summarize(world_billions = sum(population, na.rm = TRUE) / 1e6)
+    ```
+
+    a.  Compute the same sum from `gm04` alone. Which of the two numbers is right?
+    b.  Use the checks of this section to find out what happened.
+    c.  Repair the code so that the table keeps one row per country and has the cholesterol of women as a new column.
+    d.  Which argument of `left_join()` would have stopped the first version with an error?
+
+6.  In which countries did life expectancy fall between 2004 and 2008?
+
+    a.  Make two tables from `gm`, one for 2004 and one for 2008, each with the columns `country` and `life_expectancy`.
+    b.  Join them by `country`, so that the two values stand side by side in columns named `life_expectancy_2004` and `life_expectancy_2008`. Check the number of rows.
+    c.  Compute the change and show the four countries with the largest falls.

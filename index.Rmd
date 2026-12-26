@@ -98,12 +98,11 @@ If you have more general questions or feedback about any materials in the book, 
 
 
 ```{r, results = "asis", echo = FALSE, message = FALSE}
-library(dplyr)
 if(file.exists("contributors.csv")){
   contributors_df <- readr::read_csv("contributors.csv", col_types = list())
   
-  contributors_df <- contributors_df %>% 
-    mutate(
+  contributors_df <- contributors_df |>
+    dplyr::mutate(
       link = glue::glue("[\\@{login}](https://github.com/{login})"),
       desc = ifelse(is.na(login), name, ifelse(is.na(name), link, glue::glue("{name} ({link})")))
     )

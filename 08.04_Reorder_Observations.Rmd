@@ -1,61 +1,156 @@
-## Reorder Observations {#reorder-observations}
+## Sort Rows and Pick the Top Ones {#reorder-observations}
 
-Now, let's look at the third task: find the 10 countries with the highest life expectancy in the year 2008. To order observations, you can use the function `arrange()` in the **dplyr** package. 
+In which countries did people live longest in 2008? To answer, you put the rows of a table in order and look at the first few. This section does it in two ways: `arrange()` sorts the whole table, and `slice_max()` and `slice_min()` pick the rows with the largest or the smallest values.
 
-First, let's create a new dataset called `gm_2008` that only contains the observations in 2008 and the variables `country`, `life_expectancy`, and `GDP_per_capita`. 
+We work with the countries of 2008 and keep three columns, chosen with `select()` (Section \@ref(select-variables)).
 
 ```{r}
 library(r02pro)
 library(dplyr)
-library(tibble)
-gm_2008 <- gm %>% 
-  filter(year == 2008) %>%
-  select(country, life_expectancy, GDP_per_capita)
+gm08 <- gm |> filter(year == 2008)
+life08 <- gm08 |> select(country, life_expectancy, GDP_per_capita)
 ```
 
+`life_expectancy` is the number of years a newborn would live, on average, at the death rates of that year. `GDP_per_capita` is the gross domestic product per person, the value of everything a country produces in a year divided by its population, in thousands of dollars.
 
-To arrange the observations in the ascending order of the life expectancy (`life_expectancy`), you just need to add `life_expectancy` as an argument of the `arrange()` function. To arrange the descending order, you can add `desc()` around the variable. 
+### Sort with `arrange()`
+
+Give `arrange()` the column to sort by. The smallest value comes first.
+
 ```{r}
-gm_2008 %>% 
-  arrange(life_expectancy)         #arrange in the ascending order of life_expectancy
-gm_2008 %>%
-  arrange(desc(life_expectancy))   #arrange in the descending order of life_expectancy
+life08 |> arrange(life_expectancy)
 ```
 
+Whole rows move, so every country keeps its own values. All `r nrow(life08)` rows are still there; only their order is new.
 
-You may observe from the results that there are several countries with the same `life_expectancy` value, leading to a tie. To break the tie, you can supply additional variables in the `arrange()` function, which will arrange the observations within the tie according to the additional variables in the order they are supplied.
-
-```{r}
-gm_2008 %>% 
-  arrange(life_expectancy, 
-          GDP_per_capita) 
-```
-
-Here, the observations are arranged in the ascending order of `life_expectancy`, and the ties are broken in the ascending order of `GDP_per_capita`. Note that the observations that has an `NA` value in the specified variable will always be arranged at the end of the output. 
-
-If you want to break the tie in the descending order of `GDP_per_capita`, you can use `desc()` around the variable. 
+For the largest value first, wrap the column in `desc()`, short for descending. Followed by `head(10)`, this gives the ten countries with the highest life expectancy in 2008.
 
 ```{r}
-gm_2008 %>% 
-  arrange(life_expectancy, 
-          desc(GDP_per_capita)) 
-```
-
-Now, we are ready to present the 10 countries with the highest life expectancy in 2008. 
-
-```{r}
-gm_2008 %>% 
-  arrange(desc(life_expectancy)) %>% 
+life08 |>
+  arrange(desc(life_expectancy)) |>
   head(10)
 ```
 
-Here, the `head(10)` function is used to get the first 10 observations in the dataset.
+### Break ties with a second column
+
+Several countries share a value: Switzerland and Singapore both have `r life08$life_expectancy[life08$country == "Singapore"]` years, and the last four rows all have `r life08$life_expectancy[life08$country == "Spain"]`. Tied rows stay in the order they had in the table, which says nothing about them. To decide the order yourself, add a second column. It is used only among rows that are equal in the first.
+
+```{r}
+life08 |>
+  arrange(desc(life_expectancy), desc(GDP_per_capita)) |>
+  head(10)
+```
+
+The first six rows are the same as before. Among the four tied countries, San Marino, with the highest GDP per person, now comes first. Each column has its own direction: without the second `desc()`, the poorest of the four would lead.
+
+The first column can also hold text, which is sorted alphabetically (`arrange()` puts capital letters before lower-case ones). Then the second column sorts the rows within each group. Here are the countries with more than 100 million people (`population` counts thousands of people), by continent and, within a continent, from the largest to the smallest.
+
+```{r}
+gm08 |>
+  filter(population > 100000) |>
+  arrange(continent, desc(population)) |>
+  select(continent, country, population)
+```
+
+### Missing values come last
+
+`child_mortality` is the number of children who die before the age of five, per 1,000 live births. It is missing for `r sum(is.na(gm08$child_mortality))` countries. Where do they go? `tail()` shows the end of the sorted table.
+
+```{r}
+gm08 |>
+  select(country, child_mortality) |>
+  arrange(child_mortality) |>
+  tail(3)
+gm08 |>
+  select(country, child_mortality) |>
+  arrange(desc(child_mortality)) |>
+  tail(3)
+```
+
+In both directions the missing values are at the end, as they are with `order()` (Section \@ref(missing-values)). So the last row of a sorted table is not always the row with the largest or the smallest value. To see the other end, change the direction and look at the top.
+
+### Pick the top rows with `slice_max()` {#slice-max}
+
+`arrange()` followed by `head()` takes two steps. `slice_max()` does it in one: name the column, and say with `n` how many rows you want. `slice_min()` takes the smallest values.
+
+```{r}
+life08 |> slice_max(GDP_per_capita, n = 3)
+life08 |> slice_min(GDP_per_capita, n = 3)
+```
+
+The result is sorted, with the most extreme value first. Write out the argument name `n =`; without it the call stops with an error. When you want the first rows as they stand, whatever their values, use `slice_head(n = 3)`, which does the same as `head(3)` here.
+
+::: {.infobox .caution data-latex="{caution}"}
+**`slice_max()` can return more rows than you asked for.** We ask for the top seven.
+
+```{r}
+life08 |> slice_max(life_expectancy, n = 7)
+```
+
+The seventh place is shared by four countries, and `slice_max()` keeps them all, so `r nrow(slice_max(life08, life_expectancy, n = 7))` rows come back. That is usually the fair answer. With `with_ties = FALSE` you get exactly seven.
+
+```{r}
+life08 |> slice_max(life_expectancy, n = 7, with_ties = FALSE)
+```
+
+Andorra is in, while Spain, Italy and San Marino are out, only because Andorra stands earlier in the table. `head(7)` after `arrange()` makes the same silent choice. When you report a "top seven", check for a tie at the last place.
+:::
+
+::: {.infobox .caution data-latex="{caution}"}
+**The largest value of a column is not always the one you have in mind.** To get the most recent year, you might write this.
+
+```{r}
+gm |>
+  slice_max(year) |>
+  select(country, year, life_expectancy)
+```
+
+Without `n`, `slice_max()` keeps the rows with the single largest value (`n = 1`), and that is the year `r max(gm$year, na.rm = TRUE)`: `gm` contains projections for future years. Say what you mean by "latest", for instance the last year in which men's smoking (`smoking_male`, the percentage of men over age 15 who smoke) was recorded.
+
+```{r}
+gm |>
+  filter(!is.na(smoking_male)) |>
+  slice_max(year) |>
+  select(country, year, smoking_male) |>
+  head(3)
+```
+
+That year is `r max(gm$year[!is.na(gm$smoking_male)], na.rm = TRUE)`. Look at the range of a column before you ask for its maximum.
+:::
+
+`slice_max()` and `slice_min()` become more useful with groups: Section \@ref(grouped-mutate-filter) picks the top countries of every continent in one call.
 
 ### Exercises
 
-Using the `ahp` dataset,
+1.  From `ahp`, the full table of house sales, keep the houses built in 2008 (`yr_built`) whose `house_style` is `"2Story"`.
 
-1. Find all houses built in `2008` with `house_style` as `"2Story"`, then arrange the observations in the ascending order of remodel year, and break the ties in the descending order of `sale_price`.
+    a.  Sort them by the year of remodeling (`yr_remodel`), the earliest first, and break ties by `sale_price` (in thousands of dollars), the highest first. Show only these two columns. How many houses are there?
+    b.  Exchange the two sort columns. Which house comes first now, and why does the second column no longer change anything?
 
-2. Find all houses sold in `2009` with `house_style` as `"1Story"`, and arrange the observations in the descending order of `sale_price`.
+2.  In which countries did more than half of the men smoke in 2004? `smoking_male` in `gm` is the percentage of men over age 15 who smoke.
 
+    a.  Keep the rows of 2004, then the rows with a recorded `smoking_male` (use `!is.na()`), then those above 50. Sort from the highest to the lowest value and show `country`, `continent` and `smoking_male`.
+    b.  Count the countries with `nrow()`.
+    c.  Remove the step with `!is.na()` and count again. Does the answer change? Explain why or why not.
+
+3.  The code below makes a small table of lung cancer rates in 2008: the new cases per year among 100,000 women (`lung_f`) and among 100,000 men (`lung_m`).
+
+    ```{r}
+    lung08 <- gm08 |>
+      select(country, continent,
+             lung_f = lungcancer_newcases_female,
+             lung_m = lungcancer_newcases_male)
+    ```
+
+    a.  Sort `lung08` by `lung_m`, the highest first, and show the first six rows. What is unusual about the first row?
+    b.  Sort by `lung_f` instead. Which countries are among the first six in both lists?
+
+4.  Predict, then check. Use the table of the ten countries with the highest life expectancy, at the start of this section.
+
+    a.  How many rows will `life08 |> slice_max(life_expectancy, n = 3)` return? And with `n = 4`? Write down your answers, then run both lines.
+    b.  Is there a value of `n` between 1 and 6 for which `with_ties = FALSE` changes the number of rows? Check your answer.
+
+5.  `sugar` is the sugar and sweeteners supplied per person per day, in grams.
+
+    a.  Find the three countries with the lowest sugar supply in 2008, with `slice_min()`. Show the country and the value.
+    b.  How many countries could not take part because their value is missing? How would you mention this in a report?

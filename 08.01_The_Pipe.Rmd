@@ -1,72 +1,190 @@
-## The Native Pipe Operator {#native-pipe}
+## The Pipe {#native-pipe}
 
-In Section \@ref(filter-observations), we introduced the pipe operator `%>%` from the **magrittr** package (loaded automatically with the tidyverse). Starting from **R version 4.1.0** (released in 2021), R includes a built-in **native pipe operator** `|>` that works without loading any packages.
+An analysis is a chain of steps: take a table, keep some rows, then summarize or plot them. The **pipe** `|>` lets you write such a chain in the order in which it happens. This section comes first because every later section uses it.
 
-### Syntax Comparison
+### From nested calls to a pipe
 
-Both pipe operators take the result of the expression on the left and pass it as the **first argument** to the function on the right.
+Here are the systolic blood pressures (the upper number of a reading, in mmHg) of four patients, invented for this example. We want their mean, rounded to one decimal. With what you know so far, you put one call inside the other.
+
+```{r}
+sbp <- c(142, 129, 155, 137)
+round(mean(sbp), 1)
+```
+
+R works from the inside out, so you have to read the line that way too: first `mean()`, then `round()`, whose argument `1` stands far from its name. The pipe writes the steps in order.
+
+```{r}
+sbp |> mean() |> round(1)
+```
+
+Read `|>` as "then": take `sbp`, then compute the mean, then round to one decimal. The pipe takes what is on its left and puts it in as the **first argument** of the function call on its right. So `sbp |> mean()` is `mean(sbp)`, and the `1` in `round(1)` becomes the second argument.
+
+`|>` is part of R itself and needs no package, but it does need R 4.1.0 or later. In RStudio you can type it with Cmd + Shift + M on a Mac and Ctrl + Shift + M on Windows and Linux. If you get `%>%` instead, open Tools > Global Options > Code and tick "Use native pipe operator".
+
+### Load dplyr {#objects-masking}
+
+The pipe is most useful with tables, and the functions for tables come from the package **dplyr** (to install it, see Section \@ref(install-packages)).
 
 ```{r}
 library(r02pro)
 library(dplyr)
-
-# Using the magrittr pipe
-sahp %>%
-  filter(house_style == "2Story") %>%
-  summarize(avg_price = mean(sale_price))
-
-# Using the native pipe
-sahp |>
-  filter(house_style == "2Story") |>
-  summarize(avg_price = mean(sale_price))
 ```
 
-As you can see, they produce exactly the same result.
+::: {.infobox .caution data-latex="{caution}"}
+**Two functions with one name.** The message above is not an error. The package **stats**, which R always loads, already has a function `filter()`, for a different job (smoothing a series of numbers), and dplyr brings its own. When two attached packages use the same name, R takes the one that was attached last, and the other one is **masked**, that is, hidden behind it. From now on `filter()` means the one from dplyr. To say exactly which one you want, write the package name and two colons: `dplyr::filter()` or `stats::filter()`.
 
-### Key Differences
+The message matters when it is missing. If you forget `library(dplyr)`, your session finds the function from stats, which knows nothing about the columns of a table. Here we call that one on purpose.
 
-While the two pipe operators behave similarly in most cases, there are a few important differences:
+```{r, error=TRUE}
+stats::filter(gm, year == 2008)
+```
 
-1. **A different placeholder**: The `%>%` pipe supports `.` as a placeholder to insert the left-hand side into a position other than the first argument. The native pipe `|>` does not recognize `.`. Since R 4.2, it has its own placeholder `_`, which can only be used once and must be supplied to a named argument. When that is not possible, you can use an anonymous function.
+`year` is a column of `gm`, yet R looks for an object of that name. When you see this error for a column that does exist, first check that dplyr is loaded.
+:::
+
+### Read a pipeline step by step {#pipe}
+
+`filter()` keeps the rows of a table that meet a condition; Section \@ref(filter-observations) teaches it in full. Here are the first three rows of `gm` for the year 2008, nested and piped.
 
 ```{r}
-# magrittr pipe with placeholder
-c(3, 1, 2) %>% paste("Item", .)
-
-# native pipe with the _ placeholder (named argument required)
-2 |> round(x = 3.14159, digits = _)
-
-# native pipe with anonymous function
-c(3, 1, 2) |> (\(x) paste("Item", x))()
+nested <- head(filter(gm, year == 2008), 3)
+piped <- gm |>
+  filter(year == 2008) |>
+  head(3)
+piped
+identical(nested, piped)
 ```
 
-2. **No package needed**: The native pipe `|>` is built into R, so you don't need to load any package to use it.
+Take `gm`, then keep the rows of 2008, then show the first three. Both versions give the same result, because the pipe computes nothing itself: R rewrites the pipeline as the nested call before it runs it.
 
-3. **Speed**: The native pipe is slightly faster since it is implemented at the language level rather than as a function call.
+Two habits make a pipeline easy to read. Write one step per line, and put `|>` at the **end** of the line, with the next lines indented.
 
-### Which One Should You Use?
+::: {.infobox .caution data-latex="{caution}"}
+**Do not begin a line with `|>`.** The first line below is complete without the second, so R takes it as finished, and then meets a pipe with nothing on its left. To show the error without stopping, we hand the two lines as text to `parse()`, which reads code but does not run it.
 
-Both pipes are widely used in the R community. Here are some guidelines:
+```{r, error=TRUE}
+parse(text = c("gm",
+               "  |> filter(year == 2008)"))
+```
 
-- If you are writing a **tidyverse-heavy** script and already loading **dplyr** or **magrittr**, either pipe works well.
-- If you want to **minimize package dependencies**, use the native pipe `|>`.
-- If you need the **placeholder** feature frequently, `%>%` may be more convenient.
-- In this book, we primarily use `%>%` for consistency with existing examples, but you are encouraged to try `|>` in your own work.
+With `|>` at the end of a line, R knows that more is coming.
+:::
+
+A pipeline is also easy to check. Run it only up to one of its pipes, with `nrow()` or `names()` as the last step, and see whether the table is what you expect before you go on. The next example uses `gm2004`, which has one row per country and gender (Section \@ref(intro-gapminder)). We want its European rows.
+
+```{r}
+gm2004 |>
+  filter(continent == "Europe") |>
+  nrow()
+gm2004 |>
+  filter(continent == "Europe") |>
+  names()
+```
+
+There are `r nrow(filter(gm2004, continent == "Europe"))` rows, for the women and the men of `r n_distinct(filter(gm2004, continent == "Europe")$country)` countries, and the columns `BMI`, `cholesterol` and `gender` are there. So the table can go on to a plot. `BMI` is the mean body mass index (weight in kilograms divided by the square of height in meters), and `cholesterol` is the mean total cholesterol, a fat-like substance in the blood, in millimoles per liter (mmol/L).
+
+```{r, fig.alt="Scatterplot of mean cholesterol against mean BMI for European countries in 2004, one point for the women and one for the men of each country. The points of men rise from lower left to upper right; the points of women show no such rise."}
+library(ggplot2)
+gm2004 |>
+  filter(continent == "Europe") |>
+  ggplot(aes(x = BMI, y = cholesterol, color = gender)) +
+  geom_point() +
+  scale_color_viridis_d(end = 0.7) +
+  labs(x = "Mean BMI (kg/m^2)", y = "Mean total cholesterol (mmol/L)",
+       color = "Gender")
+```
+
+The pipe carries the table into `ggplot()` as its first argument, `data`. From there on `+` takes over, because we now add layers to a plot. Each point is the women or the men of one country. Among men, the countries with a higher mean BMI also tend to have a higher mean cholesterol; among women there is no such pattern.
+
+::: {.infobox .caution data-latex="{caution}"}
+**Inside a plot, use `+` and not `|>`.** With a pipe after `ggplot()`, the whole plot becomes the first argument of `geom_point()`, which expects a mapping there. The last line of the error message names the mistake.
+
+```{r, error=TRUE}
+gm2004 |>
+  filter(continent == "Europe") |>
+  ggplot(aes(x = BMI, y = cholesterol)) |>
+  geom_point()
+```
+:::
+
+A pipeline does not change the table it starts from, and a result that you do not assign is printed and then lost. To use the result again, give it a name at the start of the pipeline, as we did with `piped`.
+
+### When the table is not the first argument
+
+Unless you say otherwise, the pipe fills the first argument. Some functions want the table elsewhere; mark the place with the **placeholder** `_`. The base R function `boxplot()` is an example: its first argument is a formula, and the table goes into the argument `data`.
+
+```{r, fig.alt="Five boxplots of sugar supply in 2008 by continent. The box of Africa is the lowest, with a median near 35 grams per person per day; the Americas and Europe have the highest medians, between 110 and 120; the medians of Asia and Oceania lie between, near 76 and 78."}
+gm |>
+  filter(year == 2008) |>
+  boxplot(sugar ~ continent, data = _,
+          xlab = "Continent",
+          ylab = "Sugar (g per person per day)")
+```
+
+The formula `sugar ~ continent` means "sugar by continent": one box for each continent. The column `sugar` is the amount of sugar and sweeteners available as food per person. The lowest box is that of Africa. `boxplot()` leaves out the `r sum(is.na(filter(gm, year == 2008)$sugar) | is.na(filter(gm, year == 2008)$continent))` countries with no sugar value or no continent, without saying so.
+
+The placeholder has two rules: it needs R 4.2.0 or later, and it must be given to an argument **by name**, as in `data = _`. You will rarely need it in this chapter, because every dplyr verb takes the table first.
+
+### The older pipe {#magrittr-pipe}
+
+In older code, and in many books and answers online, you will meet another pipe, `%>%`. It comes from the package **magrittr** and arrives with dplyr, so there is nothing more to load.
+
+```{r}
+c(3, 1, 2) %>% mean()
+```
+
+You can read it in the same way, as "then", and in most pipelines you can replace each `%>%` with `|>`. The main difference to know is the placeholder: `%>%` uses a dot, as in `data = .`, where `|>` uses `_`. This book writes `|>` everywhere else.
 
 ### Exercises
 
-1. Rewrite the following code using the native pipe `|>` instead of `%>%`:
-```{r, eval = FALSE}
-sahp %>%
-  filter(oa_qual > 5) %>%
-  select(sale_price, liv_area) %>%
-  arrange(desc(sale_price)) %>%
-  head(10)
-```
+1.  You find this pipeline in an older script. The column `oa_qual` of `sahp` is the overall quality of a house, from 1 to 10.
 
-2. Using the `gm2004` dataset, write a pipeline with the native pipe `|>` that filters for countries in `"Europe"`, selects `country` and `life_expectancy`, and arranges by `life_expectancy` in descending order.
+    ```{r, eval=FALSE}
+    sahp %>%
+      filter(oa_qual > 5) %>%
+      head(10)
+    ```
 
-3. Explain why the following code using the native pipe does not work, and rewrite it so that it does:
-```{r, eval = FALSE}
-c(1, 5, 3, 2, 4) |> sort() |> paste("Value:", .)
-```
+    a.  Say in words what it does, one step at a time.
+    b.  Write it with `|>`, and use `identical()` to check that the result is the same.
+
+2.  Predict, then check. The two pipelines below have the same steps in a different order.
+
+    - `gm |> filter(year == 2008) |> head(3) |> nrow()`
+    - `gm |> head(3) |> filter(year == 2008) |> nrow()`
+
+    a.  Before running any code: how many rows does each of them report?
+    b.  Run both. Then look at `gm |> head(3)` and explain the second number.
+
+3.  This code is meant to sort five numbers and write "Value:" in front of each. Run it and read the error message.
+
+    ```{r, eval=FALSE}
+    c(1, 5, 3, 2, 4) |> sort() |> paste("Value:", .)
+    ```
+
+    a.  What is R looking for, and why does it not find it?
+    b.  Why does replacing the dot with `_` not help either?
+    c.  Repair the code: store the sorted numbers first, then call `paste()`.
+
+4.  Translate in both directions, and check each time that the two forms agree.
+
+    a.  Write `round(sd(c(61, 72, 58, 80, 75, 66)), 1)` as a pipeline.
+    b.  Write `gm |> filter(country == "Japan") |> tail(2)` as a nested call.
+    c.  Which form is easier to extend by one more step, and why?
+
+5.  Each of these pieces of code stops with an error. Find the mistake, repair the code and run it.
+
+    a.  The number of rows of `gm`:
+
+        ```{r, eval=FALSE}
+        gm |> nrow
+        ```
+
+    b.  Mean BMI and mean cholesterol in Asia, as a scatterplot. Once it runs, add axis labels with units.
+
+        ```{r, eval=FALSE}
+        gm2004 |>
+          filter(continent == "Asia") |>
+          ggplot(aes(x = BMI, y = cholesterol)) |>
+          geom_point()
+        ```
