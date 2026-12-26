@@ -1,22 +1,32 @@
-# Functions {#functions}
+# Functions and Iteration {#functions}
 
 ::: {.objectives}
 **Learning Objectives**
 
 After completing this chapter, you will be able to:
 
-- Define custom functions with arguments and default values
-- Understand variable scoping and how R searches for variables
-- Write anonymous functions for concise, one-off operations
-- Iterate over vectors and lists with the apply family and **purrr**
-- Handle errors and warnings with `tryCatch()`
+- Write a function with arguments, defaults and an early return, and test it
+- Return several values as a list or as a one-row table
+- Explain where R looks for a name, and write functions that depend only on their arguments
+- Write short functions without a name, and use them to summarize several columns at once
+- Apply a function to each element of a list or each column of a table with **purrr**
+- Check the inputs of a function, write helpful messages, and go on after an error
 :::
 
-In theory, you can already write very complicated code, accomplishing a lot of data analysis tasks. In this chapter, you will learn a very powerful tool, **functions**.
+You have called functions since the first chapter: `mean()`, `filter()`, `ggplot()`. In this chapter you write your own. A function gives a computation one name, one place to repair and one place to test. Code that is copied and changed by hand has none of these: when you find a mistake, you have to find every copy.
+
+One function grows through the chapter. Section \@ref(summary-limits) computed a mean and its approximate 95 percent limits step by step. Here the steps are written once, as `mean_limits()`, and used in Sections \@ref(intro-functions), \@ref(functions-advanced), \@ref(apply-purrr) and \@ref(error-handling).
+
+The second subject is **iteration**: doing the same thing to every element of a list or every column of a table. A `for` loop can do it (Section \@ref(loop)). With a function of your own, `map()` from purrr does it in one line, which is shorter than a loop and leaves less room for mistakes.
+
+**Packages in this chapter.** Most sections load **r02pro** and **dplyr**. Sections \@ref(apply-purrr) and \@ref(error-handling) add **purrr**, and Section \@ref(apply-purrr) also uses **ggplot2**. Install a missing package once in the Console with `install.packages()` (Section \@ref(install-packages)).
 
 > **At a glance – Chapter ROADMAP**
-> 
-> Section \@ref(intro-functions). **Defining Functions**: Learn to create custom, reusable blocks of code with arguments and return values.  
-> Section \@ref(functions-advanced) & Section \@ref(anonymous-and-scoping). **Advanced Concepts**: Master anonymous functions, nested functions, and understand variable scoping rules in R.  
-> Section \@ref(apply-purrr). **Functional Programming**: Use the `apply` family and `purrr` for cleaner, more efficient iteration over lists and data frames.  
-> Section \@ref(error-handling). **Robustness**: Implement `tryCatch()` and other tools to handle errors and warnings gracefully.
+>
+> Section \@ref(intro-functions). **Write a function**: Arguments, defaults, the returned value, and tests.  
+> Section \@ref(functions-advanced). **Return several values**: A list, or a one-row table that can be stacked.  
+> Section \@ref(anonymous-and-scoping). **Scoping and anonymous functions**: Where R looks for a name, and short functions without one.  
+> Section \@ref(apply-purrr). **Iterate**: `map()` and its typed versions, over lists and over columns.  
+> Section \@ref(error-handling). **Check and handle errors**: Stop early with a clear message, or go on after an error.
+
+**A short route for a first reading.** Read Section \@ref(intro-functions); the list and the one-row table of Section \@ref(functions-advanced); the rule and the anonymous functions of Section \@ref(anonymous-and-scoping); Section \@ref(apply-purrr) up to the bad column; and the checks and messages of Section \@ref(error-handling). Leave these for later: functions as arguments and results (\@ref(functional-arguments)), `across()` (\@ref(across)), the plots by country in Section \@ref(apply-purrr), the apply family (\@ref(the-apply-family)), `tryCatch()` (\@ref(try-catch)) and the debugging tools (\@ref(debugging-tools)).

@@ -1,210 +1,253 @@
-## Loops {#loop}
-In addition to the conditional statements in Section \@ref(ifelse), another important type of statements that controls the flow of programs is **loops**.
+## `for` Loops {#loop}
 
-### `for` loops with known sequence {#for-loop}
-The first type of loops is to repeat a segment of codes with a **known sequence**. Let's look at its syntax first.
+An outbreak is counted day by day, and each evening the new cases are added to the total so far. A **loop** does this kind of work: it repeats the same lines of code, once for each item. This section covers the `for` loop, which you use when you know the items before you start. It also shows when you do not need a loop, which in R is often.
 
-```{r, eval=FALSE}
-for (val in val_seq){
-  statement1
-  statement2
+```{r}
+library(r02pro)
+library(dplyr)
+library(ggplot2)
+gm08 <- gm |> filter(year == 2008)
+known08 <- gm08 |> filter(!is.na(continent))
+daily_cases <- c(3, 7, 12, 20, 31, 26, 18)
+```
+
+`daily_cases` holds the number of new cases on the seven days of a small outbreak (invented data). `gm08` and `known08` are the tables of Section \@ref(create-grouped-summaries): the countries of 2008, and those of them with a known continent.
+
+### Loop over values, then over positions {#for-loop}
+
+After `for`, write in parentheses a name of your choice, the word `in`, and a vector. The lines between the braces are the **body** of the loop.
+
+```{r}
+for (cases in daily_cases) {
+  cat("New cases:", cases, "\n")
 }
 ```
 
-The `for` loop will sequentially assign each value of the `val_seq` to `val` and run the body of the loop.
+R takes the first element of `daily_cases`, calls it `cases`, and runs the body. Then it does the same with the second element, and so on to the last. Inside a loop a result is not shown by itself, so ask for it with `cat()` or `print()`.
 
-
-For example, if you want to find the first ten values of the Fibonacci sequence. It is known that the first two values in a Fibonacci sequence is $F_1 = 0$ and $F_2 = 1$. Then, we have $F_3 = F_1 + F_2 = 0 + 1 = 1$ and in general $F_i = F_{i-2} + F_{i-1}$. 
+This loop knows the values but not the days. To have both, loop over the positions. `seq_along(daily_cases)` gives the positions 1 to `r length(daily_cases)`, and `daily_cases[i]` is the value at position `i`.
 
 ```{r}
-fib_seq <- rep(0,10)   #initialize the sequence
-fib_seq[1] <- 0        #initialize the first element
-fib_seq[2] <- 1        #initialize the second element
-for(i in 3:10){        #loop i from 3 to 10
-  # compute the i-th element of fib_seq as the sum of the previous two elements
-  fib_seq[i] <- fib_seq[i-2] + fib_seq[i-1]
+for (i in seq_along(daily_cases)) {
+  cat("Day", i, "had", daily_cases[i], "new cases\n")
 }
-fib_seq                #print the sequence
 ```
 
-Here, we first initialize the desired sequence to be a zero vector of length 10. Then, initialize the first element to be 0 and second element of 1. After that, the `for` loop will initially set `i` to the value of 3, and go over all the values in the sequence `3:10`. At the end, we get the length-10 Fibonacci sequence.
-
-### Combine the conditional statements with loops
-
-In the body of the loop, you usually want to do different tasks depending on the conditions. In this case, you can add conditional statements in the body of the loop.  Let's print out all the numbers in `fib_seq` and add the information whether it is even or odd, and count the number of even values and odd values.
+::: {.infobox .caution data-latex="{caution}"}
+**`1:length(x)` runs the body even when there is nothing to do.** No day had more than 50 cases, so the vector below is empty.
 
 ```{r}
-count_even <- count_odd <- 0  #initialize the counts of even and odd values to be 0
-for(fib_val in fib_seq){  #go over all the values in fib_seq
-  if(fib_val %% 2 == 0){  #check if the current value is even
-    cat(fib_val, ": even\n")        #if so, print the value
-    count_even <- count_even + 1    #then, add 1 to the even count
-  } else{
-    cat(fib_val, ": odd\n")        #if not, print the value
-    count_odd <- count_odd + 1    #then, add 1 to the odd count
+high_days <- daily_cases[daily_cases > 50]
+for (i in 1:length(high_days)) {
+  cat("High day", i, "with cases:", high_days[i], "\n")
+}
+```
+
+The loop reports two days that do not exist, because `1:0` counts down from 1 to 0 (Section \@ref(patterned-numeric-vectors-creation)). With `seq_along(high_days)` the body does not run at all, which is right.
+:::
+
+### Collect the results {#accumulator}
+
+A printed line cannot be used later. To keep the results of a loop, work in three steps: create an empty result before the loop, loop over the positions, and fill one position each time. Here is the running total of the cases.
+
+```{r}
+running_total <- numeric(length(daily_cases))   # 1. an empty result
+total <- 0
+for (i in seq_along(daily_cases)) {             # 2. loop over the positions
+  total <- total + daily_cases[i]
+  running_total[i] <- total                     # 3. fill position i
+}
+running_total
+```
+
+`numeric(n)` makes a vector of `n` zeros, the same as `vector("numeric", n)` in Section \@ref(null). The object `total` is an **accumulator**: it starts at 0, and each round adds something to it.
+
+Check a loop against a function that does the same job, if there is one. For a running total it is `cumsum()`.
+
+```{r}
+identical(running_total, cumsum(daily_cases))
+```
+
+::: {.infobox .caution data-latex="{caution}"}
+**A correct loop can fail `identical()`.** This loop counts the days with more than 25 cases.
+
+```{r}
+n_high <- 0
+for (cases in daily_cases) {
+  if (cases > 25) {
+    n_high <- n_high + 1
   }
 }
-cat("There are ", count_even, " even values.\n")   #print the count of even values
-cat("There are ", count_odd, " odd values.\n")   #print the count  of odd values
+n_high
+sum(daily_cases > 25)
+identical(n_high, sum(daily_cases > 25))
+all.equal(n_high, sum(daily_cases > 25))
 ```
 
-It is worth noting that for this task, we can actually avoid the loop using vectorize operations on the vector. 
+Both answers are `r sum(daily_cases > 25)`. But `n_high` is stored as a double, and `sum()` of a logical vector gives an integer (Section \@ref(storage-type)), so `identical()` says `FALSE`. Decimal numbers can also differ in their last digits. Use `all.equal()` to check a loop.
+:::
 
-```{r}
-even_ind <- fib_seq %% 2 == 0     #check whether each value is even
-even_odd <- ifelse(even_ind, "even", "odd") #convert the logical vector to a character vector
-cat(paste0(fib_seq, ": ", even_odd, "\n")) #create the string and print
-cat("There are ", sum(even_ind), " even values.\n")   #print the count of even values
-cat("There are ", sum(!even_ind), " odd values.\n")   #print the count  of odd values
+::: {.infobox .caution data-latex="{caution}"}
+**Do not grow a long result inside a loop.** You will see `result <- c(result, new_value)` in other people's code. Each time, R copies the whole vector to add one element, and with many thousands of elements this becomes slow. Create the full length first, as above.
+:::
+
+### Vectorize first, loop second {#vectorize-first}
+
+The two loops above were good practice, but nobody needs them: `cumsum()` and `sum()` do the same in one line. Before you write a loop, ask whether R already has the answer. The one-line version is shorter, faster, and often safer.
+
+```{r, echo=FALSE}
+one_line <- c("sum(daily_cases)", "cumsum(daily_cases)", "daily_cases * 2", "ifelse(daily_cases > 25, \"high\", \"usual\")")
+one_result <- sapply(one_line, function(code) paste(eval(parse(text = code)), collapse = ", "))
+knitr::kable(data.frame(Task = c("Add up all values", "Keep a running total",
+                                 "Change each value", "Relabel each value"),
+                        Code = paste0("`", one_line, "`"), Result = unname(one_result)),
+             col.names = c("What the loop would do", "One line instead", "Result"),
+             caption = "Four common loops and the line of code that replaces each of them.")
 ```
 
-### Control Loop Flow With `next` and `break`
+::: {.infobox .caution data-latex="{caution}"}
+**One missing value stops a row-by-row loop.** `child_mortality` is the number of children who die before the age of five, per 1,000 live births. This loop should name every country of 2008 with a value above 50.
 
-Inside the `if` and `else` clause, you can use `next` and `break` to further control the flow.
+```{r, error=TRUE}
+for (i in seq_len(nrow(gm08))) {
+  if (gm08$child_mortality[i] > 50) {
+    cat(gm08$country[i], "is high\n")
+  }
+}
+```
 
-The `next` keyword goes directly to the next loop cycle, while `break` jumps out of the current loop.
+It stops at row `r which(is.na(gm08$child_mortality))[1]`, `r gm08$country[which(is.na(gm08$child_mortality))[1]]`, which has no value, and an `if` cannot decide on `NA` (Section \@ref(if-traps)). The one line with `ifelse()` in Section \@ref(vectorized-decisions) handles all `r nrow(gm08)` rows.
+:::
 
-Let's see an example of `next`. For each value of the `fib_seq`, if it is even, we will skip to the next value. 
+### When a loop is the right tool
+
+A loop is right when a step needs the result of the step before and no built-in function does the job. A patient takes 100 mg of an invented drug every day, and 60 percent of the amount in the body is still there the next day. How much is in the body right after each dose?
 
 ```{r}
-for(fib_val in fib_seq){  #go over all the values in fib_seq
-  if(fib_val %% 2 == 0){  #check if the current value is even
+drug_mg <- numeric(8)
+drug_mg[1] <- 100
+for (i in 2:8) {
+  drug_mg[i] <- 0.6 * drug_mg[i - 1] + 100
+}
+drug_mg
+```
+
+Day 1 is filled before the loop, so the loop starts at day 2. Each day needs the day before: `r drug_mg[2]` mg on day 2 is 60 percent of `r drug_mg[1]` plus the new 100.
+
+```{r drug-by-day, fig.height=3.5, fig.alt="Points joined by a line show the amount of drug in the body after each daily dose. It rises steeply from 100 mg on day 1 to about 218 mg on day 4, then ever more slowly to about 246 mg on day 8, just below a dashed horizontal line at 250 mg, the level it approaches."}
+tibble(day = 1:8, amount = drug_mg) |>
+  ggplot(aes(x = day, y = amount)) +
+  geom_hline(yintercept = 250, linetype = "dashed", color = "grey40") +
+  annotate("text", x = 2.2, y = 259, label = "level it approaches", color = "grey40") +
+  geom_line() +
+  geom_point() +
+  labs(x = "Day", y = "Drug in the body after the dose (mg)")
+```
+
+The amount grows more and more slowly, to `r round(drug_mg[8], 1)` mg on day 8, and approaches 250 mg. At that level the body loses 40 percent, `r 0.4 * 250` mg, from one day to the next, exactly what the new dose brings.
+
+### Skip and stop: `next` and `break` {#next-break}
+
+Two words change the course of a loop. `next` skips the rest of the body and goes on with the next item. In the vector below, one day has no report.
+
+```{r}
+reports <- c(12, NA, 20, 31, 26, 18)
+total <- 0
+for (cases in reports) {
+  if (is.na(cases)) {
     next
-  } 
-  cat(fib_val, ": odd\n")        #if not, print the value
+  }
+  total <- total + cases
 }
+total
 ```
 
-
-Now, suppose you want to find the first value in `fib_seq` that is larger than 4. The `break` can be used in this case. 
+The missing day was skipped, and the other `r sum(!is.na(reports))` add up to `r sum(reports, na.rm = TRUE)`, as `sum(reports, na.rm = TRUE)` also says. `break` ends the whole loop. Which is the first day with more than 25 cases?
 
 ```{r}
-for(fib_val in fib_seq){  #go over all the values in fib_seq
-  if(fib_val > 4){  #check if the current value is larger than 4
-    cat(fib_val, " is the first value larger than 4\n")      
+for (i in seq_along(reports)) {
+  if (!is.na(reports[i]) && reports[i] > 25) {
+    cat("Day", i, "is the first with more than 25 cases:", reports[i], "\n")
     break
-  } 
+  }
 }
-cat(fib_val) #check the current fib_val
+i
 ```
 
-You can see that the `fib_val` is `r fib_val`, indicating that we have broken out of the loop since it is larger than 4.
+The later days were never looked at. The loop variable keeps its last value after the loop, so `i` is still `r which(reports > 25)[1]`.
 
-### Nested Loops
+### One step per group
 
-In addition to a single loop, it is also common to put one loop inside another one, named the **nested loop**.
-
-Let's say we want to create a matrix `A` of dimension $5\times 5$ where each element $A_{ij} = i+j$. To create such a matrix, we can write a nested loop over $i$ and $j$.
+The body of a loop can hold a whole pipeline. For each continent, we count the countries with a life expectancy (the number of years a newborn would live on average if death rates stayed as they are) of 75 years or more in 2008.
 
 ```{r}
-A <- matrix(0, 5, 5) 
-for (i in 1:5)       
-  for (j in 1:5){    
-    A[i, j] <- i + j 
+for (ct in unique(known08$continent)) {
+  long_lived <- known08 |> filter(continent == ct, life_expectancy >= 75)
+  cat(ct, "has", nrow(long_lived), "countries with 75 years or more\n")
+}
+```
+
+We loop over `known08`, not `gm08`. The `r sum(is.na(gm08$continent))` countries without a continent would add a sixth round for `NA`, which finds nothing, although `r sum(is.na(gm08$continent) & gm08$life_expectancy >= 75, na.rm = TRUE)` of them reach 75 years. The loop variable is called `ct` and not `continent`, because the table has a column of that name; Section \@ref(scoping) shows what goes wrong otherwise.
+
+For a table of counts, `known08 |> filter(life_expectancy >= 75) |> count(continent)` is shorter. The loop is useful when each group should lead to an action, such as a printed line or a saved file.
+
+### Nested loops (optional) {#nested-loops}
+
+This subsection can be skipped for now; the case study in Chapter \@ref(case-study) uses nested loops.
+
+A loop inside another loop is called a **nested loop**. A typical use is to fill a matrix, one loop for the rows and one for the columns. Suppose blood pressure is measured at four visits. The **correlation** says how closely the readings of two visits rise and fall together, with 1 for a perfect straight-line relation. We assume that it is 0.5 between neighboring visits, 0.5^2^ = `r 0.5^2` between visits two apart, and so on. (This pattern is called AR(1), first-order autoregressive.)
+
+```{r}
+visit_cor <- matrix(0, nrow = 4, ncol = 4)
+for (i in 1:4) {
+  for (j in 1:4) {
+    visit_cor[i, j] <- 0.5^abs(i - j)
   }
-A
+}
+visit_cor
 ```
 
-Let's try another example where we want to create the correlation matrix in the so-called AR(1) model. In particular, the corresponding matrix $A$ is of dimension $p\times p$ where $A_{ij} = \rho^{|i-j|}$. 
-
-Let's see an example with $p = 4$ and $\rho = 0.5$
+For each row `i`, the inner loop runs through all four columns `j`, so its body runs `r 4 * 4` times. Here too one line is enough. `outer(1:4, 1:4, "-")` computes `i - j` for every pair and returns a matrix.
 
 ```{r}
-p <- 4
-A <- matrix(0, p, p) 
-rho <- 0.5
-for (i in 1:p)      
-  for (j in 1:p){   
-    A[i, j] <- rho^{abs(i - j)} 
-  }
-A
+identical(visit_cor, 0.5^abs(outer(1:4, 1:4, "-")))
 ```
-
-### Nested Loop via the `outer()` Function
-
-It turns out for the two examples we showed in the last part, you can avoid the loop by using the `outer()` function.
-
-```{r}
-outer(1:5, 1:5, "+")
-outer(1:4, 1:4, function(i, j){0.5^{abs(i-j)}})
-```
-
-Let's see another example of using `outer()`. 
-
-```{r}
-outer(1:5, 1:5, function(x,y){
-paste(x,"+",y,"=",x+y)})
-```
-
-
-Finally, the `outer()` function can also be applied on matrices, which will lead to a higher dimensional array.
-```{r}
-A <- matrix(1:4, 2, 2)  
-outer(A, A, "-")       #a 4-dimensional array.
-```
-
-
 
 ### Exercises
 
-1. Calculate Factorials
+1.  Write one loop that computes the sum of the numbers 1 to 5, and one that computes their product. Check them with `sum()` and `prod()`. Why must the product start at 1 and not at 0?
 
-Write a `for` loop that calculates the factorial of a given number `n`. 
-The factorial of a number `n` is the product of all integers from 1 to `n`. For example, the factorial of 5 (5!) is `1 * 2 * 3 * 4 * 5 = 120`.
+2.  This loop prints the multiplication table of 7. Replace it with one line that uses `paste()` and gives the ten lines of text as a vector.
 
-**Example Input:**
-```r
-n <- 5
-```
+    ```{r, eval=FALSE}
+    for (i in 1:10) {
+      cat("7 x", i, "=", 7 * i, "\n")
+    }
+    ```
 
-**Expected Output:**
-```plaintext
-"The factorial of 5 is 120."
-```
+3.  An outbreak was followed for ten days (invented data).
 
-2. Sum of a Sequence
+    ```{r}
+    ten_days <- c(3, 7, 12, 20, 31, 26, 18, 40, 22, 15)
+    ```
 
-Use a `for` loop to calculate the sum of all numbers from `1` to `n`, where `n` is a positive integer.
+    a.  In one loop, build the running total and count the days with more than 25 cases. Check both results without a loop.
+    b.  Write a second loop that finds the first day on which the total passes 100, and stops there with `break`.
 
-**Example Input:**
-```r
-n <- 10
-```
+4.  Predict, then check. The vector `visits` holds the length of each visit of a patient in minutes, and a loop compares each visit with the one before. This patient came only once.
 
-**Expected Output:**
-```plaintext
-"The sum of numbers from 1 to 10 is 55."
-```
+    ```{r, eval=FALSE}
+    visits <- 20
+    for (i in 2:length(visits)) {
+      cat("Comparing visit", i, "with visit", i - 1, "\n")
+    }
+    ```
 
-3. Print Multiplication Table
+    How many lines does the loop print? Write down your answer, then run it. Repair the loop, and check that it prints nothing for `visits` and two lines for `c(20, 35, 15)`.
 
-Write a `for` loop that prints the multiplication table of a given number `x` up to 10. 
+5.  Return to the drug of this section: 100 mg a day, of which 60 percent remains the next day. The patient forgets the dose on day 5 and takes all the others. Compute the amounts of days 1 to 8. How much is in the body on day 5, and how far below the amount without a missed dose is the patient on day 8?
 
-**Example Input:**
-```r
-x <- 7
-```
+6.  In which country was child mortality highest in 1960, 1980, 2000 and 2020? Some countries have no value in some of these years, so `max()` would need `na.rm = TRUE`.
 
-**Expected Output:**
-```plaintext
-7 x 1 = 7
-7 x 2 = 14
-...
-7 x 10 = 70
-```
-
-4.  Identify Prime Numbers
-
-Write a program using nested `for` loops that checks whether a given number `n` is a prime number. 
-Print `"n is a prime number"` if `n` is prime, otherwise print `"n is not a prime number"`.
-
-**Example Input:**
-```r
-n <- 13
-```
-
-**Expected Output:**
-```plaintext
-"13 is a prime number."
-```
-
+    a.  Write a loop over the four years that prints the year, the country and its child mortality. Call the loop variable `yr`, because `gm` has a column `year`.
+    b.  Get the same four countries without a loop, with one grouped `slice_max()` (Section \@ref(slice-max)).

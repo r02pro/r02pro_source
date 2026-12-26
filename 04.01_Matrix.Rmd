@@ -218,7 +218,7 @@ You will meet matrices in places where you did not create one: `table()` with tw
 
 ### Apply a function to each row or column (optional) {#apply-matrix}
 
-This subsection is optional, and Section \@ref(apply-purrr) treats the topic in full. You will, however, see `apply()` in other people's code. `apply(m, 1, f)` calls the function `f` on each row of the matrix `m`, and `apply(m, 2, f)` on each column: 1 and 2 stand for the first and the second dimension. Any function that takes a vector will do, which helps when there is no ready-made function such as `rowSums()`.
+This subsection is optional, and Section \@ref(apply-purrr) returns to the topic. You will, however, see `apply()` in other people's code. `apply(m, 1, f)` calls the function `f` on each row of the matrix `m`, and `apply(m, 2, f)` on each column: 1 and 2 stand for the first and the second dimension. Any function that takes a vector will do, which helps when there is no ready-made function such as `rowSums()`.
 
 ```{r}
 apply(icu, 1, sum)        # same as rowSums(icu)

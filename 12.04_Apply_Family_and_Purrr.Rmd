@@ -1,135 +1,246 @@
-## The Apply Family and Purrr {#apply-purrr}
+## Iterate with purrr and the Apply Family {#apply-purrr}
 
-In Chapters \@ref(control-statements) and \@ref(functions), you learned how to write loops and define functions. A natural next question is: how can we **apply** a function to every element of a vector or list without writing an explicit `for` loop? R provides two powerful approaches: the base R **apply family** of functions and the **purrr** package from the tidyverse.
-
-### The Apply Family
-
-The base R apply family includes several functions that apply a given function to elements of a data structure. The most commonly used ones are `lapply()`, `sapply()`, and `vapply()`.
-
-#### `lapply()`: Apply and Return a List
-
-The function `lapply(X, FUN)` applies the function `FUN` to each element of `X` and always returns a **list**.
-
-```{r}
-my_vec <- c(1, 4, 9, 16, 25)
-lapply(my_vec, sqrt)
-```
-
-You can also use `lapply()` on a list.
-
-```{r}
-my_list <- list(a = 1:5, b = 6:10, c = 11:15)
-lapply(my_list, mean)
-```
-
-#### `sapply()`: A Simplified `lapply()`
-
-The function `sapply()` works like `lapply()`, but tries to **simplify** the result into a vector or matrix when possible.
-
-```{r}
-sapply(my_vec, sqrt)
-sapply(my_list, mean)
-```
-
-Notice that `sapply()` returns a named numeric vector instead of a list, which is often more convenient.
-
-#### `vapply()`: A Safer `sapply()`
-
-The function `vapply()` is similar to `sapply()`, but requires you to specify the expected return type. This makes it safer for programming because it will throw an error if the output doesn't match the expected type.
-
-```{r}
-vapply(my_list, mean, numeric(1))
-```
-
-Here, `numeric(1)` tells R that each result should be a single numeric value.
-
-#### `apply()`: For Matrices and Arrays
-
-The function `apply(X, MARGIN, FUN)` applies a function over rows (`MARGIN = 1`) or columns (`MARGIN = 2`) of a matrix.
-
-```{r}
-my_mat <- matrix(1:12, nrow = 3)
-my_mat
-apply(my_mat, 1, sum)  # row sums
-apply(my_mat, 2, sum)  # column sums
-```
-
-### Introduction to Purrr
-
-The **purrr** package provides a more consistent and flexible alternative to the apply family. Its core function is `map()`, which always returns a list.
-
-```{r}
-library(purrr)
-map(my_list, mean)
-```
-
-#### Typed Map Functions
-
-One advantage of **purrr** is that it offers typed variants of `map()` that specify the output type:
-
-- `map_dbl()`: returns a double (numeric) vector
-- `map_chr()`: returns a character vector
-- `map_lgl()`: returns a logical vector
-- `map_int()`: returns an integer vector
-
-```{r}
-map_dbl(my_list, mean)
-map_chr(my_list, ~ paste("Mean:", round(mean(.x), 1)))
-```
-
-In the second example, we used a **formula notation** (`~ ...`) to define an anonymous function inline. The `.x` refers to the current element being processed.
-
-#### `list_rbind()`: Return a Data Frame
-
-When each element returns a data frame, you can use `map()` followed by `list_rbind()` to combine the results into a single data frame. The `names_to` argument stores the names of the list in a new column.
-
-```{r}
-library(tibble)
-map(my_list, ~ tibble(mean = mean(.x), sd = sd(.x))) |>
-  list_rbind(names_to = "group")
-```
-
-In older code, you may see `map_df()` or `map_dfr()` used for this purpose. They are superseded by `map()` followed by `list_rbind()`.
-
-### Comparison: For Loops vs. Apply vs. Purrr
-
-Let's compare the three approaches for computing the mean of each column in a data frame.
+Many loops do the same thing: take each element of a list, call a function on it, and store the result. The function `map()` of the package **purrr** does this in one line. This section uses it on lists, on the columns of a table, and to draw one plot per country.
 
 ```{r}
 library(r02pro)
-sahp_numeric <- sahp[, c("sale_price", "liv_area", "lot_area")]
-
-# Using a for loop
-result_loop <- numeric(ncol(sahp_numeric))
-for (i in seq_along(sahp_numeric)) {
-  result_loop[i] <- mean(sahp_numeric[[i]], na.rm = TRUE)
-}
-names(result_loop) <- names(sahp_numeric)
-result_loop
-
-# Using sapply
-sapply(sahp_numeric, mean, na.rm = TRUE)
-
-# Using purrr
-map_dbl(sahp_numeric, mean, na.rm = TRUE)
+library(dplyr)
+library(purrr)
+library(ggplot2)
 ```
 
-All three approaches produce the same result. The `sapply()` and `map_dbl()` versions are more concise and clearly express the intent: apply a function to each element.
+### From a loop to `map()`
 
-**When to use which:**
+Here are the systolic blood pressures (the upper number of a reading, in millimeters of mercury, mmHg) taken at three clinics, from Section \@ref(list). The data are invented.
 
-- Use `for` loops when the iteration has side effects or when each step depends on the previous one.
-- Use `sapply()`/`vapply()` for quick, base-R-only scripts.
-- Use `map()` and its variants for tidyverse workflows, especially when chaining with the pipe operator.
+```{r}
+clinic_sbp <- list(
+  north = c(128, 141, 135, 152),
+  central = c(118, 122, 139),
+  south = c(145, 160, 138, 149, 151)
+)
+```
+
+What is the mean at each clinic? With the loop of Section \@ref(accumulator), you create an empty result and fill it position by position.
+
+```{r}
+clinic_means <- numeric(length(clinic_sbp))
+for (i in seq_along(clinic_sbp)) {
+  clinic_means[i] <- mean(clinic_sbp[[i]])
+}
+clinic_means
+```
+
+`map()` takes the list and the function. Write the name of the function without parentheses, because `map()` will call it for you.
+
+```{r}
+map(clinic_sbp, mean)
+```
+
+There is no empty result to prepare and no index to get wrong. The result has one element for each element of the input, and it keeps the names.
+
+### Choose the type of the result {#typed-map-functions}
+
+`map()` always returns a list. When each result is a single value, a vector is easier to use, and `map_dbl()` returns one ("dbl" is short for double, the type of decimal numbers).
+
+```{r}
+map_dbl(clinic_sbp, mean)
+```
+
+`map_int()` returns whole numbers, `map_chr()` text, and `map_lgl()` logical values. The function can also be an anonymous one (Section \@ref(anonymous-functions)).
+
+```{r}
+map_int(clinic_sbp, length)
+map_chr(clinic_sbp, \(x) paste(round(mean(x)), "mmHg"))
+map_dbl(clinic_sbp, \(x) mean(x >= 140))
+```
+
+The last line gives the share of readings of 140 mmHg or more: `r mean(clinic_sbp$north >= 140)` at the north clinic, `r mean(clinic_sbp$central >= 140)` at the central one and `r mean(clinic_sbp$south >= 140)` at the south one. Older code writes `~ mean(.x >= 140)` in place of `\(x) mean(x >= 140)`.
+
+::: {.infobox .caution data-latex="{caution}"}
+**`sapply()` chooses the form of its answer.** The base R function `sapply()` also calls a function on each element, and then picks the form of the result itself. `range()` returns two numbers, the smallest and the largest.
+
+```{r, error=TRUE}
+sapply(clinic_sbp, range)
+map_dbl(clinic_sbp, range)
+```
+
+`sapply()` silently returns a matrix. If you expected one number per clinic, the mistake shows up only later, if at all. `map_dbl()` promises one number per element, so it stops and names the clinic at which it failed.
+:::
+
+::: {.infobox .caution data-latex="{caution}"}
+**One missing value, one unknown answer.** These are waiting times in minutes at four clinics (invented); one wait was not recorded. Did anyone wait more than an hour?
+
+```{r}
+waits <- list(
+  north = c(25, 40, 65, 30, 55),
+  central = c(15, 20, 35, NA, 22),
+  south = c(70, 45, 90, 62),
+  east = c(30, 28, 41)
+)
+map_lgl(waits, \(x) any(x > 60))
+map_lgl(waits, \(x) any(x > 60, na.rm = TRUE))
+```
+
+For the central clinic the honest answer is `NA`: the missing wait may have been longer than an hour. With `na.rm = TRUE` the question becomes "is there a **recorded** wait of more than an hour?". Decide which question you are asking.
+:::
+
+### A data frame is a list of columns {#map-columns}
+
+A data frame is a list whose elements are its columns (Section \@ref(dataframe)). So `map()` on a table calls the function once per column. We use the function `mean_limits()` of Section \@ref(return-tibble), which returns a one-row table with the number of values, the mean and its approximate 95 percent limits.
+
+```{r}
+mean_limits <- function(x, mult = 1.96) {
+  x <- x[!is.na(x)]
+  n <- length(x)
+  if (n < 2) {
+    return(tibble(n = n, mean = NA_real_, lower = NA_real_, upper = NA_real_))
+  }
+  m <- mean(x)
+  margin <- mult * sd(x) / sqrt(n)
+  tibble(n = n, mean = m, lower = m - margin, upper = m + margin)
+}
+```
+
+We summarize four columns for the countries of 2008: life expectancy at birth (years), child mortality (deaths before the age of five per 1,000 live births), sugar supply (grams per person per day), and the mean body mass index of women (weight in kg divided by the square of height in m).
+
+```{r}
+gm08 <- gm |> filter(year == 2008)
+gm08 |>
+  select(life_expectancy, child_mortality, sugar, BMI_female) |>
+  map(mean_limits) |>
+  list_rbind(names_to = "variable")
+```
+
+`map()` returns a list of four small tables. `list_rbind()` stacks them into one, and `names_to` puts the names of the list into a column. (Older code uses `map_df()` or `map_dfr()` for both steps; they are superseded.) No country has a value of `BMI_female` in 2008, so that row took the early return of `mean_limits()` and shows `NA`; without the early return, its mean would be `` `r mean(numeric(0))` ``.
+
+For one variable by continent, `group_by()` and `summarize()` are shorter. `map()` earns its place when you want the same table for several columns, or when each result is a plot.
+
+### A bad column {#bad-column}
+
+What if a text column slips into the selection?
+
+```{r, warning=TRUE}
+gm08 |>
+  select(country, life_expectancy) |>
+  map(mean_limits) |>
+  list_rbind(names_to = "variable")
+```
+
+The row for `country` says that there are `r mean_limits(gm08$life_expectancy)$n + sum(is.na(gm08$life_expectancy))` values and that their mean is unknown, which makes no sense for names. R gives two warnings, but neither says which column caused them. In a table with 40 columns you would have to search. Section \@ref(stopifnot) repairs this: the function will check its input and stop with a clear message.
+
+### One plot per country
+
+The result of a function can be a plot. This function draws the life expectancy of one country over a range of years.
+
+```{r}
+plot_country <- function(data, name, years = c(1950, 2019)) {
+  one_country <- data |>
+    filter(country == name, year >= years[1], year <= years[2])
+  ggplot(one_country, aes(x = year, y = life_expectancy)) +
+    geom_line() +
+    coord_cartesian(ylim = c(50, 90)) +
+    labs(title = name, x = "Year", y = "Life expectancy (years)")
+}
+```
+
+Now map it over the names of the countries. The result is a list of two plots, and `[[ ]]` takes out one of them. Both have the same y-axis, so they can be compared.
+
+```{r country-plots, fig.height=3, fig.alt=c("Line plot of life expectancy in Japan from 1950 to 2019. The line rises from about 62 to about 85 years, quickly at first and then more slowly.", "Line plot of life expectancy in South Africa from 1950 to 2019, on the same y-axis. The line rises to about 64 years around 1990, falls to about 52 years in 2004, and climbs back to about 65 years by 2018.")}
+countries <- c("Japan", "South Africa")
+country_plots <- map(countries, \(ct) plot_country(gm, ct))
+country_plots[[1]]
+country_plots[[2]]
+```
+
+```{r, include=FALSE}
+za <- gm |> filter(country == "South Africa", year >= 1950, year <= 2019)
+za_low <- za |> filter(year >= 1990) |> slice_min(life_expectancy, n = 1)
+jp <- gm |> filter(country == "Japan")
+```
+
+Life expectancy in Japan rose from `r jp$life_expectancy[jp$year == 1950]` years in 1950 to `r jp$life_expectancy[jp$year == 2019]` in 2019. In South Africa it fell during the HIV epidemic, from `r za$life_expectancy[za$year == 1992]` years in 1992 to `r za_low$life_expectancy` in `r za_low$year`, and then recovered.
+
+To save the plots, call `ggsave()` (Section \@ref(ggsave)) in a loop over `seq_along(country_plots)`, with a file name built from `countries[i]`. purrr has two relatives for such tasks: `walk()` is a `map()` for actions whose result you do not need, and `map2()` goes through two lists side by side.
+
+### Loop or `map()`?
+
+```{r, echo=FALSE}
+loop_or_map <- data.frame(
+  loop = c("a step needs the result of the step before (a running total)",
+           "you do not know the number of steps (`while`)",
+           "the action is the point (printing, saving a file)"),
+  map = c("each element is handled on its own",
+          "there is one result for each element",
+          "the returned values are the point")
+)
+knitr::kable(loop_or_map, col.names = c("Use a loop when", "Use `map()` when"))
+```
+
+Both are correct R. `map()` is usually shorter, and its typed versions check the results. It is not faster in general.
+
+### The apply family (optional) {#the-apply-family}
+
+This subsection can be skipped for now. Base R has its own functions for the same work, and you will meet them in other people's code. They need no package.
+
+```{r}
+lapply(clinic_sbp, mean) |> str()
+vapply(clinic_sbp, mean, numeric(1))
+```
+
+`lapply()` returns a list, like `map()`; `str()` prints it in short form. `sapply()`, from the caution above, turns that list into a vector or a matrix when it can. `vapply()` returns a vector, and you state what each result must be, here one number (`numeric(1)`), and it stops when a result is something else. In a script without purrr, prefer `vapply()` to `sapply()`.
+
+`apply()` works on the rows (1) or the columns (2) of a matrix (Section \@ref(apply-matrix)). Here are the systolic pressures of three invented patients at four visits.
+
+```{r}
+bp_visits <- matrix(c(142, 138, 131, 129, 155, 149, 152, 144, 128, 125, 127, 124),
+                    nrow = 3, byrow = TRUE)
+rownames(bp_visits) <- c("P1", "P2", "P3")
+apply(bp_visits, 1, mean)
+apply(bp_visits, 2, max)
+```
+
+::: {.infobox .caution data-latex="{caution}"}
+**Do not use `apply()` on a data frame that has a text column.** `apply()` first turns the data frame into a matrix, and a matrix holds one type, so every number becomes text. Comparisons can then be wrong, and arithmetic stops with an error. For the columns of a data frame, use `map()`.
+:::
 
 ### Exercises
 
-1. Given the list `my_data <- list(x = c(1, 3, 5, NA), y = c(2, 4, 6, 8), z = c(10, 20, 30))`, use `sapply()` to compute the mean of each element, handling `NA` values with `na.rm = TRUE`.
+1.  Three people wrote down their hours of sleep (invented data).
 
-2. Repeat Exercise 1 using `map_dbl()` from the **purrr** package.
+    ```{r}
+    sleep_hours <- list(ana = c(7, 6.5, NA, 8),
+                        ben = c(5.5, 6, 7, 6),
+                        chi = c(8, 9, 8.5))
+    ```
 
-3. Create a matrix with 4 rows and 5 columns filled with random numbers (use `matrix(rnorm(20), nrow = 4)`; the function `rnorm()` generates random numbers from a normal distribution, see Section \@ref(normal-distribution)). Use `apply()` to compute the standard deviation of each column.
+    a.  Compute the mean of each person with `map_dbl()`, leaving out the missing value.
+    b.  Do the same with `sapply()`, and check with `identical()` that the two results agree.
 
-4. Using the `sahp` dataset, select the numeric columns `sale_price`, `liv_area`, `lot_area`, and `oa_qual`. Use `map()` and `list_rbind()` to create a summary data frame with the mean, median, and standard deviation of each variable.
+2.  Use the list `waits` of this section.
 
-5. Write a function `scale_vec(x)` that scales a numeric vector to have mean 0 and standard deviation 1. Use `lapply()` to apply this function to each numeric column of the `sahp` subset from Exercise 4.
+    a.  Compute the median wait at each clinic with a `for` loop, leaving out the missing value. Then replace the loop with `map_dbl()`. Compare the two results with `all.equal()`; first remove the names with `unname()`.
+    b.  Count the recorded waits of more than 60 minutes at each clinic with `map_int()`.
+    c.  Predict, then check. For the central clinic, `any(x > 60)` was `NA`. What does `map_lgl(waits, \(x) any(x > 30))` give for this clinic, without `na.rm = TRUE`? Explain the difference.
+
+3.  This function gives the share of the values that reach a limit.
+
+    ```{r}
+    share_over <- function(x, limit) mean(x >= limit, na.rm = TRUE)
+    ```
+
+    a.  For the life expectancies in `gm08`, compute the share of countries that reach 60, 70 and 80 years. Use one call of `map_dbl()` over the three limits.
+    b.  Now call `share_over(gm08$life_expectancy, c(60, 70, 80))`. How many numbers come back? Read the warning and explain why the result means nothing.
+
+4.  Select the columns `sale_price`, `liv_area`, `lot_area` and `oa_qual` of `sahp`. With `map()` and `list_rbind()`, build a table with one row per column that holds the name of the column, the number of missing values, the mean, the median and the standard deviation.
+
+5.  To compare variables with different units, they are often **standardized**: subtract the mean and divide by the standard deviation.
+
+    a.  Write a function `scale_vec(x)` that does this and leaves out missing values when it computes the mean and the standard deviation.
+    b.  Use `map()` to apply it to the four columns of Exercise 4.
+    c.  Check with `map_dbl()` that every new column has mean 0 and standard deviation 1. Why are the means not exactly 0? (Section \@ref(create-logical-vector) may help.)
+
+6.  (Optional, on `apply()`.) Use the matrix `bp_visits` of this section.
+
+    a.  Compute the standard deviation at each visit, and then for each patient. Whose pressure varies the most?
+    b.  What does `map_dbl(bp_visits, sd)` return? How many results are there, and why?

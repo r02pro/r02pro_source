@@ -1,197 +1,152 @@
-## While Loops and Repeat {#while-loop}
+## `while` and `repeat` Loops {#while-loop}
 
-In addition to `for` loop in Section \@ref(loop) where you have to specify the range of values to iterate, it is sometimes more convenient to use another type of loop: the **while loop**. 
+A `for` loop needs to know in advance what it runs over: seven days, five continents. Sometimes that number is the question itself. How many weeks will an outbreak last? A `while` loop repeats its body as long as a condition is true, and you count the steps on the way. This section needs no packages.
 
-### `while` loop
-Let's first review the syntax of `for` loops.
-```{r, eval=FALSE}
-for (val in val_seq){
-  statement1
-  statement2
-}
-```
+### When the number of steps is unknown
 
-Here, we have to specify the `val_seq` along which we will assign each element to `val` and execute the statements, unless `break` is called. Sometimes, it is not clear what the `val_seq` would be. For example, if we want to find the Fibonacci sequence up to 100, it is not clear how many elements we will have in the `val_seq`. In this case, the `while` loop comes to the rescue. Let's take a look at the syntax of `while` loop.
+An outbreak has 200 new cases a week, and a control program lowers that number by 20 percent every week (invented numbers). After how many weeks are there fewer than 10 new cases?
 
-```{r, eval=FALSE}
-while(cond_expr){
-  statement1
-  statement2
-}
-```
-
-In the `while` loop, we put a logical statement in the `cond_expr`. The loop will continue as long as `cond_expr` takes the value of `TRUE`. Let's see the actual code in action.
 ```{r}
-fib_seq <- c(0, 1)
-fib_last_value <- fib_seq[1]
-fib_cur_value <- fib_seq[2]
-fib_next_value <- fib_last_value + fib_cur_value
-while(fib_next_value < 100){      
-  fib_seq <- c(fib_seq, fib_next_value)
-  fib_last_value <- fib_cur_value
-  fib_cur_value <- fib_next_value
-  fib_next_value <- fib_last_value + fib_cur_value
+cases <- 200
+week <- 0
+while (cases >= 10) {
+  cases <- cases * 0.8
+  week <- week + 1
 }
-fib_seq                #print the sequence
+week
+cases
 ```
+
+The answer is `r week` weeks; the number of cases is then about `r round(cases, 1)`. (A model can give a fraction of a case.) The condition stands in parentheses, as in an `if`. R tests it before every pass: if it is `TRUE`, the body runs and R returns to the test; if it is `FALSE`, the loop is over. So the condition says when to **go on**, not when to stop: we want fewer than 10, and write `cases >= 10`.
+
+A `for` loop moves to its next value by itself. A `while` loop does not. You set the starting values before the loop, and the body has to change them.
+
+### Keep the history
+
+The loop above keeps only the last number. To see the whole course of the outbreak, add each new value to a vector.
+
+```{r}
+cases <- 200
+case_history <- cases
+while (cases >= 10) {
+  cases <- cases * 0.8
+  case_history <- c(case_history, cases)
+}
+round(case_history, 1)
+length(case_history) - 1
+```
+
+The first value belongs to week 0, before any decrease, so the number of weeks is the length minus 1. Section \@ref(accumulator) created the full result before the loop. Here its length is not known, and growing a short vector with `c()` is acceptable.
+
+### Give the loop a way out
 
 ::: {.infobox .caution data-latex="{caution}"}
-**avoid infinite loops**: it is very important to ensure that `cond_expr` will eventually be `FALSE` at some iteration. Otherwise, the loop will be infinite. The following is an **infinite** loop. 
+**Something in the body must move toward the exit.** This loop counts the weeks but forgets to change `cases`. The condition stays `TRUE`, and the loop never ends. We show the code without running it, because this page would never be finished.
+
 ```{r, eval=FALSE}
-counter <- 1
-while (counter > 0) {
-  print(counter)
-  counter <- counter + 1  
+cases <- 200
+week <- 0
+while (cases >= 10) {
+  week <- week + 1
 }
 ```
+
+To stop a running loop, click in the Console and press Esc, or click the red Stop button at the top of the Console in RStudio.
 :::
 
-### `repeat` Loop
+A cap on the number of steps protects you from such mistakes. Add it to the condition with `&&`, for example `while (cases >= 10 && week < 1000)`. The loop now ends after 1,000 weeks at the latest.
 
-The last type of loops is the `repeat` loop, which has neither the range of values nor the logical expression. The syntax is as below.
-```{r, eval = FALSE}
-repeat{
-  expr1
-  expr2
-  if(cond_expr){
-    break
-  }
-  expr3
-}
-```
-
-As you can see in the syntax of the `repeat` loop, you always need to put a conditional `break` statement to avoid infinite loops. 
-
-Let's rewrite the previous example using `repeat` loop.
+With a cap there are two reasons why a loop can end, so check afterwards which one it was. Here the cap is too low.
 
 ```{r}
-fib_seq <- c(0, 1)
-fib_last_value <- fib_seq[1]
-fib_cur_value <- fib_seq[2]
-fib_next_value <- fib_last_value + fib_cur_value
-repeat{      
-  fib_seq <- c(fib_seq, fib_next_value)
-  fib_last_value <- fib_cur_value
-  fib_cur_value <- fib_next_value
-  fib_next_value <- fib_last_value + fib_cur_value
-  if(fib_next_value >= 100){
+cases <- 200
+week <- 0
+while (cases >= 10 && week < 10) {
+  cases <- cases * 0.8
+  week <- week + 1
+}
+if (cases < 10) {
+  cat("Fewer than 10 cases after", week, "weeks\n")
+} else {
+  cat("Stopped by the cap in week", week, "with", round(cases, 1), "cases\n")
+}
+```
+
+Someone who prints only `week` reads `r week` and takes it for the answer.
+
+::: {.infobox .caution data-latex="{caution}"}
+**Do not wait for an exact decimal number.** A syringe is filled in steps of 0.1 mL until it holds 1 mL. That should take ten steps. The cap of 20 is there for safety.
+
+```{r}
+volume <- 0
+steps <- 0
+while (volume != 1 && steps < 20) {
+  volume <- volume + 0.1
+  steps <- steps + 1
+}
+steps
+volume
+```
+
+Only the cap ended this loop, at `r volume` mL. Most decimal numbers are stored with a tiny rounding error (Section \@ref(create-logical-vector)), so after ten steps the volume was very close to 1 but not equal to it, and `!=` stayed `TRUE`. Count whole steps instead, `while (steps < 10)`, and compute the volume from them, `steps * 0.1`.
+:::
+
+### `repeat` (optional) {#repeat-loop}
+
+This subsection can be skipped for now. `repeat` has no condition at all. It runs its body until it meets a `break` (Section \@ref(next-break)), so the test goes inside.
+
+```{r}
+cases <- 200
+week <- 0
+repeat {
+  cases <- cases * 0.8
+  week <- week + 1
+  if (cases < 10) {
     break
   }
 }
-fib_seq                #print the sequence
+week
 ```
 
-You can see that the same sequence was generated using the `repeat` loop.
+The answer is the same. Note that the test is reversed: it now says when to **stop**. There is one real difference. `while` tests first, so its body may never run. A `repeat` loop with the test at the end always runs its body at least once. Without a `break` that is reached, it is endless.
 
-### Comparison of `for`, `while`, and `repeat` Loops
+### Which loop when
 
-1. **`for` Loops**
-   - Use when the number of iterations is known before starting the loop.
-   - Typically iterates over elements in a vector, list, or sequence.
-   - Example:
-     ```r
-     for (i in 1:5) {
-       print(i)
-     }
-     ```
+```{r, echo=FALSE}
+knitr::kable(data.frame(
+  Loop = c("`for`", "`while`", "`repeat`"),
+  `Use it when` = c("you know the values or the number of steps in advance",
+                    "you know only the condition for going on",
+                    "the body must run at least once before the test"),
+  `It ends` = c("after the last value, or at a `break`",
+                "when the condition is `FALSE`, or at a `break`",
+                "only at a `break`"),
+  check.names = FALSE), caption = "Three loops and when to use them.")
+```
 
-2. **`while` Loops**
-   - Use when the loop termination depends on a condition that may change dynamically during execution.
-   - The condition is checked at the beginning of each iteration.
-   - Example:
-     ```r
-     counter <- 1
-     while (counter <= 5) {
-       print(counter)
-       counter <- counter + 1
-     }
-     ```
+First ask whether you need a loop at all (Section \@ref(vectorize-first)). If you do, start with `for`: it cannot run forever by accident.
 
-3. **`repeat` Loops**
-   - Use for indefinite loops where the termination condition is not evaluated at the start.
-   - Typically terminated manually using a `break` statement.
-   - Example:
-     ```r
-     counter <- 1
-     repeat {
-       print(counter)
-       counter <- counter + 1
-       if (counter > 5) break
-     }
-     ```
-
-4. **Key Differences**
-   - `for` loops are ideal for iterating over a known sequence.
-   - `while` loops are better when the number of iterations depends on a condition that might change dynamically.
-   - `repeat` loops are useful for loops that require manual control over termination.
-
-5. **When to Use**
-   - Prefer `for` loops for most R operations due to simplicity and readability.
-   - Use `while` for scenarios where the termination condition is dynamic or unknown.
-   - Use `repeat` sparingly, typically for indefinite or complex loops.
-   
 ### Exercises
 
-1. Countdown Timer
+1.  Predict, then check. A small outbreak starts with 8 cases, and the number falls by 20 percent a week. You want to know when it is below 10.
 
-Write a `while` loop that counts down from a given number `n` to 1 and prints each number. When the countdown is finished, print `"Blast off!"`.
+    a.  How often does the body run in the `while` loop at the start of this section, if `cases` starts at 8? How often does it run in the `repeat` loop of Section \@ref(repeat-loop)? Write down both answers.
+    b.  Run both loops and compare `week`. Which answer is right for this question?
 
-**Example Input:**
-```r
-n <- 5
-```
+2.  Add the whole numbers 1, 2, 3, and so on, until the sum is larger than 15.
 
-**Expected Output:**
-```plaintext
-5
-4
-3
-2
-1
-Blast off!
-```
+    a.  Write a `while` loop, and print the sum and the last number that was added.
+    b.  Check both numbers with `cumsum(1:10)`.
 
-2. Sum Until a Threshold
+3.  A vaccination campaign lowers the number of measles cases by 35 percent a month. It starts at 5,000 cases a month (invented numbers).
 
-Write a `while` loop that keeps adding numbers (starting from 1) until their sum exceeds a given threshold `threshold`. Print the final sum and the last number added.
+    a.  After how many months are there fewer than 50 cases? Keep the history in a vector, and cap the loop at 100 months.
+    b.  Suppose the number falls by only 10 percent a month. Guess the number of months first, then run the loop.
+    c.  For both loops, check whether the condition or the cap ended them.
 
-**Example Input:**
-```r
-threshold <- 15
-```
+4.  The concentration of a drug in the blood is 80 mg/L (milligrams per liter), and it halves every 6 hours (invented numbers).
 
-**Expected Output:**
-```plaintext
-"The sum is 21. The last number added is 6."
-```
+    a.  After how many hours is the concentration below 5 mg/L? Count the hours in steps of 6.
+    b.  In your condition, change `>=` to `>`. What is the answer now, and which question does it answer?
 
-3.  Repeat Until Correct
-
-Use a `repeat` loop to simulate a simple guessing game. The loop should keep running until the user guesses the correct number, which is predefined (e.g., `target <- 7`). Use `break` to exit the loop when the guess is correct. Hint: `guess <- readline("Guess a number: ")` will prompt the user to enter a number and assign it to the object `guess`. 
-
-**Example Input:**
-```r
-target <- 7
-```
-
-**Expected Output:**
-```plaintext
-"Guess a number: "
-7
-"Congratulations! You've guessed the correct number."
-```
-
-4. Fibonacci Sequence
-
-Write a `while` loop that generates the Fibonacci sequence until the value exceeds a given limit `limit`. Print all the Fibonacci numbers generated.
-
-**Example Input:**
-```r
-limit <- 50
-```
-
-**Expected Output:**
-```plaintext
-0, 1, 1, 2, 3, 5, 8, 13, 21, 34
-```
-
+5.  In the Fibonacci sequence, the first two numbers are 0 and 1, and every later number is the sum of the two before it: 0, 1, 1, 2, 3, and so on. Write a `while` loop that collects all Fibonacci numbers below 50 in a vector. Make sure that the first number above 50 is not in your result.

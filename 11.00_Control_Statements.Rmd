@@ -1,20 +1,26 @@
-# Control Statements {#control-statements}
+# Control Flow {#control-statements}
 
 ::: {.objectives}
 **Learning Objectives**
 
 After completing this chapter, you will be able to:
 
-- Use `if`, `else if`, and `else` to execute code conditionally
-- Write `for` loops to iterate over sequences and vectors
-- Use `while` loops and `repeat` for condition-based iteration
-- Apply `break` and `next` to control loop execution
+- Make one decision with `if`, `else if` and `else`, and one decision per element with `ifelse()`
+- Say why an `if` stops on a vector or on a missing value, and prevent it
+- Collect the results of a `for` loop in a vector, and check them against a built-in function
+- Tell when a vectorized function does the job of a loop
+- Leave out a step with `next`, and end a loop early with `break`
+- Repeat a step until a condition is met with `while`, and make sure that the loop ends
 :::
 
-In the past few chapters, we have been relying on a few R packages including **ggplot2** for visualization, **dplyr** for manipulation, **readr** for export and import data, **tidyr** for tidying data, and **stringr** for handling strings. While these packages are super powerful and make writing code much easier, they still can't do everything we want. In this chapter, we will introduce a set of **control statements**, which are essential in programming complex tasks. 
+R works on whole vectors and whole columns. `sum()` adds up a million values in one call, and `mutate()` computes a new column for every row, so most tasks need nothing from this chapter.
+
+The chapter is for the rest: a decision about one value, a step that needs the result of the step before, and an action repeated for each item. Code for such tasks controls which lines run and how often, which is called **control flow**. You have met an example in Section \@ref(export-data): `if (!dir.exists("data")) dir.create("data")` creates a folder only when there is none.
+
+**Packages in this chapter.** Sections \@ref(ifelse) and \@ref(loop) use **dplyr** and **r02pro**, and one figure needs **ggplot2**. Section \@ref(while-loop) needs no package.
 
 > **At a glance – Chapter ROADMAP**
-> 
-> Section \@ref(ifelse). **Conditional Execution**: Use `if`, `else if`, and `else` to run code based on specific conditions.  
-> Section \@ref(loop). **For Loops**: Automate repetitive tasks by iterating over sequences and vectors.  
-> Section \@ref(while-loop). **While & Repeat**: Implement more complex loops that continue until a logical condition is met.
+>
+> Section \@ref(ifelse). **Decisions**: Choose what to do for one value with `if`, and for each element of a vector with `ifelse()`. Optional: `switch()` (Section \@ref(switch)).  
+> Section \@ref(loop). **`for` loops**: Repeat a step for each item, collect the results, and know when you need no loop. Optional: nested loops (Section \@ref(nested-loops)).  
+> Section \@ref(while-loop). **`while` loops**: Repeat a step when you do not know in advance how often. Optional: `repeat` (Section \@ref(repeat-loop)).

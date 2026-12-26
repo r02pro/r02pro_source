@@ -1,140 +1,244 @@
-## Error Handling and Debugging {#error-handling}
+## Check Inputs and Handle Errors {#error-handling}
 
-When writing R code, you will inevitably encounter errors, warnings, and unexpected behavior. In this section, you will learn how to handle these situations gracefully and debug your code effectively.
+A function is written once and called many times, sooner or later with an input you did not have in mind. The best outcome is then an error that says what is wrong. The worst is a wrong number that looks right. This section shows how to check inputs, how to write helpful messages, and what to do when an error comes from somewhere else. We start from the function `mean_limits()` as Section \@ref(return-tibble) left it: the mean of a vector with approximate 95 percent limits, in a table with one row.
 
-### Errors, Warnings, and Messages
-
-R has three types of signals that communicate different levels of severity:
-
-- **Errors** (produced by `stop()`): The code cannot continue. Execution halts immediately.
-- **Warnings** (produced by `warning()`): Something unexpected happened, but the code can still continue.
-- **Messages** (produced by `message()`): Informational output that does not indicate a problem.
-
-```{r, error=TRUE}
-log(-1)        # produces a warning
-log("abc")     # produces an error
-message("This is an informational message.")
-```
-
-### Generating Custom Errors and Warnings
-
-When writing your own functions, you should signal problems clearly to the user.
-
-```{r, error=TRUE}
-safe_divide <- function(x, y) {
-  if (y == 0) {
-    stop("Division by zero is not allowed.")
+```{r}
+library(r02pro)
+library(dplyr)
+library(purrr)
+gm08 <- gm |> filter(year == 2008)
+mean_limits <- function(x, mult = 1.96) {
+  x <- x[!is.na(x)]
+  n <- length(x)
+  if (n < 2) {
+    return(tibble(n = n, mean = NA_real_, lower = NA_real_, upper = NA_real_))
   }
-  if (x == 0) {
-    warning("Numerator is zero; result will be zero.")
-  }
-  x / y
+  m <- mean(x)
+  margin <- mult * sd(x) / sqrt(n)
+  tibble(n = n, mean = m, lower = m - margin, upper = m + margin)
 }
-safe_divide(10, 2)
-safe_divide(0, 5)
-safe_divide(10, 0)
 ```
 
-### Handling Errors with `try()` and `tryCatch()`
+In Section \@ref(bad-column) a column of country names slipped into the selection. It got a row in the table, with `NA` for the mean, and two warnings that did not name the column.
 
-#### `try()`: Keep Going After an Error
+::: {.infobox .caution data-latex="{caution}"}
+**Numbers stored as text look like numbers.** This happens easily when a file is imported. Here are three invented blood pressures (in millimeters of mercury, mmHg), one of them missing.
 
-The `try()` function wraps an expression so that if it produces an error, execution continues instead of stopping.
-
-```{r}
-result <- try(log("abc"), silent = TRUE)
-class(result)
+```{r, warning=TRUE}
+mean_limits(c("142", "128", NA))
+"100" > 0
 ```
 
-When `silent = TRUE`, the error message is suppressed. You can check whether an error occurred using `inherits(result, "try-error")`.
+The function counts two values and returns `NA` for the rest, with one warning. The second line shows that a test of the size alone does not find the problem: R turns the 0 into text and compares two texts (Section \@ref(coercion-rule)). So check the type first, with `is.numeric()`, and the size second.
+:::
+
+### Check first with `stopifnot()` {#stopifnot}
+
+`stopifnot()` takes one or more conditions. If all of them are `TRUE`, nothing happens. Otherwise it stops with an error. Put it at the top of the function, before any work is done.
 
 ```{r}
+mean_limits <- function(x, mult = 1.96) {
+  stopifnot(is.numeric(x))
+  x <- x[!is.na(x)]
+  n <- length(x)
+  if (n < 2) {
+    return(tibble(n = n, mean = NA_real_, lower = NA_real_, upper = NA_real_))
+  }
+  m <- mean(x)
+  margin <- mult * sd(x) / sqrt(n)
+  tibble(n = n, mean = m, lower = m - margin, upper = m + margin)
+}
+```
+
+Now both inputs are stopped.
+
+```{r, error=TRUE}
+mean_limits(c("142", "128", NA))
+gm08 |>
+  select(life_expectancy, country) |>
+  map(mean_limits)
+```
+
+The message repeats the condition that failed. In the second call, `map()` adds where it happened: the second column, with the name `country`. For the first input the repair is to convert the text with `as.numeric()`, for the second to leave the column out.
+
+### Messages that help
+
+"`is.numeric(x) is not TRUE`" is clear to you, but perhaps not to a colleague. Give a condition a name, in quotes, and the name becomes the message. Here is `rate_per()` of Section \@ref(intro-functions) with three checks.
+
+```{r, error=TRUE}
+rate_per <- function(cases, population, per = 100000) {
+  stopifnot(is.numeric(cases), is.numeric(population),
+            "population must be positive" = all(population > 0))
+  cases / population * per
+}
+rate_per(250, 1200000)
+rate_per(250, 0)
+```
+
+The conditions are tested in order, and the first one that fails stops the function. `population` can be a whole column, and `all()` turns its comparisons into one answer.
+
+::: {.infobox .caution data-latex="{caution}"}
+**A missing value also fails a check.** The second region has no recorded population.
+
+```{r, error=TRUE}
+rate_per(c(5, 3), c(1200, NA))
+all(c(10, NA) > 0)
+all(c(10, NA) > 0, na.rm = TRUE)
+```
+
+Nothing is known to be wrong, but `all()` answers `NA`, which is not `TRUE`, and the message is misleading. Decide what you want. If missing values are allowed, write `na.rm = TRUE` in the check.
+:::
+
+A message is most useful when it also says how to repair the input. For that, use `if` with `stop()`, which ends the function with an error in your own words. The body mass index (BMI) is the weight in kilograms divided by the square of the height in meters.
+
+```{r, error=TRUE}
+bmi <- function(weight_kg, height_m) weight_kg / height_m^2
+bmi(70, 175)
+bmi <- function(weight_kg, height_m) {
+  if (any(height_m > 3, na.rm = TRUE)) {
+    stop("height_m looks like centimeters; divide by 100 first")
+  }
+  weight_kg / height_m^2
+}
+bmi(70, 175)
+bmi(70, 1.75)
+```
+
+The first version returns a BMI of `r round(70 / 175^2, 4)` without complaint. The second refuses and tells the caller what to do. No person is 3 meters tall, so the check cannot reject a correct height.
+
+### Errors, warnings and messages
+
+R has three ways to tell you something.
+
+```{r, error=TRUE, warning=TRUE}
+log(-1)
+log("abc")
+```
+
+- An **error** means that R could not finish. There is no result. Your own functions create one with `stop()` or `stopifnot()`.
+- A **warning** means that R finished, but something may be wrong. There is a result, here `NaN`, and you should look at it. The function for this is `warning()`.
+- A **message** is information, not a problem. It comes from `message()`.
+
+Read an error message in two steps. First it names the call that failed, here a call of `log()`. This is often a line inside a function and not the line you typed. Then it says what was wrong with the input: `log()` expected a number and got something else.
+
+The next function sends a message and, if needed, a warning.
+
+```{r, warning=TRUE}
+count_known <- function(x) {
+  message("Missing values: ", sum(is.na(x)))
+  if (mean(is.na(x)) > 0.5) {
+    warning("more than half of the values are missing")
+  }
+  sum(!is.na(x))
+}
+count_known(c(118, NA, NA))
+```
+
+The call still returns its result, the number of known values. A function that only prints something has no result to return; it can end in `invisible(NULL)`, which returns `NULL` without printing it.
+
+### Go on after an error {#try-catch}
+
+Checking an input is something most functions need. Catching an error, so that the code goes on, is rare. It makes sense when you work through many items, such as files, and one bad item should not stop the rest.
+
+`try()` runs a piece of code. If the code fails, `try()` returns an object of the class `"try-error"`, and R continues with the next line. `inherits()` asks whether an object has a given class. `silent = TRUE` hides the error message.
+
+```{r}
+result <- try(mean_limits("high"), silent = TRUE)
 if (inherits(result, "try-error")) {
-  cat("An error occurred, using a default value instead.\n")
-  result <- NA
+  cat("No limits computed\n")
 }
-result
 ```
 
-#### `tryCatch()`: Fine-Grained Error Handling
-
-The `tryCatch()` function provides more control by letting you specify handlers for different types of conditions.
+`tryCatch()` lets you say what to do instead. After `error =` comes a function, called a **handler**, that runs only if there is an error. Its argument `e` is the error, and `conditionMessage(e)` is the text of its message.
 
 ```{r}
-safe_log <- function(x) {
-  tryCatch(
-    log(x),
-    warning = function(w) {
-      message("Warning caught: ", conditionMessage(w))
-      NA
-    },
-    error = function(e) {
-      message("Error caught: ", conditionMessage(e))
-      NA
-    }
-  )
+limits_or_skip <- function(x) {
+  tryCatch(mean_limits(x), error = function(e) {
+    cat("Skipped:", conditionMessage(e), "\n")
+    NULL
+  })
 }
-safe_log(10)
-safe_log(-1)
-safe_log("abc")
+gm08 |>
+  select(life_expectancy, country, sugar) |>
+  map(limits_or_skip) |>
+  list_rbind(names_to = "variable")
 ```
 
-A practical use case is applying a function to a list of inputs where some might cause errors:
+For the column `country` the handler prints the reason and returns `NULL`. `list_rbind()` leaves out `NULL`, so the two good columns are kept: life expectancy in years, and the supply of sugar in grams per person per day. In purrr, `possibly(mean_limits, NULL)` makes such a function in one step, but it skips in silence.
 
-```{r}
-inputs <- list(4, -1, "hello", 100)
-results <- sapply(inputs, safe_log)
-results
+::: {.infobox .caution data-latex="{caution}"}
+**An error you hide is an error you will not find.** Catch an error only when you know which one to expect, and print or store what was skipped. If you can check the input instead, do that.
+:::
+
+::: {.infobox .caution data-latex="{caution}"}
+**Catching a warning throws away the whole result.** `tryCatch()` can also handle warnings, with `warning =`. One of the three values below has no logarithm.
+
+```{r, warning=TRUE}
+values <- c(10, -1, 100)
+log(values)
+tryCatch(log(values), warning = function(w) NA)
 ```
 
-### Debugging Tools
+Without the handler, R warns and returns three values, two of them good. With it, R leaves `log()` at the moment of the warning, and the single `NA` of the handler is all that remains.
+:::
 
-When your code produces unexpected results but no error, you need to investigate. R provides several debugging tools.
+### Find the mistake (optional) {#debugging-tools}
 
-#### `traceback()`: Find Where an Error Occurred
+This subsection can be skipped for now. When a function fails or gives a wrong answer, first try it on a small input whose answer you know. If that is not enough, R has three tools. They work in the Console, so they are described here but not run.
 
-After an error, calling `traceback()` shows the sequence of function calls that led to the error.
+The first tool, `traceback()`, shows where an error came from. Below, `f()` calls `g()`, which calls `h()`.
 
-```{r, eval=FALSE}
+```{r, error=TRUE}
 f <- function(x) g(x)
 g <- function(x) h(x)
 h <- function(x) log(x)
 f("abc")
-traceback()
 ```
 
-#### `browser()`: Pause and Inspect
+You called `f()`, but the error comes from `log()`. Type `traceback()` in the Console right after the error to see how R got there: `h(x)` at the top, then `g(x)`, then `f("abc")`. `log()` itself is not listed, so the line to look at is in `h()`.
 
-Inserting `browser()` inside a function pauses execution at that point and opens an interactive debugging session where you can inspect variables.
+The other two let you look inside a running function. Put `browser()` into its body, and R stops there. `debug()` does not change the function: R stops at its first line each time it is called, until you call `undebug()`.
 
 ```{r, eval=FALSE}
-my_function <- function(x) {
-  y <- x^2
-  browser()  # execution pauses here
-  z <- y + 1
-  z
+percent_change <- function(before, after) {
+  change <- after - before
+  browser()
+  change / before * 100
 }
-my_function(5)
+percent_change(80, 60)
+
+debug(mean_limits)
+mean_limits(c(118, 152, 141))
+undebug(mean_limits)
 ```
 
-In the debugging session, you can type variable names to see their values, `n` to step to the next line, `c` to continue, or `Q` to quit.
-
-#### `debug()` and `undebug()`
-
-You can also set a function to be debugged without modifying its source code:
-
-```{r, eval=FALSE}
-debug(my_function)
-my_function(5)      # will enter browser mode automatically
-undebug(my_function) # stop debugging
-```
+While R is stopped, type the name of an object to see its value (`print(n)` for an object called `n`), `n` to run the next line, `c` to continue to the end, or `Q` to quit. Remove `browser()` when you are done.
 
 ### Exercises
 
-1. Write a function `safe_sqrt(x)` that uses `tryCatch()` to return `NA` when the input is negative (instead of producing a warning) and when the input is not numeric (instead of producing an error). Test it with `safe_sqrt(9)`, `safe_sqrt(-4)`, and `safe_sqrt("hello")`.
+1.  Predict, then check. A function begins with `stopifnot(is.numeric(x), all(x > 0))`. Which of the inputs `c(1, 2)`, `c(1, NA)` and `"3"` pass? For each of the others, which of the two checks stops it? Write such a function and try the three inputs.
 
-2. Given a list of file paths `files <- c("data/file1.csv", "data/file2.csv", "data/nonexistent.csv")`, write code using `try()` inside a `for` loop that attempts to read each file with `read.csv()` and prints a message for files that cannot be read. (You do not need actual files; just observe the error handling.)
+2.  Two regions were entered incorrectly (invented data).
 
-3. Write a function `divide_all(x, y)` that divides each element of vector `x` by the corresponding element of vector `y`. Note that dividing by zero is not an error in R (it gives `Inf`, `-Inf`, or `NaN`), but dividing by a non-numeric value is. Use `tryCatch()` to handle the case where `y` is not numeric, returning a vector of `NA` of the same length as `x` together with a message, instead of an error. Test it with `divide_all(1:3, c(2, 0, 4))` and `divide_all(1:3, c("a", "b", "c"))`.
+    ```{r}
+    bad_regions <- tibble(region = c("Hillside", "Seaside"),
+                          cases = c(40, 880000),
+                          population = c(0, 1200))
+    ```
 
-4. Use `browser()` inside a simple function to practice stepping through code. Write a function that computes the cumulative sum of a vector using a `for` loop, and use `browser()` to inspect the intermediate values.
+    a.  Call `rate_per()` of this section on the two columns. Which check stops it?
+    b.  Call it for Seaside alone. What is the rate per 100,000 people, and why can it not be right?
+    c.  Add a check that no number of cases is larger than its population. Trigger each of the two checks on purpose.
+    d.  Replace the checks of the values by `if` with `stop()`. Write messages that tell a colleague what is wrong and what to look at.
+
+3.  Write a function `log_transform(x, base)` that returns the logarithm of a numeric vector to the given base. If `x` contains values of 0 or less, it stops with a message that says how many there are. Test it on `c(1, 10, 100)` and on `c(5, 0, -2, 8)`, both with base 10. What should it do with a missing value? Decide, and test that too.
+
+4.  a.  Write a function `safe_sqrt(x)` that uses `tryCatch()` to return `NA` when `sqrt(x)` gives a warning and also when it gives an error. Test it with `9`, `-4` and `"hello"`.
+    b.  What does `safe_sqrt(c(9, -4))` return? Write a second version that keeps the good value and returns `NA` only for the negative one.
+
+5.  Let `files <- c("data/gm_small.csv", "data/clinic.csv", "data/nonexistent.csv")`. Some of these files may not exist on your computer.
+
+    a.  Write a `for` loop that reads each file with `read.csv()` inside `try()`, and prints the name of every file that could not be read. (`silent = TRUE` hides only the error; the warnings of `read.csv()` still appear.)
+    b.  Do the same without `try()`, using `file.exists()` before you read. Which version would you still need for a file that exists but is damaged?
+
+6.  Optional, for the Console. Write a function that computes the running total of a vector with a `for` loop, and put `browser()` inside the loop. Call it on `c(3, 7, 12)` and look at the loop variable and the result in each pass. Then remove `browser()`, and step through the function with `debug()`.

@@ -1,179 +1,211 @@
-## Introduction to Functions {#intro-functions}
+## Write Your Own Functions {#intro-functions}
 
-### What are Functions?
-Functions are reusable blocks of code designed to perform a specific task. They:
+How many cases of a disease are there per 100,000 people? The three lines below answer this for three regions (the region names are invented). The first line was typed, then copied twice and edited.
 
-- Make your code modular and readable.
-- Help avoid repetition.
-- Accept inputs (arguments) and return outputs.
-
-In fact, we have been using functions extensively in this book. For example, the `mean()` function calculates the average of a vector:
 ```{r}
-mean(c(1, 2, 3, 4, 5))
+412 / 1379946 * 100000    # North
+655 / 1379946 * 100000    # South
+298 / 1596273 * 100000    # Center
 ```
 
-You can also define your own functions. Let's create a simple function that adds two numbers:
+South seems to have by far the highest rate. But South has 2,590,516 people: in the second line the cases were changed and the population was not. The correct rate is `r round(655 / 2590516 * 100000, 1)` per 100,000, not `r round(655 / 1379946 * 100000, 1)`, and R gave no error. When you are about to paste the same code for the third time, write a function instead.
+
+### The parts of a function
 
 ```{r}
-add_numbers <- function(a, b) {
-  result <- a + b
-  return(result)
+rate_per <- function(cases, population) {
+  cases / population * 100000
 }
-
-add_numbers(5, 10)
+rate_per(250, 1200000)
 ```
 
+`function()` creates a function, and the arrow gives it a **name**, `rate_per`. The names in parentheses are the **arguments**, the inputs. The code between the braces is the **body**. Running the definition computes nothing yet. When you call `rate_per(250, 1200000)`, `cases` becomes 250, `population` becomes 1,200,000, and the body runs.
 
+Before you write a function, answer three questions: what goes in, what comes out, and what is it called? Choose a name that says what the function does or returns, following the rules of Section \@ref(Naming), and not the name of a function that R already has.
 
-### Syntax of a Function
+The body of `rate_per()` works on whole vectors, so the function does too. That means you can use it inside `mutate()`, where each region is divided by its own population.
 
+```{r}
+library(dplyr)
+three_regions <- tibble(region = c("North", "South", "Center"),
+                        cases = c(412, 655, 298),
+                        population = c(1379946, 2590516, 1596273))
+three_regions |>
+  mutate(rate = rate_per(cases, population))
+```
 
-The basic syntax of a function in R is:
+### The last value is returned
 
-```{r, eval=FALSE}
-function_name <- function(arguments) {
-  # Code to execute
-  return(value)
+A function **returns** the value of the last expression in its body. No extra command is needed. The function `return()` exists for leaving early, as you will see below.
+
+::: {.infobox .caution data-latex="{caution}"}
+**Printing is not returning.** This function ends with `cat()`, which writes text on the screen. We try it on six invented readings of systolic blood pressure (the upper number, in mmHg), one of them missing.
+
+```{r}
+sbp_values <- c(118, 152, 141, 129, 183, NA)
+show_mean <- function(x) {
+  cat("Mean:", mean(x, na.rm = TRUE), "\n")
 }
+result <- show_mean(sbp_values)
+result
 ```
 
-Here, we have the following key ingredients of a function:
+The mean appears on the screen, but `result` is `NULL`, because that is what `cat()` returns. You cannot compute with it. End the function with the value itself, `mean(x, na.rm = TRUE)`.
+:::
 
-- `function_name`: The name of the function.
-- `arguments`: Inputs to the function.
-- `value`: The output of the function.
+### Defaults and named arguments {#default-arguments}
 
+A rate can also be given per 1,000 people. We turn the number into an argument with a **default**, the value that is used when the caller gives none.
 
-
-Let's see an example of a function that greets a user by their name:
 ```{r}
-greet <- function(name) {
-  message <- paste("Hello,", name)
-  return(message)
+rate_per <- function(cases, population, per = 100000) {
+  cases / population * per
 }
-
-greet("Yang")
+rate_per(250, 1200000)                      # by position
+rate_per(population = 1200000, cases = 250) # by name, in any order
+rate_per(250, 1200000, per = 1000)          # replaces the default in this call
 ```
 
+R first matches the arguments that are named, then fills the others in order. A good habit is to put the data first and the options last, with defaults, and to write the options by name when you call the function.
 
-
-### Default Arguments in Functions
-
-
-Functions can have default values for their arguments. This makes the function more flexible.
+::: {.infobox .caution data-latex="{caution}"}
+**Swapped arguments give no error.**
 
 ```{r}
-calculate_area <- function(length = 1, width = 1) {
-  cat("Length:", length, "\n")
-  cat("Width:", width, "\n")
-  return(length * width)
+rate_per(1200000, 250)
+```
+
+That is `r format(rate_per(1200000, 250) / 1e6)` million cases per 100,000 people. R cannot know which number is which. Name the arguments whenever two of them could be confused.
+:::
+
+A default may use another argument, as in `function(x, n = length(x))`. It may also be `NULL` (Section \@ref(null)), which means "nothing was supplied": with `max_mg = NULL` as an argument, the body asks `if (!is.null(max_mg))` and applies a maximum only when there is one. Exercise 2 uses this.
+
+### A longer function
+
+Section \@ref(summary-limits) computed a mean with approximate 95 percent limits: the mean, plus and minus 1.96 standard errors. Here is a first version of that calculation as a function. It returns a vector with names.
+
+```{r}
+mean_limits <- function(x, mult = 1.96) {
+  n <- length(x)
+  m <- mean(x, na.rm = TRUE)
+  margin <- mult * sd(x, na.rm = TRUE) / sqrt(n)
+  c(mean = m, lower = m - margin, upper = m + margin)
 }
-
-calculate_area()              # Default arguments
-calculate_area(5, 10)         # Override both defaults
-calculate_area(6)             # Override one default
-calculate_area(length = 5)    # Override one default
-calculate_area(width = 10)    # Override one default
-calculate_area(width = 10, length = 5)    # Override both defaults
+mean_limits(sbp_values)
 ```
 
-Here, the `calculate_area` function calculates the area of a rectangle. 
+The names `n`, `m` and `margin` exist only while the function runs. The multiplier 1.96 is meant for large groups (Section \@ref(errorbar)); for five values it should be about `r round(qt(0.975, df = 4), 2)`, so use this function for large groups. We keep the small example because you can check it by hand.
 
-- If no arguments are provided, it assumes a square with side length `1`.
-- If both arguments are provided, it calculates the area of a rectangle with the given dimensions.
-- If only one argument is provided, the other one keeps its default value `1`. An unnamed single argument is matched to `length`, the first argument.
-- If you provide the argument names, you can override the defaults in any order.
+```{r, include=FALSE}
+wrong <- round(mean_limits(sbp_values), 1)
+```
 
+::: {.infobox .caution data-latex="{caution}"}
+**`length()` counts the missing values too.** The result above looks reasonable, but it is wrong. `na.rm = TRUE` removes the missing reading from the mean and the standard deviation, while `length(x)` is still `r length(sbp_values)`. Only `r sum(!is.na(sbp_values))` patients were measured. Section \@ref(summary-limits) removed the missing values first. Do the same here, then count.
 
-
-### Project: Dice Simulation
-Write a function `roll_dice` that:
-
-1. Takes an argument `n`, the number of times to roll a six-sided die.
-2. Simulates the rolls and returns a table of the frequency of each face.
-
-Example:
 ```{r}
-roll_dice <- function(n) {
-  rolls <- sample(1:6, size = n, replace = TRUE)
-  return(table(rolls))
+mean_limits <- function(x, mult = 1.96) {
+  x <- x[!is.na(x)]
+  n <- length(x)
+  m <- mean(x)
+  margin <- mult * sd(x) / sqrt(n)
+  c(mean = m, lower = m - margin, upper = m + margin)
 }
-
-roll_dice(10)
+mean_limits(sbp_values)
 ```
 
-Here, `sample(1:6, size = n, replace = TRUE)` randomly draws `n` values from the integers 1 to 6, where each value can be drawn more than once (see Section \@ref(sampling) for details). Because `sample()` draws random values, you will get different results every time you call `roll_dice(10)`. To make the output **reproducible**, call `set.seed()` with any integer right before the function call. Every reader who runs the same seed will obtain the same rolls.
+The mean is the same, but the limits were `r wrong["lower"]` to `r wrong["upper"]` and are now `r round(mean_limits(sbp_values)["lower"], 1)` to `r round(mean_limits(sbp_values)["upper"], 1)`. The first version made the mean look more precise than it is, and nothing warned us.
+:::
+
+### Return early {#early-return}
+
+What should the function do with one reading, or with none?
 
 ```{r}
-set.seed(123)
-roll_dice(10)
+mean_limits(120)
+mean_limits(c(NA, NA))
 ```
 
-### Project: Get Fibonacci Sequence
-
-This project demonstrates how to create a function that generates a Fibonacci sequence up to a specified upper bound.
-
-
-- Step 1: Define the Function Arguments
-
-The **arguments** of a function determine what inputs it requires. For this task, the upper bound of the Fibonacci sequence is the only input argument.
-
-- Step 2: Specify the Function Output
-
-The function should **return** the desired Fibonacci sequence as its output. This will allow users to see all Fibonacci numbers less than the given upper bound.
-
-- Step 3: Name the Function
-
-When naming a function, follow consistent naming conventions introduced in Section \@ref(Naming). Here, we will name the function `get_fibo`.
-
-
-Below is the implementation of the function:
+One reading gives a mean without limits, and no reading gives a mean of `NaN`. We decide not to report a mean from fewer than two values, and we write that decision into the code. `return()` ends the function at once with the value in its parentheses, and the rest of the body does not run.
 
 ```{r}
-get_fibo <- function(upper_bound) {
-  # Initialize the Fibonacci sequence with the first two numbers
-  fib_seq <- c(0, 1)
-  
-  # Set up variables for current, last, and next Fibonacci numbers
-  fib_last_value <- fib_seq[1]
-  fib_cur_value <- fib_seq[2]
-  fib_next_value <- fib_last_value + fib_cur_value
-  
-  # Generate the sequence up to the upper bound
-  while (fib_next_value < upper_bound) {
-    fib_seq <- c(fib_seq, fib_next_value)    # Append the next value
-    fib_last_value <- fib_cur_value          # Update the last value
-    fib_cur_value <- fib_next_value          # Update the current value
-    fib_next_value <- fib_last_value + fib_cur_value # Compute the next value
+mean_limits <- function(x, mult = 1.96) {
+  x <- x[!is.na(x)]
+  n <- length(x)
+  if (n < 2) {
+    return(c(mean = NA_real_, lower = NA_real_, upper = NA_real_))
   }
-  
-  # Return the sequence
-  return(fib_seq)
+  m <- mean(x)
+  margin <- mult * sd(x) / sqrt(n)
+  c(mean = m, lower = m - margin, upper = m + margin)
 }
+mean_limits(120)
 ```
 
-Now, let's try to evaluate this function with some examples.
+`NA_real_` is the missing value of type double (Section \@ref(missing-values)). Both ways out of the function return three numbers with the same names, so the code that uses the result does not need to know which way was taken.
 
-```{r}
-get_fibo(upper_bound = 50)   # Fibonacci sequence below 50
-get_fibo(upper_bound = 80)   # Fibonacci sequence below 80
-get_fibo(upper_bound = 300)  # Fibonacci sequence below 300
+### Test the function {#test-function}
+
+Try every new function on at least three inputs: one whose answer you know, one with a missing value, and one that is wrong.
+
+```{r, warning=TRUE}
+mean_limits(c(1, 3), mult = 1)    # known: mean 2, standard error 1
+mean_limits(c(1, 3, NA), mult = 1)
+mean_limits(c("high", "low"))
 ```
 
-
+The first answer is right: the standard deviation of 1 and 3 is the square root of 2, and divided by the square root of 2 it gives 1. The missing value changes nothing, as it should. The character vector gives three missing values and two warnings, and neither warning says which input to repair. It would be better to stop with a clear message, and Section \@ref(error-handling) adds that check. After every change to a function, run its tests again.
 
 ### Exercises
 
-1. Write a function `square` that returns the square of a number. Test your function with the input `4`.
+1.  Write two functions with one line in the body: `square(x)`, which returns the square of a number, and `is_even(x)`, which returns `TRUE` for an even number and `FALSE` for an odd one (use `%%`, Section \@ref(Calculator)). Test both on `c(3, 4, 10)`.
 
-2. Create a function `multiply` that takes two arguments and returns their product. Test your function with inputs `3` and `7`.
+2.  An invented drug is given at 15 mg per kilogram of body weight.
 
-3. Write a function `rectangle_perimeter` that calculates the perimeter of a rectangle. Set the default width to `10`. Test your function with different inputs.
+    a.  Write `dose_mg(weight_kg, per_kg = 15)`, which returns the dose in mg. What are the doses for 50 kg and for 80 kg?
+    b.  Add a third argument, `max_mg = NULL`. When a maximum is supplied, a larger dose is reduced to it; otherwise nothing changes. Test one patient at a time: 50 kg and 80 kg, without a maximum and with `max_mg = 1000`.
+    c.  Write three different calls that give a patient of 50 kg a dose of 10 mg per kg. Which one is easiest to read?
 
-4. Write a function `factorial` that calculates the factorial of a number using a `for` loop. Test your function with input `5`.
+3.  Predict, then check. What does `rate_per(per = 1000, 250, 1200000)` return? Write down which argument receives which number before you run it.
 
-5. Extend the `roll_dice` function to plot a bar chart of the frequencies. Test your function with the input `100`.
+4.  Here are all five regions.
 
-6. Write a function `is_even` that returns `TRUE` if a number is even and `FALSE` otherwise. Test your function with the input `10`.
+    ```{r}
+    regions <- tibble(region = c("North", "South", "Center", "East", "West"),
+                      cases = c(412, 655, 298, 517, 96),
+                      population = c(1379946, 2590516, 1596273, 2278029, 491133))
+    ```
 
+    a.  Add the rate per 100,000 with `rate_per()`. Which region has the highest rate, and which the lowest?
+    b.  Compute the rate of all five regions together, from the total number of cases and the total population. Then compute the mean of the five rates. Why do they differ, and which one describes the whole population?
 
+5.  This function returns `NA` when the denominator is zero.
+
+    ```{r}
+    safe_ratio <- function(num, den) {
+      if (den == 0) {
+        return(NA)
+      }
+      num / den
+    }
+    ```
+
+    a.  Test it with `safe_ratio(10, 4)` and `safe_ratio(10, 0)`.
+    b.  Call `safe_ratio(c(10, 10), c(4, 0))`. Why does it stop?
+    c.  Rewrite the body with `ifelse()` so that the function works on vectors.
+
+6.  This function should return `"child"` for ages under 18, `"adult"` for 18 to 64, and `"senior"` from 65.
+
+    ```{r}
+    age_group <- function(age) {
+      case_when(
+        age <= 18 ~ "child",
+        age < 65 ~ "adult",
+        age >= 65 ~ "senior"
+      )
+    }
+    ```
+
+    a.  Write down the correct answers for the ages 0, 17, 18, 64, 65 and `NA`. Then call the function on these six values and compare.
+    b.  Repair the function and run the same test again.
+    c.  Would the ages 5, 40 and 80 have shown the mistake? What does this say about choosing test values?

@@ -221,7 +221,7 @@ Each value is named after its element and its position there. When the elements 
 
 ### Apply a function to every element (optional)
 
-This subsection can be skipped: Section \@ref(apply-purrr) covers the topic in full. `lapply()` (for "list apply") calls a function on each element of a list and returns the results as a list. `sapply()` does the same and then simplifies the result to a vector when it can. Here is the mean reading at each clinic.
+This subsection can be skipped: Section \@ref(apply-purrr) returns to the topic. `lapply()` (for "list apply") calls a function on each element of a list and returns the results as a list. `sapply()` does the same and then simplifies the result to a vector when it can. Here is the mean reading at each clinic.
 
 ```{r}
 lapply(clinic_sbp, mean)
