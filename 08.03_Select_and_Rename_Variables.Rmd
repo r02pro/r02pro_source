@@ -1,0 +1,188 @@
+## Select, Rename and Relocate Columns {#select-variables}
+
+The table `gm` has `r ncol(r02pro::gm)` columns, and few questions need more than five of them. Section \@ref(filter-observations) chose the rows of a table; this section chooses its columns. `select()` keeps the columns you name, `rename()` gives columns better names, `relocate()` moves them, and `pull()` takes a single column out as a vector. All four come from the **dplyr** package.
+
+```{r}
+library(r02pro)
+library(dplyr)
+gm08 <- gm |> filter(year == 2008)
+```
+
+We work with `gm08`, the rows of 2008: `r nrow(gm08)` countries, one row each.
+
+### Select columns by name
+
+List the columns you want, without quotes. They come back in the order in which you list them. The Human Development Index (HDI) combines health, education and living standard in one number between 0 and 1, and `HDI_category` sorts it into four categories.
+
+```{r}
+hdi08 <- gm08 |> select(country, continent, HDI, HDI_category)
+hdi08
+```
+
+The rows are the same as before; only columns were dropped. `select()` often follows `filter()` in one pipeline: first the rows, then the columns. `life_expectancy` is the number of years a newborn is expected to live.
+
+```{r}
+gm |>
+  filter(year == 2006, continent == "Oceania") |>
+  select(country, HDI, life_expectancy)
+```
+
+::: {.infobox .caution data-latex="{caution}"}
+**After `select()`, the other columns are gone for every later step.** Here the year is dropped first and needed afterwards. (`sugar` is the supply of sugar and sweeteners, in grams per person per day.)
+
+```{r, error=TRUE}
+gm |>
+  select(country, sugar) |>
+  filter(year == 2008)
+```
+
+Filter first, then drop the column.
+
+```{r}
+gm |>
+  filter(year == 2008) |>
+  select(country, sugar) |>
+  head(3)
+```
+:::
+
+### Drop columns
+
+When you want nearly everything, name the columns to leave out, with a minus sign.
+
+```{r}
+ncol(gm08)
+gm08 |> select(-population, -HDI) |> ncol()
+```
+
+### Select a range of columns
+
+A colon selects a range: the first column, the last one, and all that stand between them.
+
+```{r}
+gm08 |>
+  select(country, HDI:continent) |>
+  names()
+```
+
+We end the pipeline with `names()`, a compact way to check which columns came back. A range depends on the order of the columns in the table. The same is true of positions such as `select(1:3)`, so names are safer (Section \@ref(subset-df)). The last column, whatever its name, is `last_col()`.
+
+### Select columns by a pattern {#select-variables-with-patterns}
+
+Related columns often have related names. Three helper functions use this: `starts_with()`, `ends_with()` and `contains()`. The text you look for goes in quotes.
+
+```{r}
+gm08 |> select(starts_with("BMI")) |> names()
+gm08 |> select(contains("newcases")) |> names()
+```
+
+The first call finds the columns on the body mass index (BMI, weight in kilograms divided by the square of height in meters). The second finds the new cases of lung and liver cancer in a year, per 100,000 women or per 100,000 men.
+
+Another helper looks at the content of a column and not at its name: `where(is.numeric)` selects the columns for which `is.numeric()` is `TRUE`.
+
+```{r}
+gm08 |> select(where(is.numeric)) |> ncol()
+```
+
+Of the `r ncol(gm08)` columns, `r sum(sapply(gm08, is.numeric))` are numeric; the others are text.
+
+Several helpers can be combined. Separated by commas they mean OR: a column is selected if it fits at least one of them. With `&` a column must fit both. The columns `smoking_female` and `smoking_male` give the percentage of women and of men who smoke.
+
+```{r}
+gm08 |>
+  select(starts_with("smoking"), ends_with("_female")) |>
+  names()
+gm08 |>
+  select(starts_with("BMI") & where(is.numeric)) |>
+  names()
+```
+
+Note that the comma means OR in `select()` but AND in `filter()`. The first call collects columns on smoking or on women. The second takes the two mean BMI columns and leaves out the two text columns that sort them into groups.
+
+::: {.infobox .caution data-latex="{caution}"}
+**A pattern may fit more than you meant.** "Ends with male" sounds like the columns for men, but the word "female" ends with "male" too.
+
+```{r}
+gm08 |> select(ends_with("male")) |> ncol()     # men and women
+gm08 |> select(ends_with("_male")) |> ncol()    # men only
+gm08 |> select(ends_with("_male")) |> names()
+```
+
+The underscore makes the difference. After you select by a pattern, read the names that came back.
+:::
+
+A name that is not in the table stops `select()`. When a column may be absent, for example in files from different sites, put its name in `any_of()`: `select(any_of(c("country", "region_code")))` takes those that exist and skips the others.
+
+### Rename columns {#rename-variables}
+
+`rename()` changes names and keeps all columns. The rule is always `new = old`.
+
+```{r}
+hdi08 |>
+  rename(nation = country, HDI_cat = HDI_category) |>
+  head(3)
+```
+
+You can also rename inside `select()`, with the same rule. Then only the columns you list are kept.
+
+```{r}
+hdi08 |>
+  select(nation = country, HDI_cat = HDI_category) |>
+  head(3)
+```
+
+Use `select()` when you are choosing columns anyway, and `rename()` when you want to keep the rest.
+
+### Move columns {#reorder-variables-via-names}
+
+`relocate()` moves the columns you name to the front, or to the place you give with `.before` or `.after`. No column is lost. In `gm08`, the continent and the region stand far to the right; we bring them next to the country.
+
+```{r}
+gm08 |>
+  relocate(continent, region, .before = year) |>
+  head(3)
+```
+
+In older code you will see the same job done with `everything()`, which stands for all columns not yet named, as in `select(country, continent, everything())`.
+
+### Take out one column as a vector
+
+`select()` always returns a table, even when you ask for one column. Functions such as `mean()` need a vector. `pull()` gives you the column itself, as `$` does, and it fits at the end of a pipeline.
+
+```{r}
+gm08 |>
+  filter(continent == "Oceania", !is.na(life_expectancy)) |>
+  pull(life_expectancy)
+gm08 |>
+  filter(continent == "Oceania", !is.na(life_expectancy)) |>
+  pull(life_expectancy) |>
+  mean()
+```
+
+The first pipeline returns the life expectancies of the countries of Oceania that have a value. The second passes them on to `mean()`.
+
+### Exercises
+
+1.  From `ahp`, the houses sold in Ames, Iowa, select the columns `dt_sold`, `house_style`, `liv_area` and `sale_price`. In the same call, rename `dt_sold` to `date_sold` and `house_style` to `house_type`.
+
+2.  Predict, then check.
+
+    a.  Print `names(ahp)`. Write down the names that will come back when you select the columns that start with `yr` or end with `qual`. How many are there?
+    b.  Run the selection and compare. Did you miss one, or list one too many?
+    c.  How many columns would come back if a column had to fit both patterns?
+
+3.  Build a small table of lung cancer in 2008. The two lung cancer columns of `gm` give the new cases per 100,000 women and per 100,000 men in a year, adjusted for the age of the population.
+
+    a.  Start from `gm` and keep the rows of 2008.
+    b.  Select `country`, `continent` and every column whose name contains `"lungcancer"`.
+    c.  Rename the two cancer columns to `lung_f` (women) and `lung_m` (men), and store the table as `lung08`. How many rows and columns does it have?
+
+4.  From `gm08`, select the country and the columns with new cancer cases for men only.
+
+    a.  Combine two helpers with `&`. Which columns come back beside `country`?
+    b.  Replace the `&` by a comma. Which columns are added, and why?
+
+5.  The text columns of `gm08` are in the way when you only want to compute.
+
+    a.  Drop all text columns with a minus sign and `where(is.character)`. Which column do you lose that you still need?
+    b.  Build the table again so that it has `country` and all numeric columns, and move `life_expectancy` directly after `country`. Check the result with `names()`.

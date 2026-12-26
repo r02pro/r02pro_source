@@ -1,0 +1,195 @@
+## Filter Rows with `filter()` {#filter-observations}
+
+Most questions concern only some of the rows of a table: one year, one continent, the patients with high blood pressure. The function `filter()` of the **dplyr** package keeps the rows that meet your conditions and drops the rest. It does the job of `df[condition, ]` from Section \@ref(subset-df), but you name the table only once, and it treats missing values in a different way, which this section looks at closely. The code uses the pipe `|>`, which passes the table on its left to the function on its right (Section \@ref(native-pipe)).
+
+```{r}
+library(r02pro)
+library(dplyr)
+```
+
+### One condition
+
+Give `filter()` a condition on a column. The column name is written without quotes and without `$`. The table `gm` has one row per country and year; let us keep the year 2008.
+
+```{r}
+gm08 <- gm |> filter(year == 2008)
+nrow(gm)
+nrow(gm08)
+```
+
+For each row, `filter()` works out the condition `year == 2008` and keeps the row if the result is `TRUE`. The new table `gm08` has all the columns of `gm` and `r nrow(gm08)` rows, one per country. We use it for the rest of this section.
+
+With brackets, the same table needs the name `gm` twice, and `which()`.
+
+```{r}
+identical(gm08, gm[which(gm$year == 2008), ])
+nrow(gm[gm$year == 2008, ])      # without which()
+```
+
+In `gm`, `r sum(is.na(gm$year))` rows have no year, and without `which()` the brackets return them as rows full of `NA` (Section \@ref(df-missing)). `filter()` keeps a row only when the condition is `TRUE`. A condition that is `NA` is not `TRUE`, so these rows are gone.
+
+::: {.infobox .caution data-latex="{caution}"}
+**A comparison needs two equal signs.** With a single one, `filter()` stops, and the message suggests the repair.
+
+```{r, error=TRUE}
+filter(gm08, year = 2008)
+```
+:::
+
+Text must match exactly, including upper and lower case. The help page `?gm` writes the lowest development category as "Low", but the table contains `"low"`, so `filter(HDI_category == "Low")` returns `r nrow(filter(gm08, HDI_category == "Low"))` rows and no error. Look at the values with `unique(gm$HDI_category)` before you filter on them.
+
+### Several conditions
+
+Separate conditions with commas, and a row is kept only when **all** of them are `TRUE`. Here are the European countries from 2004 to 2006 with a very high level of human development. (The Human Development Index, HDI, combines health, education and living standard in one number between 0 and 1; `HDI_category` sorts it into four categories.)
+
+```{r}
+gm |>
+  filter(continent == "Europe",
+         year >= 2004,
+         year <= 2006,
+         HDI_category == "very high")
+```
+
+The comma means the same as `&`. When **one** of two conditions is enough, join them with `|` inside a single condition.
+
+```{r}
+gm08 |>
+  filter(continent == "Europe" | continent == "Asia") |>
+  nrow()
+```
+
+Commas are applied last, so `filter(A | B, C)` means `(A | B) & C`. When you mix `&` and `|` within one condition, add the parentheses yourself, as in Section \@ref(logical-operators).
+
+### One of several values
+
+When a column may have any of several values, a chain of `|` gets long. The operator `%in%` (Section \@ref(intro-logi-vector)) says it more briefly: keep the row if its value is one of these. The next filter finds the countries of Europe or Asia with a high or very high HDI category in 2004.
+
+```{r}
+high_hdi <- gm |>
+  filter(year == 2004,
+         continent %in% c("Europe", "Asia"),
+         HDI_category %in% c("high", "very high"))
+nrow(high_hdi)
+```
+
+The form with `|` gives the same `r nrow(high_hdi)` rows.
+
+```{r}
+identical(high_hdi,
+          gm |>
+            filter(year == 2004,
+                   continent == "Europe" | continent == "Asia",
+                   HDI_category == "high" | HDI_category == "very high"))
+```
+
+::: {.infobox .caution data-latex="{caution}"}
+**Do not write `==` with several values.** It gives an answer, and the answer is wrong.
+
+```{r}
+gm08 |> filter(continent == c("Europe", "Asia")) |> nrow()      # wrong
+gm08 |> filter(continent %in% c("Europe", "Asia")) |> nrow()    # right
+```
+
+`==` compares element by element and recycles the shorter vector (Section \@ref(operation-recycling)): row 1 is compared with `"Europe"`, row 2 with `"Asia"`, row 3 with `"Europe"` again, and so on. A country is kept only if it happens to stand in the right place. There is not even a warning, because the number of rows, `r nrow(gm08)`, is a multiple of 2.
+:::
+
+### Keep the result
+
+`filter()` leaves its input **unchanged**, so assign the result, as we did with `gm08` and `high_hdi`.
+
+Choose a new name. After `gm <- gm |> filter(year == 2008)`, the name `gm` stands for a table with only one year, and every later line that expects the full table goes wrong. (If that happens, `rm(gm)` removes your copy, and the table of the package is visible again.)
+
+### Missing values {#filter-na}
+
+What does `filter()` do with a row whose value is unknown? Six patients are few enough to see it. The table holds the identifiers and the systolic blood pressures (`sbp`, the upper number of a reading, in mmHg) of the invented cohort of Section \@ref(dataframe).
+
+```{r}
+cohort_sbp <- tibble(id = c("P01", "P02", "P03", "P04", "P05", "P06"),
+                     sbp = c(120, 145, 118, 160, NA, 150))
+cohort_sbp |> filter(sbp > 140)
+cohort_sbp |> filter(sbp <= 140)
+```
+
+Every pressure is either above 140 or not, yet `r nrow(filter(cohort_sbp, sbp > 140))` and `r nrow(filter(cohort_sbp, sbp <= 140))` make `r nrow(filter(cohort_sbp, sbp > 140)) + nrow(filter(cohort_sbp, sbp <= 140))` patients, not `r nrow(cohort_sbp)`. P05 is in neither table. The reading is missing, so both conditions are `NA`, and `filter()` keeps only `TRUE`.
+
+To ask for missing values, use `is.na()`; to exclude them openly, use `!is.na()`.
+
+```{r}
+cohort_sbp |> filter(is.na(sbp))
+cohort_sbp |> filter(!is.na(sbp)) |> nrow()
+```
+
+::: {.infobox .caution data-latex="{caution}"}
+**Rows with a missing value leave without a word.** In a large table you will not notice it unless you count. The column `sugar` is the supply of sugar and sweeteners, in grams per person per day.
+
+```{r}
+gm08 |> filter(sugar > 40) |> nrow()
+gm08 |> filter(sugar <= 40) |> nrow()
+gm08 |> filter(is.na(sugar)) |> nrow()
+nrow(gm08)
+```
+
+Only the three counts together give all `r nrow(gm08)` countries. "`r nrow(filter(gm08, sugar > 40))` of `r nrow(gm08)` countries are above 40 grams" would be misleading, because for `r sum(is.na(gm08$sugar))` of them we do not know. Count the missing values of each column you filter on.
+:::
+
+::: {.infobox .caution data-latex="{caution}"}
+**"Not Europe" loses the unknown.** A condition with `!=` drops missing values too.
+
+```{r}
+gm08 |> filter(continent == "Europe") |> nrow()
+gm08 |> filter(continent != "Europe") |> nrow()
+no_continent <- gm08 |> filter(is.na(continent))
+nrow(no_continent)
+c("Afghanistan", "Myanmar", "Monaco") %in% no_continent$country
+```
+
+For `r nrow(no_continent)` countries `gm` gives no continent, so they are in neither of the first two counts. Afghanistan and Myanmar are not in Europe, but Monaco is, so the unknown group cannot simply be added to one side. To keep these rows and look at them, say so.
+
+```{r}
+gm08 |> filter(continent != "Europe" | is.na(continent)) |> nrow()
+```
+:::
+
+### Exercises
+
+1.  The table `ahp` of the **r02pro** package holds houses sold in Ames, Iowa. The year a house was built is in `yr_built`, the year it was sold in `yr_sold`, and the number of bedrooms in `bedroom`.
+
+    a.  Create a tibble `my_ahp` with the houses that were built before 2000, sold in 2009 or later, and have 2 or 3 bedrooms. How many are there?
+    b.  Count the houses built before 2000, and those built in 2000 or later. Do the two numbers add up to the number of rows of `ahp`?
+    c.  Find the missing house. What is unusual about it?
+
+2.  From `gm`, create a tibble `my_gm` with the countries of Asia and Africa whose HDI category was `"medium"` or `"high"` in 2006. Use `%in%` twice. How many rows does it have?
+
+3.  Predict, then check. The column `life_expectancy` is the number of years a newborn is expected to live. Start from `gm08`.
+
+    a.  You count the countries above 80 years, and then the countries at 80 years or below. Will the two counts add up to `r nrow(gm08)`? Write down your answer and your reason.
+    b.  Compute both counts, and then the number that explains the difference.
+
+4.  A colleague runs `gm08 |> filter(HDI_category != "low") |> nrow()`, gets `r nrow(filter(gm08, HDI_category != "low"))`, and writes: "In 2008, `r nrow(filter(gm08, HDI_category != "low"))` countries were above the low category; the other `r nrow(gm08) - nrow(filter(gm08, HDI_category != "low"))` were in it."
+
+    a.  How many countries are in the low category? Is the second half of the sentence right?
+    b.  How many countries does the filter leave out without saying so?
+    c.  Rewrite the filter so that these countries are kept.
+
+5.  Which countries have a life expectancy but no `sugar` value in 2008? Store them in a tibble, count them, and look at their names with `$`.
+
+6.  Each filter below is meant to do what its comment says, and none does. Run each one, say what happens, and repair it.
+
+    ```{r, eval=FALSE}
+    gm08 |> filter(continent = "Africa")           # the countries of Africa
+    gm08 |> filter("sugar" > 40) |> nrow()         # how many are above 40 grams
+    gm08 |> filter(sugar == NA) |> nrow()          # how many have no sugar value
+    ```
+
+7.  The two filters below differ only in a pair of parentheses.
+
+    ```{r, eval=FALSE}
+    gm08 |>
+      filter(continent == "Europe" | continent == "Asia" & HDI_category == "high")
+    gm08 |>
+      filter((continent == "Europe" | continent == "Asia") & HDI_category == "high")
+    ```
+
+    a.  How many rows does each return?
+    b.  Say in words which countries each filter keeps. Which one answers "the countries of Europe or Asia in the high category"?
+    c.  Write the second filter with `%in%` and a comma, so that no parentheses are needed around the condition on the continent.

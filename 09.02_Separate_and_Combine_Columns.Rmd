@@ -1,144 +1,201 @@
-## Separate and Combine Columns  {#separate-unite-columns}
+## Separate and Combine Columns {#separate-unite-columns}
 
-Real-world data is often messy. Sometimes, valuable information is crammed into a single column, making it difficult to analyze.  Other times, separate columns might need to be combined for specific tasks. The `separate_wider_delim()`, `separate_wider_position()`, and `unite()` functions in **tidyr** provide powerful tools to reshape your data and make it tidy for analysis. Imagine a dataset with a column like 'City, State'.  `separate_wider_delim()` allows you to split this into separate `'City'` and `'State'` columns. Conversely, `unite()` can combine `'First Name'` and `'Last Name'` columns into a single `'Full Name'` column.
+A nurse writes a blood pressure as "142/91". For the chart that is one entry, but it holds two numbers, and in a tidy table each variable has its own column. This section takes such cells apart, into new columns or into new rows, and then goes the other way and combines two columns into one.
 
-To introduce the separate and unite operations, let's again consider the following tidy data set. 
 ```{r}
 library(r02pro)
-library(tidyverse)
-gm_tidy <- gm %>% 
-  filter(country %in% c("United States", "China", "Russia")) %>%
-  select(country, year, life_expectancy) %>%
-  filter(year >= 2004 & year <= 2006)
-gm_tidy
+library(dplyr)
+library(tidyr)
 ```
 
+All tables in this section are small and invented. The functions `separate_wider_...()` and `separate_longer_...()` need tidyr 1.3.0 or later; `packageVersion("tidyr")` shows which version you have.
 
-### Combine Columns via `unite()`
+### Separate at a delimiter
 
-Sometimes, we may want to **combine multiple columns** into a single one. To do this, you can use the `unite()` function in the **tidyr** package. 
-
-In the `unite()` function, you need to specify the name of the to-be created column (`col`), the columns to be combined, and the separator between the columns (`sep`). 
-```{r}
-gm_year <- gm_tidy %>% 
-  unite(col = "country_year", country, year, sep = "_")
-gm_year
-```
-
-Now, the `gm_year` tibble contains a new column `country_year`, which is the combination of the `country` and `year` columns. The separator between the two columns is an underscore `_`.
-
-### Separate One Column into Multiple Columns
-
-We know the `unite()` function combines multiple columns into a single column. Sometimes, we need to do the opposite operation, namely separate one column into multiple ones.
-
-For example, `gm_year` is not a tidy dataset since the `country_year` column contains two variables. 
-
-To make it tidy, you can use the `separate_wider_delim()` function, which separates a column at a delimiter. In the `separate_wider_delim()` function, you need to specify
-
-- `cols`: the column to be separated
-- `delim`: the delimiter that separates the pieces
-- `names`: the desired names of the to-be created columns after separation
-
-For the `country_year` column in the `gm_year` tibble, we can separate it into two columns: `country` and `year`. 
+The table holds one reading for each of three patients, in mmHg (millimeters of mercury). The first number is the systolic pressure, when the heart beats, and the second the diastolic pressure, between two beats.
 
 ```{r}
-gm_year %>% 
-  separate_wider_delim(cols = country_year, 
-                       delim = "_", 
-                       names = c("country", "year"))
+bp_typed <- tibble(patient = c("P1", "P2", "P3"),
+                   bp = c("142/91", "128/84", "151/97"))
+bp_typed
 ```
 
-From the result, you can see that the columns of the original **tidy** tibble are recovered. After a careful look, you may notice that the column types of `country` and `year` are both `character`, which may not be what we want for `year`. You can convert it with `mutate()`.
+The column `bp` is text, so we cannot compute with it. The slash between the two numbers is a **delimiter**: a character that marks where one piece ends and the next begins. `separate_wider_delim()` cuts at the delimiter and makes the table wider. It takes the column to separate (`cols`), the delimiter (`delim`) and the names of the new columns (`names`).
 
 ```{r}
-gm_year %>% 
-  separate_wider_delim(cols = country_year, 
-                       delim = "_", 
-                       names = c("country", "year")) %>%
-  mutate(year = as.integer(year))
+bp_split <- bp_typed |>
+  separate_wider_delim(cols = bp, delim = "/", names = c("sbp", "dbp"))
+bp_split
 ```
 
-Now, the `year` column has an integer type.
-
-In addition to separating at a delimiter, you can also separate by position with the `separate_wider_position()` function. Its `widths` argument is a named vector that gives the name and the number of characters of each new column. For example, to separate the year into century (first two digits) and 2-digit year (last 2 digits), you can use two columns of width 2. 
+The column `bp` is gone, and `sbp` and `dbp` are in its place. Look at the types under the column names: both are `<chr>`. Pieces of text are text, even when they look like numbers, so convert them with `mutate()` before you use them.
 
 ```{r}
-gm_tidy %>% 
-  separate_wider_position(cols = year, 
-                          widths = c(y12 = 2, y34 = 2))
+bp_split |>
+  mutate(sbp = as.numeric(sbp),
+         dbp = as.numeric(dbp),
+         pulse_pressure = sbp - dbp)
 ```
 
-From the result, you can see that the `year` column is separated into two columns: `y12` and `y34`. The `y12` column contains the first two digits of the year, while the `y34` column contains the last two digits of the year. Both are of `character` type.
-
-You can also separate into more than two columns. For example, to separate the year into four columns, representing four digits, you can use four columns of width 1.
-
-```{r}
-gm_digits <- gm_tidy %>% 
-  separate_wider_position(cols = year, 
-                          widths = c(y1 = 1, y2 = 1, y3 = 1, y4 = 1))
-gm_digits
-```
+`pulse_pressure` is the difference between the two pressures. Without the two conversions, the subtraction would stop with an error.
 
 ::: {.infobox .caution data-latex="{caution}"}
-In older code, you will often see the function `separate()`, which does both kinds of separation through its `sep` argument. It still works, but it is superseded by `separate_wider_delim()` and `separate_wider_position()`.
-:::
+**A cell with too few pieces stops the call.** In the next table, only one number was written down for P3.
 
-Using the `gm_digits`, you can also combine the four columns into a single column named `year`. 
-
-```{r}
-gm_digits %>% unite(col = "year", y1:y4, sep = "")
+```{r, error=TRUE}
+bp_short <- tibble(patient = c("P1", "P2", "P3"),
+                   bp = c("142/91", "128/84", "151"))
+bp_short |>
+  separate_wider_delim(cols = bp, delim = "/", names = c("sbp", "dbp"))
 ```
 
-Note that the `sep` argument in the `unite()` function is an empty string `""`. This means that there is no separator between the columns.
+The error is useful: it tells you that a cell is not what you expected. Look at that row first. Here 151 can only be a systolic pressure, so the piece belongs in the first column, and `too_few = "align_start"` fills the missing one with `NA`.
+
+```{r}
+bp_short |>
+  separate_wider_delim(cols = bp, delim = "/", names = c("sbp", "dbp"),
+                       too_few = "align_start")
+```
+
+For cells with too many pieces there is `too_many`.
+:::
+
+### Separate by position
+
+Some codes have no delimiter, but every piece has a fixed length. In the participant codes below, the first two letters are the study site and the last three digits are the number of the participant at that site. `separate_wider_position()` takes the length of each piece in `widths`, a vector with the names of the new columns.
+
+```{r}
+participants <- tibble(code = c("NY012", "NY045", "BO012"),
+                       age = c(34, 58, 41))
+participants_split <- participants |>
+  separate_wider_position(cols = code, widths = c(site = 2, number = 3))
+participants_split
+```
+
+Here we leave `number` as text. It is a label, not a quantity, and `as.numeric()` would turn "012" into 12.
+
+::: {.infobox .caution data-latex="{caution}"}
+**In older code you will often see `separate()`.** It does both jobs through its argument `sep`. It still works, but `separate_wider_delim()` and `separate_wider_position()` have replaced it. They stop when a cell does not fit; `separate()` gives a warning at most.
+:::
+
+### One row per piece
+
+In the next table, patients wrote their symptoms into a single cell, and each patient wrote a different number of them.
+
+```{r}
+symptoms_typed <- tibble(patient = c("P1", "P2", "P3"),
+                         symptom = c("headache, fatigue",
+                                     "nausea, vomiting, fever",
+                                     "cough"))
+symptoms_typed
+```
+
+New columns would be a poor choice: how many should there be, and in which of them would you look for fever? The pieces are all values of the same variable, unlike the two pressures, so they belong in one column, below each other. `separate_longer_delim()` gives every piece its own row and repeats the other columns.
+
+```{r}
+symptoms_long <- symptoms_typed |>
+  separate_longer_delim(cols = symptom, delim = ", ")
+symptoms_long
+```
+
+The `r nrow(symptoms_typed)` rows have become `r nrow(symptoms_long)`. One row is now one symptom of one patient, so `nrow()` no longer counts patients. The delimiter is a comma **and** a space; with `delim = ","` the space would stay at the front of the second piece, and " fatigue" is not the same text as "fatigue".
+
+### Combine columns with `unite()`
+
+In `participants_split`, the number "012" occurs twice, once at each site. Neither `site` nor `number` identifies a participant, but the two together do. `unite()` pastes columns into one: first the name of the new column (`col`), then the columns to combine, then the text to put between them (`sep`).
+
+```{r}
+participants_split |>
+  unite(col = "id", site, number, sep = "-", remove = FALSE)
+```
+
+Without `remove = FALSE`, the columns `site` and `number` would be gone, and you could no longer group by site. With `sep = ""` nothing is put between the pieces, which gives back the original codes. If you leave `sep` out, `unite()` uses an underscore.
+
+::: {.infobox .caution data-latex="{caution}"}
+**`unite()` writes a missing value as the text "NA".** The second patient below has a ward but no bed yet.
+
+```{r}
+beds <- tibble(patient = c("P1", "P2"),
+               ward = c("A", "B"),
+               bed = c(12, NA))
+beds |>
+  unite(col = "place", ward, bed, sep = "-")
+```
+
+"B-NA" looks like the name of a bed, and `is.na()` does not find it. With `na.rm = TRUE` the missing piece is left out.
+
+```{r}
+beds |>
+  unite(col = "place", ward, bed, sep = "-", na.rm = TRUE)
+```
+:::
+
+Dates such as "2024-10-15" can be separated and combined in the same way, as in Exercise 3. The pieces are no longer a date, however, and neither is a text such as "10/2024" built from them: R cannot compute the days between two of them. Section \@ref(date-time) introduces real dates.
 
 ### Exercises
 
-1. You have a tibble containing data on disease outbreaks, but the location column combines the country and city.
-```{r}
-outbreaks <- tibble(
-  outbreak_id = c(1, 2, 3),
-  disease = c("Measles", "Influenza", "Cholera"),
-  location = c("USA_New York City", "Brazil_Sao Paulo", "India_Mumbai")
-)
-outbreaks
-```
+All tables in these exercises are invented.
 
-Separate the `location` column into `country` and `city` columns.
+1.  A table of disease outbreaks has the country and the city in one column.
 
-2.  You have a tibble with separate columns for patient medical record numbers and visit dates.
-```{r}
-patients <- tibble(
-  patient_id = c(1, 2, 3),
-  record_number = c("A123", "B456", "C789"),
-  visit_date = c("2024-10-15", "2024-09-22", "2024-10-16")
-)
-patients
-```
+    ```{r}
+    outbreaks <- tibble(
+      outbreak_id = c(1, 2, 3),
+      disease = c("Measles", "Influenza", "Cholera"),
+      location = c("USA_New York City", "Brazil_Sao Paulo", "India_Mumbai")
+    )
+    ```
 
-Combine the `record_number` and `visit_date` columns into a single column named `record_date` with the format "record_number - visit_date".
+    a.  Separate `location` into the columns `country` and `city`.
+    b.  Use `bind_rows()` (Section \@ref(bind-rows)) to add outbreak 4, measles, with the location `"Kenya"`. Run your code from part a again. What happens, and how do you repair it so that `city` is `NA` for this outbreak?
 
-3. You have a tibble with a vaccine_date column in the format "YYYY-MM-DD".
+2.  A clinic writes down one row per visit.
 
-```{r}
-vaccinations <- tibble(
-  patient_id = c(1, 2, 3),
-  vaccine_name = c("MMR", "Flu", "Tdap"),
-  vaccine_date = c("2023-08-10", "2024-10-05", "2022-06-15")
-)
-vaccinations
-```
+    ```{r}
+    clinic_visits <- tibble(
+      record_number = c("A123", "A123", "B456", "C789"),
+      visit_date = c("2024-09-22", "2024-10-15", "2024-10-15", "2024-10-16"),
+      weight_kg = c(71.5, 70.8, 64.2, 88.0)
+    )
+    ```
 
-- Split the `vaccine_date` column into three columns: year, month, and day.
-- Create a new column called `month_year` in the format "MM/YYYY".
+    a.  Use `count()` to show that neither `record_number` nor `visit_date` alone identifies a row.
+    b.  Combine the two into a column `visit_id` of the form "A123 - 2024-09-22", and keep the original columns.
+    c.  Use `count()` again to show that `visit_id` does identify each row.
 
-4. You have a tibble with responses to a health survey, but some responses in the symptoms column are separated by commas, while others are separated by semicolons.
+3.  The dates in this table are text of the form "YYYY-MM-DD".
 
-```{r}
-survey_data <- tibble(
-  respondent_id = c(1, 2, 3),
-  symptoms = c("Headache, Fatigue", "Nausea; Vomiting", "Cough")
-)
-survey_data
-```
+    ```{r}
+    vaccinations <- tibble(
+      patient_id = c(1, 2, 3),
+      vaccine_name = c("MMR", "Flu", "Tdap"),
+      vaccine_date = c("2023-08-10", "2024-02-05", "2022-06-15")
+    )
+    ```
 
-Split the symptoms column into `symptom1` and `symptom2` columns, handling the different separators correctly. (Hint: the `delim` argument can also be a regular expression created with `stringr::regex()`, which you will learn in Section \@ref(match-pattern). Check the documentation of `separate_wider_delim()` for an argument that controls what happens when a row has too few pieces.)
+    a.  Separate `vaccine_date` into the columns `year`, `month` and `day`.
+    b.  Add a column `month_year` of the form "MM/YYYY", and keep `year` and `month`.
+    c.  Sort the table by `month_year`. Is the result in order of time? Which columns should you sort by?
+
+4.  In a health survey, the respondents typed their symptoms into one box.
+
+    ```{r}
+    survey_typed <- tibble(
+      respondent = c("R1", "R2", "R3", "R4"),
+      symptom = c("fatigue; headache", "cough", "cough; fever; fatigue", "fatigue")
+    )
+    ```
+
+    a.  Make a table with one row per symptom of a respondent. How many rows does it have?
+    b.  Which symptom was named most often? Use `count()` with `sort = TRUE`.
+
+5.  Predict, then check. The systolic pressures below were separated from the diastolic ones but not converted.
+
+    ```{r}
+    bp_text <- tibble(bp = c("142/91", "128/84")) |>
+      separate_wider_delim(cols = bp, delim = "/", names = c("sbp", "dbp"))
+    ```
+
+    a.  How many rows will `bp_text |> filter(sbp > 90)` return? Write down your answer, then run the code.
+    b.  Explain the result with the rule of Section \@ref(coercion-rule).
+    c.  Repair the code.

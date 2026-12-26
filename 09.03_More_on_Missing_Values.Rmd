@@ -1,108 +1,291 @@
-## More on Missing Values  {#more-on-missing-values}
+## Missing Values in Tables {#more-on-missing-values}
 
-In Section \@ref(missing-values), we have introduced the concept of missing values and how to detect them. In this section, we will discuss missingness related to tidy data. 
-
-### Missing Values in Tidy Data
-
-In tidy data, missing values are represented as `NA`. In R, `NA` stands for "Not Available" and is used to represent missing values. When working with tidy data, it is important to understand how missing values are handled in R. Let's revisit the following dataset from Section \@ref(tidy-name-value).
+Sections \@ref(missing-values) and \@ref(df-missing) introduced `NA`, the mark for a value that was not recorded, and showed how it behaves in calculations and conditions. This section works with whole tables. It drops rows with missing values, finds rows that are not there at all, and fills gaps, with a warning about each of the three. It ends with a worked example that needs `drop_na()` and both pivots.
 
 ```{r}
 library(r02pro)
-library(tidyverse)
-gm_tidy <- gm %>% 
-  filter(country %in% c("United States", "China", "Russia")) %>%
-  select(country, year, life_expectancy) %>%
-  filter(year >= 2004 & year <= 2006)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
 ```
 
-Let's remove the 3rd and 4th rows to prepare the dataset for this section.
+### Drop incomplete rows {#drop-na}
+
+We take the rows of `gm` for 1998 and 2008, one per country and year, and want to compare life expectancy between continents. A row is of use only if it has both values. `drop_na()` keeps the rows with no missing value in the columns you name.
 
 ```{r}
-gm_tidy <- gm_tidy[-c(3, 4), ]
-gm_tidy
+gm_two <- gm |>
+  filter(year %in% c(1998, 2008))
+nrow(gm_two)
+gm_two |>
+  drop_na(life_expectancy, continent) |>
+  nrow()
 ```
-In this tidy format, we actually don't see any missing values. Let's try to convert it into a wide format and see what happens.
+
+`r nrow(drop_na(gm_two, life_expectancy, continent))` of the `r nrow(gm_two)` rows stay. The call does the same as `filter(!is.na(life_expectancy), !is.na(continent))` and is shorter to write.
+
+::: {.infobox .caution data-latex="{caution}"}
+**A bare `drop_na()` looks at every column.** Without names, one missing value anywhere in a row is enough to drop it.
 
 ```{r}
-gm_wide <- gm_tidy %>% 
-  pivot_wider(names_from = year,
-              values_from = life_expectancy)
-gm_wide
+gm_two |>
+  drop_na() |>
+  nrow()
+gm_two |>
+  summarize(rows = n(), smoking_values = sum(!is.na(smoking_female)))
 ```
 
-From this output, we can see that the `NA` values are introduced when we convert the tidy data into a wide format. This is because the `gm_tidy` dataset does not have data for China in the year 2005 or for United States in the year 2004. When we convert it into a wide format, the `NA` values are introduced to represent the missing data.
+Nothing is left. No country has a smoking value in 1998 or 2008, so every row has a gap, in a column that has nothing to do with the question. Name the columns that your question needs, and compare `nrow()` before and after.
+:::
 
-Let's try to convert `gm_wide` back to a tidy format.
+### Rows that are not there {#complete-rows}
+
+A value can also be missing without any `NA`. The table below is an invented log of systolic blood pressure (the upper number of a reading, in millimeters of mercury, mmHg) at three planned visits.
 
 ```{r}
-gm_tidy2 <- gm_wide %>% 
-  pivot_longer(cols = -1,
-               names_to = "year",
-               values_to = "life_expectancy")
-gm_tidy2
+bp_log <- tibble(patient = c("P1", "P1", "P1", "P2", "P2"),
+                 visit = c(1, 2, 3, 1, 3),
+                 sbp = c(142, 138, 131, 129, 122))
+bp_log
+sum(is.na(bp_log$sbp))
 ```
 
-Now, we have the missing values in the tidy format.
-
-### Filling Missing Values
-
-When working with missing values, it is important to decide how to handle them. One common approach is to fill the missing values with a specific value. In R, we can use the `replace_na()` function from the `tidyr` package to fill missing values. Let's say we fill in all the missing values with the average of all the non-missing values.
-
+There is no `NA`, yet something is missing: P2 has no row for visit 2. Such a gap becomes visible when the table is made wide, because the cell for P2 and visit 2 has to hold something.
 
 ```{r}
-gm_tidy2 %>% 
-  mutate(life_expectancy = replace_na(life_expectancy,
-                                      mean(life_expectancy, 
-                                           na.rm = TRUE)))
+bp_log |>
+  pivot_wider(names_from = visit, values_from = sbp, names_prefix = "visit")
 ```
 
-Clearly, we can see the `life_expectancy` for China in 2005 and for United States in 2004 are both replaced by the overall mean, about `r round(mean(gm_tidy2$life_expectancy, na.rm = TRUE), 2)`. 
-
-Sometimes, you may want to replace the missing values by the average value within a particular group. In this case, it is reasonable to use the average value for a particular country.  To achieve this, you just need to add a `group_by()` step before the mutate operation.
+`complete()` makes the gap visible without changing the shape. It builds every combination of the values in the columns you name and adds the rows that were absent, with `NA` in the other columns.
 
 ```{r}
-gm_tidy2 %>% 
-  group_by(country) %>% 
-  mutate(life_expectancy = replace_na(life_expectancy,
-                                      mean(life_expectancy, 
-                                           na.rm = TRUE)))
+bp_log |>
+  complete(patient, visit)
 ```
 
-In some datasets with longitudinal measurements, the values are only recorded when they change. In this case, it is helpful to use `fill()` to fill in missing values with previous or next value. 
+The table now has `r nrow(complete(bp_log, patient, visit))` rows, two patients times three visits. `complete()` knows only the values that occur in the table: a patient who came to no visit, or a visit that everyone missed, is still absent.
 
-Let's first try to fill in the missing values with the last non-missing value.
+**Is a missing row a zero or an unknown?** The software cannot tell you. The pressure of P2 at visit 2 is unknown, and it must stay `NA`. In other tables, no row means that nothing happened. Here are the patients and prescriptions of Section \@ref(joins) again, with the number of drugs joined to each patient.
 
 ```{r}
-gm_tidy2 %>% 
-  fill(life_expectancy, .direction = "down")
+patients <- tibble(patient_id = c("P1", "P2", "P3", "P4"),
+                   age = c(34, 58, 41, 29),
+                   clinic_id = c("C1", "C2", "C1", "C3"))
+prescriptions <- tibble(patient_id = c("P1", "P2", "P2", "P2", "P3"),
+                        drug = c("statin", "statin", "aspirin", "lisinopril", "metformin"))
+n_drugs <- prescriptions |> count(patient_id, name = "n_drugs")
+patient_drugs <- patients |> left_join(n_drugs, by = "patient_id")
+patient_drugs
 ```
 
-From the output, you can see the `life_expectancy` for China in 2005 is 74.2, the same value as the preceding row in the tibble (China in 2006, since the rows are not sorted by year). The `life_expectancy` for United States in 2004 is set to be the same as the preceding value (Russia in 2005). Again, it may be more reasonable to group by the country first, arrange by `country` and `year`, and fill in the value with the preceding value for a particular country. 
+P4 has no prescription. If the list of prescriptions is complete, the number of drugs is known: it is 0. `replace_na()` takes a column and the value to put in place of `NA`.
 
 ```{r}
-gm_tidy2 %>% 
-  group_by(country) %>%
-  arrange(country, year) %>%
-  fill(life_expectancy, .direction = "down")
+patient_drugs |>
+  mutate(n_drugs = replace_na(n_drugs, 0))
 ```
 
-Perhaps it comes as a surprise that the `life_expectancy` for United States for 2004 is still missing. The underlying reason is that for United States, there is no preceding observations that are complete. In this case, you can use `.direction = "downup"` in the `fill()` function, which will fill in the missing values in a downward fashion and then in a upward fashion. 
+If the list came from only one of several pharmacies, the 0 would be wrong and the `NA` right. Replace a missing value only when you know what the value is.
+
+### Fill a gap from the rows around it {#fill-values}
+
+In many typed tables a value is written once and holds for all rows below it, like the ward in this invented list.
 
 ```{r}
-gm_tidy2 %>% 
-  group_by(country) %>%
-  arrange(country, year) %>%
-  fill(life_expectancy, .direction = "downup")
+ward_list <- tibble(ward = c("A", NA, NA, "B", NA),
+                    patient = c("P1", "P2", "P3", "P4", "P5"))
+ward_list |>
+  fill(ward)
 ```
 
-In the downward pass, we fill in the `life_expectancy` value for China in 2005 with the value for 2004. Then in the upward pass, we fill in the `life_expectancy` value for United States with the value for 2005.
+`fill()` replaces each `NA` with the last value above it. That is right here, because we know what the empty cells mean.
+
+For measurements it is a guess. To see how good a guess, we take a table in which nothing is missing, remove two values that we know, and compare. The table holds the life expectancy (in years) of three countries in three years.
+
+```{r}
+le3 <- gm |>
+  filter(country %in% c("China", "Russia", "United States"), year %in% 2004:2006) |>
+  select(country, year, life_expectancy) |>
+  arrange(country, year)
+le3_gaps <- le3 |>
+  filter(!(country == "China" & year == 2005),
+         !(country == "United States" & year == 2004)) |>
+  complete(country, year)
+le3_gaps
+```
+
+`filter()` removed two rows, and `complete()` brought them back with `NA`. Now we fill a copy of the column, `filled`, within each country, and join the true values to the result.
+
+```{r}
+truth <- le3 |>
+  rename(true_value = life_expectancy)
+le3_gaps |>
+  mutate(filled = life_expectancy) |>
+  group_by(country) |>
+  fill(filled) |>
+  ungroup() |>
+  left_join(truth, by = c("country", "year"))
+```
+
+```{r, include=FALSE}
+le_true <- function(ctry, yr) le3$life_expectancy[le3$country == ctry & le3$year == yr]
+le_mean_gaps <- mean(le3_gaps$life_expectancy, na.rm = TRUE)
+```
+
+China in 2005 gets the value of 2004, `r le_true("China", 2004)` years, where the truth is `r le_true("China", 2005)`. The United States in 2004 stays `NA`, because this country has no earlier row to copy from. The argument `.direction` changes where `fill()` looks: `"down"` is the default, `"up"` takes the next value below, and `"downup"` goes down first and then up for what is left.
+
+```{r}
+le3_gaps |>
+  group_by(country) |>
+  fill(life_expectancy, .direction = "downup") |>
+  ungroup() |>
+  filter(country == "United States")
+```
+
+Now 2004 has the value of 2005, `r le_true("United States", 2005)` years; the truth is `r le_true("United States", 2004)`. `fill()` goes by the order of the rows, not by the year, so sort with `arrange()` first. Here `complete()` had already sorted them.
+
+::: {.infobox .caution data-latex="{caution}"}
+**Without groups, `fill()` copies from one country to the next.** The next chunk leaves out `group_by()`.
+
+```{r}
+le3_gaps |>
+  mutate(filled = life_expectancy) |>
+  fill(filled) |>
+  filter(country != "China")
+```
+
+The United States in 2004 now has `r le_true("Russia", 2006)` years, the value of Russia in 2006. The truth is `r le_true("United States", 2004)`. There is no message, and the number looks plausible. Group by the unit that was measured, a country or a patient, before you fill.
+:::
+
+::: {.infobox .caution data-latex="{caution}"}
+**Filling with a mean invents data.** You will see code that puts the mean of a column in place of every `NA`. Here is what it does to our two gaps.
+
+```{r}
+le3_gaps |>
+  mutate(filled = replace_na(life_expectancy, mean(life_expectancy, na.rm = TRUE))) |>
+  left_join(truth, by = c("country", "year")) |>
+  filter(is.na(life_expectancy))
+```
+
+Both countries get `r round(le_mean_gaps, 1)` years, which fits neither of them. The values also become less spread out than they are. Of these five invented blood pressures, two are missing.
+
+```{r}
+sbp_5 <- c(120, NA, 150, NA, 130)
+sd(sbp_5, na.rm = TRUE)
+sd(replace_na(sbp_5, mean(sbp_5, na.rm = TRUE)))
+```
+
+The standard deviation falls, and everything computed from it, such as a standard error, looks more precise than the data allow. We do not recommend this **mean imputation** for an analysis. Imputation is the general word for filling in missing values; sound methods for it are a topic of statistics and outside this book.
+:::
+
+### A worked example: who smokes more, and by how much? {#tidy-pipeline}
+
+**How much more do men smoke than women, by continent, in 2004?** The columns `smoking_female` and `smoking_male` of `gm` give the percent of women and of men over age 15 who smoke. We build the answer step by step and check the number of rows after each step.
+
+First, keep the columns we need and the countries that have all of them.
+
+```{r}
+gm04 <- gm |> filter(year == 2004)
+smoking_04 <- gm04 |>
+  select(country, continent, smoking_female, smoking_male) |>
+  drop_na(continent, smoking_female, smoking_male)
+nrow(gm04)
+nrow(smoking_04)
+```
+
+Only `r nrow(smoking_04)` of the `r nrow(gm04)` countries are left, so the answer is about these. Next, the gender moves from the column names into a column of its own.
+
+```{r}
+smoking_long <- smoking_04 |>
+  pivot_longer(cols = starts_with("smoking_"), names_to = "gender",
+               names_prefix = "smoking_", values_to = "percent")
+nrow(smoking_long)
+head(smoking_long, 4)
+```
+
+There are `r nrow(smoking_long)` rows, two for each country, as there should be.
+
+```{r}
+smoking_means <- smoking_long |>
+  group_by(continent, gender) |>
+  summarize(mean_percent = mean(percent), n = n(), .groups = "drop")
+smoking_means
+```
+
+```{r, fig.alt="Dodged bar chart of the mean percent of smokers in 2004 by continent, one bar for women and one for men. The bar for men is taller on every continent, about 40 percent or more in Asia, Europe and Oceania. The bar for women is under 10 percent in Africa and Asia and tallest in Europe, near 27 percent."}
+ggplot(smoking_means, aes(x = continent, y = mean_percent, fill = gender)) +
+  geom_col(position = "dodge") +
+  scale_fill_viridis_d(end = 0.7) +
+  labs(x = "Continent", y = "Adults who smoke, mean of countries (%)",
+       fill = "Gender", title = "Smoking by continent, 2004")
+```
+
+For the difference we need the two means of a continent in the same row, so the summary goes back to a wide table.
+
+```{r}
+smoking_gap <- smoking_means |>
+  pivot_wider(names_from = gender, values_from = mean_percent) |>
+  mutate(gap = male - female) |>
+  arrange(desc(gap))
+smoking_gap
+```
+
+`pivot_wider()` gives one row per continent only because `n` is the same for women and men (Section \@ref(tidy-wide)). The gap is largest in `r smoking_gap$continent[1]`, `r round(smoking_gap$gap[1], 1)` percentage points, and smallest in the `r smoking_gap$continent[5]`, `r round(smoking_gap$gap[5], 1)`.
+
+Two remarks belong with this table. `r smoking_gap$continent[2]` comes second, but its mean rests on only `r smoking_gap$n[2]` countries. And these are means over countries, not over people (Section \@ref(create-grouped-summaries)).
 
 ### Exercises
 
-1. Using the `gm` dataset from the **r02pro** package, create a subset with `country` in `c("Brazil", "India", "Japan")`, `year` between 2002 and 2005, and the variable `life_expectancy`. Remove the 2nd and 5th rows. Convert it to wide format using `pivot_wider()` and observe where `NA` values appear.
+1.  Start from three countries in four years, and leave the rows in the order in which `gm` has them.
 
-2. Using the dataset from Exercise 1, convert it back to long format with `pivot_longer()` and fill the missing values with the overall mean of `life_expectancy`.
+    ```{r}
+    le_asia_br <- gm |>
+      filter(country %in% c("Brazil", "India", "Japan"), year %in% 2002:2005) |>
+      select(country, year, life_expectancy)
+    ```
 
-3. Using the same long-format dataset from Exercise 2, fill the missing values using `fill()` with `.direction = "downup"`, grouped by `country`. Compare your results with those from Exercise 2.
+    a.  Remove the rows of India and of Japan for 2003 with `filter()`, by country and year. Check with `nrow()` that two rows are gone.
+    b.  Make the table wide, with one column per year, and store it. Where are the `NA` values?
+    c.  In which order are the columns for the years? Compare it with the order of the rows in part a.
 
-4. Create a small tibble with some `NA` values and use `replace_na()` to replace them with a value of your choice. Verify the result.
+2.  Predict, then check. Continue with the wide table of Exercise 1.
+
+    a.  Bring it back to the long form with `pivot_longer()`, with a numeric `year` (Section \@ref(tidy-name-value)). How many rows does it have, and how many of them have an `NA`?
+    b.  Now fill the gaps with `group_by(country)` and `fill(life_expectancy)`, once directly and once with `arrange(country, year)` before it. Which value will India get for 2003 in each case? Write down both, then run the code.
+    c.  Which of the two is what you wanted, and how far is each from the true value in `le_asia_br`?
+
+3.  Use `gm04`, the rows of `gm` for 2004.
+
+    a.  How many rows does `drop_na()` keep, and how many does `drop_na(continent, life_expectancy)` keep?
+    b.  Use `colSums(is.na(gm04))` to find the two columns with the most missing values.
+    c.  You want the mean life expectancy by continent. What would be wrong with using the table from the bare `drop_na()`?
+
+4.  In an invented study, three patients were to come to four visits. Only the visits that took place are in the table.
+
+    ```{r}
+    weight_log <- tibble(patient = c("P1", "P1", "P1", "P1", "P2", "P2", "P3", "P3", "P3"),
+                         visit = c(1, 2, 3, 4, 1, 3, 1, 2, 4),
+                         weight_kg = c(81.2, 80.5, 80.1, 79.6, 66.0, 65.1, 92.4, 91.8, 90.3))
+    ```
+
+    a.  Make the missed visits visible, and list them.
+    b.  Which share of the planned visits was missed? And for each patient?
+    c.  A fourth patient, P4, never came. Does your share in part b include this patient? Why?
+
+5.  A hospital collects the number of falls per ward in one month (invented data).
+
+    ```{r}
+    ward_falls <- tibble(ward = c("A", "B", "C", "D"),
+                         falls = c(2, NA, 1, NA),
+                         note = c(NA, "no falls this month", NA, "form not returned"))
+    ```
+
+    a.  Which `NA` may become 0, and which may not? Why?
+    b.  Why is `mutate(falls = replace_na(falls, 0))` wrong here? Change only the right cell with `if_else()` or `case_when()` (Section \@ref(case-when)). Check that all four wards have the value you expect.
+    c.  Compute the mean number of falls per ward, and say how many wards it is based on.
+
+6.  Repeat the worked example with the median in place of the mean.
+
+    a.  Sort the continents by the gap between the two medians. Which two continents have changed places?
+    b.  Why can the two summaries disagree? Look at the differences between men and women in the countries of one of the two continents.

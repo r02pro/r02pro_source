@@ -5,23 +5,109 @@
 
 After completing this chapter, you will be able to:
 
-- Recognize whether a dataset is in tidy format
-- Reshape data between long and wide formats using `pivot_longer()` and `pivot_wider()`
-- Separate and combine columns with `separate_wider_delim()`, `separate_wider_position()`, and `unite()`
-- Handle missing values with `replace_na()` and `fill()`
+- Say what one observation is in a table, and tell whether the table is tidy
+- Reshape a table between the wide and the long form with `pivot_longer()` and `pivot_wider()`, and check the result
+- Split one column into several with `separate_wider_delim()` and `separate_wider_position()`, and combine columns with `unite()`
+- Find rows that are missing from a table, and decide whether to drop, complete or fill missing values
 :::
 
-In the past several chapters, you have learned a lot in data visualization, data import and export, and data manipulation. All the data you have seen so far share a very attractive property, namely, they are all *tidy*. So, what is the so called **tidy data**?  Following the definition in @wickham2016r, tidy data has the following three interrelated properties.
+A table can hold the right numbers and still have the wrong shape for the question you want to ask. Here is the **systolic blood pressure** (the upper number of a reading, in millimeters of mercury, mmHg) of four patients at three visits. The data are invented.
+
+```{r}
+library(r02pro)
+library(dplyr)
+library(tidyr)
+bp_wide <- tibble(patient = c("P1", "P2", "P3", "P4"),
+                  bp_visit1 = c(142, 129, 155, 137),
+                  bp_visit2 = c(138, 125, 149, 133),
+                  bp_visit3 = c(131, 122, 144, 128))
+bp_wide
+```
+
+What is one observation in this study? Not a patient, but a patient at a visit: that is when a pressure was taken. So each row of `bp_wide` holds three observations, and the number of the visit is not in any column. It is hidden in the column names.
+
+The same pressures can be stored with one row per patient and visit. The function `pivot_longer()` changes the shape; Section \@ref(tidy-long) explains the code.
+
+```{r}
+bp_long <- bp_wide |>
+  pivot_longer(cols = starts_with("bp_"), names_to = "visit",
+               names_prefix = "bp_", values_to = "sbp")
+bp_long
+```
+
+The `r nrow(bp_wide)` rows have become `r nrow(bp_long)`, and no number was lost or changed. `bp_wide` is said to be in the **wide** form and `bp_long` in the **long** form.
+
+### Three rules {-}
+
+A table is **tidy** when it follows three rules [@wickham2016r]:
+
+1. Each variable has its own column.
+2. Each observation has its own row.
+3. Each value has its own cell.
+
+`bp_long` follows all three. In `bp_wide` the variable `visit` has no column, and three observations share a row.
+
+### Why the shape matters {-}
+
+The tools of this book find variables by their column names. `group_by(visit)` needs a column called `visit`, and so does a plot with the visit on the x-axis. The next plot is drawn from `bp_long`. It needs `group = patient`, because `visit` is text and would otherwise split the rows into groups of one, with no line to draw.
+
+```{r tidy-bp-lines, fig.height=3.5, fig.alt="Four lines, one per patient, of systolic blood pressure at visits 1, 2 and 3. All four lines fall from visit to visit; patient P3 is highest throughout and patient P2 lowest."}
+library(ggplot2)
+ggplot(bp_long, aes(x = visit, y = sbp, color = patient, group = patient)) +
+  geom_line() +
+  geom_point() +
+  scale_color_viridis_d(end = 0.85) +
+  labs(x = "Visit", y = "Systolic blood pressure (mmHg)", color = "Patient")
+```
+
+The pressure of every patient falls from visit to visit. With `bp_wide` there is no column to write after `x =`.
+
+The main table of this book, `gm`, is not fully tidy either.
+
+```{r}
+gm |>
+  filter(country == "Japan", year == 2004) |>
+  select(country, year, smoking_female, smoking_male)
+```
+
+These are the percentages of women and of men who smoke. The gender is a variable, but it is stored in the names of two columns (Section \@ref(intro-gm)). To compare women and men in one plot, you reshape the table first.
+
+A wide table is not a mistake. It is good for typing data in and for reading, because the values you want to compare stand side by side. The aim is not to make every table tidy, but to give it the shape that your next step needs.
+
+**Packages in this chapter.** Every section loads **dplyr** and **tidyr**, the package with the reshaping functions, and **ggplot2** where a figure is drawn. All three are among the tidyverse packages; install a missing package once in the Console with `install.packages()` (Section \@ref(install-packages)).
 
 > **At a glance – Chapter ROADMAP**
-> 
-> Section \@ref(tidy-name-value). **Pivoting**: Reshape data between long and wide formats to achieve TIDY structure.  
-> Section \@ref(separate-unite-columns). **Splitting & Merging**: Separate one column into multiple or unite multiple into one.  
-> Section \@ref(more-on-missing-values). **Missing Values**: Master advanced techniques for identifying, filling, and handling `NA` values.
+>
+> Section \@ref(tidy-name-value). **Reshape**: Turn column names into values with `pivot_longer()`, and values into column names with `pivot_wider()`.  
+> Section \@ref(separate-unite-columns). **Separate and combine**: Split a cell that holds two values, and build one column from several.  
+> Section \@ref(more-on-missing-values). **Missing values**: Drop incomplete rows, make absent rows visible, and fill gaps with care. The section ends with a worked example on `gm` that needs `drop_na()` and both pivots (Section \@ref(tidy-pipeline)).
 
-1. Each variable must have its own column.
-2. Each observation must have its own row.
-3. Each value must have its own cell.
+### Exercises {-}
 
-These properties of *tidy data* enable us to conduct efficient data manipulation and visualization. Note that in practical applications, many collected data is *untidy*. Although *untidy* data could also be very useful in terms of reporting and visually more intuitive, you are recommended to *tidy* it before applying the tools we learned in this book. 
+1.  Predict, then check. The table below gives the number of flu vaccinations in three clinics in two quarters of a year (invented numbers).
 
+    ```{r}
+    flu <- tibble(clinic = c("C1", "C2", "C3"),
+                  city = c("Riverton", "Lakeside", "Riverton"),
+                  q1 = c(210, 145, 98),
+                  q4 = c(530, 402, 377))
+    ```
+
+    a.  What is one observation in this table? Which variable is hidden in the column names?
+    b.  How many rows and how many columns will the tidy form have? Write down your answer.
+    c.  Type the tidy form with `tibble()`, and check your answer with `dim()`.
+
+2.  Each of these three small tables (invented data) breaks a rule. Say for each one which rule it is, and name the columns that a tidy form would have. The rules are related, so for some tables you can defend more than one answer.
+
+    ```{r}
+    tibble(patient = c("P1", "P2"), bp = c("142/91", "128/84"))
+    tibble(patient = c("P1", "P2"), weight_2023 = c(81, 64), weight_2024 = c(78, 65))
+    tibble(patient = c("P1", "P1", "P2", "P2"),
+           measure = c("height_cm", "weight_kg", "height_cm", "weight_kg"),
+           value = c(175, 81, 162, 64))
+    ```
+
+3.  Print the column names of `gm` with `names(gm)`.
+
+    a.  List the columns whose names hold two pieces of information, the quantity measured and the gender. How many are there?
+    b.  Check your count with `select()` and a helper of Section \@ref(select-variables-with-patterns). Which text do all these names contain?

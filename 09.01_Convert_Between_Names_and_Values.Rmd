@@ -1,183 +1,328 @@
-## Convert Between Names and Values  {#tidy-name-value}
+## Reshape with `pivot_longer()` and `pivot_wider()` {#tidy-name-value}
 
-
-First, let's prepare a subset of the `gm` data in the **r02pro** package. 
+This section teaches the two functions of the package **tidyr** that change the shape of a table. Real tables often arrive wide, so we begin with `pivot_longer()`.
 
 ```{r}
 library(r02pro)
-library(tidyverse)
-gm_tidy <- gm %>% 
-  filter(country %in% c("United States", "China", "Russia")) %>%
-  select(country, year, life_expectancy) %>%
-  filter(year >= 2004 & year <= 2006)
-gm_tidy
+library(dplyr)
+library(tidyr)
+library(ggplot2)
 ```
 
-From the code, you can see that `gm_tidy` is a tibble that contains the life expectancy of the United States, China, and Russia from 2004 to 2006. This is a **tidy** format.
+### From column names to values: `pivot_longer()` {#tidy-long}
 
-### Convert Values into Column Names {#tidy-wide}
-
-In `gm_tidy`, each row contains the year when the life expectancy measurement was taken. Suppose we want to convert the year value into column names. You can use the `pivot_wider()` function.
-
-In `pivot_wider()`, you need to specify two arguments: 
-
-- `names_from` denotes which column in the original tibble contains the values of the new column names, 
-- `values_from` denotes which column in the original tibble contains the values for each cell in the new tibble. 
+The table `bp_wide` holds the systolic blood pressure (the upper number of a reading, in millimeters of mercury, mmHg) of four patients at three visits. The data are invented. We want one row per patient and visit.
 
 ```{r}
-gm_wide <- gm_tidy %>% 
-  pivot_wider(names_from = year, 
-              values_from = life_expectancy)
-gm_wide
+bp_wide <- tibble(patient = c("P1", "P2", "P3", "P4"),
+                  bp_visit1 = c(142, 129, 155, 137),
+                  bp_visit2 = c(138, 125, 149, 133),
+                  bp_visit3 = c(131, 122, 144, 128))
 ```
 
-From the resulting tibble `gm_wide`, you can see that the `year` variable is converted into column names. The `life_expectancy` variable contains the corresponding values. The `gm_wide` is now in a wide format. During the process, the `year` information is lost, which is not desirable. Fortunately, you can add a prefix "year" to the column names via an argument `names_prefix` in the `pivot_wider()` function. 
-
 ```{r}
-gm_wide_year <- gm_tidy %>% 
-  pivot_wider(names_from = year, 
-              names_prefix = "year", 
-              values_from = life_expectancy)
-gm_wide_year
+bp_long <- bp_wide |>
+  pivot_longer(cols = starts_with("bp_"), names_to = "visit",
+               names_prefix = "bp_", values_to = "sbp")
+bp_long
 ```
 
-In the resulting tibble `gm_wide_year`, you can see that the column names are prefixed with "year". The `year` information is now reflected in the names of the tibble.
+Read the arguments one at a time.
 
-The reason why we call the function `pivot_wider()` is that it will create a **wider** dataset than the original one, containing more columns.
+- `cols` says which columns to stack. It takes names and all the helpers of `select()` (Section \@ref(select-variables-with-patterns)). The other columns, here `patient`, are repeated as often as needed.
+- `names_to` is the name of the new column that receives the old column **names**.
+- `values_to` is the name of the new column that receives the old **values**.
+- `names_prefix` is a text to remove from the start of the old names, so that `bp_visit1` becomes `visit1`.
 
-### Convert Column Names into Values {#tidy-long}
+The new names are in quotes because these columns do not exist yet. Before you go on, check the number of rows: `r nrow(bp_wide)` patients times 3 stacked columns give `r nrow(bp_long)` rows.
 
-Apparently, both `gm_wide` and `gm_wide_year` are not tidy. Now, let's make them tidy using the `pivot_longer()` function. 
+Now `visit` is a column, and the mean pressure per visit is a grouped summary (Section \@ref(create-grouped-summaries)).
+
 ```{r}
-gm_wide %>% 
-  pivot_longer(cols = -1, 
-               names_to = "year", 
+bp_long |>
+  group_by(visit) |>
+  summarize(mean_sbp = mean(sbp))
+```
+
+The same step prepares a plot that `gm` does not allow as it is. The columns `BMI_female` and `BMI_male` hold the mean **body mass index** (BMI, weight in kilograms divided by the square of height in meters) of the women and of the men of a country. We take two countries and the years from 1979 to 2007, for which `gm` has these values.
+
+```{r}
+bmi_long <- gm |>
+  filter(country %in% c("Japan", "South Africa"), year >= 1979, year <= 2007) |>
+  select(country, year, BMI_female, BMI_male) |>
+  pivot_longer(cols = c(BMI_female, BMI_male), names_to = "gender",
+               names_prefix = "BMI_", values_to = "BMI")
+nrow(bmi_long)
+head(bmi_long, 4)
+```
+
+Two countries, `r length(unique(bmi_long$year))` years and two genders make `r nrow(bmi_long)` rows. With `gender` as a column, it can be mapped to the color and the type of a line (Section \@ref(line-group)).
+
+```{r reshape-bmi-lines, fig.height=3.5, fig.alt="Two panels, Japan and South Africa, each with one line for women and one for men, mean BMI from 1979 to 2007. In Japan the line of men lies above that of women and the gap widens; in South Africa the line of women lies far above that of men, and both rise."}
+ggplot(bmi_long, aes(x = year, y = BMI, color = gender, linetype = gender)) +
+  geom_line() +
+  facet_wrap(~ country) +
+  scale_color_viridis_d(end = 0.7) +
+  labs(x = "Year", y = "Mean BMI (kg/m^2)",
+       color = "Gender", linetype = "Gender")
+```
+
+In Japan the men have the higher mean BMI, in South Africa the women.
+
+The `select()` step matters here. Without it, `cols = starts_with("BMI_")` would also take `BMI_female_group` and `BMI_male_group`, two text columns of `gm`, and the call would stop, because numbers and text cannot be stacked in one column.
+
+### From values to column names: `pivot_wider()` {#tidy-wide}
+
+Long tables are good for computing and plotting. For reading, a wide table is often better. We compute the mean BMI of women by continent in 1980 and in 2000. The filter leaves out the countries and territories with no known continent, and `r gm |> filter(year == 2000, !is.na(continent), is.na(BMI_female)) |> nrow()` more that have no BMI value (`r gm |> filter(year == 2000, !is.na(continent), is.na(BMI_female)) |> pull(country) |> sort() |> paste(collapse = " and ")`).
+
+```{r}
+bmi_cont <- gm |>
+  filter(year %in% c(1980, 2000), !is.na(continent), !is.na(BMI_female)) |>
+  group_by(continent, year) |>
+  summarize(mean_BMI = mean(BMI_female), .groups = "drop")
+bmi_cont
+```
+
+To see the change in a continent you have to jump between rows. `pivot_wider()` puts the two years side by side.
+
+```{r}
+bmi_cont_wide <- bmi_cont |>
+  pivot_wider(names_from = year, names_prefix = "y", values_from = mean_BMI)
+bmi_cont_wide
+```
+
+- `names_from` is the column whose values become the new column **names**.
+- `values_from` is the column that fills the new cells.
+- `names_prefix` is a text to put in front of the new names. Without it the columns would be called `1980` and `2000`, and a name that starts with a digit must be typed in backticks every time.
+
+These columns exist already, so their names are written without quotes. The mean rose in every continent, most in Oceania and least in Europe. Each is a mean over countries, not over people.
+
+::: {.infobox .caution data-latex="{caution}"}
+**A column left in the table spoils `pivot_wider()`.** Every column that you do not name in `names_from` or `values_from` helps to decide what one row is. Here we want one row per country, but the population (in thousands) is still in the table.
+
+```{r}
+two_countries <- gm |>
+  filter(country %in% c("China", "Russia"), year %in% 2004:2006) |>
+  select(country, year, population, life_expectancy)
+two_countries |>
+  pivot_wider(names_from = year, names_prefix = "y", values_from = life_expectancy)
+```
+
+Two countries give `r two_countries |> pivot_wider(names_from = year, values_from = life_expectancy) |> nrow()` rows full of `NA`, one for each combination of country and population, and there is no error. The repair is to add `select(country, year, life_expectancy)` before `pivot_wider()`; then there are `r two_countries |> select(country, year, life_expectancy) |> pivot_wider(names_from = year, values_from = life_expectancy) |> nrow()` rows and no `NA`.
+:::
+
+::: {.infobox .caution data-latex="{caution}"}
+**Two values for one cell.** In this invented table, patient P1 has two readings for visit 1.
+
+```{r, warning=TRUE}
+bp_twice <- tibble(patient = c("P1", "P1", "P1", "P2", "P2"),
+                   visit = c("visit1", "visit1", "visit2", "visit1", "visit2"),
+                   sbp = c(142, 146, 138, 129, 125))
+bp_twice |>
+  pivot_wider(names_from = visit, values_from = sbp)
+```
+
+A cell can hold only one value, so `pivot_wider()` gives a warning and returns columns of lists, which you cannot compute with. Find the repeated rows first.
+
+```{r}
+bp_twice |>
+  count(patient, visit) |>
+  filter(n > 1)
+```
+
+Then decide. If one reading is a typing error, correct it. If both are real, compute their mean with `summarize()` before you reshape.
+:::
+
+### There and back
+
+Each function can undo the other, and that is a useful check of your own work: `bp_long` made wide again is the table we started from.
+
+```{r}
+bp_long |>
+  pivot_wider(names_from = visit, names_prefix = "bp_", values_from = sbp) |>
+  identical(bp_wide)
+```
+
+::: {.infobox .caution data-latex="{caution}"}
+**A year comes back as text.** Column names are always text, so `pivot_longer()` makes a character column of them, also when they look like numbers. We send the life expectancy (in years) of three countries there and back.
+
+```{r}
+le3 <- gm |>
+  filter(country %in% c("China", "Russia", "United States"), year %in% 2004:2006) |>
+  select(country, year, life_expectancy) |>
+  arrange(country, year)
+le3_wide <- le3 |>
+  pivot_wider(names_from = year, names_prefix = "y", values_from = life_expectancy)
+le3_back <- le3_wide |>
+  pivot_longer(cols = -country, names_to = "year", names_prefix = "y",
                values_to = "life_expectancy")
+le3_back |>
+  filter(year > 2004) |>
+  head(3)
 ```
 
+The filter seems to work, because R turns 2004 into text and compares the two character by character, as it compares words. But look below the name `year`: the type is `<chr>`. Arithmetic with it stops, and so does a join to a table with a numeric year.
 
-In the `pivot_longer()` function, 
-
-- `cols` specifies the column names that you want to convert from, which accept the same format as that in `dplyr::select()` introduced in Section \@ref(select-variables). 
-- `names_to` specifies the variable name you want to use for the column names. 
-- `values_to` specifies the variable name for holding the values in the selected columns.
-
-Here, `cols = -1` means that all columns except the first column are selected. In the resulting tibble, the column names `2004`, `2005`, and `2006` are converted into values of the variable `year`. The `life_expectancy` variable contains the corresponding values. We have recovered the tidy `gm_tidy` through the tidy process.
-
-The reason why we call the function `pivot_longer()` is that it will create a **longer** dataset than the original one, containing more rows.
-
-Now, let's tidy `gm_wide_year` using the `pivot_longer()` function. 
-
-```{r}
-gm_wide_year %>% 
-  pivot_longer(cols = -1, 
-               names_to = "year", 
-               names_prefix = "year", 
-               values_to = "life_expectancy")
+```{r, error=TRUE}
+le3_back |> mutate(next_year = year + 1)
+le3_back |> left_join(le3, by = c("country", "year"))
 ```
 
-Note that we have an extra argument `names_prefix` in the `pivot_longer()` function. This argument is used to remove the prefix "year" from the column names.
-
-Comparing the `pivot_wider()` and `pivot_longer()` functions, you can see that they are complementary. The `pivot_wider()` function converts values into column names, while the `pivot_longer()` function converts column names into values.
-
-### Multiple Variables {#tidy-multiple}
-
-In the `gm` dataset, there are multiple variables that you may want to convert into column names. You can specify multiple variables in the `names_from` argument in the `pivot_wider()` function. 
+The argument `names_transform` converts the names on the way. It takes a list with the name of the new column and the function to apply.
 
 ```{r}
-gm_tidy <- gm %>% 
-  filter(country %in% c("United States", "China", "Russia")) %>%
-  select(country, year, life_expectancy, GDP_per_capita) %>%
-  filter(year >= 2004 & year <= 2006)
-gm_tidy
-gm_wide <- gm_tidy %>% 
-  pivot_wider(names_from = c(country, year), 
-              values_from = c(life_expectancy, GDP_per_capita),
+le3_wide |>
+  pivot_longer(cols = -country, names_to = "year", names_prefix = "y",
+               values_to = "life_expectancy",
+               names_transform = list(year = as.numeric)) |>
+  identical(le3)
+```
+
+Now the round trip gives back exactly the table `le3`.
+:::
+
+### A worked example: a standardized heat map {#heat-map-reshaped}
+
+Section \@ref(heat-map) could not show population and BMI in one heat map: the numbers of one variable were so large that all differences in the other disappeared. The repair is to **standardize** each variable: subtract its mean and divide by its standard deviation. With one row per country and variable, that is a grouped `mutate()` (Section \@ref(grouped-mutate)).
+
+We take four variables of five countries in 2004: population, GDP per person (gross domestic product, the value of all goods and services produced in a year), and the mean BMI and the mean total cholesterol (a fat-like substance in the blood) of women. `select()` gives them short names.
+
+```{r}
+five_long <- gm |>
+  filter(year == 2004,
+         country %in% c("Australia", "China", "South Africa",
+                        "United Kingdom", "United States")) |>
+  select(country, Population = population, GDP = GDP_per_capita,
+         BMI = BMI_female, Cholesterol = cholesterol_fat_in_blood_female) |>
+  pivot_longer(cols = -country, names_to = "variable", values_to = "value") |>
+  group_by(variable) |>
+  mutate(z = (value - mean(value)) / sd(value)) |>
+  ungroup()
+head(five_long, 4)
+```
+
+The column `value` mixes four units, but `z` has none. It says how many standard deviations a country lies above (positive) or below (negative) the mean of the five countries, so all four variables can share one color scale.
+
+```{r reshape-heat-map, fig.height=3.5, fig.alt="Heat map with four variables across and five countries as rows. China has the lightest tile of all for population and the darkest tile in each of the other three columns. South Africa has the lightest tile for BMI and dark tiles for GDP and cholesterol."}
+ggplot(five_long, aes(x = variable, y = country, fill = z)) +
+  geom_tile() +
+  scale_fill_viridis_c() +
+  labs(x = NULL, y = NULL,
+       fill = "Standard deviations\nfrom the mean of\nthe five countries",
+       caption = "2004. BMI and cholesterol: means of women.")
+```
+
+Every column now shows differences. China is far above the others in population and lowest in the three other variables. South Africa has the highest mean BMI but a low GDP per person and a low mean cholesterol. The colors compare the five countries with each other only: a light tile means high among these five, not high in the world.
+
+### Two pieces of information in one name (optional) {#tidy-multiple}
+
+You can skip this subsection at a first reading. Sometimes a column name holds two things. Here is the grip strength (the force of a hand, in kilograms) of two patients, for the left and the right hand, before and after a training program (invented data). Give `names_to` two names, and say in `names_sep` which character separates the pieces.
+
+```{r}
+grip <- tibble(patient = c("P1", "P2"),
+               left_before = c(24, 31), left_after = c(28, 33),
+               right_before = c(27, 35), right_after = c(30, 36))
+grip |>
+  pivot_longer(cols = -patient, names_to = c("hand", "time"),
+               names_sep = "_", values_to = "kg")
+```
+
+In the four `gm` columns selected next, the first piece of a name is not a value but a variable: smoking (in percent of people over 15) or BMI.
+
+```{r}
+gm |>
+  filter(year == 2004, country %in% c("China", "India", "Japan")) |>
+  select(country, smoking_female, smoking_male, BMI_female, BMI_male) |>
+  pivot_longer(cols = -country, names_to = c(".value", "gender"), names_sep = "_")
+```
+
+The special word `".value"` means: this piece of the old name becomes the name of an output column. So `smoking` and `BMI` are columns, and only the second piece goes into `gender`. There is no `values_to`, because the names of the value columns come from the old names.
+
+`names_sep` needs the same number of pieces in every name. The name `lungcancer_newcases_female` has two underscores and would be cut into three. For such names there is `names_pattern`, which describes the whole name and puts each piece in parentheses.
+
+```{r}
+gm |>
+  filter(year == 2004, country %in% c("China", "India", "Japan")) |>
+  select(country, smoking_female, smoking_male,
+         lungcancer_newcases_female, lungcancer_newcases_male) |>
+  pivot_longer(cols = -country, names_to = c(".value", "gender"),
+               names_pattern = "(.+)_(.+)")
+```
+
+Read `(.+)` as "one or more characters of any kind". The pattern says: some characters, an underscore, some characters. The first piece takes as much as it can, so the name is split at its last underscore. The column `lungcancer_newcases` is the number of new cases of lung cancer in a year per 100,000 women or men, adjusted for age. Section \@ref(match-pattern) teaches such patterns.
+
+In the other direction, `pivot_wider()` takes several columns in `values_from`.
+
+```{r}
+gm |>
+  filter(country %in% c("Japan", "South Africa"), year %in% c(1980, 2000)) |>
+  select(country, year, BMI_female, BMI_male) |>
+  arrange(year) |>
+  pivot_wider(names_from = year, values_from = c(BMI_female, BMI_male),
               names_sep = "-")
-gm_wide
 ```
 
-In the `pivot_wider()` function, you can specify multiple variables in the `names_from` and `values_from` arguments. The resulting tibble `gm_wide` contains the life expectancy and GDP per capita of the United States, China, and Russia from 2004 to 2006. The column names are in the format `variable-country-year` (e.g. `life_expectancy-China-2004`), i.e., the value column name comes first, followed by the `names_from` variables joined with `names_sep`. Note that we have an extra argument `names_sep` in the `pivot_wider()` function. This argument is used to separate the column names with a hyphen `"-"`. We didn't use the separator `"_"` because it is already used in the column names of the original tibble.
-
-To make the tibble tidy, you can use the `pivot_longer()` function. 
-
-```{r}
-gm_wide %>% 
-  pivot_longer(cols = everything(), 
-               names_to = c(".value", "country", "year"), 
-               names_sep = "-")
-```
-
-- Here, we use the `everything()` function to select all columns. 
-- The `names_to` argument specifies the variable names for the column names. The `".value"` is a special value that tells the function to keep the values in the selected columns. The `country` and `year` variables are used to store the country and year values in the column names.
-- The `names_sep` argument specifies the separator used in the column names. 
-
-Now, let's see another example.
-```{r}
-gm_gender <- gm %>% 
-  filter(country %in% c("United States", "China", "Russia")) %>%
-  filter(year == 2004) %>%
-  select(country, ends_with("male"))
-gm_gender
-```
-
-Here, we have selected the columns that end with `male`. 
-One tricky part is that some columns contain more than one underscores, making the pattern a bit more complicated.
-
-We want to convert the column names into values. 
-```{r}
-gm_gender %>% 
-  pivot_longer(cols = -1,
-               names_to = c(".value", "gender"),
-               names_pattern = "(.+)_(?!.*_)(.+)")
-```
-
-
-In the `pivot_longer()` function, the `names_to` argument specifies the variable names for the column names. Here, the `".value"` is a special value that tells the function to keep the values in the selected columns. The `gender` variable is used to store the values of the column names. The `names_pattern` argument specifies the pattern of the column names. The `(.+)_(?!.*_)(.+)` regular expression uses a negative lookahead assertion to identify the last underscore. In particular,
-
-- `(.+)`: Captures everything before the last underscore.
-- `_(?!.*_)`: Matches an underscore only if it's not followed by another underscore.
-- `(.+)`: Captures everything after the last underscore.
-
+Each new name is the old column name, the separator and the year. The default separator is `_`, which already occurs inside `BMI_female`; with `-` the names can be split again without doubt. `names_from` takes several columns too.
 
 ### Exercises
 
-1. You are given the following dataset. 
-```{r}
-df <- tibble(
-  country = c("A", "A", "B", "B"),
-  year = c(2000, 2001, 2000, 2001),
-  life_expectancy = c(70, 71, 75, 76),
-  infant_mortality = c(5, 4.5, 3, 2.8)
-)
-```
+1.  Four patients rated their pain from 0 (none) to 10 (worst) at weeks 0, 4 and 8 of a treatment (invented data).
 
-Create a wide-format dataset where:
+    ```{r}
+    pain_wide <- tibble(patient = c("A", "B", "C", "D"),
+                        week_0 = c(8, 6, 7, 9),
+                        week_4 = c(6, 5, 7, 6),
+                        week_8 = c(3, 4, 6, 4))
+    ```
 
-- Each row represents a country.
-- Columns represent combinations of year and a demographic variable (e.g., '2000_life_expectancy', '2000_infant_mortality', '2001_life_expectancy', etc.).
+    a.  Reshape the table so that it has one row per patient and week, with the columns `patient`, `week` and `pain`. Make `week` a number. How many rows do you expect?
+    b.  Compute the mean pain per week.
+    c.  Draw the pain of each patient over the weeks as lines, with labels. What would go wrong with `week` as text, here and in a study that also has a week 12?
+    d.  Reshape the long table back to the wide form, and check with `identical()` that it equals `pain_wide`.
 
-2. Use the wide-format dataset created in Exercise 1, transform the data back into a tidy format.
+2.  The table below gives the life expectancy (in years) of men and women in three countries (invented numbers). Reshape it so that it has the columns `country`, `gender` and `life_expectancy`, with the values `male` and `female` in `gender`.
 
-3. You are given the following dataset. 
-```{r}
-df <- tibble(
-  country = c("A", "B", "C"),
-  life_expectancy_male = c(72, 78, 75),
-  life_expectancy_female = c(78, 83, 80)
-)
-```
-Tidy the dataset so that it contains the following columns: `country`, `gender`, and `life_expectancy`.
+    ```{r}
+    le_gender <- tibble(country = c("A", "B", "C"),
+                        life_expectancy_male = c(72, 78, 75),
+                        life_expectancy_female = c(78, 83, 80))
+    ```
 
-4. You are given the following dataset. 
-```{r}
-df <- tibble(
-  group = c("A", "B"),
-  q1_pre = c(10, 12),
-  q1_post = c(15, 18),
-  q2_pre = c(7, 9),
-  q2_post = c(11, 13)
-)
-```
+3.  Predict, then check. The code below should give one row per country, with the child mortality (deaths of children under five per 1,000 live births) of four years side by side. The column `GDP_per_capita` (GDP per person) is still in the table.
 
-Tidy the dataset so that it contains the following columns: `group`, `question`, `time`, and `score`, where `question` is either `q1` or `q2`, `time` is either `pre` or `post`, and `score` is the corresponding value.
+    ```{r, eval=FALSE}
+    gm |>
+      filter(country %in% c("Brazil", "India"), year %in% 2001:2004) |>
+      select(country, year, GDP_per_capita, child_mortality) |>
+      pivot_wider(names_from = year, names_prefix = "y", values_from = child_mortality)
+    ```
+
+    a.  How many rows do you expect? Write down your answer, then run the code.
+    b.  Compare the result with your prediction. Look at the GDP per person of both countries before reshaping, and explain the number of rows.
+    c.  Repair the code so that it returns two rows.
+
+4.  In which continents did child mortality fall most between 1998 and 2008? Build one pipeline from `gm`.
+
+    a.  Keep the years 1998 and 2008 and the rows in which neither `child_mortality` nor `continent` is missing. Compute the mean child mortality by continent and year, reshape the result so that the columns are called `y1998` and `y2008`, add the change `y2008 - y1998`, and sort by it.
+    b.  Compare your column of changes with the mean changes in the worked example of Section \@ref(gm-pipeline), where the two years were put side by side with a join. They must be equal. Why does it make no difference here whether you first take the change of each country or first the mean of each year?
+
+5.  For the optional subsection. This table has two variables for two countries in two years (invented numbers). Infant mortality is the number of deaths in the first year of life per 1,000 live births.
+
+    ```{r}
+    two_vars_long <- tibble(country = c("A", "A", "B", "B"),
+                            year = c(2000, 2001, 2000, 2001),
+                            life_expectancy = c(70, 71, 75, 76),
+                            infant_mortality = c(5, 4.5, 3, 2.8))
+    ```
+
+    Reshape it so that there is one row per country and one column for each variable and year, with names such as `life_expectancy-2000`.
+
+6.  For the optional subsection. Reshape the wide table of Exercise 5 back to one row per country and year, with `".value"` in `names_to` and with a numeric `year`. In `names_transform`, name the column, as in `list(year = as.numeric)`: a bare `as.numeric` would also be applied to the piece called `".value"`, and the call would stop. Check with `identical()` that you have the table you started from.
+
+7.  For the optional subsection. Two groups answered two questions before and after a course; the table holds their mean scores (invented numbers). Reshape it so that it has the columns `group`, `question` (`q1` or `q2`), `time` (`pre` or `post`) and `score`.
+
+    ```{r}
+    scores <- tibble(group = c("A", "B"),
+                     q1_pre = c(10, 12), q1_post = c(15, 18),
+                     q2_pre = c(7, 9), q2_post = c(11, 13))
+    ```
