@@ -1,0 +1,225 @@
+## Create New Variables with `mutate()` {#create-variables}
+
+The column you need is often not in the table, but it can be computed from the ones that are: an age from two dates, a total from a rate, a category from a measurement. The verb for this is `mutate()`. It adds columns and leaves the rows as they are.
+
+```{r}
+library(r02pro)
+library(dplyr)
+gm08 <- gm |> filter(year == 2008)
+```
+
+### One new column
+
+How large was the whole economy of each country in 2008? `GDP_per_capita` is the gross domestic product per person (the value of everything a country produces in a year, divided by its population), so multiplying it by `population` gives the total. Inside `mutate()`, write the new name, an equals sign, and the computation.
+
+```{r}
+gm08 |>
+  select(country, population, GDP_per_capita) |>
+  mutate(total_GDP = GDP_per_capita * population)
+```
+
+The computation works on whole columns, row by row, as with vectors (Section \@ref(operation-recycling)), and the new column goes to the end. If a value it needs is missing, the result is `NA`. The unit of `total_GDP` is not obvious; we come back to it below.
+
+### Several columns in one call
+
+Separate the new columns with commas. A column can use one that was created before it in the same call.
+
+```{r}
+gm08 |>
+  select(country, population) |>
+  mutate(population_m = population / 1000,
+         over_100m = population_m > 100) |>
+  arrange(desc(population)) |>
+  head(4)
+```
+
+`population` counts thousands of people, so dividing by 1,000 gives millions: `population_m`. The second new column, `over_100m`, is a comparison, so it is a logical column.
+
+`mutate()` sees only the columns of the table that reaches it. A column dropped by an earlier step is gone for the later ones.
+
+```{r, error=TRUE}
+gm08 |>
+  select(country, population) |>
+  mutate(total_GDP = GDP_per_capita * population)
+```
+
+The repair is to keep `GDP_per_capita` in `select()`, or to call `select()` after `mutate()`. Be careful: if your workspace happens to hold an object with the name of the missing column, `mutate()` uses that object, without an error.
+
+### Check the units
+
+::: {.infobox .caution data-latex="{caution}"}
+**Look at the units before you multiply.** In `gm`, GDP per person is in thousands of dollars and `population` in thousands of people. A thousand times a thousand is a million, so the product is in **millions of dollars**. Dividing by `1e6` (one million) turns it into trillions of dollars.
+
+```{r}
+gm08 |>
+  select(country, population, GDP_per_capita) |>
+  mutate(GDP_trillion = GDP_per_capita * population / 1e6) |>
+  slice_max(GDP_trillion, n = 3)
+```
+
+The United States comes out at about `r round(gm08$GDP_per_capita[gm08$country == "United States"] * gm08$population[gm08$country == "United States"] / 1e6, 1)` trillion dollars. That is the right size: published figures are near 15 trillion (`gm` adjusts for inflation, so they do not match exactly). Read as plain dollars, the first `total_GDP` above would make every economy a million times too small, and R would not object. The help page `?gm` gives the units; write yours into the name of the new column.
+:::
+
+::: {.infobox .caution data-latex="{caution}"}
+**Rates cannot be added.** `livercancer_newcases_male` is the number of new liver cancer cases per year among 100,000 **men**, and `livercancer_newcases_female` the number among 100,000 **women**. Their sum is neither a number of cases nor the rate of the whole population, which lies between the two. Compare two rates by their difference or their ratio.
+:::
+
+Here is the ratio for four countries.
+
+```{r}
+gm08 |>
+  filter(country %in% c("China", "Japan", "Russia", "United States")) |>
+  select(country, liver_m = livercancer_newcases_male,
+         liver_f = livercancer_newcases_female) |>
+  mutate(ratio = liver_m / liver_f)
+```
+
+In all four countries the rate of men is at least twice the rate of women.
+
+### Ranks
+
+A function that returns one value per row can be used in the same way. `min_rank()` gives the smallest value rank 1; with `desc()`, rank 1 goes to the largest.
+
+```{r}
+gm08 |>
+  select(country, GDP_per_capita) |>
+  mutate(GDP_rank = min_rank(desc(GDP_per_capita))) |>
+  arrange(GDP_rank) |>
+  head(4)
+```
+
+Rank 1 is the country with the highest GDP per person. Tied countries share the better rank, as in a sports table. The `r sum(is.na(gm08$GDP_per_capita))` countries without a value get the rank `NA`. The function `rank()` of Section \@ref(numeric-sort-rank-order) would have numbered them `r min(rank(gm08$GDP_per_capita)[is.na(gm08$GDP_per_capita)])` to `r max(rank(gm08$GDP_per_capita)[is.na(gm08$GDP_per_capita)])`, as if they had been measured.
+
+### Keep the result
+
+So far every new column was printed and then lost: `gm08` still has its `r ncol(gm08)` columns. To keep a column, assign the result to a name.
+
+```{r}
+gdp08 <- gm08 |>
+  mutate(GDP_trillion = GDP_per_capita * population / 1e6)
+ncol(gm08)
+ncol(gdp08)
+```
+
+With `.keep = "none"`, only the columns on the left of an equals sign come back, so an identifier has to be listed too, as in `mutate(country = country, GDP_trillion = ..., .keep = "none")`. In older code you will meet the function `transmute()`, which does the same job.
+
+### Values that depend on a condition {#case-when}
+
+Often the new column is a label that depends on a measurement. Here are six invented patients with their systolic blood pressure (the upper number of a reading, in mmHg); one was not measured.
+
+```{r}
+bp_six <- tibble(id = c("P1", "P2", "P3", "P4", "P5", "P6"),
+                 sbp = c(118, 152, 141, 129, 183, NA))
+```
+
+For two outcomes use `if_else()`. It takes a condition, the value where the condition is `TRUE`, and the value where it is `FALSE`.
+
+```{r}
+bp_six |>
+  mutate(high = if_else(sbp >= 140, "high", "not high"))
+```
+
+For P6 the condition is `NA`, and so is the label. Base R has a similar function, `ifelse()`, which you will meet in Section \@ref(ifelse).
+
+For more than two outcomes use `case_when()`. Each line has a condition, a tilde `~`, and the value to give when the condition is true.
+
+```{r}
+bp_six |>
+  mutate(stage = case_when(
+    sbp >= 180 ~ "crisis",
+    sbp >= 140 ~ "stage 2",
+    sbp >= 130 ~ "stage 1",
+    sbp < 130 ~ "normal"
+  ))
+```
+
+For each row, the conditions are read from the top, and the first one that is true decides. The reading of 183 is also at least 140 and at least 130, but the first line has already taken it. That is why the second line does not need to say "and below 180". P6 meets no condition, so its stage is `NA`. The labels are those of this example, not medical advice.
+
+::: {.infobox .caution data-latex="{caution}"}
+**The order of the conditions matters.** Here the first two lines have changed places.
+
+```{r}
+bp_six |>
+  mutate(stage = case_when(
+    sbp >= 140 ~ "stage 2",
+    sbp >= 180 ~ "crisis",
+    sbp >= 130 ~ "stage 1",
+    sbp < 130 ~ "normal"
+  ))
+```
+
+The patient with 183 is now "stage 2", and the label "crisis" can never appear. There is no error and no warning. With `>=`, start at the highest cut-off; with `<`, start at the lowest. Then check a few rows by hand, one from each group.
+:::
+
+`case_when()` also has an argument `.default`, the value for all rows that no condition has taken. (Older code writes a last line that starts with `TRUE ~` for this.)
+
+::: {.infobox .caution data-latex="{caution}"}
+**`.default` also catches the missing values.** We sort the countries of 2008 into three groups by life expectancy, the number of years a newborn would live, on average, at the death rates of that year. The first column writes out every condition; the second leaves the last group to `.default`.
+
+```{r}
+le_groups <- gm08 |>
+  mutate(
+    all_written = case_when(
+      life_expectancy < 60 ~ "low",
+      life_expectancy < 75 ~ "middle",
+      life_expectancy >= 75 ~ "high"
+    ),
+    with_default = case_when(
+      life_expectancy < 60 ~ "low",
+      life_expectancy < 75 ~ "middle",
+      .default = "high"
+    )
+  )
+table(le_groups$all_written, useNA = "ifany")
+table(le_groups$with_default, useNA = "ifany")
+```
+
+With `.default`, the `r sum(is.na(gm08$life_expectancy))` countries without a value are counted as "high": `r sum(le_groups$with_default == "high")` countries in place of `r sum(le_groups$all_written == "high", na.rm = TRUE)`. Write out the last condition, as in the first version, or give the missing values a line of their own at the top, `is.na(life_expectancy) ~ "unknown"`. Then count the groups with `useNA = "ifany"`.
+:::
+
+### Exercises
+
+1.  In `ahp`, the full table of house sales, `yr_built` is the year in which a house was built and `yr_sold` the year in which it was sold.
+
+    a.  Add a column `age`, the age of the house at the sale in years, and store the result under a new name. One house has an age of -1. Find it, look at its `yr_built`, `yr_remodel` and `yr_sold`, and say what may have happened.
+    b.  Load **ggplot2** and draw a scatterplot of `age` (x-axis) against `sale_price` (in thousands of dollars, y-axis), with the color showing the kitchen quality `kit_qual`. Label the axes with units, use a viridis scale, and first put the four qualities in order from `"Fair"` to `"Excellent"` (Section \@ref(reordering-bar-chart)). What do you see?
+
+2.  `food_supply` is the food energy available per person and day, in kilocalories (kcal). We compare it with 2,500 kcal, a round reference value.
+
+    a.  Start from the countries of 2008 that have both a `food_supply` and a `life_expectancy`, and keep these two columns with `country` and `continent`. In one call of `mutate()`, add `food_kcal_deficit`, which is 2,500 minus the supply, and the logical column `long_lived`, which is `TRUE` when the life expectancy is 75 years or more.
+    b.  Sort by the deficit, the largest first, and show the first ten rows. What does a negative deficit mean?
+    c.  Which countries have a deficit above 0 and are `long_lived`?
+
+3.  A clinic refers patients with a systolic pressure of 140 mmHg or more, and calls 180 or more a crisis. Which label (`"routine"`, `"refer"` or `"crisis"`) should the readings 139, 140, 179 and 180 get? Write down your answers, then put the four values in a tibble and check them with `case_when()`.
+
+4.  Five patients had their temperature taken in degrees Fahrenheit (invented data).
+
+    ```{r}
+    temps <- tibble(id = 1:5,
+                    temp_f = c(98.6, 101.3, 99.1, 104.0, 97.8))
+    ```
+
+    a.  In one call of `mutate()`, add `temp_c`, the temperature in degrees Celsius, which is `(temp_f - 32) * 5 / 9`, and a column `fever` that says `"fever"` when `temp_c` is 38 or more and `"no fever"` otherwise. Check that 98.6 becomes 37.
+    b.  What happens if you write `fever` before `temp_c` in the same call? Explain the message.
+
+5.  Predict, then check. `child_mortality` is the number of children who die before the age of five, per 1,000 live births. The code sorts the countries of 2008 into four bands.
+
+    ```{r}
+    bands <- gm08 |>
+      mutate(band = case_when(
+        child_mortality >= 100 ~ "very high",
+        child_mortality >= 50 ~ "high",
+        child_mortality >= 25 ~ "medium",
+        .default = "low"
+      ))
+    ```
+
+    a.  In which band is a country with no value of `child_mortality`? Write down your answer before you run any code.
+    b.  Count the countries in each band, and then the countries of your band that have no value. Were you right?
+    c.  Repair the code so that a country without a value gets no band.
+
+6.  In 2008, how much more often were men diagnosed with lung cancer than women? `lungcancer_newcases_male` and `lungcancer_newcases_female` are the new cases per year among 100,000 men and among 100,000 women.
+
+    a.  Add the ratio of the men's rate to the women's rate and its rank, with rank 1 for the largest ratio. Keep `country`, the two rates, the ratio and the rank, and show the five countries with the best ranks.
+    b.  Is there a country in which the rate of women is higher than the rate of men?
+    c.  How many countries have no rank, and why?

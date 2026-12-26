@@ -1,0 +1,272 @@
+## Grouped Summaries {#create-grouped-summaries}
+
+How long do people live in Africa, and how long in Europe? The table `gm` has one row per country and year, but the answer has one number per continent. Getting from many rows to one row per group takes two functions of dplyr: `summarize()` turns the rows of a table into a single row of summaries, and `group_by()` makes it do so for each group.
+
+```{r}
+library(r02pro)
+library(dplyr)
+library(ggplot2)
+gm08 <- gm |> filter(year == 2008)
+```
+
+### Summarize a whole table
+
+Inside `summarize()` you name each new column and say how to compute it, as in `mutate()` (Section \@ref(create-variables)). The difference is that each result is one number for all the rows, so the output has one row.
+
+```{r}
+gm08 |>
+  summarize(n_countries = n(),
+            mean_le = mean(life_expectancy, na.rm = TRUE),
+            median_le = median(life_expectancy, na.rm = TRUE))
+```
+
+`n()` counts the rows. It takes no argument and works only inside dplyr functions such as `summarize()`, `mutate()` and `filter()`. The other two columns are the mean and the median of **life expectancy**, the number of years a newborn would live on average if death rates stayed as they are. Any function that turns a vector into one number can be used here, such as `sd()`, `max()` or `sum()`. The values contain `NA`, so the functions need `na.rm = TRUE`, as in Section \@ref(missing-values). You will also see the British spelling `summarise()`; it is the same function.
+
+### Summarize by group
+
+Put `group_by()` before `summarize()` to get one row per group.
+
+```{r}
+gm08 |>
+  group_by(continent) |>
+  summarize(n_countries = n(),
+            mean_le = mean(life_expectancy, na.rm = TRUE),
+            median_le = median(life_expectancy, na.rm = TRUE))
+```
+
+`group_by(continent)` changes no value and drops no row. It only marks which rows belong together, and `summarize()` then works on each group separately. The column that defines the groups comes first in the result, followed by the summaries.
+
+The last row has `NA` as its continent. A missing value forms a group of its own, here the `r sum(is.na(gm08$continent))` countries and territories for which `gm` records no continent.
+
+### How many values are behind a summary?
+
+::: {.infobox .caution data-latex="{caution}"}
+**`n()` counts rows, not the values behind the mean.** `mean(x, na.rm = TRUE)` leaves out the missing values without telling you how many there were. Count the others with `sum(!is.na(x))`: the condition is `TRUE` where there is a value, and `sum()` counts the `TRUE`s.
+
+```{r}
+gm08 |>
+  group_by(continent) |>
+  summarize(n_rows = n(),
+            n_values = sum(!is.na(life_expectancy)),
+            mean_le = mean(life_expectancy, na.rm = TRUE))
+```
+
+Asia has `r sum(gm08$continent == "Asia", na.rm = TRUE)` rows but `r sum(gm08$continent == "Asia" & !is.na(gm08$life_expectancy), na.rm = TRUE)` life expectancies. In the group without a continent, only `r sum(is.na(gm08$continent) & !is.na(gm08$life_expectancy))` of the `r sum(is.na(gm08$continent))` rows have a value, so its mean describes a minority of its members. Report the number of values next to every mean.
+:::
+
+From here on we compare the continents with one another, so we drop the group without a continent and check how many rows leave.
+
+```{r}
+known08 <- gm08 |> filter(!is.na(continent))
+nrow(gm08)
+nrow(known08)
+```
+
+::: {.infobox .caution data-latex="{caution}"}
+```{r, include=FALSE}
+le_pop <- known08 |>
+  filter(continent == "Oceania", !is.na(life_expectancy), !is.na(population))
+```
+**A mean over countries is not a mean over people.** In `gm` one row is one country, so Fiji counts as much as Australia. The mean life expectancy of Oceania over its countries is `r round(mean(le_pop$life_expectancy), 1)` years. When each country counts in proportion to its population, it is `r round(weighted.mean(le_pop$life_expectancy, le_pop$population), 1)` years, because most people of Oceania live in Australia. Both numbers are correct, but they answer different questions. Say which one you report.
+:::
+
+### Count rows with `count()` {#count-rows}
+
+If you only want the size of each group, `count()` does it in one step.
+
+```{r}
+gm08 |> count(continent, sort = TRUE)
+```
+
+The counts are in a column named `n`, and `sort = TRUE` puts the largest group first. That group is the one without a continent, with `r sum(is.na(gm08$continent))` rows, ahead of Africa with `r sum(gm08$continent == "Africa", na.rm = TRUE)`. A first `count()` is a good way to find out that such a group exists.
+
+With two columns, `count()` counts each combination. Here are the continents and the categories of the Human Development Index (HDI, a score for health, education and income) in 2004, for the countries where both are known.
+
+```{r}
+gm04 <- gm |> filter(year == 2004)
+hdi_n <- gm04 |>
+  filter(!is.na(continent), !is.na(HDI_category)) |>
+  count(continent, HDI_category)
+hdi_n
+```
+
+These are the numbers of the heat map in Section \@ref(heat-map), with one difference. That table had `r length(table(gm04$continent, gm04$HDI_category))` rows, and this one has `r nrow(hdi_n)`. `count()` leaves out a combination that no country has, here Europe with the category low. To count how many *different* values a column has, use `n_distinct()` inside `summarize()`.
+
+### Two grouping variables {#grouped-output}
+
+`group_by()` accepts several columns and forms a group for each combination. We compute the median life expectancy of each continent in 1998 and in 2008.
+
+```{r}
+med_two <- gm |>
+  filter(year %in% c(1998, 2008), !is.na(continent)) |>
+  group_by(continent, year) |>
+  summarize(median_le = median(life_expectancy, na.rm = TRUE))
+med_two
+```
+
+dplyr prints a message, and the first lines of the table repeat its content: the result is still grouped by `continent`. `summarize()` removes only the last grouping variable, here `year`, and keeps the others. This is easy to overlook, and it changes what the next step does.
+
+::: {.infobox .caution data-latex="{caution}"}
+**The result may still be grouped.** We want to rank the `r nrow(med_two)` medians, with 1 for the highest.
+
+```{r}
+med_two |>
+  mutate(rank = min_rank(desc(median_le)))
+```
+
+There are only ranks 1 and 2, because `mutate()` ranked the two years within each continent. `ungroup()` removes the groups, and the ranks run from 1 to `r nrow(med_two)`.
+
+```{r}
+med_two |>
+  ungroup() |>
+  mutate(rank = min_rank(desc(median_le)))
+```
+:::
+
+You can also ask `summarize()` for a result without groups: add `.groups = "drop"`. The message then disappears as well, since you have made the choice yourself. We use it for the figure that Section \@ref(line-plot) promised, a line of yearly medians for each continent.
+
+```{r}
+med_year <- gm |>
+  filter(year >= 1950, year <= 2019, !is.na(continent)) |>
+  group_by(continent, year) |>
+  summarize(median_le = median(life_expectancy, na.rm = TRUE),
+            .groups = "drop")
+```
+
+Five continents and 70 years give `r nrow(med_year)` medians, and `r sum(is.na(med_year$median_le))` of them are missing.
+
+```{r, fig.alt="Line plot of the median life expectancy from 1950 to 2019 with one colored line per continent. All five lines rise. Europe is highest throughout and Africa lowest; the line of Africa dips in the 1990s and then climbs steeply."}
+ggplot(med_year, aes(x = year, y = median_le, color = continent)) +
+  geom_line() +
+  scale_color_viridis_d(end = 0.9) +
+  labs(x = "Year",
+       y = "Median life expectancy (years)",
+       color = "Continent")
+```
+
+Over the whole period, the median rises in every continent. Europe is ahead of Africa in all years. The gap is `r round(diff(range(med_year$median_le[med_year$year == 1950])), 1)` years in 1950 and `r round(diff(range(med_year$median_le[med_year$year == 2019])), 1)` in 2019, but it did not shrink steadily: around 2000 it was as wide as in the 1950s. The line of Africa falls in the early 1990s and stays low until about 2001, the years in which HIV spread through the south and east of the continent.
+
+### Group for one call with `.by` {#by-argument}
+
+Newer versions of dplyr (1.1.0 and later) can group inside the call. The argument `.by` names the grouping columns for this one `summarize()`, and the result is never grouped.
+
+```{r}
+known08 |>
+  summarize(median_le = median(life_expectancy, na.rm = TRUE),
+            .by = continent)
+```
+
+The groups come in the order in which they first appear in the data, while `group_by()` sorts them. This book uses `group_by()`, which you will meet in most existing code and which stays in force for several steps.
+
+### A table ready for a plot {#summary-limits}
+
+A summary table is a data frame like any other, so you can compute with it and draw it. Section \@ref(errorbar) drew the mean life expectancy of 2004 with error bars and left the table of limits to this chapter. Here it is: the mean, the standard deviation and the number of values come from `summarize()`. The standard error (the standard deviation divided by the square root of the number of values) and the approximate 95 percent limits for the mean follow in `mutate()`.
+
+```{r}
+le_limits <- gm04 |>
+  filter(!is.na(continent), !is.na(life_expectancy)) |>
+  group_by(continent) |>
+  summarize(mean_le = mean(life_expectancy),
+            sd_le = sd(life_expectancy),
+            n = n()) |>
+  mutate(se = sd_le / sqrt(n),
+         lower = mean_le - 1.96 * se,
+         upper = mean_le + 1.96 * se)
+le_limits
+```
+
+The rows without a life expectancy were dropped first, so here `n()` is the number of values behind each mean. The table goes straight into `geom_errorbar()`.
+
+```{r, fig.alt="Mean life expectancy in 2004 for five continents as points with 95 percent error bars. Africa is lowest, near 59 years, and its bar lies below all others. Europe is highest, near 76. Oceania has by far the longest bar, from about 62 to 73."}
+ggplot(le_limits, aes(x = continent, y = mean_le)) +
+  geom_point() +
+  geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.2) +
+  labs(x = "Continent",
+       y = "Mean life expectancy (years)",
+       caption = "Bars: approximate 95 percent intervals.")
+```
+
+These are the intervals of Section \@ref(errorbar), for Africa from `r round(le_limits$lower[le_limits$continent == "Africa"], 1)` to `r round(le_limits$upper[le_limits$continent == "Africa"], 1)` years.
+
+::: {.infobox .caution data-latex="{caution}"}
+**Do not reuse a column name inside `summarize()`.** The lines are computed in order, and a later line sees the result of an earlier one.
+
+```{r}
+known08 |>
+  filter(!is.na(life_expectancy)) |>
+  group_by(continent) |>
+  summarize(life_expectancy = mean(life_expectancy),
+            s = sd(life_expectancy))
+```
+
+The first line replaces `life_expectancy` by one number, the mean. The second line then asks for the standard deviation of a single number, which is `NA`. Give every summary a new name, such as `mean_le`.
+:::
+
+A summary table can also be a second layer on a plot of the data. Section \@ref(add-auxiliary) drew one reference line for all the data and promised a line for each group. We draw a histogram of life expectancy in 2008 for each continent and mark each median.
+
+```{r, fig.height=7, fig.alt="Five histograms of life expectancy in 2008, stacked in one column with one panel per continent, each with a dashed vertical line at its median. The line is near 60 years for Africa, 66 for Oceania, 72 for Asia, 75 for the Americas and 79 for Europe."}
+le08 <- known08 |> filter(!is.na(life_expectancy))
+med_cont <- le08 |>
+  group_by(continent) |>
+  summarize(med_le = median(life_expectancy))
+ggplot(le08, aes(x = life_expectancy)) +
+  geom_histogram(binwidth = 2.5, boundary = 0, fill = "grey70", color = "white") +
+  geom_vline(data = med_cont, aes(xintercept = med_le),
+             linetype = "dashed", color = "navy") +
+  facet_wrap(~ continent, ncol = 1) +
+  labs(x = "Life expectancy (years)", y = "Number of countries",
+       caption = "Dashed lines: median of each continent.")
+```
+
+The line layer has its own data (Section \@ref(multi-geom)), the table `med_cont` with one row per continent. The position now comes from a column of that table, so `xintercept` goes inside `aes()`. Both tables have the column `continent`, and `facet_wrap()` uses it to put each line in its own panel.
+
+### Exercises
+
+1.  Use the house sales in `ahp`. The column `sale_price` is in thousands of dollars and is missing for four houses, and `mo_sold` is the month of the sale.
+
+    a.  For each month, compute the first and the third quartile of `sale_price` with `quantile()` (Section \@ref(numeric-vector-statistics)) and the number of sales with a price.
+    b.  Which months have the fewest and the most sales?
+    c.  In which month are the two quartiles furthest apart? Let `mutate()` and `arrange()` find it.
+
+2.  Someone claims that houses that are at most 30 years old when they are sold bring higher prices than older ones. Add the age at sale (`yr_sold - yr_built`) and a logical column `older` to `ahp`, then compute the number of houses and the maximum, median and minimum price of each group.
+
+    a.  Is the claim true for all three prices?
+    b.  The result has a third row. What is it?
+
+3.  Child mortality (`child_mortality`) is the number of children who die before the age of five, per 1,000 live births.
+
+    a.  For 2008, keep the rows with a value and compute the mean, the maximum and the number of countries for each continent. Sort the table from the highest to the lowest mean.
+    b.  What is the second row of your table? Would you show it in a report on continents?
+
+4.  Someone wants the mean sugar supply in Asia in 2008, in grams per person per day, and writes the code below. Find three things that are wrong. Then write a version that gives the mean and the number of countries behind it.
+
+    ```{r, eval=FALSE}
+    gm |>
+      group_by(continent) |>
+      summarize(mean_sugar = mean(sugar))
+    ```
+
+5.  Predict, then check. In `known08`, `sugar` is missing for some countries.
+
+    a.  You compute `n()` and `mean(sugar, na.rm = TRUE)` for each continent, once from `known08` as it is and once after `filter(!is.na(sugar))`. Before running any code: which of the two columns changes?
+    b.  Run both versions. For which continent does nothing change?
+    c.  Which continent has the smallest share of its countries behind its mean?
+
+6.  This code is meant to give the total population of each continent in 2019, in millions of people.
+
+    ```{r, eval=FALSE}
+    gm |>
+      filter(year == 2019, !is.na(continent)) |>
+      group_by(continent) |>
+      summarize(pop_millions = sum(population, na.rm = TRUE) / 1e6)
+    ```
+
+    a.  Run it, and look up the population of China in 2019 in `gm`. China has about 1.4 billion people. What is wrong with the result for Asia?
+    b.  Find the unit of `population` on the help page `?gm` and repair the code.
+
+7.  Draw the histograms of the last figure for the sugar supply of 2008 (`sugar`, in grams per person per day).
+
+    a.  Start from `known08`, drop the rows without a value, and say how many countries leave.
+    b.  Make a table with the median and the number of countries for each continent.
+    c.  Draw one panel per continent with a line at its median. Choose a `binwidth` that suits the data and label the axes with units.
+    d.  For which continent would you trust the median least, and why?

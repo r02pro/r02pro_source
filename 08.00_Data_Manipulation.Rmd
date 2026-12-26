@@ -5,67 +5,56 @@
 
 After completing this chapter, you will be able to:
 
-- Filter observations and select variables using **dplyr** verbs
-- Reorder rows and create new variables with `arrange()` and `mutate()`
-- Compute grouped summaries with `group_by()` and `summarize()`
-- Join multiple datasets together using various join operations
-- Use the pipe operator `%>%` to chain operations fluently
+- Write several steps as one readable pipeline with the pipe `|>`
+- Choose rows with `filter()`, sort them with `arrange()`, and pick the top ones with `slice_max()`
+- Choose, rename and move columns with `select()`, `rename()` and `relocate()`
+- Create new variables with `mutate()`, and check the units before you compute
+- Count rows and compute summaries for each group with `count()`, `group_by()` and `summarize()`
+- Join two tables by a key, and check that the join did what you meant
+- Stack tables with `bind_rows()`, and compare two versions of the same table
 :::
 
-For conducting data analysis, we often need to conduct various kinds of data manipulation. We will use the `gm` data set in the **r02pro** package throughout this chapter. Let's first look at the data set.
+A table rarely arrives in the form your question needs: you want some of the rows, a few of the columns, a new variable, or one number per group. This chapter teaches you to get from one to the other with the package **dplyr**, whose functions each do one such job and have names that say which.
 
-> **At a glance – Chapter ROADMAP**
-> 
-> Section \@ref(filter-observations). **Filtering**: Extract specific rows based on logical conditions.  
-> Section \@ref(select-variables). **Selecting**: Choose and rename columns of interest.  
-> Section \@ref(reorder-observations). **Sorting**: Arrange rows in ascending or descending order.  
-> Section \@ref(create-variables). **Mutating**: Create new variables from existing ones.  
-> Section \@ref(create-grouped-summaries) & Section \@ref(grouped-mutate-filter). **Grouping**: Perform calculations and filters within data subgroups.  
-> Section \@ref(joins) & Section \@ref(set-operations-datasets). **Combining Data**: Merge multiple datasets using joins and set operations.  
-> Section \@ref(native-pipe). **Pipelines**: Chain operations together using `%>%` or `|>`.
+The examples use `gm`, the table of health and development measurements for the countries of the world that you met in Section \@ref(intro-gm). Loading **tibble** makes it print compactly (Section \@ref(tibble)).
 
 ```{r}
 library(r02pro)
+library(tibble)
 gm
+range(gm$year, na.rm = TRUE)
 ```
 
-`gm` is a dataset of `r format(nrow(gm), big.mark = ",")` country and year pairs, with `r ncol(gm)` variables, among which are many sociodemographic and public health features. To learn more about each variable, you can look at its documentation.
-```{r, eval=FALSE}
-?gm
-```
+Two facts about its `r format(nrow(gm), big.mark = ",")` rows and `r ncol(gm)` columns matter all through the chapter.
 
-To view the entire dataset, you can use the `View()` function, which will open the dataset in the new file window.
-```{r, eval=FALSE}
-View(gm)
-```
+- **One row is one country in one year.** The only exceptions are `r sum(is.na(gm$year))` rows with no year and no population, which is why `range()` needs `na.rm = TRUE`.
+- **The years run to `r max(gm$year, na.rm = TRUE)`.** The rows for recent and future years are projections, not measurements. Every example therefore says which years it uses, most often 2008.
 
-To get the first 6 rows of `gm`, you can use the `head()` function, which also has an optional argument if you want a different number of top rows. 
-```{r}
-head(gm)
-head(gm, n = 10) #the first 10 rows of gm
-```
+**One verb for each question.** The main functions of dplyr are called **verbs**, because each one does something to a table.
 
-The following are some possible questions we may want to explore.
+| Verb | The question it answers | Section |
+|:-----------------|:------------------------------------|:-----------|
+| `filter()` | Which rows do I keep? | \@ref(filter-observations) |
+| `select()` | Which columns do I keep? | \@ref(select-variables) |
+| `arrange()` | In what order do the rows appear? | \@ref(reorder-observations) |
+| `mutate()` | What new columns do I need? | \@ref(create-variables) |
+| `summarize()` | What is the summary, one row per group? | \@ref(create-grouped-summaries) |
+| `left_join()` | Which columns come from another table? | \@ref(joins) |
+| `bind_rows()` | Which rows come from another table? | \@ref(set-operations-datasets) |
 
-1. (Filter observations by their values) Find the observations that represent countries in Europe (`continent`), years between 2006 and 2010 (`year`), and Low Human Development Index (`HDI_category`). 
+They all take the table first and give a new table back, and most let you write column names without quotes (the key of a join is the exception). The table you put in is unchanged until you assign the result to its name.
 
-You will learn how to **filter observations** in Section \@ref(filter-observations).
+**House rule: count the rows.** Compare `nrow()` before and after every step that can drop or add rows, above all after `filter()` and after every join. Most mistakes in this chapter give no error and no warning, only a table with too few or too many rows.
 
-2. (Select variable by their names) We see there are 33 columns. For a particular data analysis question, perhaps we want to focus on a subset of the columns.
+**Packages in this chapter.** Every section loads **dplyr** and **r02pro** with its own `library()` calls, and **ggplot2** where a figure is drawn. Install a missing package once in the Console with `install.packages()` (Section \@ref(install-packages)). Each section also builds the tables it uses, so you can start reading at any section; only Section \@ref(native-pipe) should come first, because all the others use the pipe.
 
-You will learn how to **select variables** in Section \@ref(select-variables).
-
-3. (Reorder the observations) In year 2008, find the 10 countries with the highest life expectancy.
-
-You will learn how to **reorder observations** in Section \@ref(reorder-observations).
-
-4. (Create new variables as functions of existing ones) From the existing variables, perhaps we want to create new ones, for instance, the total number of new liver cancer cases for each country in the year 2008.
-
-You will learn how to **create new variables** in Section \@ref(create-variables).
-
-
-5. (Create various summary statistics) We may want to create certain summary statistics. For example, what is the top 5 countries with the highest average life expectancy in each continent for the year 2006?
-
-You will learn how to **group observations** and **create summary statistics for each group** in Section \@ref(create-grouped-summaries).
-
-
+> **At a glance – Chapter ROADMAP**
+>
+> Section \@ref(native-pipe). **The pipe**: Chain several steps into one pipeline, and load dplyr.  
+> Section \@ref(filter-observations). **Rows**: Keep the rows that meet a condition, and see what happens to missing values.  
+> Section \@ref(select-variables). **Columns**: Keep, drop, rename and move columns.  
+> Section \@ref(reorder-observations). **Order**: Sort the rows, and pick the largest or smallest ones.  
+> Section \@ref(create-variables). **New variables**: Compute new columns, also from conditions.  
+> Sections \@ref(create-grouped-summaries) and \@ref(grouped-mutate-filter). **Groups**: Count and summarize by group, and compare each row with its own group.  
+> Section \@ref(joins). **Joins**: Add the columns of a second table, and check the result.  
+> Section \@ref(set-operations-datasets). **Stacking and comparing**: Put tables on top of each other, and find the rows in which two tables differ. The section ends with a worked example, a pipeline that uses most of the chapter to answer one question (Section \@ref(gm-pipeline)).

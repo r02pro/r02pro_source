@@ -1,0 +1,212 @@
+## Stack and Compare Tables {#set-operations-datasets}
+
+A join adds columns from a second table (Section \@ref(joins)). Two other tasks also start with two tables. The second table may hold more **rows** of the same kind, for example patients from another hospital, and you want one long table. Or the two tables should be **the same**, and you want to know whether they are. This section does both. It ends with a worked example that uses most verbs of the chapter on one question about `gm`; if you do not need to stack or compare tables now, go straight to Section \@ref(gm-pipeline).
+
+```{r}
+library(r02pro)
+library(dplyr)
+```
+
+### Stack tables with `bind_rows()` {#bind-rows}
+
+Two sites of a study, north and south, send their patients in two tables with the same columns. The column `sbp` is the systolic blood pressure, the upper number of a reading, in millimeters of mercury (mmHg). The values are invented.
+
+```{r}
+north <- tibble(patient = c("P1", "P2"), sbp = c(142, 129))
+south <- tibble(patient = c("P2", "P3"), sbp = c(129, 155))
+bind_rows(north, south)
+```
+
+`bind_rows()` puts the rows of the second table under those of the first. Now nothing says which site a row came from. Name the tables in the call and give `.id` the name of a new column, and `bind_rows()` writes the names into that column.
+
+```{r}
+both_sites <- bind_rows(north = north, south = south, .id = "site")
+both_sites
+```
+
+Check the result by counting: `r nrow(north)` rows and `r nrow(south)` rows must give `r nrow(both_sites)`. You can stack more than two tables in one call, separated by commas. In Section \@ref(dataframe) you added a row with `rbind()`, which stops when the column names differ. `bind_rows()` goes on.
+
+::: {.infobox .caution data-latex="{caution}"}
+**`bind_rows()` matches columns by name.** A column that one table does not have is filled with `NA`. Suppose the south site writes `SBP` in capital letters.
+
+```{r}
+south_caps <- south |> rename(SBP = sbp)
+bind_rows(north, south_caps)
+```
+
+There is no error and no warning, only two half-empty columns in place of one full one. Compare `names()` of the tables before you stack them, and `ncol()` after. The repair is `rename()` (Section \@ref(rename-variables)).
+:::
+
+### Compare tables row by row {#compare-tables}
+
+To catch typing errors, studies often have two people type in the same paper forms. Here are the two versions of three forms, again invented. The second person took the forms in a different order.
+
+```{r}
+entry_1 <- tibble(patient = c("P1", "P2", "P3"), sbp = c(142, 128, 155))
+entry_2 <- tibble(patient = c("P3", "P1", "P2"), sbp = c(155, 142, 182))
+```
+
+Section \@ref(set-operations-vectors) compared two vectors as sets of values. Once dplyr is loaded, the same functions compare two tables as sets of **rows**. The two tables need the same columns, and two rows count as equal only if they agree in every column. `setequal()` asks whether both tables hold the same rows, whatever their order and however often a row is repeated, so compare `nrow()` as well.
+
+```{r}
+setequal(entry_1, entry_2)
+```
+
+They do not, and the order of the forms is not the reason, since it is ignored. `setdiff()` shows the rows of the first table that are not in the second. As for vectors, the order of the arguments matters, so run it in both directions.
+
+```{r}
+setdiff(entry_1, entry_2)
+setdiff(entry_2, entry_1)
+```
+
+Patient `r setdiff(entry_1, entry_2)$patient` was typed in with `r setdiff(entry_1, entry_2)$sbp` by one person and with `r setdiff(entry_2, entry_1)$sbp` by the other, probably two digits in the wrong order. The code finds the conflict; only the paper form can say which value is right.
+
+Would `anti_join()`, which looks for rows without a match (Section \@ref(inner-join)), have found it?
+
+```{r}
+anti_join(entry_1, entry_2, by = "patient")
+```
+
+No row comes back, because every patient of the first table is also in the second. A join compares only the **keys**; a set function compares **whole rows**. `setdiff()` shows a different value and also a missing patient; `anti_join()` shows only the missing patient.
+
+#### The other set functions (can be skipped) {-}
+
+Four more functions differ only in which rows they return. The last column is the number of rows for `entry_1` and `entry_2`.
+
+```{r, echo=FALSE}
+knitr::kable(data.frame(
+  code = c("`intersect(entry_1, entry_2)`", "`union(entry_1, entry_2)`",
+           "`union_all(entry_1, entry_2)`", "`symdiff(entry_1, entry_2)`"),
+  returns = c("rows found in both tables",
+              "rows found in at least one table, each one once",
+              "all rows of both tables, repeated ones included",
+              "rows found in exactly one of the tables"),
+  rows = c(nrow(intersect(entry_1, entry_2)), nrow(union(entry_1, entry_2)),
+           nrow(union_all(entry_1, entry_2)), nrow(symdiff(entry_1, entry_2)))
+), col.names = c("Code", "Rows it returns", "Number of rows"))
+```
+
+For two tables with the same columns, `union_all()` gives the same rows as `bind_rows()`.
+
+::: {.infobox .caution data-latex="{caution}"}
+**Do not stack tables with `union()`.** It drops repeated rows, and it does not tell you. Patient P2 was seen at both sites with the same reading.
+
+```{r}
+union(north, south)
+nrow(bind_rows(north, south))
+```
+
+`union()` returns `r nrow(union(north, south))` rows where the sites sent `r nrow(bind_rows(north, south))`, so one reading is gone. When you do want to remove repeated rows, say so in the code: stack with `bind_rows()` and add `|> distinct()`, which keeps one copy of each row.
+:::
+
+### A worked example: where did child mortality fall most? {#gm-pipeline}
+
+We finish the chapter with one question that needs most of its verbs: **on which continent did child mortality fall most between 1998 and 2008?** The column `child_mortality` of `gm` is the number of children who die before the age of five, per 1,000 live births.
+
+**Join.** The two years are in different rows of `gm`, but to subtract them we need them side by side. So we make one table per year, give the two mortality columns different names in `select()`, and join by country.
+
+```{r}
+gm08 <- gm |> filter(year == 2008)
+cm08 <- gm08 |>
+  select(country, continent, cm_2008 = child_mortality)
+cm98 <- gm |>
+  filter(year == 1998) |>
+  select(country, cm_1998 = child_mortality)
+cm_both <- cm08 |>
+  left_join(cm98, by = "country")
+cm_both
+```
+
+**Check the join** (Section \@ref(check-join)). The number of rows must not change, and `anti_join()` lists the countries that found no match.
+
+```{r}
+nrow(cm08)
+nrow(cm_both)
+anti_join(cm08, cm98, by = "country")
+```
+
+No row was lost or doubled. The last table lists `r nrow(anti_join(cm08, cm98, by = "country"))` territories that have no row for 1998, so their `cm_1998` is `NA`.
+
+**Filter.** A change needs both values, and a comparison of continents needs a continent. We drop the other rows in the open and count what is left.
+
+```{r}
+cm_known <- cm_both |>
+  filter(!is.na(continent), !is.na(cm_1998), !is.na(cm_2008))
+nrow(cm_known)
+```
+
+Of the `r nrow(cm_both)` rows, `r nrow(cm_known)` remain: `r sum(is.na(cm_both$continent))` have no continent, and `r sum(!is.na(cm_both$continent)) - nrow(cm_known)` more lack at least one of the two values.
+
+**Mutate.** The change is the later value minus the earlier one, so a negative number means that child mortality fell.
+
+```{r}
+cm_change <- cm_known |>
+  mutate(change = cm_2008 - cm_1998)
+head(cm_change, 3)
+```
+
+**Group, summarize, sort.** One row per continent, with the number of countries behind each mean. After the filter no value is missing, so `n()` is the right count and `na.rm = TRUE` is not needed. The largest fall comes first.
+
+```{r}
+cm_cont <- cm_change |>
+  group_by(continent) |>
+  summarize(n = n(),
+            mean_1998 = mean(cm_1998),
+            mean_change = mean(change)) |>
+  arrange(mean_change)
+cm_cont
+```
+
+**Plot.** The heights are already in the table, so the layer is `geom_col()` (Section \@ref(geom-col)). The changes are negative, so the bars hang down from zero.
+
+```{r, fig.alt="Bar chart of the mean change in child mortality from 1998 to 2008 on five continents. All bars point down from zero. The bar of Africa is by far the longest, at about minus 43 deaths per 1,000 births; Asia follows at about minus 19 and the Americas at about minus 9; Europe and Oceania are near minus 4."}
+library(ggplot2)
+ggplot(cm_cont, aes(x = continent, y = mean_change)) +
+  geom_col() +
+  labs(x = "Continent",
+       y = "Mean change in child mortality, 1998 to 2008\n(deaths under age 5 per 1,000 births)")
+```
+
+The bars stand in alphabetical order: `arrange()` sorts the table, not the axis. Section \@ref(reordering-bar-chart) shows how to order the bars by their height.
+
+The answer is Africa, where child mortality fell by `r sprintf("%.1f", -cm_cont$mean_change[cm_cont$continent == "Africa"])` deaths per 1,000 live births on average, against `r sprintf("%.1f", -cm_cont$mean_change[cm_cont$continent == "Asia"])` in Asia and `r sprintf("%.1f", -cm_cont$mean_change[cm_cont$continent == "Oceania"])` in Oceania. Two things belong next to this answer. These are means over countries, not over children, so a small country counts as much as a large one. And Africa started much higher, at `r sprintf("%.1f", cm_cont$mean_1998[cm_cont$continent == "Africa"])` against `r sprintf("%.1f", cm_cont$mean_1998[cm_cont$continent == "Asia"])` in Asia, so it had more room to fall; Exercise 5 looks at the change in percent.
+
+Once every step is checked, you can write the steps from `filter()` to `arrange()` as one pipeline. Build it as we did here: add one verb, look at the result, and only then add the next.
+
+### Exercises
+
+The small tables in Exercises 1 to 4 are invented.
+
+1.  Predict, then check. Two clinics report the weight of their patients in kilograms.
+
+    ```{r}
+    clinic_a <- tibble(patient = c("P1", "P2", "P3"), weight = c(71, 64, 80))
+    clinic_b <- tibble(patient = c("P2", "P3", "P4"), weight = c(64, 83, 59))
+    ```
+
+    a.  Without running any code, write down how many rows `bind_rows(clinic_a, clinic_b)`, `union(clinic_a, clinic_b)` and `intersect(clinic_a, clinic_b)` return. Then run the three lines to check.
+    b.  Look at the rows of P2 and P3 in the result of `union()`. Explain what happened to each of the two patients.
+    c.  Stack the two tables so that a column `clinic` says where each row came from.
+
+2.  Two people typed in the same five forms with a blood glucose value (a measure of blood sugar) in milligrams per deciliter (mg/dL).
+
+    ```{r}
+    form_1 <- tibble(id = c("R1", "R2", "R3", "R4", "R5"),
+                     glucose = c(98, 145, 110, 87, 201))
+    form_2 <- tibble(id = c("R4", "R2", "R5", "R1", "R3"),
+                     glucose = c(87, 154, 201, 98, 101))
+    ```
+
+    a.  Do the two tables hold the same rows? Use one function that answers with `TRUE` or `FALSE`.
+    b.  List the records in conflict, first as the first person typed them and then as the second person did.
+    c.  What does `anti_join(form_1, form_2, by = "id")` return, and why does it not show the conflicts?
+
+3.  The symmetric difference holds the rows that are in exactly one of two tables. Build it for `form_1` and `form_2` without `symdiff()`, from two calls of `setdiff()` and one of `bind_rows()`. Add a column `typed_by` that says which form each row comes from. Then build it once more without that column, and check with `setequal()` that you get the same rows as `symdiff(form_1, form_2)`.
+
+4.  Sort `form_1` by decreasing `glucose` and store the result as `form_sorted`. What do `setequal(form_1, form_sorted)` and `identical(form_1, form_sorted)` return? Explain the difference. Which of the two would you use to compare forms typed in by two people?
+
+5.  Repeat the worked example of Section \@ref(gm-pipeline) with the change in percent of the 1998 value.
+
+    a.  Start from `cm_known`. Compute for each country the change in percent, then the number of countries and the mean percent change for each continent, sorted so that the largest fall comes first.
+    b.  Which continent leads now? Compare with the answer in the text, and explain what you find: the countries and the values are the same.
+    c.  Which of the two answers would you report, and what would you say with it?

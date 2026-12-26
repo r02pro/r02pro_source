@@ -94,7 +94,7 @@ ggplot(hdi_count, aes(x = continent, y = HDI_category, fill = Freq)) +
        fill = "Number of countries")
 ```
 
-Two light tiles carry the message: `r hdi_count$Freq[hdi_count$continent == "Africa" & hdi_count$HDI_category == "low"]` African countries in the low category and `r hdi_count$Freq[hdi_count$continent == "Europe" & hdi_count$HDI_category == "very high"]` European ones in the very high category. A combination without any country, such as Europe and low, is a row of `hdi_count` with a count of 0, so it has a tile too. The count plot of Section \@ref(jitter-count) shows the same counts by the size of a point and does the counting itself; with `geom_tile()` you count first. In Chapter \@ref(data-manipulation) you will meet `count()`, which makes such a table in one step.
+Two light tiles carry the message: `r hdi_count$Freq[hdi_count$continent == "Africa" & hdi_count$HDI_category == "low"]` African countries in the low category and `r hdi_count$Freq[hdi_count$continent == "Europe" & hdi_count$HDI_category == "very high"]` European ones in the very high category. A combination without any country, such as Europe and low, is a row of `hdi_count` with a count of 0, so it has a tile too. The count plot of Section \@ref(jitter-count) shows the same counts by the size of a point and does the counting itself; with `geom_tile()` you count first. In Chapter \@ref(data-manipulation) you will meet `count()`, which makes such a table in one step; it leaves out the combinations that do not occur.
 
 ### What a heat map hides
 

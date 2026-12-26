@@ -93,7 +93,7 @@ df <- data.frame(
   )
 )
 
-kable(df, "html", escape = FALSE) %>%
+kable(df, "html", escape = FALSE) |>
   kable_styling(bootstrap_options = "striped", full_width = F)
 ```
 

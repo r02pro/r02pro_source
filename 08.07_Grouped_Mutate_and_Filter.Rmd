@@ -1,0 +1,166 @@
+## Grouped Filter and Mutate {#grouped-mutate-filter}
+
+Section \@ref(create-grouped-summaries) turned each group into one row. Sometimes you want to keep the countries themselves but judge each one by its group. `group_by()` works for this too, together with the functions you already know. Three questions lead to three tools:
+
+- Which countries are richer than the average of their continent? Choose rows by comparing them with their group: `filter()`.
+- What share of its continent's people lives in each country? Compute a new column within the group: `mutate()`.
+- Which five countries of each continent have the highest life expectancy (the years a newborn would live on average if death rates stayed as they are)? Take the top rows of each group: `slice_max()`.
+
+```{r}
+library(r02pro)
+library(dplyr)
+gm08 <- gm |> filter(year == 2008)
+known08 <- gm08 |> filter(!is.na(continent))
+```
+
+`known08` has one row for each of the `r nrow(known08)` countries with a known continent. These functions leave their result grouped, so every grouped pipeline in this section calls `ungroup()` when it no longer needs the groups. Section \@ref(grouped-output) showed what a forgotten group does to the next step.
+
+### Which rows, judged by their group? {#grouped-filter}
+
+`GDP_per_capita` is the gross domestic product (GDP, the value of all goods and services a country produces in a year) per person, in thousands of dollars. After `group_by()`, a summary inside `filter()` is computed for each group. So `mean(GDP_per_capita, na.rm = TRUE)` is the mean of the country's own continent.
+
+```{r}
+above_mean <- known08 |>
+  group_by(continent) |>
+  filter(GDP_per_capita > mean(GDP_per_capita, na.rm = TRUE)) |>
+  ungroup() |>
+  select(country, continent, GDP_per_capita)
+above_mean
+```
+
+In all, `r nrow(above_mean)` countries are above the mean of their continent. Angola is among them with `r above_mean$GDP_per_capita[above_mean$country == "Angola"]` thousand dollars, a value far below the mean of Europe. It is compared with Africa only.
+
+The condition can also be about the group as a whole. `n()` is the number of rows of the group, so `filter(n() >= 40)` keeps or drops complete continents. We use it to keep the continents with at least 40 life expectancies.
+
+```{r}
+known08 |>
+  filter(!is.na(life_expectancy)) |>
+  group_by(continent) |>
+  filter(n() >= 40) |>
+  ungroup() |>
+  count(continent)
+```
+
+The missing values are dropped first, because `n()` counts rows.
+
+### A new column within the group {#grouped-mutate}
+
+After `group_by()`, `mutate()` still returns every row, but a summary inside it belongs to the group. Each country's share of its continent's population is its own population divided by the sum of its group.
+
+```{r}
+known08 |>
+  group_by(continent) |>
+  mutate(share = 100 * population / sum(population, na.rm = TRUE)) |>
+  ungroup() |>
+  filter(share > 30) |>
+  select(country, continent, share)
+```
+
+Each of these four countries holds more than 30 percent of the people of its continent. In `known08`, `r sum(is.na(known08$population))` countries have no value for `population`, so these are shares of the known total. Without `na.rm = TRUE` the sum of every continent with such a country would be `NA`, and none of these four rows would be left.
+
+#### The change since the row before: `lag()` {-}
+
+`lag()` shifts a vector by one place, so that each element is replaced by the one before it. The first element has none before it and becomes `NA`.
+
+```{r}
+sbp <- c(142, 138, 131)
+lag(sbp)
+sbp - lag(sbp)
+```
+
+The three numbers are invented systolic blood pressures (the upper number of a reading, in millimeters of mercury, mmHg) of one patient at three visits, and the last line gives the change since the visit before. In a table, `lag()` works on the rows as they stand, which can lead to two mistakes.
+
+::: {.infobox .caution data-latex="{caution}"}
+**Without groups, `lag()` compares one country with another.** Here are three years of life expectancy in China and India.
+
+```{r}
+two <- gm |>
+  filter(country %in% c("China", "India"), year %in% 2006:2008) |>
+  select(country, year, life_expectancy) |>
+  arrange(country, year)
+two |>
+  mutate(change = life_expectancy - lag(life_expectancy))
+```
+
+India did not lose `r round(two$life_expectancy[3] - two$life_expectancy[4], 1)` years in 2006. The row before it is China in 2008. Grouped by country, the first change of each country is `NA`, as it should be: the table holds no earlier year.
+
+```{r}
+two |>
+  group_by(country) |>
+  mutate(change = life_expectancy - lag(life_expectancy)) |>
+  ungroup()
+```
+:::
+
+::: {.infobox .caution data-latex="{caution}"}
+```{r, include=FALSE}
+unsorted <- gm |>
+  filter(year >= 1950, year <= 2019) |>
+  group_by(country) |>
+  summarize(out = is.unsorted(year))
+```
+**`lag()` takes the row before, not the year before.** The rows of `gm` are not sorted: from 1950 to 2019, the years of `r sum(unsorted$out)` of the `r nrow(unsorted)` countries are out of order. We look for the largest gain in life expectancy in China from one year to the next.
+
+```{r}
+china_le <- gm |>
+  filter(country == "China", year >= 1950, year <= 2019) |>
+  select(country, year, life_expectancy)
+china_le |>
+  mutate(change = life_expectancy - lag(life_expectancy)) |>
+  slice_max(change, n = 1)
+```
+
+A gain of `r round(max(china_le$life_expectancy - lag(china_le$life_expectancy), na.rm = TRUE), 1)` years in a single year is not believable, and it is wrong: in the table, the row before 2019 is the year `r china_le$year[which(china_le$year == 2019) - 1]`. Sort first.
+
+```{r}
+china_le |>
+  arrange(country, year) |>
+  mutate(change = life_expectancy - lag(life_expectancy)) |>
+  slice_max(change, n = 1)
+```
+
+This large gain is real. It is the recovery from the famine around 1960 (Section \@ref(line-group)). Write `arrange(country, year)` before every `lag()`, even if the table looks sorted. If a year is missing from the table, the row before is an earlier year, and the change covers more than one year.
+:::
+
+### The top rows of each group
+
+`slice_max()` (Section \@ref(slice-max)) returns the rows with the largest values. On a grouped table it does so for each group.
+
+```{r}
+top_five <- known08 |>
+  group_by(continent) |>
+  slice_max(life_expectancy, n = 5) |>
+  ungroup() |>
+  select(continent, country, life_expectancy)
+print(top_five, n = 25)
+```
+
+Five continents with five countries each give `r nrow(top_five)` rows. If the sixth country of a continent had the same value as the fifth, it would be included too. Life expectancy in the fifth country of Europe, `r min(top_five$life_expectancy[top_five$continent == "Europe"])` years, is higher than in the first of Africa, `r max(top_five$life_expectancy[top_five$continent == "Africa"])`: a place in this table says nothing about the other continents.
+
+One verb pays no attention to the groups. `arrange()` sorts the whole table, unless you add `.by_group = TRUE`, which sorts by the grouping column first.
+
+### Exercises
+
+1.  Use the house sales in `ahp`, where `sale_price` is in thousands of dollars and `mo_sold` is the month of the sale. We ask how many houses sold for more than the mean price of their month.
+
+    a.  Add a logical column `high_price` that is `TRUE` if the price is above the mean of the month, and count its values.
+    b.  Four houses have no price. Where are they in your count, and what do you do with them in a report?
+
+2.  The column `oa_cond` of `ahp` rates the overall condition of a house.
+
+    a.  Keep the ratings that at least 30 houses have. Then compute the number of houses and the mean `sale_price` for each rating that is left.
+    b.  Count the values of `oa_cond` in the full table. Which groups were dropped? Is each of them a rating?
+
+3.  Find the two most expensive houses for each kitchen quality (`kit_qual`) in `ahp`, with ties included. Show only the kitchen quality and the sale price. How many rows do you expect, and how many do you get?
+
+4.  Predict, then check. Start from `known08`, group by `continent`, add a column with the rank of each country by population (1 for the largest, with `min_rank()`), and keep the rows with rank 1.
+
+    a.  How many rows will be left?
+    b.  How many will be left if you put `ungroup()` between `group_by()` and `mutate()`?
+    c.  Run both versions. Which question does each of them answer?
+
+5.  Choose three countries and find, for each of them, the largest gain in life expectancy from one year to the next between 1950 and 2019.
+
+    a.  Sort by country and year, group by country, compute the change with `lag()`, and take the largest value of each group.
+    b.  Leave out the sorting step and compare. For which of your countries does the answer change?
+    c.  Look at the rows around one of your results. Is it a steady improvement or a recovery from a bad year?
