@@ -1,100 +1,183 @@
-## Line Segments {#add-auxiliary}
+## Reference Lines and Annotations {#add-auxiliary}
 
-It is sometimes helpful to add line segments as auxiliary lines to existing plots to provide additional information. 
+A scatterplot shows where the points are. It does not show what to compare them with. A **reference line** marks a value that has a meaning: a threshold, a median, or the line on which two quantities are equal. An **annotation** is a piece of text or a short line that you add to say what the reader is looking at. This section adds both to a plot as extra layers.
 
-### Using `abline()` with `plot()`
+We use `gm04`, the 2004 rows of `gm` with one row per country (Section \@ref(scatterplot)), and the house prices in `sahp`.
 
-Let's first review the scatterplot between `liv_area` and `sale_price`. 
-
-```{r, fig.show='hide'}
+```{r}
+library(ggplot2)
 library(r02pro)
-plot(sahp$liv_area, sahp$sale_price)
+gm04 <- gm[which(gm$year == 2004), ]
 ```
 
-In this plot, you may want to add some auxiliary lines. You can use the function `abline()` after a call of `plot()` to do this. To add a vertical line, you can set the parameter `v`; to add a horizontal line, you can set the parameter `h`.
+### A line of equality with `geom_abline()`
+
+The body mass index (BMI) is a person's weight in kilograms divided by the square of the height in meters. `gm04` holds the mean BMI of the women and of the men of each country, in the columns `BMI_female` and `BMI_male`. Is the mean higher for women or for men? We store the plot without a geom, as in Section \@ref(plot-object), so that we can decide later in which order the layers are drawn.
+
+```{r, warning=FALSE, fig.alt="Scatterplot of the mean BMI of women against the mean BMI of men, one point per country. The points rise from the lower left to the upper right."}
+p <- ggplot(gm04, aes(x = BMI_male, y = BMI_female)) +
+  labs(x = "Mean BMI of men (kg/m^2)", y = "Mean BMI of women (kg/m^2)")
+p + geom_point()
+```
+
+Countries where men have a high mean BMI are also countries where women do (`r sum(is.na(gm04$BMI_female) | is.na(gm04$BMI_male))` of the `r nrow(gm04)` countries lack one of the two values and are not drawn). But the plot does not answer the question, because the eye has nothing to compare the points with. The comparison we need is the line on which the two means are equal, $y = x$.
+
+`geom_abline()` draws the line $y = a + b \times x$ from its `intercept` $a$ and its `slope` $b$. The line of equality has intercept 0 and slope 1.
+
+```{r, warning=FALSE, fig.alt="The same scatterplot with a dashed grey diagonal line where the two means are equal. Most points lie above the line."}
+p +
+  geom_abline(intercept = 0, slope = 1, linetype = "dashed", color = "grey40") +
+  geom_point()
+```
+
+Now the answer can be read off. A point above the line is a country where the mean BMI of women is higher than that of men. We can count them.
 
 ```{r}
-plot(sahp$liv_area, sahp$sale_price)
-abline(v = 2000, col = "purple")       ##Add a vertical line at liv_area = 2000
+both <- !is.na(gm04$BMI_female) & !is.na(gm04$BMI_male)
+sum(both)
+sum(gm04$BMI_female[both] > gm04$BMI_male[both])
 ```
 
+Three choices in the last plot are worth copying. The line is added **before** the points, so the points are drawn on top of it (layers are drawn in the order you add them). Its color is a muted grey, because the line is there to help read the data and should not compete with it. And its line type is set by name, `"dashed"`, as for the lines of Section \@ref(line-plot). When a plot has several reference lines in different colors, do not pair red with green: many readers cannot tell the two apart.
+
+### Thresholds with `geom_vline()` and `geom_hline()`
+
+A BMI of 25 or more counts as overweight. `geom_vline()` draws a vertical line at the value `xintercept` on the x-axis, and `geom_hline()` a horizontal line at `yintercept` on the y-axis. A line by itself does not say what it stands for, so we also label the diagonal. `annotate("text", ...)` writes one label at the position `x` and `y` that you choose, in the units of the two axes.
+
+```{r, warning=FALSE, fig.alt="The scatterplot with the dashed diagonal and dotted lines at a BMI of 25 on both axes. The diagonal is labeled women equal men. About half of the points are in the upper right, at 25 or more on both axes."}
+p_ref <- p +
+  geom_abline(intercept = 0, slope = 1, linetype = "dashed", color = "grey40") +
+  geom_vline(xintercept = 25, linetype = "dotted", color = "grey40") +
+  geom_hline(yintercept = 25, linetype = "dotted", color = "grey40") +
+  geom_point()
+p_ref +
+  annotate("text", x = 32, y = 29.8, label = "women = men", color = "grey40")
+```
+
+The two dotted lines cut the plot into four parts. In the upper right are the `r sum(gm04$BMI_female[both] >= 25 & gm04$BMI_male[both] >= 25)` countries where both means are 25 or more, and the upper left holds the countries where only the mean of women is. The threshold was made for one adult, not for a country, so read it as a landmark: a mean of 25 says that many adults of the country are above the threshold, not that all of them are.
+
+`yintercept` and `xintercept` take a vector, which gives several lines in one layer. The usual cut-offs for an adult are 18.5 (below it: underweight), 25 (overweight) and 30 (obese).
+
+```{r, warning=FALSE, fig.alt="The scatterplot with three dotted horizontal lines at 18.5, 25 and 30. No point is below the lowest line and about a dozen are on or above the highest."}
+p +
+  geom_hline(yintercept = c(18.5, 25, 30), linetype = "dotted", color = "grey40") +
+  geom_point()
+```
+
+The y-axis now starts lower than before: a reference line is part of the plot, and the axis is stretched to show it. No country has a mean below 18.5, and in `r sum(gm04$BMI_female >= 30, na.rm = TRUE)` countries the mean BMI of women is 30 or more.
+
+### Lines computed from the data
+
+The value of a reference line need not be typed. Here is the plot of living area against sale price in `sahp`, with a line at the median of each variable. One house has no sale price, hence `na.rm = TRUE`.
+
+```{r, warning=FALSE, fig.alt="Scatterplot of sale price against living area for the houses of sahp, with dashed lines at the two medians. Most points are in the lower left and the upper right parts."}
+med_area <- median(sahp$liv_area)
+med_price <- median(sahp$sale_price, na.rm = TRUE)
+ggplot(sahp, aes(x = liv_area, y = sale_price)) +
+  geom_vline(xintercept = med_area, linetype = "dashed", color = "grey40") +
+  geom_hline(yintercept = med_price, linetype = "dashed", color = "grey40") +
+  geom_point() +
+  labs(x = "Living area (square feet)", y = "Sale price ($1,000)")
+```
+
+The medians split the houses into four quadrants. If area and price had nothing to do with each other, each quadrant would hold about a quarter of the houses. A table of two conditions counts them.
 
 ```{r}
-plot(sahp$liv_area, sahp$sale_price)
-abline(h = 300, col = "blue")         ##Add a horizontal line at sale_price = 300
+table(large = sahp$liv_area > med_area, expensive = sahp$sale_price > med_price)
 ```
 
-Note that the `v` and `h` arguments can also be vectors with more than one values, which will lead to multiple vertical or horizontal lines.  The corresponding argument `col` can also be a vector with multiple values. 
-```{r}
-plot(sahp$liv_area, sahp$sale_price)
-abline(h = c(100, 200, 300), 
-       col = c("red","blue","green"))         ##Add multiple horizontal lines
+Most houses are small and cheap or large and expensive. Only `r sum((sahp$liv_area > med_area) != (sahp$sale_price > med_price), na.rm = TRUE)` of the `r sum(!is.na(sahp$sale_price))` houses with a price are in the other two quadrants.
+
+Each of these layers draws the same line for all the data. A line for each group (say, the median of each continent) needs a table with one row per group, which Chapter \@ref(data-manipulation) computes.
+
+### Name points with `geom_text()`
+
+Which country is that point? `geom_text()` is a geom like `geom_point()`, but it writes a text at each position, and the text comes from the variable mapped to the `label` aesthetic. With `r sum(both)` countries, a label on every point would be unreadable. So we give the layer its own data, a table of five countries, as in Section \@ref(multi-geom).
+
+```{r, warning=FALSE, fig.alt="The scatterplot with reference lines and five countries named next to their points: Eswatini, Lesotho and Samoa above the diagonal, Japan and Switzerland below it."}
+named <- gm04[which(gm04$country %in%
+                      c("Eswatini", "Japan", "Lesotho", "Samoa", "Switzerland")), ]
+p_ref +
+  geom_point(data = named, color = "steelblue", size = 2.5) +
+  geom_text(data = named, aes(label = country), hjust = -0.15)
 ```
 
+Two layers use the table `named`: `geom_point()` draws the five countries again, larger and in blue, and `geom_text()` writes their names. The text layer takes `x` and `y` from `ggplot()` and adds `label`. A label is centered on its point unless you move it: `hjust = -0.15` (horizontal adjustment) puts it just to the right of the point, and `vjust` moves a label up or down in the same way. In Japan and Switzerland the mean is lower for women than for men. Eswatini and Lesotho, two small countries in southern Africa, lie far above the diagonal, and in Samoa both means are close to 30 or higher.
 
-In addition to adding vertical lines and horizontal lines, you can also add any line with the `abline()` function. We know a line can be represented as a function $y = a + b\times x$, where $a$ is the intercept and $b$ is the slope. In the `abline()`, you can generate such a line by specifying the parameter `a` for the intercept and `b` for the slope. Note that you can run  `abline()` multiple times to add multiple lines.
+Labels easily cover each other or the points around them. Name only the few points your text talks about, and look at the finished figure before you use it.
 
-```{r}
-plot(sahp$liv_area, sahp$sale_price)
-abline(h = 300, col = "blue")   
-abline(a = 100, b = 0.1, col = "green") 
+::: {.infobox .caution data-latex="{caution}"}
+Use `annotate()` for a label that you place yourself and `geom_text()` for labels that come from a column. If you write a fixed label with `geom_text(x = 32, y = 29.8, label = "women = men")`, the layer still draws one text for every row of the data, here `r nrow(gm04)` copies on the same spot. The result looks like heavy, blurred type.
+:::
+
+### A segment with `annotate("segment")`
+
+A reference line crosses the whole panel. A **segment** runs from the point (`x`, `y`) to the point (`xend`, `yend`) and stops there. In Eswatini the gap between women and men is the largest of all. A vertical segment from the line of equality up to its point shows that gap. The positions are taken from the data, not typed.
+
+```{r, warning=FALSE, fig.alt="The scatterplot with reference lines and a vertical blue segment from the diagonal up to the point of Eswatini, which is labeled. The segment is about five units long."}
+es <- gm04[which(gm04$country == "Eswatini"), ]
+es$BMI_female - es$BMI_male
+p_ref +
+  annotate("segment", x = es$BMI_male, xend = es$BMI_male,
+           y = es$BMI_male, yend = es$BMI_female, color = "steelblue") +
+  annotate("text", x = es$BMI_male, y = es$BMI_female + 0.6, label = "Eswatini")
 ```
 
-### Using `geom_hline()`, `geom_vline()` and `geom_abline()`
+### A sloped line on a log axis
 
-Let's first review the following scatterplot between `liv_area` and `sale_price`. 
+`geom_abline()` has one trap, and it appears as soon as an axis is on a log scale.
 
-```{r}
-library(r02pro)
-library(tidyverse)
-ggplot(data = sahp) + 
-  geom_point(mapping = aes(x = liv_area, y = sale_price))
+::: {.infobox .caution data-latex="{caution}"}
+`geom_abline()` works in the units in which the axis is drawn. After `scale_x_log10()` (Section \@ref(axis-scales)) that unit is the base 10 logarithm of `x`, so the layer draws $y = a + b \times \log_{10}(x)$, and the slope is the change in `y` when `x` becomes ten times as large. Below, `intercept = 60` and `slope = 10` say: 60 years where the GDP per person is $1,000 (`GDP_per_capita` is 1, and its logarithm 0), and 10 more years for each tenfold income.
+
+```{r, warning=FALSE, fig.alt="Scatterplot of life expectancy against GDP per person on a log axis, with a dashed straight line rising from 60 years at 1 to 80 years at 100. The points rise with the line, most of them above it, and a group of countries lies well below it."}
+ggplot(gm04, aes(x = GDP_per_capita, y = life_expectancy)) +
+  geom_abline(intercept = 60, slope = 10, linetype = "dashed", color = "grey40") +
+  geom_point() +
+  scale_x_log10() +
+  labs(x = "GDP per person ($1,000, log scale)", y = "Life expectancy (years)")
 ```
 
-Looking at the scatterplot, it maybe helpful to add a horizontal line. To do this, you can use the `geom_hline()` function with argument `yintercept` specifying the value on the y-axis. 
+Read on the labels of the x-axis, the same two numbers would be the line $y = 60 + 10 \times x$, which leaves the top of the panel before the GDP per person reaches $3,000. A line of equality has the same problem: it stays the line $y = x$ only when both axes are transformed in the same way. `geom_vline()` and `geom_hline()` are safe, because their values are given in the units of the data.
+:::
 
-```{r}
-ggplot(data = sahp) + 
-  geom_point(mapping = aes(x = liv_area, y = sale_price)) + 
-  geom_hline(yintercept = 300, color = "red")
+### Base R: `abline()` (optional)
+
+This subsection is optional. In older code you will meet `abline()`, which adds lines to a plot that `plot()` has just drawn: `a` and `b` are the intercept and the slope, `h` and `v` the positions of horizontal and vertical lines (vectors are allowed), and `lty` is the line type.
+
+```{r, fig.alt="Base R scatterplot of the mean BMI of women against the mean BMI of men, with a dashed diagonal and dotted lines at 25 on both axes, drawn over the points."}
+plot(gm04$BMI_male, gm04$BMI_female,
+     xlab = "Mean BMI of men (kg/m^2)", ylab = "Mean BMI of women (kg/m^2)")
+abline(a = 0, b = 1, lty = "dashed", col = "grey40")
+abline(h = 25, v = 25, lty = "dotted", col = "grey40")
 ```
 
-Here, a horizontal line at 300 is added to the scatterplot. 
-
-You can also add both vertical lines and horizontal lines to the same plot. 
-
-```{r}
-ggplot(data = sahp) + 
-  geom_point(mapping = aes(x = liv_area, y = sale_price)) + 
-  geom_vline(xintercept = 2000, color = "green") + 
-  geom_hline(yintercept = 300, color = "red")
-```
-
-In addition to adding vertical lines and horizontal lines, you can also add any line with the `geom_abline()` function. We know a line can be represented as a function $y = a + b\times x$, where $a$ is the intercept and $b$ is the slope. In the `geom_abline()`, you can generate such a line by specifying the `slope` and `intercept` arguments. 
-
-```{r}
-ggplot(data = sahp) + 
-  geom_point(mapping = aes(x = liv_area, y = sale_price)) + 
-  geom_abline(slope = 0.1, intercept = 100, color = "blue")
-```
-
-Similar to smoothline fit and line plots, you can change line type here. Different numbers correspond to different line types.
-
-```{r}
-ggplot(data = sahp) + 
-  geom_point(mapping = aes(x = liv_area, y = sale_price)) + 
-  geom_abline(slope = 0.1, intercept = 100, linetype = 3) 
-```
+Each call draws on top of what is already there, so here the lines lie over the points.
 
 ### Exercises
 
+1.  Use `sahp`.
 
-1. Using the `sahp` data, using `plot()` to generate a scatterplot between `lot_area` (x-axis) and `sale_price` (y-axis), and add horizontal lines at 150 with color "blue" and 200 with color "red".
-2. Using the `sahp` data, using `ggplot()` to generate a scatterplot between `sale_price` (x-axis) and `liv_area` (y-axis), and add the following lines to the plot: 
-- $y = 5\times x + 1000$ (in green color, dashed line)
-- $y = 3\times x + 1500$ (in purple color, solid line)
+    a.  Draw the scatterplot of living area (`liv_area`, x-axis) against sale price (`sale_price`, y-axis), with a horizontal line at the median sale price and a vertical line at the median living area. Label the axes with their units.
+    b.  Add the label `"median price"` just above the horizontal line, near the right edge of the plot.
+    c.  Compute in code the share of the houses that lie in the upper right quadrant, with both values above the median. What share would you expect if area and price were unrelated?
 
+2.  Predict, then check. `gm04` holds the percentage of women and of men over age 15 who smoke, in `smoking_female` and `smoking_male`.
 
+    a.  You will plot the men on the x-axis and the women on the y-axis and add the line of equality. Before you draw it: will most countries lie above or below the line?
+    b.  Draw the plot, with the line under the points and labels with units, and check.
+    c.  Count in code the countries above the line, and print their names.
 
+3.  Child mortality is the number of deaths under age 5 per 1,000 live births. The United Nations aim for at most 25 in every country by 2030.
 
+    a.  With `gm04`, draw basic sanitation (`sanitation`, the percentage of people with basic sanitation services) against `child_mortality`, and add horizontal lines at 25, 50 and 100 in one layer, all with the same line type.
+    b.  Label the lowest line `"target for 2030"`.
+    c.  How many countries were above 100 in 2004, and how many had already reached 25 or less? Answer in code.
 
+4.  A threshold with names. With `gm04`, draw GDP per person (`GDP_per_capita`, in $1,000) on a log scale against life expectancy (`life_expectancy`, in years).
+
+    a.  Add a horizontal line at 70 years, with a label that says what it is.
+    b.  Name Botswana, Japan and Vietnam on the plot with `geom_text()`, in a layer with its own data.
+    c.  Which of the three countries reaches 70 years with the lowest GDP per person, and which stays below 70 years although its GDP per person is about four times as high? Print the three rows to check your reading.
+
+5.  (Optional, base R.) With `plot()` and `sahp`, draw lot area (`lot_area`, x-axis, in square feet) against sale price (y-axis), and add horizontal lines at the three quartiles of the sale price with one call of `abline()`. Use `quantile()` from Section \@ref(numeric-vector-statistics) for the three values.

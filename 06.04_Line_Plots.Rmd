@@ -1,49 +1,105 @@
 ## Line Plots {#line-plot}
 
-In this section, we will introduce the **line plot**, which is very useful for visualizing trends and often used in time series. 
-
-Let's work on the `sahp` dataset, where we would like to study the trend of the sale price as a function of the sold date of the house.
-
-### Line Plots via `plot()`
-
-To generate a line plot, you can use the `plot()` function by setting the argument `type = "l"`. 
+A **line plot** joins the observations with a line, from left to right. It is the plot for a quantity that was measured again and again on the same unit, most often over time: the line leads the eye from one year to the next, so rises, falls and turning points are seen at once. This section draws one line, then several, and ends with the cases in which a line misleads.
 
 ```{r}
-library(r02pro)
-plot(sahp$dt_sold, 
-     sahp$sale_price, 
-     type = "l")
-```
-
-Wow, this doesn't look pretty at all. The reason that we get such a chaotic plot is due to the working mechanism of `plot()`. The `plot()` works by first getting the location of the value pairs of `dt_sold` and `sale_price`. Then, connect the points **in the order of the observations**. 
-
-As a result, before calling the `plot()` function, you need to first sort the observations (in Section \@ref(numeric-sort-rank-order)) according to the variable on the x-axis, which is `dt_sold` in this example. 
-
-```{r}
-dt_sold_order <- order(sahp$dt_sold)
-plot(sahp$dt_sold[dt_sold_order], 
-     sahp$sale_price[dt_sold_order], 
-     type = "l", 
-     xlab = "Date Sold", 
-     ylab = "Sale Price")
-```
-
-Note that here we added the labels for the x and y axes like we did for scatterplots.
- 
-In the line plots, we would like to introduce two additional graphical parameters that we can customize in the `plot()` function.
-
-```{r echo = FALSE}
-Parameter  <- c('`lty`',"`lwd`")
-Meaning <- c("The line type", "The line width")
-Example <- c('"dashed"', '2')
-d <- data.frame(Parameter, Meaning, Example)
-knitr::kable(d)
-```
-
-The line type can be either a integer from 0 to 6 or the corresponding character string, which is summarize in the following figure.
-
-```{r all-line-types, echo=FALSE, fig.align = 'center', fig.cap="All Possible Line Types"}
 library(ggplot2)
+library(r02pro)
+```
+
+### One country over time
+
+The table `gm` has one row per country and year (Section \@ref(intro-gm)). We take the rows of Japan from 1950 to 2019.
+
+```{r}
+jp <- gm[which(gm$country == "Japan" & gm$year >= 1950 & gm$year <= 2019), ]
+nrow(jp)
+sum(is.na(jp$life_expectancy))
+```
+
+The condition is wrapped in `which()` because three rows of `gm` have a missing year, and a condition that is `NA` would add a row of `NA`s (Section \@ref(df-missing)). The upper limit matters as well: `gm` runs to `r max(gm$year, na.rm = TRUE)`, and its later years are projections, which a line without the limit would draw as if they had been observed.
+
+A line plot has the same mapping as a scatterplot. Only the geom changes, from `geom_point()` to `geom_line()`. The y-axis is the life expectancy, the average number of years a newborn would live if the death rates of that year stayed as they are.
+
+```{r line-japan, fig.alt="Line plot of life expectancy in Japan from 1950 to 2019, rising steeply until about 1960 and more slowly afterwards."}
+ggplot(jp, aes(x = year, y = life_expectancy)) +
+  geom_line() +
+  labs(x = "Year", y = "Life expectancy (years)")
+```
+
+Life expectancy in Japan rose from `r jp$life_expectancy[jp$year == 1950]` years in 1950 to `r jp$life_expectancy[jp$year == 2019]` years in 2019, fastest in the first ten years.
+
+`geom_line()` joins the observations **in the order of the variable on the x-axis**, not in the order of the rows. That is why we did not have to sort anything, although the rows of `jp` are not in year order.
+
+```{r}
+head(jp$year, 8)
+```
+
+A line alone does not show where the observations are: seventy yearly values and seven values ten years apart would give much the same picture. Adding `geom_point()` as a second layer shows them.
+
+```{r line-japan-points, fig.alt="The line plot of life expectancy in Japan with one point for each of the 70 years on top of the line."}
+ggplot(jp, aes(x = year, y = life_expectancy)) +
+  geom_line() +
+  geom_point() +
+  labs(x = "Year", y = "Life expectancy (years)")
+```
+
+### Several lines and the `group` aesthetic {#line-group}
+
+To compare countries, we pick three of them with `%in%` (Section \@ref(intro-logi-vector)).
+
+```{r}
+gm3 <- gm[which(gm$country %in% c("China", "Japan", "South Africa") &
+                  gm$year >= 1950 & gm$year <= 2019), ]
+table(gm3$country)
+```
+
+::: {.infobox .caution data-latex="{caution}"}
+With several countries in the table and nothing in the code that says so, `geom_line()` joins all `r nrow(gm3)` rows into **one** line. Each year has three values, so the line jumps between the three countries within every year and makes a sawtooth. There is no error and no warning.
+
+```{r line-sawtooth, fig.alt="A single zigzag line that jumps up and down between the life expectancies of three countries in every year from 1950 to 2019."}
+ggplot(gm3, aes(x = year, y = life_expectancy)) +
+  geom_line() +
+  labs(x = "Year", y = "Life expectancy (years)")
+```
+
+Whenever a line plot looks like the teeth of a saw, ask which rows belong to one line.
+:::
+
+The aesthetic `group` answers that question. Mapping `country` to it gives one line per country.
+
+```{r line-group-country, fig.alt="Three black lines of life expectancy from 1950 to 2019, one per country, with nothing that says which line is which country."}
+ggplot(gm3, aes(x = year, y = life_expectancy, group = country)) +
+  geom_line() +
+  labs(x = "Year", y = "Life expectancy (years)")
+```
+
+Now there are three lines, but `group` only groups: it changes nothing about how a line looks and adds no legend, so we cannot tell which line is which country. Mapping the variable to `color` (Section \@ref(aes-local-map)) does both jobs. A categorical variable mapped to `color` or `linetype` groups the rows by itself, so `group` need not be written, and the legend names the lines.
+
+```{r line-color, fig.alt="Three lines of life expectancy from 1950 to 2019 in three colors with a legend: Japan highest throughout, China with a sharp fall around 1960, South Africa falling from the early 1990s to about 2005."}
+ggplot(gm3, aes(x = year, y = life_expectancy, color = country)) +
+  geom_line() +
+  scale_color_viridis_d(end = 0.85) +
+  labs(x = "Year", y = "Life expectancy (years)", color = "Country")
+```
+
+The lines tell three different stories. Japan rises steadily. China falls to `r min(gm3$life_expectancy[gm3$country == "China"])` years in `r gm3$year[gm3$country == "China"][which.min(gm3$life_expectancy[gm3$country == "China"])]`, the worst year of a famine, and recovers within three years. South Africa loses about `r round(max(gm3$life_expectancy[gm3$country == "South Africa" & gm3$year %in% 1990:1995]) - min(gm3$life_expectancy[gm3$country == "South Africa" & gm3$year >= 1990]))` years of life expectancy between the early 1990s and `r gm3$year[gm3$country == "South Africa" & gm3$year >= 1990][which.min(gm3$life_expectancy[gm3$country == "South Africa" & gm3$year >= 1990])]`, the years of its HIV epidemic. (The argument `end = 0.85` stops the viridis scale before its pale yellow, which is hard to see as a thin line.)
+
+You will write `group` yourself when the lines should all look the same, or when the variable mapped to `color` is numeric and so does not group.
+
+### Set or map the look of a line
+
+A line has a `color`, a `linetype` and a `linewidth`. Each of them can be set to a value outside `aes()` or mapped to a variable inside it, as for points (Section \@ref(aes-constant-value)). Here all three are set.
+
+```{r line-set, fig.alt="The line of life expectancy in Japan drawn as a thick dashed steel blue line."}
+ggplot(jp, aes(x = year, y = life_expectancy)) +
+  geom_line(color = "steelblue", linetype = "dashed", linewidth = 1) +
+  labs(x = "Year", y = "Life expectancy (years)")
+```
+
+The default line width is 0.5, and 1 draws a line twice as thick (about 0.75 millimeters). Code written before ggplot2 3.4 sets the width of a line with `size`; today `size` is for points and `linewidth` for lines. The line type is given by name or by the number beside it in Figure \@ref(fig:all-line-types).
+
+```{r all-line-types, echo=FALSE, fig.align = 'center', fig.cap="All Possible Line Types", fig.alt="Seven horizontal lines, one for each line type, labeled with its name and number: 0 blank, 1 solid, 2 dashed, 3 dotted, 4 dotdash, 5 longdash, 6 twodash."}
 linetypes <- data.frame(
   linetype = factor(
     0:6,
@@ -60,127 +116,91 @@ ggplot(linetypes, aes(x, y)) +
   theme_void()
 ```
 
+Color alone does not reach every reader: a figure may be printed in grey, and many people cannot tell some colors apart. Mapping the same variable to `color` and `linetype` lets the lines be told apart either way. When both get the same title in `labs()`, ggplot2 merges them into one legend.
 
-<!-- ```{r echo = FALSE} -->
-<!-- Intgers  <- c('`lty = 0`','`lty = 1`','`lty = 2`','`lty = 3`','`lty = 4`','`lty = 5`','`lty = 6`') -->
-<!-- Strings <- c('"blank"', '"solid"', '"dashed"', '"dotted"', '"dotdash"', '"longdash"',  '"twodash"') -->
-<!-- d <- data.frame(Intgers, Strings) -->
-<!-- knitr::kable(d) -->
-<!-- ``` -->
-
-Let's see an example with the two parameters. 
-
-```{r}
-plot(sahp$dt_sold[dt_sold_order], 
-     sahp$sale_price[dt_sold_order], 
-     type = "l", 
-     xlab = "Date Sold", 
-     ylab = "Sale Price", 
-     lty = 2, 
-     lwd = 2)
+```{r line-color-linetype, fig.alt="The three lines of life expectancy again, each country with its own color and its own line type, one solid and two dashed with dashes of different length, in one legend."}
+ggplot(gm3, aes(x = year, y = life_expectancy, color = country, linetype = country)) +
+  geom_line(linewidth = 0.8) +
+  scale_color_viridis_d(end = 0.85) +
+  labs(x = "Year", y = "Life expectancy (years)",
+       color = "Country", linetype = "Country")
 ```
 
+### Lines that mislead
 
-The `plot()` function also offers the capability to show the points and line on the same plot by changing `type = "b"`.
+`geom_line()` has two relatives. `geom_step()` draws a staircase, for a quantity that stays the same until it jumps, such as a dose or a price. `geom_path()` joins the observations in the order of the **rows**, for the rare plot in which that order is the message.
 
-```{r}
-plot(sahp$dt_sold[dt_sold_order],
-     sahp$sale_price[dt_sold_order], 
-     type = "b", 
-     xlab = "Date Sold", 
-     ylab = "Sale Price")
+::: {.infobox .caution data-latex="{caution}"}
+`geom_path()` is not a substitute for `geom_line()`. The rows of `jp` start in 1999, run to 2004 and then go back to 1952, so the path runs back and forth across the plot.
+
+```{r line-path, fig.alt="The life expectancy of Japan joined in row order: the curve is the same as before, but extra straight lines cut across the plot between years that are far apart."}
+ggplot(jp, aes(x = year, y = life_expectancy)) +
+  geom_path() +
+  labs(x = "Year", y = "Life expectancy (years)")
 ```
 
+Use `geom_line()` for a variable over time. If you need a path, sort the rows first, here with `jp[order(jp$year), ]` (Section \@ref(numeric-sort-rank-order)).
+:::
 
+A missing value can mislead as well: a missing y value in the middle of a series breaks the line in two, without a warning.
 
-### Line Plots via `geom_line()`
+Last, a line claims that its points belong together, as the yearly values of one country do. The sale dates and sale prices (in $1,000) of the houses in `sahp` (Section \@ref(sahp)) can be joined in the same way, and should not be.
 
-In addition to the `plot()` function in base R, we can use the `geom_line()` function in the ggplot family. 
-
-```{r, message=FALSE}
-library(tidyverse)
-ggplot(data = sahp) + 
-  geom_line(mapping = aes(x = dt_sold, 
-                          y = sale_price))
+```{r line-sahp, warning=FALSE, fig.alt="A line plot of sale price against sale date for the houses in sahp: a dense zigzag between about 50 and 550 thousand dollars with no visible trend, and one short gap in spring 2009."}
+ggplot(sahp, aes(x = dt_sold, y = sale_price)) +
+  geom_line() +
+  labs(x = "Date sold", y = "Sale price ($1,000)")
 ```
 
-The generated line plot looks essentially the same as that generated by `plot()`. It is worth noting that here, the points are connected **not** by the order of the observations, but **by the values of the variable on the x-axis**, i.e. `dt_sold`, which avoids the need to sort the observations by the x-axis. 
+The gap in `r format(sahp$dt_sold[is.na(sahp$sale_price)], "%B %Y")` is the one house without a recorded price, a missing value that broke the line without a warning.
 
-### Constant-Valued Aesthetics in Line Plots
+The plot joins `r nrow(sahp)` different houses. The line from one sale to the next compares a large house with a small one that happened to be sold a few days later, and its ups and downs are not a trend in prices. For unrelated observations, points are the honest display, with a smooth curve through them if you want to see a trend (Section \@ref(smoothline)).
 
-Like in Scatterplots, you can also set Constant-Valued Aesthetics (see Section \@ref(aes-constant-value)) in line plots. 
+Two line plots you may want now need tools of later chapters. A line per continent, say of the median life expectancy in each year, needs a table of group summaries (Section \@ref(create-grouped-summaries)). A line for women and one for men, from columns of `gm` such as `BMI_female` and `BMI_male`, needs the table in a longer shape (Chapter \@ref(tidy-data)).
 
-***a. Color***
+### Base R: line plots with `plot()` (optional)
 
-We can change the color of the line by setting the color aesthetic to a constant value.
+You can skip this subsection; it is here because older code draws line plots with `plot()`. With `type = "l"` (the letter l, for line), `plot()` joins the points in the order of the rows, as `geom_path()` does, so the unsorted `jp` gives the same back-and-forth lines.
 
-```{r}
-ggplot(data = sahp) + 
-  geom_line(mapping = aes(x = dt_sold,
-                          y = sale_price), 
-            color = "red")
+```{r line-base-unsorted, fig.alt="Base R line plot of life expectancy in Japan from unsorted rows: the curve with extra straight lines across the plot."}
+plot(jp$year, jp$life_expectancy, type = "l",
+     xlab = "Year", ylab = "Life expectancy (years)")
 ```
 
-***b. Line Type***
+Sort the rows by the x variable first. The arguments `lty` and `lwd` set the line type (a name or a number of Figure \@ref(fig:all-line-types)) and the line width, and `type = "b"` draws both points and lines.
 
-One useful aesthetic in `geom_line()` that was not applicable in `geom_point()` is `linetype`, which controls the line type. The collection of different line types is available in Figure \@ref(fig:all-line-types).
-
-```{r}
-ggplot(data = sahp) + 
-  geom_line(mapping = aes(x = dt_sold,
-                          y = sale_price), 
-            linetype = "dashed")
+```{r line-base-sorted, fig.alt="Base R line plot of life expectancy in Japan from sorted rows, drawn as a thick dashed line that rises from 1950 to 2019."}
+jp_sorted <- jp[order(jp$year), ]
+plot(jp_sorted$year, jp_sorted$life_expectancy, type = "l", lty = "dashed", lwd = 2,
+     xlab = "Year", ylab = "Life expectancy (years)")
 ```
-
-***c. Line width***
-
-While the `size` aesthetic controls the size of the points in a scatterplot, the **width** of a line is controlled by the `linewidth` aesthetic.
-
-```{r}
-ggplot(data = sahp) + 
-  geom_line(mapping = aes(x = dt_sold,
-                          y = sale_price), 
-            linewidth = 2)
-```
-
-### Mapping Variables to Aesthetics in Line Plots
-
-In addition to constant-valued aesthetics, you can also Map Variables to Aesthetics (see Section \@ref(aes-local-map)) in line plots to highlight different groups. 
-
-
-***a. Color***
-
-```{r}
-ggplot(data = sahp) + 
-  geom_line(mapping = aes(x = dt_sold, 
-                          y = sale_price, 
-                          color = kit_qual))
-```
-
-
-Here, the observations are divided into groups according to the value of `kit_qual` and separate line plots are generated for each group, represented by different colors. 
-
-***b. Line Type***
-
-
-Similarly, we can also map variables to the `linetype` aesthetic, which uses different line types for each group. 
-
-```{r}
-ggplot(data = sahp) + 
-  geom_line(mapping = aes(x = dt_sold, 
-                          y = sale_price, 
-                          linetype = kit_qual))
-```
-
 
 ### Exercises
 
-First, create a data set `sahp_2006` by running the following code. Here, `format(sahp$dt_sold, "%Y")` extracts the year from each sale date (see Section \@ref(date-time) for more on dates).
-```{r, eval=FALSE}
-sahp_2006 <- sahp[as.numeric(format(sahp$dt_sold, "%Y")) < 2007, ] #all houses sold before 2007
-```
-Then, use `sahp_2006` to answer the following questions. 
+1.  Run the next line to keep the houses of `sahp` that were sold before 2007.
 
-1. Using `plot()` to create a line plot of `dt_sold` (on the x-axis) and `sale_price` (on the y-axis) to show the trend of the sale price as a function of the sold date of the house, then give title "DS" for the x-axis and title "SP" for the y-axis and make the line to be a "twodash" line. 
+    ```{r}
+    sahp_2006 <- sahp[sahp$dt_sold < as.Date("2007-01-01"), ]
+    ```
 
-2. Using the **ggplot2** package to create a line plot of `dt_sold` (on the x-axis) and `sale_price` (on the y-axis) with different linetypes depending on the value of `house_style`.
+    a.  With `sahp_2006`, draw a line plot of `sale_price` (in $1,000) against `dt_sold`, with `house_style` mapped to `linetype`. Label the axes and the legend.
+    b.  The legend has five entries. How many lines do you see? Count the houses of each style with `table()` and explain the difference.
+    c.  Is a line plot a good display of these data? Draw a plot that shows every house.
+
+2.  Child mortality is the number of children who die before the age of five, per 1,000 live births. It is the column `child_mortality` of `gm`.
+
+    a.  Choose a country other than Japan and build a table of its rows from 1950 to 2019. Check the number of rows.
+    b.  Draw its child mortality over time as a line with points, with axis labels that give the unit.
+    c.  Read from the plot the decade in which child mortality fell the most. Confirm it with the values at the start and the end of that decade.
+
+3.  Predict, then check. The table `two` holds the rows of India and Nigeria from 1950 to 2019, built like `gm3`. What will `ggplot(two, aes(x = year, y = life_expectancy)) + geom_line()` draw: how many lines, and of what shape? Build `two`, run the code and compare.
+
+4.  Repair the plot of Exercise 3.
+
+    a.  Give each country its own color and its own line type, with one legend titled "Country" and axis labels with units.
+    b.  Which country had the higher life expectancy in 1950, and which in 2019? From about which year on is the leader of 2019 clearly ahead, and during about which years just before that do the two lines run almost on top of each other?
+    c.  Draw the two lines once more, both solid and both in `"grey40"`. Which aesthetic do you need?
+
+5.  A colleague builds `india <- gm[which(gm$country == "India" & gm$year >= 1950 & gm$year <= 2019), ]` and draws `ggplot(india, aes(x = year, y = child_mortality)) + geom_path()`. Run the code. What went wrong? Give two different repairs and check that they draw the same picture.
+
+6.  For the optional subsection above. Draw the child mortality of your country of Exercise 2 with `plot()` as a `"twodash"` line, sorting the rows first and giving both axes labels with units.

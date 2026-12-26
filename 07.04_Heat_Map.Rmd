@@ -1,103 +1,185 @@
-## Heat Map {#heat-map}
+## Heat Maps {#heat-map}
 
-A **heat map** is a data visualization technique that shows magnitude of a phenomenon in the two dimensional space. 
-
-First of all, we prepare a smaller data set from the `gm2004` data in the **r02pro** package, to better illustrate the mechanism of a heat map.
+A **heat map** is a grid of colored tiles. One variable gives the columns of the grid, a second one gives the rows, and the color of each tile shows the value of a third. Position, the most precise channel a plot has, is spent on the two variables that say where a tile is, so a heat map can hold a great many values in a small space: countries by years, hospitals by months, one category by another. This section draws heat maps of a measured value and of counts, and shows what a heat map hides.
 
 ```{r}
+library(ggplot2)
 library(r02pro)
-library(tidyverse)
-country_list <- c("Australia", 
-                  "China",
-                  "United States",
-                  "United Kingdom",
-                  "South Africa")
-sgm2004 <- gm2004 %>%
-  dplyr::filter(gender == "female", country %in% country_list) %>%
-  select(country, population, BMI, cholesterol, GDP_per_capita)
 ```
 
-Note that during the data preparation process, we have used the `filter()` and `select()` functions, which filters observations and select variables from a tibble, respectively. They will be covered in detailed in the next Chapter. 
-
-
-### Using the `heatmap()` function
-
-We will first introduce the function `heatmap()`, which is available in base R. To use the function, you need to convert the object into a `matrix` using `as.matrix()` and specify the rownames of the object. 
+The example is the life expectancy (the number of years a newborn would live if the death rates of that year stayed as they are) of eight countries in the observed years 1950 to 2019, taken from `gm` (Section \@ref(intro-gm)).
 
 ```{r}
-sgm2004_mat <- as.matrix(sgm2004[, -1])
-rownames(sgm2004_mat) <- sgm2004$country
-sgm2004_mat
-heatmap(sgm2004_mat)
+gm8 <- gm[which(gm$country %in% c("Australia", "Brazil", "China", "India",
+                                  "Japan", "South Africa", "United Kingdom",
+                                  "United States") &
+                  gm$year >= 1950 & gm$year <= 2019), ]
+nrow(gm8)
+table(gm8$country)
+sum(is.na(gm8$life_expectancy))
 ```
 
-The working of mechanism of a heatmap is that it creates a grid of colored rectangles with colors corresponding to the values in the corresponding matrix. By default, the **rows** of the input matrix are scaled to have mean zero and standard deviation one. In our example, perhaps it is more meaningful to scale the **columns** as they represent different variables. We can achieve this by setting `scale = "column"`. 
+The condition is wrapped in `which()` because some rows of `gm` have a missing year (Section \@ref(df-missing)). The table has one row for each country and year, `r nrow(gm8)` in all, and none lacks a life expectancy. That is the shape a heat map needs: one row of the table for each tile.
+
+### Tiles with `geom_tile()`
+
+`geom_tile()` draws one tile per row of the table, at the place given by `x` and `y`, and the `fill` aesthetic colors it. Since `fill` is mapped to a number, the legend is a color bar, and `scale_fill_viridis_c()` is the continuous viridis scale (the "c" stands for continuous; Section \@ref(aes-scales)). In `labs()`, `y = NULL` leaves out the axis title: country names explain themselves.
+
+```{r heat-life, fig.height=4, fig.alt="Heat map of life expectancy with years 1950 to 2019 across and eight countries as rows; every row ends lighter than it began, China has a very dark stripe around 1960, and South Africa turns darker again between the early 1990s and about 2005."}
+ggplot(gm8, aes(x = year, y = country, fill = life_expectancy)) +
+  geom_tile() +
+  scale_fill_viridis_c() +
+  labs(x = "Year",
+       y = NULL,
+       fill = "Life expectancy (years)")
+```
+
+All `r nrow(gm8)` values are on the plot. Every row ends lighter than it began, since people live longer in every one of the eight countries. Japan starts darker than Australia in 1950 and ends as the lightest row. Two events stand out. China has a dark stripe around 1960, the years of a great famine, and South Africa turns darker again from the early 1990s to about 2005, the years of its HIV epidemic; no other row darkens for that long. A subset gives the values behind the stripe.
 
 ```{r}
-heatmap(sgm2004_mat, scale = "column")
+gm8[gm8$country == "China" & gm8$year %in% 1957:1961, c("country", "year", "life_expectancy")]
 ```
 
-In addition to generating the heat map, the `heatmap()` function, by default, also run a **clustering algorithm** on both the rows and columns, and visualize the results with **dendrograms**. To turn off the dendrograms, you can set arguments `Rowv = NA` and `Colv = NA` for the row and column dendrograms, respectively. 
+The rows of the heat map are in alphabetical order, from the bottom up, because `country` is a character vector. To order them by a value, reorder the variable inside `aes()` as you did for bars in Section \@ref(reordering-bar-chart): with **forcats** loaded, `y = fct_reorder(country, life_expectancy)` puts the country with the highest median life expectancy on top. The colors are yours to choose as well: `scale_fill_gradient(low = , high = )` runs from one color you name to another, and is the `fill` counterpart of the gradient in Section \@ref(aes-scales).
 
-In addition, it is easy to customize the colors of the heatmap.
+`geom_tile()` draws the values as they are. It does not rescale them and it does not reorder the rows or columns so that similar ones sit together; the base R function at the end of this section does both.
+
+### Missing values are grey tiles
+
+Not every variable of `gm` was measured in all of these years. The mean body mass index of women (BMI: weight in kilograms divided by the square of height in meters) is one example.
 
 ```{r}
-rc <- rainbow(nrow(sgm2004_mat), start = 0, end = .3)
-cc <- rainbow(ncol(sgm2004_mat), start = 0, end = .3)
-heatmap(sgm2004_mat, 
-        col = cm.colors(256),
-        scale = "column",
-        RowSideColors = rc, 
-        ColSideColors = cc)
+sum(!is.na(gm8$BMI_female))
+range(gm8$year[!is.na(gm8$BMI_female)])
 ```
 
-### Using `geom_tile()` in **ggplot2**
+Only `r sum(!is.na(gm8$BMI_female))` of the `r nrow(gm8)` rows hold a value. The rows without one are still rows of the table, so they are still drawn: a tile whose `fill` is `NA` gets the color `na.value` of the scale, grey by default.
 
-In the **ggplot2** packages, there is no geom that directly generates a heatmap, however, we can use the `geom_tile()` on a transformed data format using `pivot_longer()`, which will be introduced in Section \@ref(tidy-name-value). 
+```{r heat-bmi, fig.height=4, fig.alt="Heat map of the mean BMI of women for eight countries and the years 1950 to 2019: colored tiles only from 1979 to 2007 and grey tiles before and after; South Africa and the United States are lightest, India, Japan and China darkest."}
+ggplot(gm8, aes(x = year, y = country, fill = BMI_female)) +
+  geom_tile() +
+  scale_fill_viridis_c() +
+  labs(x = "Year",
+       y = NULL,
+       fill = "Mean BMI of women\n(kg/m^2)")
+```
+
+The grey blocks are honest: they say "no value" for the years before `r min(gm8$year[!is.na(gm8$BMI_female)])` and after `r max(gm8$year[!is.na(gm8$BMI_female)])`. A scatterplot or a line plot would leave these rows out, and you would have to notice their absence. To choose another color for them, write `scale_fill_viridis_c(na.value = "white")`.
+
+### Counts of two categorical variables
+
+A heat map also shows how many observations fall into each combination of two categories. The counts come from `table()`, as the bar heights of Section \@ref(geom-col) did. We use the one-row-per-country table of 2004 and count the countries by continent and by HDI category (four groups by the Human Development Index, a score that combines health, education and living standard). The levels are put in their order with `factor()` (Section \@ref(factors)); otherwise they would be sorted alphabetically.
 
 ```{r}
-sgm2004_long <- sgm2004 %>%
-  pivot_longer(cols = 2:5, 
-               names_to = "Var")
-ggplot(sgm2004_long) +
-  geom_tile(mapping = aes(x = country, 
-                          y = Var,
-                          fill = value))
+gm04 <- gm[which(gm$year == 2004), ]
+hdi_ordered <- factor(gm04$HDI_category,
+                      levels = c("low", "medium", "high", "very high"))
+table(continent = gm04$continent, HDI_category = hdi_ordered)
 ```
 
-Here, since the variables are not in the same scale, the colors of the tiles are dominated by the `population` value. As before, we need to scale the variables to make them comparable. 
+`table()` counts only the countries for which both variables are known, `r sum(table(gm04$continent, gm04$HDI_category))` of the `r nrow(gm04)`. `as.data.frame()` turns the two-way table into a data frame with one row per combination and the count in a column named `Freq`, which is the long shape `geom_tile()` needs.
+
 ```{r}
-sgm2004_long <- sgm2004_long %>% 
-  group_by(Var) %>%
-  mutate(std_value = as.numeric(scale(value))) %>%
-  ungroup()
-ggplot(sgm2004_long) +
-  geom_tile(mapping = aes(x = country, 
-                          y = Var,
-                          fill = std_value))
+hdi_count <- as.data.frame(table(continent = gm04$continent, HDI_category = hdi_ordered))
+head(hdi_count, 3)
+nrow(hdi_count)
 ```
 
-Now, the heatmap looks more informative that shows the relative magnitude across different countries for each variable considered. 
+```{r heat-count, fig.height=3, fig.alt="Heat map of the number of countries with five continents across and four HDI categories as rows; the lightest tile is Africa with low, the next is Europe with very high, and all other tiles are darker."}
+ggplot(hdi_count, aes(x = continent, y = HDI_category, fill = Freq)) +
+  geom_tile() +
+  scale_fill_viridis_c() +
+  labs(x = "Continent",
+       y = "HDI category",
+       fill = "Number of countries")
+```
 
-Like in Section \@ref(aes-local-map), you can customize the range of the tile colors by specifying the `low` and `high` parameters in the `scale_fill_gradient()` function. 
+Two light tiles carry the message: `r hdi_count$Freq[hdi_count$continent == "Africa" & hdi_count$HDI_category == "low"]` African countries in the low category and `r hdi_count$Freq[hdi_count$continent == "Europe" & hdi_count$HDI_category == "very high"]` European ones in the very high category. A combination without any country, such as Europe and low, is a row of `hdi_count` with a count of 0, so it has a tile too. The count plot of Section \@ref(jitter-count) shows the same counts by the size of a point and does the counting itself; with `geom_tile()` you count first. In Chapter \@ref(data-manipulation) you will meet `count()`, which makes such a table in one step.
+
+### What a heat map hides
+
+::: {.infobox .caution data-latex="{caution}"}
+Color is read less precisely than position. From the first heat map, try to say what the life expectancy in Brazil was in 1980, or whether India or South Africa was higher in 1990. Here are the same `r nrow(gm8)` values as a line plot (Section \@ref(line-group)).
+
+```{r heat-lines, fig.height=4, fig.alt="Line plot of life expectancy from 1950 to 2019 with one colored line for each of eight countries; all lines rise, China drops sharply to below 30 years around 1960, and South Africa falls from the early 1990s to about 2005 and recovers."}
+ggplot(gm8, aes(x = year, y = life_expectancy, color = country)) +
+  geom_line() +
+  scale_color_viridis_d() +
+  labs(x = "Year",
+       y = "Life expectancy (years)",
+       color = "Country")
+```
+
+Now both questions have an answer you can read from the axis, but eight lines cross and eight colors are hard to tell apart, and with thirty countries the line plot would be unreadable while the heat map would only get taller. Take the pattern from the heat map and the values from the line plot.
+:::
+
+::: {.infobox .caution data-latex="{caution}"}
+Variables on different scales cannot share one fill scale. Suppose we want the population (in millions; `gm` records it in thousands) and the mean BMI of women for five countries in one heat map. The tiles need a long table, one row per country and variable, which we put together by hand with `rep()` and `c()` (Section \@ref(patterned-numeric-vectors-creation)).
+
 ```{r}
-ggplot(sgm2004_long) +
-  geom_tile(mapping = aes(x = country,
-                          y = Var,
-                          fill = std_value)) +
-  scale_fill_gradient(low = "green",
-                      high = "red")
+five <- gm04[gm04$country %in% c("Australia", "China", "South Africa",
+                                 "United Kingdom", "United States"), ]
+two_vars <- data.frame(
+  country = rep(five$country, 2),
+  variable = rep(c("Population (millions)", "BMI of women"), each = 5),
+  value = c(five$population / 1000, five$BMI_female)
+)
+two_vars
 ```
 
-In this section, we introduced two approaches to creating heat maps: the base R `heatmap()` function and the `geom_tile()` function in **ggplot2**. Both approaches require careful attention to scaling, since variables measured in different units can dominate the color mapping. The `heatmap()` function also provides built-in clustering and dendrogram visualization.
+```{r heat-two-scales, fig.height=3, fig.alt="Heat map with two columns, BMI of women and population in millions, and five countries as rows; the population tile of China is bright, that of the United States a little lighter than the rest, and the eight other tiles have nearly the same dark color."}
+ggplot(two_vars, aes(x = variable, y = country, fill = value)) +
+  geom_tile() +
+  scale_fill_viridis_c() +
+  labs(x = NULL,
+       y = NULL,
+       fill = "Value")
+```
+
+The population of China, `r max(five$population) / 1000` million, stretches the color range so far that the five BMI values, which lie between `r min(five$BMI_female)` and `r max(five$BMI_female)`, all look the same. The plot is not wrong, but it says nothing about BMI. Each variable has to be standardized first (its mean subtracted, then divided by its standard deviation), and doing that for many variables at once needs the reshaping tools of Chapter \@ref(tidy-data). The legend has no honest title either, which is a sign that two units were mixed.
+:::
+
+### Base R: `heatmap()` and clustering (optional)
+
+This subsection is optional. The base R function `heatmap()` takes a numeric matrix (Section \@ref(matrix)), not a data frame, with the row names as labels. We take four variables of the five countries with bracket subsetting, turn them into a matrix with `as.matrix()` and give it row and column names.
+
+```{r}
+m <- as.matrix(five[, c("population", "GDP_per_capita", "BMI_female",
+                        "cholesterol_fat_in_blood_female")])
+rownames(m) <- five$country
+colnames(m) <- c("Population", "GDP", "BMI", "Cholesterol")
+m
+```
+
+The units are thousands of people, $1,000 per person, kilograms per square meter and mmol/L (millimoles per liter), and the last two columns are the means of women. The matrix is wide: one row per country and one column per variable. With `scale = "column"`, `heatmap()` standardizes each column before it chooses the colors, which is the step the second caution above was missing. The default is `scale = "row"`, which would standardize across the four different units of a country and mean nothing here.
+
+```{r heat-base, fig.height=5, fig.alt="Base R heat map of five countries by four standardized variables, in shades from pale yellow to dark red, with a clustering tree on the left and on top; China has the only dark tile in the population column and pale tiles in the three others, and its row is joined to the four other countries last."}
+heatmap(m, scale = "column", margins = c(8, 9), cexRow = 1.2, cexCol = 1.2)
+```
+
+`heatmap()` has no legend: within a column, a darker tile is a higher value. What it adds is **clustering**. It reorders the rows and the columns so that similar ones are neighbors and draws the trees (dendrograms) that show which were joined first: here China is joined last. `geom_tile()` does not cluster. Be aware that `scale` changes the colors only. The trees are computed from the matrix as you gave it, so here the population, with by far the largest numbers, decides the row tree almost alone, and China is last because it has the most people. To cluster on standardized values, standardize the matrix yourself: `heatmap(scale(m), scale = "none")`, where `scale()` standardizes each column of a matrix. The arguments `margins`, `cexRow` and `cexCol` only set the room for the labels and their size, and `Rowv = NA` and `Colv = NA` switch off the reordering and the trees.
 
 ### Exercises
 
-1. Using the `gm2004` dataset from the **r02pro** package, create a subset with 4 countries of your choice. Select the variables `country`, `BMI`, `cholesterol`, and `life_expectancy`. Create a heatmap using the `heatmap()` function with `scale = "column"`.
+1.  Look at the first heat map of this section, of life expectancy in eight countries.
 
-2. Using the same subset from Exercise 1, create a heatmap using `geom_tile()` in **ggplot2**. Remember to first transform the data using `pivot_longer()` and scale the values using `scale()` within each variable.
+    a.  In which decade did life expectancy fall most in South Africa? Answer from the plot alone.
+    b.  Confirm your answer with a subset of `gm8` that shows the year and the life expectancy of South Africa in 1990, 1995, 2000, 2005 and 2010.
+    c.  From the plot alone, which of the eight countries had the lowest life expectancy in 1950? How sure are you? Check with a subset.
 
-3. Customize the heatmap from Exercise 2 by changing the color gradient to go from `"white"` to `"darkblue"` using `scale_fill_gradient()`.
+2.  Choose five countries and build a table of their rows of `gm` for the years 1950 to 2019. Draw a heat map of child mortality (deaths of children under five per 1,000 live births) with the year on the x-axis, and label the axes and the legend with units. Does a light tile mean a good or a bad year? In which country did child mortality fall most?
 
-4. Create a heatmap using `heatmap()` on the same data, but turn off both row and column dendrograms using `Rowv = NA` and `Colv = NA`.
+3.  Redraw the life expectancy heat map of `gm8` with your own gradient, from `"white"` for the lowest value to `"navy"` for the highest, using `scale_fill_gradient()`. What has become of the dark stripe of China, and in which of the two versions do you see it more clearly?
 
+4.  In `sahp`, the houses sold in Ames, Iowa (Section \@ref(sahp)), count the houses by number of bedrooms and number of bathrooms.
+
+    a.  Print the two-way table of `bedroom` and `bathroom` with `table()`.
+    b.  Turn it into a data frame and draw the counts as a heat map, with labels.
+    c.  Which combination is the most frequent? How many of the tiles stand for no house at all, and can you tell them apart from the tiles that stand for one house?
+
+5.  Predict, then check. The column `sanitation` of `gm` (the percentage of people who use at least basic sanitation services) has no value before 1999. You draw the first heat map of this section with `fill = sanitation`. How much of the plot is colored, and what do you see in the rest? Is there a warning? Draw it, then count the rows of `gm8` that have a value.
+
+6.  For the optional subsection. Take the rows of four countries of your choice from `gm04` and the columns `BMI_female`, `cholesterol_fat_in_blood_female` and `life_expectancy`.
+
+    a.  Build a matrix with the countries as row names and draw it with `heatmap()` and `scale = "column"`. Which two countries are joined first?
+    b.  Draw it again with `Rowv = NA` and `Colv = NA`. What has changed, apart from the missing trees?

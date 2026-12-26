@@ -1,89 +1,189 @@
-## Arrange Multiple Plots {#arrange-multi-plots}
+## Facets: One Panel per Group {#arrange-multi-plots}
 
-So far, you have mastered many geoms, and you know one popular way to add the information of additional variables to a plot is mapping them to certain aesthetics. Another way to achieve this goal is to divide the data into different groups according to the additional variables, generate different plots for each group, and arrange the plots into **facets**. This is particularly useful for categorical variables. 
+So far, a further variable entered a plot through an aesthetic: you mapped it to `color`, `shape` or `fill`, and the groups shared one panel (Section \@ref(aes-constant-value)). There is a second way. Split the data into groups, draw the same plot once for each group, and place the small plots side by side. The small plots are called **facets** or panels, and a figure made of them is often called *small multiples*. In this section you make them with `facet_wrap()` and `facet_grid()`, decide whether the panels share their axes, and learn when panels serve better than colors.
 
-Let's use the `sahp` dataset and generate a scatterplot for `sale_price` vs. `liv_area` and save it as `g`.
-```{r}
+The examples use three datasets (Section \@ref(intro-dataset)). `gm2004` has one row per country and gender for the year 2004, `sahp` has one row per house sold, and `gm` has one row per country and year. We build two tables first: `chol_cont` keeps the rows of `gm2004` with a known continent and a cholesterol value, and `sahp_price` keeps the houses with a sale price.
+
+```{r facet-setup}
 library(ggplot2)
 library(r02pro)
-g <- ggplot(data = na.omit(sahp)) +
-  geom_point(mapping = aes(x = liv_area, 
-                           y = sale_price))
+chol_cont <- gm2004[!is.na(gm2004$continent) & !is.na(gm2004$cholesterol), ]
+sahp_price <- sahp[!is.na(sahp$sale_price), ]
 ```
 
-### Facet wrap
+### Facet wrap {#facet-wrap}
 
-The first function is called `facet_wrap()`, which generate separate plots for each category and wrap the plots into 2d panels. 
+Section \@ref(smoothline) asked whether people in countries that eat more sugar have higher cholesterol. Here `sugar` is the sugar and sweeteners eaten per person, in grams per day, and `cholesterol` is the mean total cholesterol in the blood of women or of men, in mmol/L (millimoles per liter). Each point is a country and gender. We store the scatterplot under the name `p`, since several figures start from it.
 
-Let's first divide to data according to `oa_qual`. 
-```{r}
-g + facet_wrap("oa_qual")
+```{r facet-p}
+p <- ggplot(chol_cont, aes(x = sugar, y = cholesterol)) +
+  geom_point(alpha = 0.5) +
+  scale_x_continuous(breaks = c(0, 50, 100, 150)) +
+  labs(x = "Sugar (g per person per day)",
+       y = "Mean total cholesterol (mmol/L)")
 ```
 
-You can see that there are nine different scatterplots between `sale_price` and `liv_area` according to the value of `oa_qual`. The scatterplots are nicely arranged in a 3-by-3 grid with the value of `oa_qual` on top of each subplot. 
+The line with `scale_x_continuous()` sets the breaks of the x-axis (Section \@ref(axis-scales)), so that the tick labels of neighboring panels do not run into each other. Is the relationship the same in every part of the world? To draw one panel per continent, add `facet_wrap()` with a formula: a tilde `~` followed by the variable that defines the groups. Read `~ continent` as "by continent".
 
-Note that the scales of all nine plots are the same, which make it straightforward to compare between different groups. On the other hand, the points for some of the groups (e.g., `oa_qual == 5`) are scrambled together, making us difficult to see the details. To make the subplots having their own scales, you can set `scales = "free"`. 
-
-```{r}
-g + facet_wrap("oa_qual", scales = "free")
+```{r facet-continent, warning=FALSE, fig.height=4, fig.alt="Five scatterplots of mean total cholesterol against sugar per person, one panel per continent, all with the same axes: the African points lie at the lower left, the European points at the upper right, and cholesterol rises with sugar inside each panel."}
+p + facet_wrap(~ continent)
 ```
 
-From the plot, it is clear that each subplot has its own scale depending on the data range in the subset of the data. If you want to make the subplots to have fixed scale only on the x-axis or the y-axis, you can set `scales = "free_y"` or `scales = "free_x"` respectively. 
+There are `r length(unique(chol_cont$continent))` panels, one for each continent, and the strip on top of each panel names its group. `facet_wrap()` lays the panels out in rows, like words on a page: when a row is full, it wraps to the next one. All panels have the same x-axis and the same y-axis, so positions can be compared from panel to panel. The African countries sit at the lower left (little sugar, low cholesterol) and the European ones at the upper right, and inside each continent cholesterol still tends to rise with sugar, most clearly in Africa and Asia.
 
-In addition to the default layout, you can set the desired number of rows or columns. For example, to arrange the plots in two rows for the variable `kit_qual`, you can use 
-```{r}
-g + facet_wrap("kit_qual", nrow = 2)
+The formula is the form this book uses. You will also meet `facet_wrap(vars(continent))` and `facet_wrap("continent")` in other people's code; they draw the same figure.
+
+::: {.infobox .caution data-latex="{caution}"}
+A facet variable with missing values gets a panel of its own, titled "NA". The full `gm2004` has no continent for some countries, so the same plot drawn from it has one panel more than there are continents.
+
+```{r facet-na, warning=FALSE, fig.height=4, fig.alt="The same scatterplots drawn from the full gm2004: five panels named after the continents and a sixth panel titled NA that holds about twenty points with the same rising pattern."}
+ggplot(gm2004, aes(x = sugar, y = cholesterol)) +
+  geom_point(alpha = 0.5) +
+  facet_wrap(~ continent) +
+  scale_x_continuous(breaks = c(0, 50, 100, 150)) +
+  labs(x = "Sugar (g per person per day)",
+       y = "Mean total cholesterol (mmol/L)")
 ```
 
-In addition to using one variable to form the subgroups, you can also use multiple variables by using a vector of their names in the `facet_wrap()` function. 
-```{r}
-g + facet_wrap(c("kit_qual","central_air"))
+The last panel shows the `r sum(is.na(gm2004$continent) & !is.na(gm2004$sugar) & !is.na(gm2004$cholesterol))` rows that have both values but no continent. If the plot is about continents, leave these rows out before plotting, with a subset on `!is.na()` (Section \@ref(subset-df)). That is what the first condition in the definition of `chol_cont` does.
+:::
+
+#### Two facet variables {-}
+
+The groups can also come from two variables, joined by `+` in the formula. The next example uses the houses. We plot the sale price (in thousands of dollars) against the living area (in square feet), and store this plot as well.
+
+```{r facet-house}
+p_house <- ggplot(sahp_price, aes(x = liv_area, y = sale_price)) +
+  geom_point(alpha = 0.5) +
+  labs(x = "Living area (square feet)", y = "Sale price ($1,000)")
 ```
 
-This will show the plots for combinations of `kit_qual` and `central_air`. For example, the top left plot is the scatterplot between `liv_area` and `sale_price` for houses with `kit_qual == "Average"` and `central_air == "N"`. Let's find out how many different values are there for `kit_qual` and `central_air`.
-```{r}
-unique(sahp$kit_qual)
-unique(sahp$central_air)
+The column `kit_qual` rates the kitchen in four categories, and `central_air` says whether the house has central air conditioning (`"Y"` or `"N"`).
+
+```{r facet-two, fig.height=5, fig.alt="Seven scatterplots of sale price against living area, one for each combination of kitchen quality and central air that occurs: Average, Fair and Good each with N and with Y, and Excellent with Y only."}
+p_house + facet_wrap(~ kit_qual + central_air)
 ```
 
-Clearly, there are in total eight possible combinations of values for these two variables. Upon a careful look, you may realize there is no plot for `kit_qual == "Excellent"` and `central_air == "N"`. The reason is due to the fact there are no houses satisfying both criteria. Let's verify as follows.
-```{r}
-sum(sahp$kit_qual == "Excellent" & sahp$central_air == "N")
+Each strip now has two lines: the kitchen quality and, below it, central air. There are `r length(unique(sahp_price$kit_qual))` kitchen categories and `r length(unique(sahp_price$central_air))` answers for central air, which gives `r length(unique(sahp_price$kit_qual)) * length(unique(sahp_price$central_air))` possible combinations. Now count the panels: there are `r sum(table(sahp_price$kit_qual, sahp_price$central_air) > 0)`. `facet_wrap()` draws a panel only for a combination that occurs in the data, and a table of the two columns shows which one does not.
+
+```{r facet-table}
+table(sahp_price$kit_qual, sahp_price$central_air)
 ```
 
+No house with an excellent kitchen lacks central air. The figure does not tell you so; you have to notice that a panel is absent. We come back to this with `facet_grid()`.
 
+#### The layout: `nrow` and `ncol` {-}
 
-Note that the `facet_wrap()` function can be combined with any geoms we have learned. Let's see an example of bar charts.
+`facet_wrap()` chooses the number of rows and columns for you. Set one of them with `nrow` or `ncol`, and the other follows. A single row puts all panels on one y-axis, which helps when the y values are what you want to compare.
 
-```{r}
-a<- ggplot(data = sahp) + 
-  geom_bar(mapping = aes(x = kit_qual))
-a + facet_wrap("house_style")
+```{r facet-row, fig.height=2.8, fig.alt="Four scatterplots of sale price against living area in one row, one per kitchen quality, with a shared y-axis from about 40 to 550 thousand dollars: the points of the Excellent panel lie above nearly all points of the Average and Fair panels."}
+p_house + facet_wrap(~ kit_qual, nrow = 1)
 ```
 
-### Facet grid
+Because the panels share the y-axis, one glance along the row shows that houses with an excellent kitchen sold for more than nearly all houses with an average or a fair kitchen, also at the same living area.
 
-```{r}
-g + facet_grid(rows = vars(kit_qual), 
-               cols = vars(central_air))
+### Fixed or free scales {#facet-scales}
+
+By default every panel has the same axes; the scales are **fixed**. The argument `scales` changes that. With `scales = "free_y"` each panel gets its own y-axis, fitted to its own points, with `scales = "free_x"` its own x-axis, and with `scales = "free"` both.
+
+::: {.infobox .caution data-latex="{caution}"}
+Free scales make the panels incomparable at a glance. Here is the last figure again with a free y-axis.
+
+```{r facet-free, fig.height=3, fig.alt="The same four scatterplots, each with its own y-axis: the points now fill every panel, so the Excellent and the Fair panel look alike although their axes run from about 250 to 550 and from about 50 to 250 thousand dollars."}
+p_house + facet_wrap(~ kit_qual, nrow = 1, scales = "free_y") +
+  labs(caption = "The y-axis differs from panel to panel.")
 ```
 
-In addition to facet wrap, you can also use the function `facet_grid()` to form a matrix of plots defined by row and column faceting variables. It is mostly useful when you have two discrete variables, and most combinations of the variables exist in the data.
+The "Excellent" and the "Fair" panel now look much the same, yet the cheapest house with an excellent kitchen sold for `r min(sahp_price$sale_price[sahp_price$kit_qual == "Excellent"])` thousand dollars and the most expensive one with a fair kitchen for `r max(sahp_price$sale_price[sahp_price$kit_qual == "Fair"])`. Only the numbers on the axes say so, and few readers compare tick labels across panels. When you free a scale, tell the reader, for example in the caption (Section \@ref(labs)), as this figure does.
+:::
 
-Comparing with the plot generated by `facet_wrap()`, `facet_grid()` will also show empty plots if there are no observations with certain combinations, e.g. `kit_qual == "Excellent"` and `central_air == "N"`. This particular way to arrange plots is very informative. 
+The free version is not wrong; it answers a different question. Its points fill each panel, so the pattern *inside* a panel is easier to see: among the houses with a fair kitchen, the price rises with the area, which the fixed version squeezed into the bottom of its panel. The rule is this.
 
+- Use **fixed** scales to compare amounts across panels: which group is higher, by how much.
+- Use **free** scales to compare shapes within panels: whether each group has a trend, how its values are spread.
 
-Similar to `facet_wrap()`, you can also allow the scales of each subplot to be different by setting the `scales` argument. 
-```{r}
-g + facet_grid(rows = vars(kit_qual), 
-               cols = vars(central_air), 
-               scales = "free")
+Fixed is the default, and it is the right default: the reason for placing panels side by side is usually to compare them.
+
+### Facet grid {#facet-grid}
+
+`facet_wrap()` treats the groups as one sequence and wraps it. When the groups come from two variables, a table of panels reads better: one variable defines the rows and the other the columns. `facet_grid()` draws this table. Its formula has two sides, `rows ~ columns`.
+
+Cholesterol is measured separately for women and for men, so `gm2004` holds two values per country, and it makes sense to split the plot by gender as well as by continent. With `gender ~ continent`, the rows are the genders and the columns are the continents.
+
+```{r facet-grid-gender, warning=FALSE, fig.width=8, fig.height=4, fig.alt="A grid of ten scatterplots of mean total cholesterol against sugar per person, with a row for women and a row for men and one column per continent; in every column the two panels show nearly the same rising pattern."}
+p + facet_grid(gender ~ continent)
 ```
+
+The strips on top name the columns and the strips on the right name the rows. To compare women and men on one continent, look down a column: the two panels are close to each other everywhere. To compare continents for one gender, look along a row. A row of panels shares its y-axis and a column shares its x-axis, so both comparisons are made on a common scale.
+
+The second difference from `facet_wrap()` is what happens to a combination that does not occur. Here are the houses again, with central air as the rows and kitchen quality as the columns.
+
+```{r facet-grid-empty, fig.height=3.6, fig.alt="A grid of eight panels of sale price against living area, with rows N and Y for central air and one column per kitchen quality; the panel for Excellent and N is empty, and the N row holds only a few points."}
+p_house + facet_grid(central_air ~ kit_qual)
+```
+
+A grid has a panel for every row and column, `r length(unique(sahp_price$central_air)) * length(unique(sahp_price$kit_qual))` here, so the combination without houses is drawn as an empty panel. The gap that `facet_wrap()` left for you to notice is now part of the figure. The grid also shows at once how few houses lack central air.
+
+`facet_grid()` accepts `scales` too, but less is freed: with `scales = "free"`, the panels of a row still share one y-axis and the panels of a column one x-axis.
+
+### Small multiples over time
+
+The facet variable can be a year. From `gm` we take the rows of four years, with `%in%` (Section \@ref(intro-logi-vector)) inside the brackets. A few rows of `gm` have a missing year; for them `%in%` returns `FALSE`, not `NA`, so they are left out and no row of `NA`s appears in the result.
+
+```{r facet-years-data}
+gm_years <- gm[gm$year %in% c(1950, 1975, 2000, 2019), ]
+table(gm_years$year)
+```
+
+Each row is a country in one of the four years. We draw a histogram (Section \@ref(histogram)) of life expectancy, the number of years a newborn would live on average, for each year. Two arguments of `facet_wrap()` help here. `ncol = 1` stacks the panels in one column, so that all histograms share the x-axis and a shift to the right is easy to see. `labeller = label_both` writes the name of the variable in front of its value in each strip, which makes a numeric facet variable readable: "year: 1950" says more than "1950".
+
+```{r facet-years, warning=FALSE, fig.height=6, fig.alt="Four histograms of life expectancy stacked in one column, for 1950, 1975, 2000 and 2019, with strips such as year: 1950: the distribution moves to the right from panel to panel, from a spread between about 25 and 75 years in 1950 to between about 50 and 85 years in 2019."}
+ggplot(gm_years, aes(x = life_expectancy)) +
+  geom_histogram(binwidth = 2.5, boundary = 0, color = "white") +
+  facet_wrap(~ year, ncol = 1, labeller = label_both) +
+  labs(x = "Life expectancy (years)", y = "Number of countries")
+```
+
+The distribution moves to the right from panel to panel. In 1950 a life expectancy below 50 years was common: `r sum(gm_years$life_expectancy[gm_years$year == 1950] < 50, na.rm = TRUE)` countries had one. In 2019 the count is `r sum(gm_years$life_expectancy[gm_years$year == 2019] < 50, na.rm = TRUE)`. The scales are fixed, as the rule asks, because we compare amounts across panels. The example also shows that facets are not tied to scatterplots: `facet_wrap()` and `facet_grid()` work with every geom.
+
+### Facet or color?
+
+A further variable can now go to an aesthetic or to facets. Which one?
+
+- **Color** keeps the groups in one panel, on the same axes. It is the better choice for two or three groups that do not hide each other, and when small differences between the groups matter, since the points or curves lie next to each other.
+- **Facets** give each group its own panel. They are the better choice when there are many groups, when the groups overlap so much that the colors mix, or when the shape of each group is the message. The price is that a comparison across panels is made by eye, from one panel to the next.
+
+The two can be combined: facet by one variable and map another to color. A facet variable should be categorical, or a number with few values such as the four years above; a continuous variable would give one panel per value.
 
 ### Exercises
-Use the `sahp` data set to answer the following questions.
 
-1. Create a boxplot for `liv_area` and assign it to the name my_boxplot. 
-2. Using `my_boxplot` in Q1, generate separate plots according to the value of `bedroom`. What conclusions can you draw from the plot? 
-3. Using `my_boxplot` in Q1, generate a matrix of subplots with kitchen quality (`kit_qual`) as the row and whether the house has central ac (`central_air`) as the column. Do you see a subplot for all combinations of `kit_qual` and `central_air`? If not, explain the reason. 
+1.  The data `airquality`, which comes with R, holds daily air measurements in New York from May to September 1973. `Temp` is the highest temperature of the day in degrees Fahrenheit, `Ozone` the ozone concentration in parts per billion, `Wind` the wind speed in miles per hour, and `Month` the month as a number from 5 to 9.
 
+    a.  Draw a scatterplot of `Temp` (x-axis) against `Ozone` (y-axis) with `alpha = 0.6`, add a straight-line fit without its band (Section \@ref(smoothline)), and facet by `Month` in a single row. Label the axes with units.
+    b.  How does the slope of the line change from May to August? In which months does ozone rise fastest with temperature?
+    c.  Add `scales = "free_y"`. Which comparison became easier, and which became harder?
+    d.  Optional. Finish the figure of part a for a report: map `Wind` to the color of the points with `scale_color_viridis_c()`, add a title that says what the plot shows, a subtitle, a legend title with its unit and a caption with the source, apply `theme_minimal()` and put the legend at the bottom (Section \@ref(customization)).
+
+2.  Facet, or put the groups on the x-axis? Use `sahp`, in which `liv_area` is the living area in square feet and `bedroom` the number of bedrooms.
+
+    a.  Draw a single boxplot of `liv_area` (Section \@ref(boxplots)) and facet it by `bedroom`, with all panels in one row.
+    b.  Draw the boxplots of `liv_area` with `x = factor(bedroom)` and no facets.
+    c.  Which of the two figures would you show to a reader, and why? What does the other one spend its space on?
+
+3.  Use `sahp` again. The column `house_style` gives the style of the house (for example `"1Story"` or `"2Story"`).
+
+    a.  Draw a boxplot of `liv_area` in a grid of panels, with `house_style` as the rows and `central_air` as the columns.
+    b.  Is there a box in every panel? Find the reason with `table()`.
+    c.  Replace `facet_grid()` by `facet_wrap()` with the same two variables. How many panels are there now, and which figure tells the reader more?
+
+4.  Predict, then check. Use the table `sahp_price` of this section, in which `bedroom` takes six different values and `central_air` two.
+
+    a.  Without running anything, say how many panels the scatterplot of `liv_area` against `sale_price` would have with `facet_wrap(~ bedroom + central_air)` if every combination occurred.
+    b.  Draw the figure and count the panels. Then find the combination or combinations without a house with `table()`.
+    c.  Predict the number of panels with `facet_grid(central_air ~ bedroom)`, and the number of empty ones. Check.
+
+5.  In `gm`, `child_mortality` is the number of children who die before the age of 5 per 1,000 births.
+
+    a.  Build the table of the years 1950, 1975, 2000 and 2019, as in this section, and draw a histogram of `child_mortality` for each year, in one column, with strips that name the variable. Choose a `binwidth` and say why you chose it. Label the axes.
+    b.  Describe in two sentences how the distribution changed between 1950 and 2019.
+    c.  Draw the figure once more with `scales = "free"`. Why is this version worse for the question of part b?

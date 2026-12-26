@@ -1,232 +1,257 @@
-## Customization in ggplot {#customization}
+## Labels, Scales, Themes and Saving a Plot {#customization}
 
+A plot that you have just drawn is a draft. Its axes carry column names such as `GDP_per_capita`, it has no title, and it lives only in the Plots pane. This section finishes one figure step by step and saves it at the end: labels first, then the axis scales, the visible region, the theme and the file.
 
-In this section, we would like to digress a little bit to show some possible 
-customizations on the axes, labels, and titles. 
-
-Let's first review the following scatterplot introduced in Section \@ref(scatterplot).
+The figure shows life expectancy (the number of years a newborn would live, on average, at the death rates of that year) against GDP per person (gross domestic product per person: the value of everything a country produces in a year, divided by its population), with one point per country.
 
 ```{r}
 library(ggplot2)
 library(r02pro)
-ggplot(data = gm2004) + 
-  geom_point(mapping = aes(x = sugar, 
-                           y = cholesterol))
+gm04 <- gm[which(gm$year == 2004), ]
+gm04_cont <- gm04[!is.na(gm04$continent), ]
+nrow(gm04_cont)
 ```
 
-Before introducing customization, let's introduce a way to save the current plot and add additional layers, to avoid repetition of codes. For example, we can break down the previous code into the following two steps.
+`gm04` is the one-row-per-country table of Section \@ref(scatterplot). The points will be colored by continent, so `gm04_cont` keeps only the countries with a known continent: Section \@ref(aes-constant-value) showed that a viridis scale drops the rows of a missing group without a word, and it is better to remove them yourself and know it.
+
+Recall from Section \@ref(scatterplot) that a plot is an object: you can store it under a name and add to it later. We store the bare plot as `p`, so that each step below is one short line.
+
+```{r, warning=FALSE, fig.alt="Scatterplot of life expectancy against GDP per person for countries in 2004, colored by continent, with the column names as axis titles. Most points are crowded at the left edge."}
+p <- ggplot(gm04_cont, aes(x = GDP_per_capita, y = life_expectancy, color = continent)) +
+  geom_point() +
+  scale_color_viridis_d()
+p
+```
+
+Of the `r nrow(gm04_cont)` countries, `r sum(is.na(gm04_cont$GDP_per_capita) | is.na(gm04_cont$life_expectancy))` lack one of the two values and are left out of every figure that shows these two variables. ggplot2 says so in the warning that Section \@ref(scatterplot) explained, which we do not print again.
+
+### Labels with `labs()` {#labs}
+
+By default the axis titles and the legend title are the column names, and there is no title. The function `labs()` sets all of them. Its arguments `x`, `y` and `color` are named after the aesthetics they describe, and `title`, `subtitle` and `caption` add text above and below the plot.
+
+```{r, warning=FALSE, fig.alt="The same scatterplot with a title, a subtitle, a caption naming the source, axis titles with units and the legend title Continent."}
+p_lab <- p +
+  labs(title = "People live longer in richer countries",
+       subtitle = "One point per country, 2004",
+       caption = "Source: Gapminder, from the r02pro package",
+       x = "GDP per person ($1,000)",
+       y = "Life expectancy (years)",
+       color = "Continent")
+p_lab
+```
+
+Three habits make labels useful. An axis title names the quantity and its unit: without "($1,000)" a reader cannot tell whether 50 means fifty dollars or fifty thousand. A title states the finding, which the axes do not already say ("Life expectancy against GDP" would only repeat them). A caption is the place for the source of the data.
+
+In older code you will meet `xlab()`, `ylab()` and `ggtitle()`. They set the x title, the y title and the plot title one at a time, and `labs()` does the work of all three.
+
+### Axis scales {#axis-scales}
+
+Section \@ref(aes-constant-value) named scales by the pattern `scale_<aesthetic>_<type>`. The position aesthetics `x` and `y` follow it too: `scale_x_continuous()` and `scale_y_continuous()` control the two axes of this plot.
+
+#### A log scale {-}
+
+GDP per person runs from `r min(gm04_cont$GDP_per_capita, na.rm = TRUE)` to `r max(gm04_cont$GDP_per_capita, na.rm = TRUE)` thousand dollars. Half of the countries lie below `r median(gm04_cont$GDP_per_capita, na.rm = TRUE)`, so they are squeezed against the left edge while a few rich countries take up most of the width. For a variable like this, ratios matter more than differences: going from $1,000 to $2,000 is a larger change in living conditions than going from $50,000 to $51,000. A **log scale** gives every doubling the same width. Add `scale_x_log10()`.
+
+```{r, warning=FALSE, fig.alt="The labeled scatterplot with a log scale on the x-axis, which reads 1, 10 and 100. The points now spread over the whole width and follow a nearly straight rising band."}
+p_log <- p_lab +
+  scale_x_log10()
+p_log
+```
+
+The points now fill the panel, and the relationship is close to a straight line: each time GDP per person is multiplied by ten, life expectancy goes up by roughly the same number of years.
+
+You could instead transform the variable yourself, inside `aes()`.
+
+```{r, warning=FALSE, fig.alt="Scatterplot of life expectancy against the base-10 logarithm of GDP per person. The points form the same pattern as on the log scale, but the x-axis reads from -0.5 to 2."}
+ggplot(gm04_cont, aes(x = log10(GDP_per_capita), y = life_expectancy, color = continent)) +
+  geom_point() +
+  scale_color_viridis_d() +
+  labs(x = "log10 of GDP per person ($1,000)",
+       y = "Life expectancy (years)",
+       color = "Continent")
+```
+
+The points are in the same places in both figures. The axes differ. With `log10()` inside `aes()` the axis shows the logarithms, from -0.5 to 2, and the reader has to undo them in the head (2 means $10^2$, that is, 100 thousand dollars). With `scale_x_log10()` the axis stays in the unit of the data: 1, 10, 100. Prefer the scale.
+
+`scale_x_log10()` is a short form of `scale_x_continuous(transform = "log10")`. Other values of `transform` include `"sqrt"` and `"reverse"`. Before ggplot2 3.5.0 the argument was called `trans`, which you will see in older code. There is a `scale_y_log10()` as well.
+
+#### Breaks {-}
+
+The **breaks** are the positions of the tick marks and their labels. ggplot2 chooses them for you, and the argument `breaks` of a scale function lets you choose them yourself, as a numeric vector.
+
+```{r, warning=FALSE, fig.alt="The labeled scatterplot on the original x-axis, now with tick marks every 10 thousand dollars from 0 to 100 and every 5 years from 45 to 80."}
+p_lab +
+  scale_x_continuous(breaks = seq(from = 0, to = 100, by = 10)) +
+  scale_y_continuous(breaks = seq(from = 40, to = 90, by = 5))
+```
+
+We asked for y breaks from 40 to 90 years, and only those from 45 to 80 are drawn: the y-axis covers the range of the data, from `r min(gm04_cont$life_expectancy, na.rm = TRUE)` to `r max(gm04_cont$life_expectancy, na.rm = TRUE)` years, plus a small margin, and a break outside the limits of an axis is not shown. Setting breaks never changes which part of the data you see.
+
+The argument `labels` controls how the numbers at the breaks are written. For example, `labels = scales::label_comma()` writes 10,000 where the default may print `1e+04`. With GDP in thousands of dollars the axis already reads 1, 10, 100, so the figure does not need it; you will need it in the exercises.
+
+::: {.infobox .caution data-latex="{caution}"}
+An axis has one scale. If you add a second scale for the same axis, it replaces the first one. Here the log scale is already in `p_log`, and we add breaks with `scale_x_continuous()`.
+
+```{r, warning=FALSE, message=TRUE, fig.show="hide"}
+p_log +
+  scale_x_continuous(breaks = c(1, 10, 100))
+```
+
+The message is the only sign of trouble. The resulting plot (not shown) has the three breaks on an ordinary axis: the log transformation is gone, because it belonged to the scale that was replaced. So everything you want from one axis goes into one call. We rebuild `p_log` with the transformation and the breaks together.
 
 ```{r}
-step_1 <- ggplot(data = gm2004)
-step_1 + 
-  geom_point(mapping = aes(x = sugar, 
-                           y = cholesterol))
+p_log <- p_lab +
+  scale_x_log10(breaks = c(1, 3, 10, 30, 100))
 ```
 
-This is equivalent to the previous plot. Let's save the whole plot into an R object.
+You will see these breaks in the figures of Section \@ref(themes).
+:::
 
-```{r}
-my_plot <- ggplot(data = gm2004) + 
-  geom_point(mapping = aes(x = sugar, 
-                           y = cholesterol))
+### Zoom in with `coord_cartesian()` {#zoom}
+
+On the original scale, most countries sit in the lower left corner. To look at that corner alone, add `coord_cartesian()` with the limits of the region you want: `xlim` and `ylim` each take a vector of two numbers.
+
+```{r, warning=FALSE, fig.alt="The labeled scatterplot zoomed in to GDP per person from 0 to 10 thousand dollars and life expectancy from 40 to 80 years. Life expectancy rises steeply up to about 5 thousand dollars and then levels off, and most of the lowest points are African countries."}
+p_lab +
+  coord_cartesian(xlim = c(0, 10), ylim = c(40, 80))
 ```
 
+`coord_cartesian()` works like a magnifying glass. The data stay as they are, and only the visible region changes. The zoom shows where the rise happens: up to about $5,000 per person, a little more income goes with many more years of life, and from there to $10,000 the points level off.
 
-### Customization of Labels and Titles
+After zooming, an axis often does not start at zero. For points and lines that is fine, since the reader compares positions. For bars it misleads, because the reader compares lengths (Section \@ref(bar-charts)).
 
-***a. Customize x and y labels and title***
+::: {.infobox .caution data-latex="{caution}"}
+The functions `xlim()` and `ylim()` look like a shorter way to zoom, but they do something else: they set the limits of the *scale*, and every observation outside the limits is removed before anything is drawn. We compare the two on sugar consumption (in grams per person per day) against the mean total cholesterol of a country's women or men (cholesterol is a fat carried in the blood; the mean is in mmol/L, millimoles per liter). In `gm2004` each point is a country and gender. We print the warnings this time.
 
-By default, the x and y labels are the variables names, and there is no title for the plot. You can customize the x and y labels using the `xlab()` and `ylab()` function, and add a title with the `ggtitle()` function. 
-
-```{r}
-my_plot_2 <- my_plot + 
-  xlab("Sugar (grams per person and day)") + 
-  ylab("Cholesterol (mmol/L)") + 
-  ggtitle("Cholesterol vs. Sugar")
-my_plot_2
-```
-
-***b. Customize the font of the x and y breaks***
-
-In addition, you can further customize the font of the x and y breaks using the `theme()` function with the argument `axis.text`.  
-
-```{r}
-my_plot_2 + theme(axis.text = element_text(size = 25, color = "red"))
-```
-
-
-***c. Customize the font of labels***
-
-To customize the font, you can use `axis.title` argument to change the size, color, and face of the labels. 
-```{r}
-my_plot_2 + theme(axis.title = element_text(size = 18, 
-                                     color = "red", 
-                                     face = "italic"))
-```
-
-
-
-***d. Customize the font of the title***
-
-Similarly, you can use the `plot.title` argument to customize the font of the title. 
-
-```{r}
-my_plot_2 + theme(plot.title = element_text(size = 24, 
-                                     color = "magenta", 
-                                     face = "bold"))
-```
-
-
-***e. Center the title***
-
-Sometimes, we may want to center the title. We can achieve this by setting the `hjust` parameter. 
-
-```{r}
-my_plot_2 + theme(plot.title = element_text(size = 24, 
-                                     color = "magenta", 
-                                     face = "bold",
-                                     hjust = 0.5)) 
-```
-
-
-***f. Mix***
-
-Apparently, you are free to mix all the different customizations. Let's see an example as below.
-```{r}
-my_plot_2 + theme(axis.title = element_text(size = 18, 
-                                     color = "red", 
-                                     face = "italic"), 
-           axis.text = element_text(size = 12, 
-                                    color = "blue"), 
-           plot.title = element_text(size = 24, 
-                                     color = "magenta", 
-                                     face = "bold", 
-                                     hjust = 0.5))
-```
-
-***g. Save as a theme***
-
-As you can see from the code, the code gets complicated if we want to customize many things at the same time. To save time, you can actually save the desired into an R object and reuse it later. 
-```{r}
-mytheme <- theme(axis.title = element_text(size = 18, 
-                                           color = "red", 
-                                           face = "italic"), 
-                 axis.text = element_text(size = 12, 
-                                          color = "blue"), 
-                 plot.title = element_text(size = 24, 
-                                           color = "magenta", 
-                                           face = "bold", 
-                                           hjust = 0.5))
-```
-
-Then, we can generate the same plot with `mytheme` using
-
-```{r, eval=FALSE}
-my_plot_2 + mytheme
-```
-For a different plot, we can also use the same `mytheme`.
-
-```{r}
-ggplot(data = gm2004) + 
-  geom_point(mapping = aes(x = log10(GDP_per_capita), 
-                           y = life_expectancy)) +
-  mytheme
-```
-
-
-### Customizing the Breaks on the x and y Axes
-
-By default, `ggplot()` chooses the **breaks** (the positions of the tick marks and their labels) on the x and y axes automatically. Sometimes, we may want to customize the breaks, e.g. to show a finer scale. To do this, we can use the `scale_x_continuous()` and `scale_y_continuous()` functions. Both functions take an argument called `breaks` which is a numeric vector specifying the desired breaks on the x and y axes. 
-
-```{r}
-my_plot +
-  scale_x_continuous(breaks = seq(from = 0, to = 200, by = 25)) +
-  scale_y_continuous(breaks = seq(from = 4, to = 5.5, by = 0.25))
-```
-
-In this example, we have customized the breaks for `sugar` to be a equally-spaced sequence from 0 to 200 with increment 25, and the breaks for `cholesterol` to be another equally-spaced sequence from 4 to 5.5 with increment 0.25.
-
-When the specified breaks do not cover the full range of the data, you will see the breaks changed but all the data points are still visible. 
-
-```{r}
-my_plot +
-  scale_x_continuous(breaks = seq(from = 0, to = 150, by = 25)) +
-  scale_y_continuous(breaks = seq(from = 4, to = 4.5, by = 0.25))
-```
-
-On the other hand, if the specified breaks go beyond the value of the data, `ggplot()` will only show the breaks values within the data range.
-
-```{r}
-my_plot +
-  scale_x_continuous(breaks = seq(from = 0, to = 300, by = 25)) +
-  scale_y_continuous(breaks = seq(from = 4, to = 8, by = 0.25))
-```
-
-
-### Zoom In to a Specific Region of the Data
-
-Sometimes, you want to zoom in to the specific region of the data to see a finer detail. To do this, you can use the `coord_cartesian()` function with arguments `xlim` and `ylim` for specifying the desired region. 
-
-Let's say we want to focus on the countries with `sugar` between 25 and 75. 
-
-```{r}
-my_plot +
+```{r, warning=TRUE, fig.alt="Scatterplot of mean total cholesterol against sugar consumption, zoomed with coord_cartesian to sugar between 25 and 75 grams per person per day."}
+p_sc <- ggplot(gm2004, aes(x = sugar, y = cholesterol)) +
+  geom_point() +
+  labs(x = "Sugar (g per person per day)",
+       y = "Mean total cholesterol (mmol/L)")
+p_sc +
   coord_cartesian(xlim = c(25, 75))
 ```
 
-Let's narrow down further to `sugar` between 25 and 75 and `cholesterol` between 4.5 to 5.0.
-
-```{r}
-my_plot +
-  coord_cartesian(xlim = c(25, 75),
-                  ylim = c(4.5, 5))
+```{r, warning=TRUE, fig.alt="The same scatterplot limited with xlim to sugar between 25 and 75 grams per person per day. The points inside the limits are the same as in the zoomed picture, and there are none in the margins at the left and right edges."}
+p_sc +
+  xlim(25, 75)
 ```
 
-### Generate Log-Scale Plot
+The two pictures look nearly alike, but read the warnings. With `coord_cartesian()`, only the `r sum(is.na(gm2004$sugar) | is.na(gm2004$cholesterol))` rows with a missing value are removed. With `xlim()`, the number is `r sum(is.na(gm2004$sugar) | is.na(gm2004$cholesterol) | gm2004$sugar < 25 | gm2004$sugar > 75)`: all the rows with sugar below 25 or above 75 are gone as well. In the picture you notice it only at the edges: the zoomed plot still shows the few points that fall in the small margins just outside 25 and 75, and the second plot does not. It matters much more as soon as a layer computes something from the data, such as the smooth curves of Section \@ref(smoothline): after `xlim()` the curve is fitted to the remaining rows only. `scale_x_continuous(limits = c(25, 75))` behaves like `xlim(25, 75)`. To zoom, use `coord_cartesian()`.
+:::
 
-Recall that we generated the following scatterplot between `GDP_per_capita` and `life_expectancy`, where we took a logarithm transformation of `GDP_per_capita`. 
+Another function of the same family, `coord_flip()`, exchanges the two axes, and you will meet it in older code. In this book a horizontal plot is made by swapping `x` and `y` in `aes()`.
 
-```{r}
-ggplot(data = gm2004) + 
-  geom_point(mapping = aes(x = log10(GDP_per_capita), 
-                           y = life_expectancy))
+### Themes {#themes}
+
+Labels and scales describe the data. Everything else on the page (the grey panel, the grid lines, the fonts, the place of the legend) belongs to the **theme**. A **complete theme** changes all of it at once. `theme_minimal()` removes the grey background, `theme_bw()` draws a white panel with a frame, and `theme_classic()` shows axis lines and no grid. Each takes an argument `base_size`, the size of the text in points (11 by default).
+
+Single elements are changed with `theme()`. The one you will use most often is `legend.position`, which takes `"bottom"`, `"top"`, `"left"`, `"right"` or `"none"` (no legend at all).
+
+```{r, warning=FALSE, fig.alt="The labeled scatterplot with the log x-axis reading 1, 3, 10, 30 and 100, on a white background with light grid lines and the legend below the plot."}
+p_log +
+  theme_minimal() +
+  theme(legend.position = "bottom")
 ```
 
-For this particular `log10()` transformation, an alternative is to generate a **Log-scale Plot** by setting the `transform` argument in the `scale_x_continuous()` function (this argument was called `trans` before **ggplot2** 3.5.0). The `log-scale plot` is a popular way for displaying numerical data over a very wide range of values in a compact fashion. 
+::: {.infobox .caution data-latex="{caution}"}
+The order of the two matters. A complete theme sets every element, the position of the legend included, so it overwrites any `theme()` call that came before it.
 
-The default value of `transform` is `"identity"`, meaning no transformation. There are many different choices including `log`, `exp`, `log10`, `sqrt`, and others.
-
-```{r}
-ggplot(data = gm2004) + 
-  geom_point(mapping = aes(x = GDP_per_capita, 
-                           y = life_expectancy)) +
-  scale_x_continuous(transform = "log10")
+```{r, warning=FALSE, fig.alt="The same plot with theme_minimal added after the legend position. The legend is back on the right side."}
+p_log +
+  theme(legend.position = "bottom") +
+  theme_minimal()
 ```
 
-Although the two figures look visually identical, the log-scale plot is often easier to interpret because the axis tick labels stay on the **original scale** of the variable (e.g., $1$, $10$, $100$) rather than showing transformed values ($0$, $1$, $2$). Readers can therefore map tick marks back to the real-world quantity without mentally undoing the logarithm.
+The legend is back on the right, without a warning or a message. Put the complete theme first and your own changes after it.
+:::
 
+The text elements are set through `element_text()`. Its arguments include `size`, `face` (`"plain"`, `"bold"`, `"italic"`) and `hjust`, the horizontal position from 0 (left) to 1 (right). A bold and centered title:
 
-### Coordinate Flip
-
-In some situations, you may want to flip the x and y coordinates. To do this, you just need to add `coord_flip()` to the existing ggplot. In a future section, we will see other type of transformation for coordinates. 
-
-```{r}
-my_plot + coord_flip()
+```{r, warning=FALSE, fig.alt="The same plot with the minimal theme and the legend at the bottom, and with the title in bold and centered above the panel."}
+p_log +
+  theme_minimal() +
+  theme(legend.position = "bottom",
+        plot.title = element_text(face = "bold", hjust = 0.5))
 ```
 
+The other text elements work in the same way, for example `axis.title` for the two axis titles and `axis.text` for the numbers at the breaks. The help page `?theme` lists them all.
+
+A theme is an object too. If you want the same look for every figure of a report, store it once and add it to each plot.
+
+```{r, warning=FALSE, fig.alt="Scatterplot of child mortality against the share of people with basic sanitation, colored by continent, in the stored theme: white background, legend at the bottom. Child mortality falls as sanitation rises."}
+my_theme <- theme_minimal(base_size = 12) +
+  theme(legend.position = "bottom")
+ggplot(gm04_cont, aes(x = sanitation, y = child_mortality, color = continent)) +
+  geom_point() +
+  scale_color_viridis_d() +
+  labs(x = "People with basic sanitation (%)",
+       y = "Child mortality (deaths under age 5 per 1,000 births)",
+       color = "Continent") +
+  my_theme
+```
+
+This second plot (the share of people with at least a basic toilet at home against the deaths of children under five) gets the look of the first with one line. The function `theme_set()` goes one step further and changes the default theme for the rest of the R session. This book does not use it, so that the figures you draw from its code look like the printed ones.
+
+### Save a plot with `ggsave()` {#ggsave}
+
+The finished figure is the labeled plot on the log scale, in the stored theme.
+
+```{r, warning=FALSE, fig.alt="The finished figure: life expectancy against GDP per person on a log scale for countries in 2004, colored by continent, titled People live longer in richer countries, with the legend at the bottom."}
+p_final <- p_log +
+  my_theme
+p_final
+```
+
+`ggsave()` writes a plot to a file. Give it the file name, the plot, and the size in inches. We save into the folder `data` of the project (Section \@ref(projects)), which the first line creates if it is not there yet.
+
+```{r, warning=FALSE}
+if (!dir.exists("data")) dir.create("data")
+ggsave("data/life_gdp.png", plot = p_final, width = 6, height = 4, dpi = 300)
+file.exists("data/life_gdp.png")
+```
+
+The type of the file follows from the extension of its name. A `.png` file is an image made of pixels, and `dpi` (dots per inch) sets how many: 300 is enough for print. A `.pdf` file stores the shapes themselves and stays sharp at any size, so it needs no `dpi`.
+
+```{r, warning=FALSE}
+ggsave("data/life_gdp.pdf", plot = p_final, width = 6, height = 4)
+file.exists("data/life_gdp.pdf")
+```
+
+Always give `width` and `height`. Without them, `ggsave()` uses the size of the Plots pane at that moment, and the same code then produces a different file each time you resize the pane.
+
+::: {.infobox .caution data-latex="{caution}"}
+By default, `ggsave()` does not create folders. If the folder in the file name does not exist, it stops.
+
+```{r, error=TRUE}
+ggsave("no_such_folder/life_gdp.png", plot = p_final, width = 6, height = 4)
+```
+
+Create the folder first, as we did above, or add `create.dir = TRUE` as the message suggests. The second trap is silent: without `plot = `, `ggsave()` saves the last plot that was created, changed or displayed, even one that you only stored under a name and never looked at. That is not always the one you have in mind. Name the plot.
+:::
 
 ### Exercises
 
-Use the `sahp` data set to answer the following questions.
+1.  Predict, then check. The data `sahp` holds houses sold in Ames, Iowa; `lot_area` is the size of the lot in square feet and `sale_price` the price in thousands of dollars.
 
-1. Create a scatterplot between `lot_area` (x-axis) and `sale_price` (y-axis), with the breaks on the x-axis being an equally-spaced sequence from 0 to 40000 with increment 5000, and the breaks on the y-axis being (0, 200, 300, 550). And set the labels on the axes to be "Lot Area" and "Sale Price", and the title to be "Sale Price vs. Lot Area". Then, apply `mytheme` to the plot.
+    a.  Draw a scatterplot of `lot_area` (x-axis) against `sale_price` (y-axis) with axis titles that give the units and a title.
+    b.  You are going to add the x breaks `seq(from = 0, to = 40000, by = 5000)` and the y breaks `c(0, 200, 300, 550)`. Before you run the code, look at `range(sahp$sale_price, na.rm = TRUE)` and predict which of the four y breaks will appear. Then add both scales and check.
+    c.  Compare with your prediction. Explain for 0 and for 550 why each one is or is not drawn, although both lie outside the range of the prices.
 
-2. For the plot in Q1, create a zoom-in plot where `lot_area` is between 10000 and 15000, and `sale_price` is between 200 and 300. 
+2.  Take the plot of Exercise 1a.
 
-3. For the plot in Q1, create a corresponding log-log plot, where both the x-axis and y-axis are in log-scale. 
+    a.  Zoom in to the houses with a lot area between 10,000 and 15,000 square feet and a sale price between 200 and 300 thousand dollars, using `coord_cartesian()`.
+    b.  Do the same with `xlim()` and `ylim()`. Run both versions in the Console and compare the warnings. How many rows does each remove?
+    c.  Confirm the two numbers with `sum()` and logical conditions on `sahp`, and say which version you would use if you later added a layer that computes a summary of the data.
 
+3.  Draw the plot of Exercise 1a with both axes on a log scale. Put the breaks 2000, 5000, 10000, 20000 and 40000 on the x-axis and 50, 100, 200 and 400 on the y-axis, each in the same call that sets the log scale. What happens if you instead add `scale_x_continuous(breaks = c(2000, 5000, 10000, 20000, 40000))` after `scale_x_log10()`?
 
+4.  The data `airquality`, which comes with R, holds daily air measurements in New York from May to September 1973. `Solar.R` is the solar radiation in langleys (a unit of the energy of sunlight that reaches the ground), `Ozone` the ozone concentration in parts per billion, and `Wind` the wind speed in miles per hour. Start from the scatterplot of `Solar.R` (x-axis) against `Ozone` (y-axis) in which `color` is mapped to `Wind` and the points have `alpha = 0.7` and `size = 3`. Finish it for a report: use `scale_color_viridis_c()` for the color, add a title that says what the plot shows, a subtitle that names the place and the months, axis titles and a legend title with units, and a caption with the source ("New York State Department of Conservation and National Weather Service", as given in `?airquality`). Apply `theme_minimal()` and put the legend at the bottom.
 
+5.  The column `income_per_person` of `gm04_cont` is the income per person in international dollars per year (dollars adjusted for what they buy in each country), so it is not in thousands.
 
+    a.  Draw life expectancy against `income_per_person` with `scale_x_log10()`, colored by continent. How are the numbers on the x-axis written?
+    b.  Add `labels = scales::label_comma()` inside `scale_x_log10()`. What changes?
+    c.  Give the plot axis titles with units and a legend title.
 
-
+6.  Store the plot of Exercise 5c under a name and save it as `data/life_income.png`, 6 inches wide and 4 inches high. Confirm with `file.exists()` that the file is there. Then save it a second time as a PDF file by changing one thing in the call.

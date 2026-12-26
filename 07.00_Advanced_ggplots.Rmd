@@ -1,26 +1,31 @@
-# Advanced Data Visualization {#adv-visual}
+# More Plots {#adv-visual}
 
 ::: {.objectives}
 **Learning Objectives**
 
 After completing this chapter, you will be able to:
 
-- Create jitter plots, count plots, and violin plots for comparing distributions
-- Add line segments and auxiliary lines to existing plots
-- Build heat maps using both base R and **ggplot2**
-- Visualize uncertainty with error bar plots
-- Convert static plots into interactive visualizations with **plotly**
+- Show points that lie on top of each other honestly, with transparency, jitter, or a count plot
+- Compare the distributions of several groups with violin plots
+- Add reference lines and text labels to a plot
+- Draw a heat map of a value across two variables
+- Show how precisely a mean is known with error bars
+- Turn a ggplot into an interactive plot with **plotly**
 :::
 
-In Chapter \@ref(data-visualization), we introduced the most commonly used plots. If you skipped the previous chapter, it may be worthwhile to briefly review Section \@ref(review-basic-visualization).
+Chapter \@ref(data-visualization) taught the plots you will draw most often. This chapter adds six more tools for questions those plots answer poorly: what to do when thousands of points hide each other, how to see the shape of a distribution that a boxplot flattens, how to mark a threshold or name a point, how to show a value for every pair of a country and a year, how to say how sure you are of a mean, and how to let a reader ask a plot which point is which.
 
-In this chapter, we will introduce more types of plots and various customization.
+You bring four ideas from Chapter \@ref(data-visualization), and every section here builds on them. A plot is made of layers joined with `+`, and a later layer is drawn on top of an earlier one. A variable is mapped inside `aes()`, and a fixed value is set outside it (Section \@ref(aes-constant-value)). A mapping written in `ggplot()` reaches every layer, and a layer can add its own mapping or its own data (Section \@ref(multi-geom)). Every figure gets axis labels with units from `labs()` (Section \@ref(labs)). If one of these is not familiar, the table and the checklist of Section \@ref(review-basic-visualization) are the place to look first.
+
+As in Chapter \@ref(data-visualization), nothing from Chapter \@ref(data-manipulation) or later is needed. Most data come from the same three tables of the **r02pro** package, `gm`, `gm2004`, and `sahp` (Section \@ref(intro-dataset)). The exceptions are two small tables typed in by hand in Section \@ref(errorbar), and `airquality`, which comes with R, in one exercise of Section \@ref(violin). Rows are chosen with the brackets of Section \@ref(dataframe). Each section builds the tables it uses at its top, so the sections can be read in any order.
+
+**Packages in this chapter.** Every section loads **ggplot2** and **r02pro** with its own `library()` calls, and Section \@ref(plotly) also loads **plotly**. Install a missing package once in the Console with `install.packages()` (Section \@ref(install-packages)).
 
 > **At a glance – Chapter ROADMAP**
-> 
-> Section \@ref(jitter) & Section \@ref(count). **Comparison Plots**: Use jitter and count plots to address overplotting.  
-> Section \@ref(violin). **Violin Plots**: Visualize distribution density and statistics for comparing groups.  
-> Section \@ref(add-auxiliary). **Line Segments**: Add horizontal, vertical, and custom line segments to plots.  
-> Section \@ref(heat-map). **Heat Maps**: Visualize magnitude across categories using tiled colors.  
-> Section \@ref(errorbar). **Error Bars**: Display uncertainty in statistical measurements.  
-> Section \@ref(plotly). **Interactive Plots**: Transform static charts into interactive visualizations.
+>
+> Section \@ref(jitter-count). **Overplotting**: Make points that hide each other visible, with transparency, jitter, or a count plot.  
+> Section \@ref(violin). **Violin plots**: Compare the shapes of several distributions side by side.  
+> Section \@ref(add-auxiliary). **Reference lines and annotations**: Add a line that means something, and label the points that matter.  
+> Section \@ref(heat-map). **Heat maps**: Show a value for every combination of two variables as a colored tile.  
+> Section \@ref(errorbar). **Error bars**: Show a mean together with its uncertainty.  
+> Section \@ref(plotly). **Interactive plots**: Turn a ggplot into a plot that a reader can hover over, zoom, and filter.

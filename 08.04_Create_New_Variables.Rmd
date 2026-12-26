@@ -4,7 +4,7 @@ You are now an expert in filtering observations (Section \@ref(filter-observatio
 
 Let's say you want to compute the total GDP for each country in the `gm` data set. To highlight the useful columns, we first use `select()` to select the `country`, `year`, `population`, and `GDP_per_capita`. Then, use the `mutate()` function to add a new variable named `total_GDP` with the value `GDP_per_capita * population` to the end. 
 
-```{r}
+```{r, message = FALSE}
 library(r02pro)
 library(tidyverse)
 gm %>% 

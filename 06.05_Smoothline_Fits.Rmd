@@ -1,217 +1,185 @@
 ## Smoothline Fits {#smoothline}
 
-Now, you know how to create scatterplots and line plots with many possible customizations via specifying different aesthetics. In addition to scatterplots, a very useful type of plots that can capture the trend of pairwise relationship is the **smoothline fits**.
+A scatterplot shows every observation, and the eye has to find the trend among them. A **smoothline** is this book's word for a smooth trend curve drawn through a cloud of points: it shows how the typical value of `y` changes as `x` grows. In this section you add such a curve to a scatterplot with `geom_smooth()`, choose between a flexible curve and a straight line, and draw one curve per group.
 
-### Creating Smoothline Fits using `geom_smooth()`
+The examples use three tables. `gm2004` has one row per country and gender for the year 2004, `gm04` is the one-row-per-country table of Section \@ref(scatterplot), and `sahp_price` holds the houses of `sahp` that have a sale price (Section \@ref(intro-dataset) describes the datasets).
 
-To create a smoothline fit, you can use the `geom_smooth()` function in  the **ggplot2** package. Let's say you want to find the trend between cholesterol and sugar in the `gm2004` dataset. 
-
-```{r}
+```{r smooth-setup}
 library(ggplot2)
 library(r02pro)
-ggplot(data = gm2004) + 
-  geom_smooth(mapping = aes(x = sugar, 
-                           y = cholesterol))
+gm04 <- gm[which(gm$year == 2004), ]
+sahp_price <- sahp[!is.na(sahp$sale_price), ]
 ```
 
-Perhaps it is helpful to review the code for generating a scatterplot between cholesterol and sugar. 
+### Add a curve to a scatterplot with `geom_smooth()`
 
-```{r, eval = FALSE}
-ggplot(data = gm2004) + 
-  geom_point(mapping = aes(x = sugar, 
-                           y = cholesterol))
+Do people in countries that eat more sugar have higher cholesterol? In `gm2004`, `sugar` is the sugar and sweeteners eaten per person, in grams per day, and `cholesterol` is the mean total cholesterol of women or of men, in mmol/L (millimoles per liter). Cholesterol is a fat-like substance in the blood, and a high level raises the risk of heart disease. We draw the points as in Section \@ref(scatterplot), made half transparent with `alpha = 0.5` (Section \@ref(aes-constant-value)), and add one more layer.
+
+```{r smooth-first, message=TRUE, warning=FALSE, fig.alt="Scatterplot of mean total cholesterol against sugar per person for the country-and-gender rows of gm2004, with a blue curve and a grey band: the curve rises from about 4.1 to about 5.1 mmol/L and flattens above 130 g of sugar per day."}
+ggplot(gm2004, aes(x = sugar, y = cholesterol)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth() +
+  labs(x = "Sugar (g per person per day)",
+       y = "Mean total cholesterol (mmol/L)")
 ```
 
-We can see that the **only** difference between these two codes is the use of different geoms. In fact, the mechanism of `geom_smooth()` is that it fits a smooth line according to the points of the given variable pair. By default, it uses the **loess** method (locally estimated scatterplot smoothing), which is a popular nonparametric regression technique. In addition to the smoothline, it also generates a shaded area, representing the **confidence interval** around the fitted smoothline. 
+The curve says what the points only suggest: cholesterol rises with sugar up to about 130 g per day and then levels off. Both layers use the same `x` and `y`, because the mapping is written in `ggplot()`. Both also leave out the `r sum(is.na(gm2004$sugar) | is.na(gm2004$cholesterol))` rows in which sugar or cholesterol is missing.
 
+R printed a message with the plot. It is not an error. `geom_smooth()` was not told how to compute the curve, so it reports what it chose: the method **loess** (locally estimated scatterplot smoothing), which fits the curve piece by piece from the nearby points, and the formula `y ~ x`, which says that `y` is modeled from `x`. Loess is the default for fewer than 1,000 observations. For larger data the default changes to a method called `"gam"`, and the message tells you so. The later chunks of this section hide the message with the chunk option `message = FALSE`.
 
+The grey band is a 95% confidence band. It shows how uncertain the *curve* is, that is, the fitted mean cholesterol at each value of sugar. It does not show the spread of the countries: most of the points lie outside it. The band widens at the right end, where only a few points guide the curve.
 
+Each point of this plot is a country and gender, and `sugar` is one value per country, copied to its two rows, while `cholesterol` differs between women and men. Here are the two rows of Japan.
 
-### Constant-Valued Aesthetics in Smoothline Fits
-
-Just like in scatterplots (Section \@ref(aes-constant-value)), you can also set Constant-Valued Aesthetics for smoothline fits. 
-
-***a. Confidence Interval (Hide or Display)***
-
-As mentioned before, the default smoothline fit display a confidence interval around the smooth curve. To hide this shaded area, you can add the argument `se = FALSE` as a Constant-Valued aesthetic. 
-
-```{r}
-ggplot(data = gm2004) + 
-  geom_smooth(mapping = aes(x = sugar, 
-                           y = cholesterol),
-              se = FALSE)
+```{r smooth-japan}
+gm2004[gm2004$country == "Japan", c("country", "gender", "sugar", "cholesterol")]
 ```
 
-***b. Confidence Interval Level***
+So the single curve mixes women and men. We separate them later in this section.
 
-The default confidence interval is at 95% level. To control the level, you can set the aesthetic `level` to a desired value.
+### A flexible curve or a straight line
 
-```{r}
-ggplot(data = gm2004) + 
-  geom_smooth(mapping = aes(x = sugar, 
-                           y = cholesterol),
-              level = 0.9)
+How the curve is computed is controlled by **arguments** of `geom_smooth()`. They are not aesthetics: they say nothing about how a variable is displayed. The argument `method = "lm"` (for "linear model") replaces the flexible curve by the straight line that fits the points best. In the next plot the line is one layer and the default curve is another, so that you can compare them. The color and the line type of the line are set outside `aes()`, as for points and lines.
+
+```{r smooth-lm, message=FALSE, warning=FALSE, fig.alt="The scatterplot of cholesterol against sugar with two fits: a dashed black straight line that keeps rising to about 5.5 mmol/L, and the blue flexible curve that flattens near 5.1 mmol/L above 130 g of sugar per day."}
+ggplot(gm2004, aes(x = sugar, y = cholesterol)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(method = "lm", color = "black", linetype = "dashed") +
+  geom_smooth() +
+  labs(x = "Sugar (g per person per day)",
+       y = "Mean total cholesterol (mmol/L)")
 ```
 
+Which one to use depends on the question. Use the flexible curve to *see the shape* of a relationship, before you assume anything about it. Use the straight line when you want to describe the relationship by one slope and the points do not contradict a line. Here they do: above 130 g of sugar the line keeps rising while the points, and the curve, do not.
 
-***c. Smoothing Method***
+The flexible curve has an argument of its own, `span`, the share of the points used for each piece of the curve. The default is 0.75. A smaller value such as `span = 0.3` follows the points more closely and gives a wigglier curve.
 
-In addition to the default loess method for smoothline fit, `geom_smooth()` also provides other smoothing methods. We can set the `method` aesthetic to change the smoothing method.  For example, `method = "lm"` represents a linear line fit.
+### The confidence band: `se` and `level`
 
-```{r}
-ggplot(data = gm2004) + 
-  geom_smooth(mapping = aes(x = sugar, 
-                           y = cholesterol),
-              method = "lm")
+The band is drawn because the argument `se` (for "standard error") is `TRUE` by default. Use `se = FALSE` to draw the curve alone.
+
+```{r smooth-se, message=FALSE, warning=FALSE, fig.alt="The scatterplot of cholesterol against sugar with the blue flexible curve and no band around it."}
+ggplot(gm2004, aes(x = sugar, y = cholesterol)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(se = FALSE) +
+  labs(x = "Sugar (g per person per day)",
+       y = "Mean total cholesterol (mmol/L)")
 ```
 
-***d. Color***
+The argument `level` sets the confidence level of the band, 0.95 by default. A lower level asks for less confidence and gives a narrower band.
 
-Similar to Scatterplot, you can also set `color` to change the color of the line. Note that the `color` aesthetic is available for almost **all** geoms. 
-
-```{r}
-ggplot(data = gm2004) + 
-  geom_smooth(mapping = aes(x = sugar, 
-                           y = cholesterol),
-              color = "violet")
+```{r smooth-level, message=FALSE, warning=FALSE, fig.alt="The scatterplot of cholesterol against sugar with the blue flexible curve and a 90 percent band, slightly narrower than the default band of the first figure."}
+ggplot(gm2004, aes(x = sugar, y = cholesterol)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(level = 0.9) +
+  labs(x = "Sugar (g per person per day)",
+       y = "Mean total cholesterol (mmol/L)")
 ```
 
-***e. Line width***
+### Set the look of the curve
 
-While the `size` aesthetic controls the size of the points in a scatterplot, the **width** of the smoothline is controlled by the `linewidth` aesthetic. 
+The curve is a line, so its look is set like that of the lines in Section \@ref(line-plot): `color`, `linewidth` and `linetype` (the line types are shown in Figure \@ref(fig:all-line-types)), written outside `aes()` as in Section \@ref(aes-constant-value). The band has its own color, `fill`.
 
-```{r}
-ggplot(data = gm2004) + 
-  geom_smooth(mapping = aes(x = sugar, 
-                           y = cholesterol),
-              linewidth = 3)
+```{r smooth-set, message=FALSE, warning=FALSE, fig.alt="The scatterplot of cholesterol against sugar with a thick black dashed flexible curve and a light blue band."}
+ggplot(gm2004, aes(x = sugar, y = cholesterol)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(color = "black", linewidth = 1.5, linetype = "dashed",
+              fill = "steelblue") +
+  labs(x = "Sugar (g per person per day)",
+       y = "Mean total cholesterol (mmol/L)")
 ```
 
-***f. Line Type***
+### One curve per group
 
-Another useful aesthetic that was not applicable in `geom_point()` is `linetype`, which controls the linetypes for each smoothline. The collection of different linetypes is available in Figure \@ref(fig:all-line-types).
+Map a categorical variable to an aesthetic, and `geom_smooth()` fits a separate curve to each of its groups. Here `gender` is mapped to `color` and to `linetype`, so the two curves can be told apart with and without color.
 
-```{r}
-ggplot(data = gm2004) + 
-  geom_smooth(mapping = aes(x = sugar, 
-                           y = cholesterol),
-              linetype = 2)
+```{r smooth-gender, message=FALSE, warning=FALSE, fig.alt="Cholesterol against sugar with points and curves colored by gender: a solid dark curve for women lies above a dashed green curve for men, by about 0.2 mmol/L at low sugar and by less at high sugar; both flatten above 130 g per day."}
+ggplot(gm2004, aes(x = sugar, y = cholesterol,
+                   color = gender, linetype = gender)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth() +
+  scale_color_viridis_d(end = 0.8) +
+  labs(x = "Sugar (g per person per day)",
+       y = "Mean total cholesterol (mmol/L)",
+       color = "Gender", linetype = "Gender")
 ```
 
+This is the plot to read, since each curve now belongs to one gender. In countries that eat little sugar, women have a higher mean cholesterol than men, and the gap narrows as sugar increases. (The argument `end = 0.8` stops the viridis scale before its pale yellow end, which is hard to see on a grey panel.)
 
-Note that it is common to use multiple constant-valued aesthetics. 
+The legend comes from `color` and `linetype`. The splitting itself is done by the **group** aesthetic of Section \@ref(line-plot), which they imply. Map `gender` to `group` alone, and you get the two curves with no legend and no way to tell which is which.
 
-```{r}
-ggplot(data = gm2004) + 
-  geom_smooth(mapping = aes(x = sugar, 
-                           y = cholesterol),
-              color = "purple",
-              linewidth = 2,
-              method = "lm",
-              level = 0.99,
-              linetype = 2)
+```{r smooth-group, message=FALSE, warning=FALSE, fig.alt="Cholesterol against sugar with black points and two blue curves with bands, one above the other, with no legend to say which curve belongs to women and which to men."}
+ggplot(gm2004, aes(x = sugar, y = cholesterol, group = gender)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth() +
+  labs(x = "Sugar (g per person per day)",
+       y = "Mean total cholesterol (mmol/L)")
 ```
 
-This generates a smoothline fit with purple color, line width 2, linear smoothing, 0.99 confidence level, and dashed line.
+Only a categorical variable splits the data into groups. A continuous variable mapped to `color` colors the points along a gradient and leaves one curve, with a warning that the color aesthetic was dropped for it, since one curve cannot show a gradient. Two more aesthetics are of little use here: mapping `gender` to `linewidth` works, with the warning that using linewidth for a discrete variable is not advised, and a curve has no `shape`.
 
-### Local Aesthetics Mapping in Smoothline Fits
+### Two cautions
 
-As in scatterplots (Section \@ref(aes-local-map)), you can also map variables to aesthetics in smoothline fits. 
+::: {.infobox .caution data-latex="{caution}"}
+**A curve is drawn even through a handful of points.** `geom_smooth()` does not ask whether there is enough data. In the houses of `sahp_price`, we fit the sale price against the lot area, with one curve for each kitchen quality (`kit_qual`). The band is filled in the color of its curve.
 
-***a. Group***
-
-When we map a variable to the `group` aesthetic, `geom_smooth` will first divide all the data points into different *groups* according to the variable value, and then fit a separate smoothline for each group. 
-
-```{r}
-ggplot(data = gm2004) + 
-  geom_smooth(mapping = aes(x = sugar, 
-                            y = cholesterol,
-                            group = gender))
+```{r smooth-few, message=FALSE, fig.alt="Sale price against lot area for the houses of sahp_price, with one curve and band per kitchen quality. The band of the Excellent curve balloons between 15,000 and 39,000 square feet, and the band of the Fair curve dips below a price of zero."}
+ggplot(sahp_price, aes(x = lot_area, y = sale_price,
+                       color = kit_qual, fill = kit_qual)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth() +
+  scale_color_viridis_d(end = 0.9) +
+  scale_fill_viridis_d(end = 0.9) +
+  labs(x = "Lot area (square feet)", y = "Sale price ($1,000)",
+       color = "Kitchen quality", fill = "Kitchen quality")
+table(sahp_price$kit_qual)
 ```
 
-You can see that two smoothlines are generated. However, it is not clear from the plot which group each smoothline corresponds to. To better differentiate the two groups, you can map the variable to other aesthetics like `color`. 
+Count the houses before you read the curves. The widest band belongs to "Excellent", with `r sum(sahp_price$kit_qual == "Excellent")` houses: one of them stands on a lot of `r format(max(sahp_price$lot_area[sahp_price$kit_qual == "Excellent"]), big.mark = ",")` square feet, more than twice the next largest lot with an excellent kitchen. Between those two lots there is no other house of this group: the curve goes on rising and then bends down to meet that single house. The "Fair" curve rests on `r sum(sahp_price$kit_qual == "Fair")` houses, and its band runs below a price of zero. A wide band is an honest warning. The curve inside it is not a finding.
+:::
 
-***b. Color***
+::: {.infobox .caution data-latex="{caution}"}
+**A fitted curve can have the wrong shape, and it says nothing beyond the data or about cause and effect.** `geom_smooth()` stops at the smallest and the largest `x` in the table, so do not extend the curve past them in your mind. Within that range, a straight line is drawn whether or not the points follow one. Take life expectancy (the number of years a newborn is expected to live) against GDP per person (the value of what a country produces in a year, divided by its population) in `gm04`.
 
-As in `geom_point()`, we can map the variable to the color aesthetic. 
-
-```{r}
-ggplot(data = gm2004) + 
-  geom_smooth(mapping = aes(x = sugar, 
-                            y = cholesterol,
-                            color = gender))
+```{r smooth-beyond, message=FALSE, warning=FALSE, fig.alt="Life expectancy against GDP per person for the countries of gm04 with a straight fitted line. The points rise steeply below 10 thousand dollars and then flatten near 80 years, while the line keeps rising to about 100 years at the right edge, far above the points there."}
+ggplot(gm04, aes(x = GDP_per_capita, y = life_expectancy)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(method = "lm") +
+  labs(x = "GDP per person ($1,000)", y = "Life expectancy (years)")
 ```
 
-This is a more informative plot than the one using `group` aesthetic as you can see the two smoothlines have different colors according to the value of `gender`. We can observe that when the value of sugar is low, it appears that female has a larger cholesterol value than male and the difference becomes smaller as the sugar value increases.
-
-
-***c. Line Type***
-
-We can also use different line types to differentiate a variable by the `linetype` aesthetic.
-
-```{r}
-ggplot(data = gm2004) + 
-  geom_smooth(mapping = aes(x = sugar, 
-                            y = cholesterol,
-                            linetype = gender))
-```
-
-The plot shows a dashed line for the smoothline corresponding to `gender = "male"`, and a solid line for the smoothline corresponding to `gender == "female"`.
-
-
-***d. Line width***
-
-You can also map `gender` to the `linewidth` aesthetic, which controls the width of each smoothline fit.
-
-```{r, warning = TRUE}
-ggplot(data = gm2004) + 
-  geom_smooth(mapping = aes(x = sugar, 
-                            y = cholesterol,
-                            linewidth = gender))
-```
-
-Note that similar to `geom_point()`, you can see a warning message: "Using linewidth for a discrete variable is not advised." (The other warning reports the rows with missing values, as in Section \@ref(scatterplot).) 
-
-It is worth to mention that `shape` is not a valid aesthetic for `geom_smooth` as it doesn't make sense to talk about the shape of a line. 
-
-```{r, warning = TRUE}
-ggplot(data = gm2004) + 
-  geom_smooth(mapping = aes(x = sugar, 
-                            y = cholesterol,
-                            shape = gender))
-```
-
-When you try to map a variable to the `shape` aesthetic, `geom_smooth()` will show a warning message "Warning: Ignoring unknown aesthetics: shape", and use the `group` aesthetic instead. 
-
-
-
-
-Naturally, you can mix different local aesthetic mappings as well as different constant-valued aesthetics on the same plot. 
-```{r}
-ggplot(data = gm2004) + 
-  geom_smooth(mapping = aes(x = sugar, 
-                            y = cholesterol,
-                            color = gender,
-                            linetype = gender),
-              linewidth = 2,
-              se = FALSE)
-
-```
-
-
+The line misses the shape of the points: at the left they rise far more steeply than the line, and at the right the line runs far above the richest countries, where it climbs past any life expectancy in the table (the highest is `r max(gm04$life_expectancy, na.rm = TRUE)` years). The band does not protect you: at the right edge even its lower limit lies above every country in the table. It describes the uncertainty of the best straight line and says nothing about whether a line is the right shape. Section \@ref(axis-scales) put this x-axis on a log scale, and Exercise 3 asks what that does to the fit. Even a curve that fits well shows how two measurements move together across countries. It does not show that more income, or less sugar, would change the health of a country or of a person.
+:::
 
 ### Exercises
 
-Using the `sahp` dataset with the **ggplot2** package, answer the following questions.
+1.  **Read the message.** Draw `child_mortality` (deaths under age 5 per 1,000 births) against `sanitation` (the percentage of people with basic sanitation) for the countries of `gm04`, with points and `geom_smooth()`, and label both axes with their units.
 
+    a.  Read the message. Which method did `geom_smooth()` use, and why that one?
+    b.  Change the call so that it draws a straight line. How does the message change?
+    c.  Draw both fits on one plot, the straight line dashed and black. Do they differ much? What does that tell you about describing these points by a straight line?
 
-1.	Create a smoothline fit to visualize the relationship between `lot_area` (on the x-axis) and `sale_price` (on the y-axis).
-2.  Create several smoothlines with different colors corresponding to the value of `kit_qual` to visualize the relationship between `lot_area` (on the x-axis) and `sale_price` (on the y-axis).
-3.  Create smoothlines without confidence interval around and with different linetypes to distinguish whether the house has more than 2 bedrooms to visualize the relationship between `lot_area` (on the x-axis) and `sale_price` (on the y-axis) .
+2.  The data frame `airquality` comes with R and holds daily measurements made in New York from May to September 1973. Draw `Ozone` (ozone, in parts per billion) against `Solar.R` (solar radiation, in langleys) as a scatterplot, map `Wind` (wind speed, in miles per hour) to the color of the points, and set `alpha = 0.7` and `size = 3` for the points. Then add `geom_smooth(method = "loess", color = "darkblue")`, and label the axes and the legend with units. Describe in one sentence how ozone changes with solar radiation. Where is the band widest, and why there?
 
+3.  For the countries of `gm04`, plot `life_expectancy` against `GDP_per_capita` with points and `geom_smooth(method = "lm")`, as in the second caution.
 
+    a.  Add `scale_x_log10()` to the plot. Does a straight line fit now?
+    b.  The line is straight on the new axis. In your own words, what does it say about the difference in life expectancy between countries at $1,000 and $10,000 per person, compared with countries at $10,000 and $100,000?
+    c.  Replace `method = "lm"` by the default method, on the log axis. Where does the flexible curve leave the straight line?
 
+4.  Predict, then check. The first plot is `ggplot(gm2004, aes(x = BMI, y = cholesterol, group = gender)) + geom_point() + geom_smooth()`. The second has `color = gender` in place of `group = gender` and is otherwise the same.
 
+    a.  Before you run them, write down for each plot how many curves it has, what color the points and the curves are, and whether there is a legend.
+    b.  Run both and compare with your prediction. (`BMI` is the mean body mass index of women or of men, in kg per square meter.)
+    c.  Which of the two plots would you show to a reader, and why? Give it axis labels with units and a legend title.
 
+5.  Draw `cholesterol` against `sugar` in `gm2004` with points and a flexible curve, as in the first figure of this section, three times: with `level = 0.5`, with the default, and with `level = 0.99`.
 
+    a.  What happens to the band as the level grows? Does the curve itself change?
+    b.  Someone says: "With `level = 0.99`, 99% of the countries lie inside the band." Explain what is wrong with this sentence.
 
+6.  The first caution fitted a flexible curve for each kitchen quality in `sahp_price`. Draw the same plot with `method = "lm"`.
+
+    a.  Which two lines rest on the fewest houses? Make a table of counts. Are the bands of these two lines the widest? What does that tell you about a narrow band?
+    b.  Build a table without the house whose lot is larger than 30,000 square feet and whose kitchen is "Excellent", and draw the plot again. What happens to the line for "Excellent"?
+    c.  What does part b tell you about a line fitted to 14 points?

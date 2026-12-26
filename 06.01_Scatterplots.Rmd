@@ -1,173 +1,186 @@
-## Scatterplot {#scatterplot}
+## Scatterplots {#scatterplot}
 
-Starting from this section, you will learn various kinds of plots, that involves one or more variables in a data set.
+Do children survive more often in countries where more people have a toilet of their own? A question about two numeric variables is best looked at before anything is computed, and the plot for it is the **scatterplot**: one point for each observation, placed along the x-axis by one variable and along the y-axis by the other.
 
-Let's first look at the gapminder data set `gm2004`. We would like to learn the relationship between `sugar` and `cholesterol`.
-
-To visualize the relationship between two continuous variables, one of the most commonly used plots is the **scatterplot**, which is a 2-dimensional plot with a collection of all the datapoints, where the x-axis and y-axis correspond to the two variables, respectively.
-
-### Using the `plot()` function
-
-In base R, you can use the `plot()` function to generate a scatterplot with the first argument as the variable on the x-axis and the second argument as the variable on the y-axis.
+All plots in this chapter are drawn with the package **ggplot2**, one of the tidyverse packages. Install it once with `install.packages("ggplot2")` (Section \@ref(install-packages)); if you have installed the tidyverse, you already have it. The data come from **r02pro**.
 
 ```{r}
+library(ggplot2)
 library(r02pro)
-plot(gm2004$sugar,
-     gm2004$cholesterol)
+gm04 <- gm[which(gm$year == 2004), ]
+dim(gm04)
 ```
 
-From the scatterplot, you can see a clear increasing trend between `sugar` and `cholesterol`, which is consistent with our intuition. The `plot()` function provides a rich capability of customization by setting the **graphical parameters**. We summarize a few commonly used parameters for scatterplots as below.
+The table `gm` has one row per country and year (Section \@ref(intro-gm)), so its rows for 2004 are a table with one row per country: `gm04`, with `r nrow(gm04)` countries. We write `which()` because three rows of `gm` have a missing year, and a plain logical condition would return a row full of `NA`s for each of them (Section \@ref(df-missing)).
 
-```{r echo = FALSE}
-Parameter  <- c("`col`","`xlab`","`ylab`","`main`","`pch`","`cex`")
-Meaning <- c("Color", 
-"A title for the x-axis",
-"A title for the y-axis",
-"An overall title for the plot",
-"Shape of the points",
-"Size of text and symbols")
-Example <- c('"red"', '"Sugar"', '"Cholesterol"',
-'"Cholesterol vs. Sugar"', "`2`", "`2`")
-d <- data.frame(Parameter, Meaning, Example)
-knitr::kable(d)
+Two columns answer our question. `sanitation` is the percentage of people who use at least basic sanitation, which means a toilet or latrine that keeps waste away from people and is not shared with other households. `child_mortality` is the number of children who die before the age of five, for every 1,000 children born alive.
+
+### A first scatterplot {#point}
+
+```{r scatter-first, warning=TRUE, fig.alt="Scatterplot of sanitation against child mortality for the countries in 2004, with default axis names: child mortality falls as sanitation rises."}
+ggplot(gm04, aes(x = sanitation, y = child_mortality)) +
+  geom_point()
 ```
 
-A collection of shapes and their associated integers are as below.
+Each point is one country. Countries where more people have basic sanitation tend to have lower child mortality: the cloud of points falls from the upper left to the lower right. It is wide on the left, where countries with little sanitation differ a great deal from each other, and narrow at the right edge, where nearly everyone has basic sanitation and child mortality is low almost everywhere. A pattern across countries says nothing certain about single persons, and it does not show that one variable causes the other, since countries with good sanitation differ from the others in many more ways (income and health care among them).
 
-```{r all-shapes, echo=FALSE, fig.align = 'center', fig.cap="All Possible Shapes"}
-library(ggplot2)
-shapes <- data.frame(
-  shape = c(0:19, 22, 21, 24, 23, 20),
-  x = 0:24 %/% 5,
-  y = -(0:24 %% 5)
-)
-ggplot(shapes, aes(x, y)) +
-  geom_point(aes(shape = shape), size = 5, fill = "red") +
-  geom_text(aes(label = shape), hjust = 0, nudge_x = 0.15) +
-  scale_shape_identity() +
-  expand_limits(x = 4.1) +
-  theme_void()
+R also printed a warning. We come back to it after looking at how the plot was made.
+
+### Build a plot in steps
+
+ggplot2 implements the **grammar of graphics**, a coherent system for describing and building graphs [@wickham2010layered]. Every plot is described by the same three parts: the *data*, a mapping from variables to visual properties called *aesthetics* (the position on the x-axis, the position on the y-axis, later also color and size), and *geometric objects* or *geoms* (points, lines, bars) that draw the data. Because the parts are independent, a small vocabulary describes a great many plots:
+
+`ggplot(data, aes(x = , y = )) + geom_*()`
+
+The first step is the function `ggplot()` with a data frame or tibble as its first argument.
+
+```{r scatter-empty, fig.height=2.5, fig.alt="An empty gray panel with no axes and no points."}
+ggplot(gm04)
 ```
 
+The result is an empty panel: ggplot2 has the data, but it does not know yet which variables to show. The second argument is the mapping, written with the function `aes()` (short for aesthetics). Inside it, `x = sanitation` puts the column `sanitation` on the x-axis and `y = child_mortality` puts `child_mortality` on the y-axis. The column names are written without quotation marks and without `gm04$`, because ggplot2 looks them up in the data. The third step adds a **layer** with the operator `+`: `geom_point()` draws one point per row, which makes the plot a scatterplot.
 
-Let's see the effect of these parameters in the following example.
+Much published code drops the two argument names and writes `aes(sanitation, child_mortality)`, which gives the same plot since `x` and `y` are the first two arguments of `aes()`. This book always writes them. It also starts a new line after each `+`, so that every line of the code adds one thing to the plot.
 
-```{r}
-plot(gm2004$sugar,
-     gm2004$cholesterol,
-     col = "red",
-     xlab = "Sugar",
-     ylab = "Cholesterol",
-     main = "Cholesterol vs. Sugar",
-     pch = 2,
-     cex = 2)
+### A plot is an object {#plot-object}
+
+A plot can be stored under a name like any other value. Nothing is drawn when you assign it; the plot appears when you print the object.
+
+```{r scatter-canvas, fig.height=2.5, fig.alt="A panel with sanitation on the x-axis and child mortality on the y-axis, both with tick marks and grid lines, but without any points."}
+p <- ggplot(gm04, aes(x = sanitation, y = child_mortality))
+p
 ```
 
-### Interacting and Saving the plot from `plot()`
+With the mapping in place, the panel has its two axes, and their ranges are those of the two columns. There are still no points, because `p` has no layer. A layer is added to the stored plot in the same way as before: `p + geom_point()` draws the first scatterplot of this section again. Storing a plot and adding to it saves typing when you try several versions of a figure, and later sections build on it.
 
-After generating the plot, there are many convenient options in the "Plots" panel of RStudio that allow us to interact with the plot.
+### The warning about removed rows
 
-```{r, echo = FALSE, fig.align = 'center', fig.cap="Plots Panel Options", out.width = '70%'}
-knitr::include_graphics("pics/figure_options.jpg")
+The warning under the first plot said that `r sum(is.na(gm04$sanitation) | is.na(gm04$child_mortality))` rows were removed. A point needs both an x and a y value, so `geom_point()` leaves out every row in which `sanitation` or `child_mortality` is `NA` (Section \@ref(missing-values)), and it tells you how many: the plot shows `r sum(!is.na(gm04$sanitation) & !is.na(gm04$child_mortality))` of the `r nrow(gm04)` countries. Read the number every time. A plot that silently lost half of its rows may show a pattern that the full data do not have.
+
+The message names two reasons, "missing values or values outside the scale range". The second one applies when you set the limits of an axis yourself and some points fall outside them (Section \@ref(customization)); such points are removed in the same way.
+
+Once you know why rows are removed, you can tell the layer so with `geom_point(na.rm = TRUE)`, and the warning is not printed. From here on, this book prints the warning only where it is part of what an example shows; elsewhere, where the number matters, the text gives it.
+
+### Axis labels with units
+
+The default axis titles are the column names. A reader who does not know the table cannot tell what `sanitation` measures or in which unit. The function `labs()` sets the titles, and it is added to the plot like a layer.
+
+```{r scatter-labeled, warning=TRUE, fig.alt="Scatterplot of the percentage of people with basic sanitation against child mortality in deaths under age 5 per 1,000 births; the points fall from the upper left to the lower right and crowd near zero where sanitation is close to 100 percent."}
+p +
+  geom_point(na.rm = TRUE) +
+  labs(x = "People with basic sanitation (%)",
+       y = "Child mortality (deaths under age 5 per 1,000 births)")
 ```
 
-Here are a few options.
+No warning this time, because of `na.rm = TRUE`. The units are in the help page of the data (`?gm`, Section \@ref(get-help)). From here on, every finished figure with axes in this chapter and the next carries axis labels with units, and yours should too.
 
--   Zoom: The figure will be detached as a separate window in RStudio. You can then drag it around or adjust its size freely just like any other window.
--   Export (Save as Image): You can choose the Image Format, change the Directory, customize the File Name, and set the Width and Height.
--   Export (Save as PDF): You can choose the PDF Size, Orientation (Portrait or Landscape), Directory, and File Name.
--   Export (Copy to Clipboard): This option is useful if you just want to immediately paste the picture into another document such as a Word document, Preview, or email message. Before copying, you can also customize the width and height.
+To keep a plot, use the Export button of the Plots pane in RStudio, which saves it as an image or a PDF file or copies it to the clipboard. Section \@ref(customization) shows how to save a plot with code, which is the way to prefer once a figure belongs to a report.
 
-In addition to using the menu options, you can also write script to automatically save the plot to your desired local directory. To do that, you need to do the following three steps:
+### A second example: a skewed variable
 
-1.  Specify a file which will serve as the output device for the `plot()` function. You can use functions `png()`, `jpeg()`, and `pdf()` with the target file name as the argument.
-2.  Run the `plot()` function.
-3.  Run `dev.off()` to close the connection.
+Do people live longer in richer countries? `GDP_per_capita` is the gross domestic product per person, the value of everything a country produces in a year divided by its population, here in thousands of inflation-adjusted dollars. `life_expectancy` is the average number of years a newborn would live if the death rates of that year stayed as they are.
 
-Let's see an example.
-
-```{r, eval=FALSE}
-pdf("data/cholesterol_vs_sugar.pdf")
-plot(gm2004$sugar,
-     gm2004$cholesterol)
-dev.off()
+```{r scatter-gdp, warning=FALSE, fig.alt="Scatterplot of GDP per person against life expectancy in 2004: most countries are crowded at the left edge below 20 thousand dollars, where life expectancy rises steeply, and a few rich countries spread out to the right."}
+ggplot(gm04, aes(x = GDP_per_capita, y = life_expectancy)) +
+  geom_point() +
+  labs(x = "GDP per person ($1,000)",
+       y = "Life expectancy (years)")
 ```
 
-Note that when you use the .pdf format, you can have multiple plots generated from the `plot()` before running `dev.off()`. In this case, the output .pdf file will contain multiple pages where each page corresponds to a plot.
+Life expectancy rises with GDP per person, steeply among the poorer countries and hardly at all among the rich ones (`r sum(is.na(gm04$GDP_per_capita) | is.na(gm04$life_expectancy))` countries have a missing value and are not shown). The plot is hard to read, though. GDP per person is **right-skewed**: its values run from `r min(gm04$GDP_per_capita, na.rm = TRUE)` to `r max(gm04$GDP_per_capita, na.rm = TRUE)` thousand dollars, but half of the countries are below `r median(gm04$GDP_per_capita, na.rm = TRUE)`, so most points are pressed against the left edge while a few rich countries take up the rest of the axis. Section \@ref(customization) shows the remedy for such a variable, a logarithmic scale.
 
-### Using the `ggplot()` function {#point}
-
-Although the `plot()` function gets the work done, the **ggplot2** package provides a superior user experience which allows us to create complex plots with ease. Since the **ggplot2** package is a member of the **tidyverse** package, you don't need to install it separately if **tidyverse** was already installed. Let's first load the package **ggplot2** and create a scatterplot.
-
-```{r, warning = TRUE}
-library(ggplot2)
-ggplot(data = gm2004) +
-  geom_point(mapping = aes(x = sugar,
-                           y = cholesterol))
-```
-
-Aside from the expected scatterplot, you can see a warning message saying that `r sum(is.na(gm2004$sugar) | is.na(gm2004$cholesterol))` rows were removed. This indicates that there are `r sum(is.na(gm2004$sugar) | is.na(gm2004$cholesterol))` rows in `gm2004` that contains missing values for `sugar` and/or `cholesterol` (see Section \@ref(missing-values) for a detailed treatment of missing values) and they are removed during the plotting process. The removal of missing values for relevant variables is a default behavior for all plots generated by the **ggplot2** package.
-
-Now, let's walk through the mechanism of **ggplot2**. In a nutshell, ggplot2 implements the **grammar of graphics**, a coherent system for describing and building graphs. The core idea is simple: every plot is built up in layers, starting from the *data*, then specifying how variables map to visual properties (*aesthetics* such as x-position, y-position, color, or size), and finally choosing *geometric shapes* (*geoms*, such as points or bars) to draw. Because each step is independent, you can mix and match the pieces to describe an enormous variety of plots with one consistent syntax. A more detailed description of the grammar of graphics can be found in @wickham2010layered.
-
-Let's break it down into two steps. In **ggplot2**, we always start with the function `ggplot()` with a data frame or tibble as its argument.
-
-```{r}
-ggplot(data = gm2004)
-```
-
-After running this code, you can see an empty plot. This is because ggplot does not yet know which variables or what type of plots you want to create. To generate a **scatterplot**, you can add a **layer** using the `+` operator followed by the `geom_point()` function. The `geom_point()` is one of the many available **geoms** in ggplot.
-
-Inside `geom_point()`, you need to set the value of the `mapping` argument. The `mapping` argument takes a functional form as `mapping = aes()`, where the `aes` is short for **aesthetics**. For example, you can use `aes()` to tell ggplot to use which variable on the x-axis and which variable on the y-axis. Let's take another look at this example.
-
-```{r, eval=FALSE}
-ggplot(data = gm2004) +
-  geom_point(mapping = aes(x = sugar,
-                           y = cholesterol))
-```
-
-Here, inside the `aes()` function, we set `x = sugar` and `y = cholesterol`, indicating that the variable `sugar` will appear on the x-axis and `cholesterol` will appear on the y-axis.
+### Three mistakes to recognize
 
 ::: {.infobox .caution data-latex="{caution}"}
-When creating a ggplot, we recommend starting a new line after each `+` and also put the arguments of the `aes()` function on separate lines for better readability.
+The `+` belongs at the end of a line, not at the start of the next one. The first line below is a complete command, so R draws the plot without its layer (the panel without points that we saw for `p`) and only then reads the second line, which makes no sense on its own.
+
+```{r, error=TRUE, fig.show="hide"}
+ggplot(gm04, aes(x = sanitation, y = child_mortality))
+  + geom_point()
+```
 :::
 
-Now, let's look at another example. We would like to explore the relationship between `GDP_per_capita` and `life_expectancy`.
+::: {.infobox .caution data-latex="{caution}"}
+Know what one row is before you plot. The other 2004 table of Section \@ref(intro-gapminder), `gm2004`, has one row per country **and gender**, and columns such as `sanitation` and `child_mortality` hold the same value in both rows.
 
 ```{r}
-ggplot(data = gm2004) +
-  geom_point(mapping = aes(x = GDP_per_capita,
-                           y = life_expectancy))
+nrow(gm2004)
+nrow(gm04)
+gm2004[gm2004$country == "Japan", c("country", "gender", "sanitation", "child_mortality")]
 ```
 
-We can see that `life_expectancy` in general increases (in a non-linear fashion) as `GDP_per_capita` increases, which is also consistent with our knowledge. From the figure, you can see that the distribution of `GDP_per_capita` has a long right tail (it is right-skewed): most countries are clustered near zero while a few are very high. This is a common situation for variables whose values span **orders of magnitude** (here, the values range from `r min(gm2004$GDP_per_capita, na.rm = TRUE)` to `r max(gm2004$GDP_per_capita, na.rm = TRUE)`).
+A scatterplot of these two columns from `gm2004` draws every country twice. You would not see it, because the two points lie exactly on top of each other, but the warning would count `r sum(is.na(gm2004$sanitation) | is.na(gm2004$child_mortality))` removed rows where `r sum(is.na(gm04$sanitation) | is.na(gm04$child_mortality))` countries are missing, and every count or average taken from that table would use each country twice. This chapter uses `gm04` when all variables are measured once per country, and `gm2004` when one of them, such as `BMI` or `cholesterol`, is measured separately for women and men.
+:::
 
-A standard remedy is to apply a **log transformation** to such a variable before plotting. Log transformations compress large values and spread out small values, which makes patterns at the low end easier to see and often turns curved relationships into more nearly linear ones. You can apply the transformation directly inside the aesthetic mapping, so there is no need to create a separate transformed column.
+::: {.infobox .caution data-latex="{caution}"}
+The variables go inside `aes()`. Written as plain arguments of `ggplot()`, `x` and `y` are not a mapping, and the layer has nothing to draw.
+
+```{r, error=TRUE, warning=FALSE}
+ggplot(gm04, x = sanitation, y = child_mortality) +
+  geom_point()
+```
+
+The last line of the message says what is wrong: `geom_point()` requires the aesthetics `x` and `y`, and they are missing. In your own session R also prints a warning, not shown here, that names `x` and `y` as arguments that `ggplot()` did not use.
+:::
+
+### Base R: `plot()` (optional)
+
+You can skip this subsection: nothing later in the book depends on it. It is here because you will meet base R graphics in older code. The function `plot()` comes with R and draws a scatterplot from two vectors, the x values first.
+
+```{r scatter-base, fig.alt="Base R scatterplot of the percentage of people with basic sanitation against child mortality in 2004, drawn with filled blue circles under a title; child mortality falls as sanitation rises."}
+plot(gm04$sanitation, gm04$child_mortality,
+     xlab = "People with basic sanitation (%)",
+     ylab = "Child mortality (deaths under age 5 per 1,000 births)",
+     main = "Sanitation and child mortality, 2004",
+     col = "steelblue",
+     pch = 16)
+```
+
+Everything is an argument of the one call: `xlab` and `ylab` are the axis labels, `main` is a title, `col` is the color of the points and `pch` (for "plotting character") is a number that chooses their shape, here a filled circle. The shapes and their numbers are listed in Figure \@ref(fig:all-shapes) of Section \@ref(aes-constant-value). The columns are passed as vectors with `$`, the plot cannot be stored and extended as a ggplot can, and `plot()` leaves out the rows with missing values without a warning.
+
+To save a base plot with code, open a file as a graphics device with `pdf()`, draw the plot, and close the device with `dev.off()`. Only then is the file complete.
 
 ```{r}
-ggplot(data = gm2004) +
-  geom_point(mapping = aes(x = log10(GDP_per_capita),
-                           y = life_expectancy))
+pdf_file <- tempfile(fileext = ".pdf")
+pdf(pdf_file)
+plot(gm04$sanitation, gm04$child_mortality,
+     xlab = "People with basic sanitation (%)",
+     ylab = "Child mortality (deaths under age 5 per 1,000 births)")
+invisible(dev.off())
+file.exists(pdf_file)
 ```
 
-After the logarithm transformation, the points are more evenly spread along the x-axis and the relationship between `GDP_per_capita` and `life_expectancy` looks much closer to linear.
-
-### Interact and Save the plot from `ggplot()`
-
-After generating the plot using `ggplot()`, you can use exactly the same menu options for interacting the plot as for `plot()`.
-
-However, the mechanism for saving plots from `ggplot()` is completely different from that of `plot()`. To save a plot from `ggplot()`, you just need to use the `ggsave()` function after generating the plot without first setting up the connection to the file. The `ggsave()` function is very smart in the sense that it will automatically save the plot to the desired format depending on the extension of the given file name.
-
-```{r, eval=FALSE}
-ggplot(data = gm2004) +
-  geom_point(mapping = aes(x = sugar,
-                           y = cholesterol))
-ggsave("data/cholesterol_vs_sugar_ggplot.pdf") #save the plot as a .pdf file
-ggsave("data/cholesterol_vs_sugar_ggplot.jpg") #save the plot as a .jpg image
-```
+The plot went into the file, so nothing is drawn on the page. `tempfile()` makes up a file name in R's temporary folder, which keeps this example from leaving a file behind; in your own work, give a path inside your project, such as `"data/sanitation.pdf"`. `dev.off()` prints the name of the device that is active afterwards, and `invisible()` hides that line.
 
 ### Exercises
 
-1.  Using the `sahp` dataset, create a scatterplot to visualize the relationship between `liv_area` (on the x-axis) and `sale_price` (on the y-axis) without using any package, then set labels according to variable names and change all points to red. Finally, save the plot to `data/sale_price_vs_liv_area.jpg` and discuss the findings.
+1.  Predict, then check. The line `p1 <- ggplot(gm04, aes(x = sanitation, y = life_expectancy))` gives `ggplot()` the data and a mapping, but no geom. It is followed by a second line that holds only the name `p1`.
 
-2.  Using the `gm2004` dataset, create a scatterplot to visualize the relationship between `sanitation` (on the x-axis) and `life_expectancy` (on the y-axis) using the **ggplot2** package. Finally, save the plot to `data/life_expectancy_vs_sanitation.pdf` and discuss the findings.
+    a.  Without running them, say what the first line draws and what the second line draws: a panel? axes with numbers? axis titles? points?
+    b.  `sanitation` is missing for some countries. Will R print a warning about removed rows? Why or why not?
+    c.  Run the two lines to check. Then add what is needed to `p1` to get a scatterplot.
+
+2.  Draw a scatterplot of `sanitation` (x-axis) against `life_expectancy` (y-axis) twice, once from `gm2004` and once from `gm04`, with axis labels that give the units, and let R print the warning both times.
+
+    a.  How many rows does each plot leave out, and how many rows does each plot draw?
+    b.  Why do the two pictures look the same?
+    c.  Which of the two tables is the right one for this plot? Describe the pattern in one sentence about countries.
+
+3.  From the warning to the data. The plot of GDP per person against life expectancy in this section left out `r sum(is.na(gm04$GDP_per_capita) | is.na(gm04$life_expectancy))` countries.
+
+    a.  Confirm this number without drawing a plot: use `is.na()` on the two columns of `gm04`, combine the two results with `|`, and count with `sum()`.
+    b.  How many countries have no value of `GDP_per_capita`, how many have no value of `life_expectancy`, and how many have neither? Check that the three numbers agree with the result of part a.
+
+4.  The table `sahp` holds houses sold in Ames, Iowa (Section \@ref(sahp)). Its column `liv_area` is the living area in square feet and `sale_price` is the sale price in thousands of dollars.
+
+    a.  Draw a scatterplot of living area (x-axis) against sale price (y-axis), with axis labels that give the units.
+    b.  How many houses does the plot leave out, and which of the two columns is the reason?
+    c.  Describe the pattern. Is the spread of the prices the same for small and for large houses?
+
+5.  The data frame `airquality` comes with R and needs no package. It holds daily measurements of the air in New York from May to September 1973: `Ozone` is the concentration of ozone, a gas that irritates the lungs when it forms near the ground, in parts per billion, and `Solar.R` is the solar radiation in langleys, a unit of the energy of sunlight that reaches the ground.
+
+    a.  Draw a scatterplot of solar radiation (x-axis) against ozone (y-axis), with axis labels that give the units.
+    b.  How many days are left out of the plot?
+    c.  Do days with little solar radiation ever have a high ozone concentration? Do all days with much solar radiation have one?
+
+6.  For the optional subsection above. Using `sahp` and the function `plot()`, draw the scatterplot of Exercise 4 in base R, with the same axis labels and a title. Does `plot()` tell you that a house was left out?

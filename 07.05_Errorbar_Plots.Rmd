@@ -1,92 +1,223 @@
 ## Error Bars {#errorbar}
 
-So far, we have learned several ways to compare continuous distributions for different groups, including the density plot, boxplot, and the violin plot. In this lesson, we introduce another visualization method, called **error bar**, which is a graphical representations of the uncertainty in a certain measurement. Let's prepare a ggplot object to get started.
+Boxplots (Section \@ref(boxplots)) and violin plots (Section \@ref(violin)) show how the values of a group are spread out. An **error bar** answers a different question: how precisely do we know a summary of the group, most often its mean? It is a line drawn through the mean, and the shorter the line, the more precisely the mean is known. This section draws error bars in two ways: computed from the data by the layer `stat_summary()`, and from limits that you already have in a table.
 
 ```{r}
-library(r02pro)
 library(ggplot2)
-g <- ggplot(data = sahp, 
-            aes(x = house_style, 
-                y = sale_price)) + 
-  scale_x_discrete(limits=c("1Story", 
-                            "2Story"))
+library(r02pro)
+gm04 <- gm[which(gm$year == 2004), ]
+gm04_cont <- gm04[!is.na(gm04$continent), ]
 ```
 
-Here, we visualize the error bar as the mean $\pm$ standard error. 
-
-To show the mean of `sale_price` for different `house_style` groups, you can use the `geom_point()` function with arguments `stat = "summary"` and `fun = "mean"`. 
+`gm04` has one row per country, with the values of 2004, and `gm04_cont` keeps the countries with a known continent. We compare **life expectancy**, the number of years a newborn is expected to live, between the continents. The value is missing for `r sum(is.na(gm04_cont$life_expectancy))` of these countries, so the groups we work with are these.
 
 ```{r}
-g  + geom_point(stat = "summary", 
-                fun = "mean")
+table(gm04_cont$continent[!is.na(gm04_cont$life_expectancy)])
 ```
 
-To add error bars to the mean points, we use `geom_errorbar()` coupled with the `fun.data = "mean_se"` argument.
+The layers below leave out the countries without a value and give the removed-rows warning explained in Section \@ref(histogram), which we do not print again. Every figure of the first part starts from the same stored plot, which holds the data, the mappings and the axis titles but no layer yet.
 
 ```{r}
-g  + geom_point(stat = "summary", 
-                fun = "mean") + 
-  geom_errorbar(stat = "summary", 
-                fun.data = "mean_se") 
+p <- ggplot(gm04_cont, aes(x = continent, y = life_expectancy)) +
+  labs(x = "Continent", y = "Life expectancy (years)")
 ```
 
-You can control the width of the errorbar by setting the `width` argument. 
-```{r}
-g + geom_point(stat = "summary", 
-                fun = "mean") + 
-  geom_errorbar(stat = "summary", 
-                fun.data = "mean_se", 
-                width = 0.2)
+### The mean and its standard error
+
+Section \@ref(boxplot-2) added the mean of each group to a boxplot with `stat_summary()`. The same layer draws the means alone.
+
+```{r, warning=FALSE, fig.alt="Five points, one per continent, at the mean life expectancy: Africa lowest near 59 years, Europe highest near 76, Oceania near 67, Asia near 71 and the Americas near 74."}
+p +
+  stat_summary(fun = mean, geom = "point")
 ```
 
-This plot is called a **mean-error-bar** plot. Let's take a detailed look at this plot. The distance from the mean point to the lower bound of the error bar is the so called **standard error**, which is defined as the standard deviation of the sample divided by the square root of the sample size. Let's try to calculate the upper and lower bounds of the error bar. 
+Five points, and nothing says how far to trust each of them. A mean of 10 countries is less settled than a mean of 50: one unusual country moves it much more. The **standard error** of a mean puts a number on this. It is the standard deviation of the values divided by the square root of how many there are, so it shrinks as the group grows. We compute it for Africa, where no value is missing.
 
 ```{r}
-sale_price_1_story <- sahp$sale_price[sahp$house_style == "1Story"]
-sale_price_1_story_se <- sd(sale_price_1_story)/sqrt(length(sale_price_1_story))
-mean(sale_price_1_story) + sale_price_1_story_se
-mean(sale_price_1_story) - sale_price_1_story_se
+africa <- gm04_cont$life_expectancy[gm04_cont$continent == "Africa"]
+length(africa)
+mean(africa)
+africa_se <- sd(africa) / sqrt(length(africa))
+africa_se
+mean(africa) - africa_se
+mean(africa) + africa_se
 ```
 
-You may notice that we are referring the data as sample since the `sahp` dataset contains only a sample of houses from a much larger population of houses. An important application of error bar is to construct the 95% confidence interval of the population mean. An approximate 95% confidence interval for the population mean is the sample mean $\pm$ 1.96 $\times$ se. If the data follows a normal distribution, you can construct such a confidence interval by setting the multiplier of the standard error in the error bar to be 1.96.  
+The usual error bar runs from the mean minus one standard error to the mean plus one standard error, the last two numbers. ggplot2 has a function that returns exactly these three values, `mean_se()`.
 
 ```{r}
-g + geom_point(stat = "summary", 
-                fun = "mean") + 
-  geom_errorbar(stat = "summary", 
-                fun.data = "mean_se", 
-                width = 0.2, 
-                fun.args = list(mult = 1.96))
+mean_se(africa)
 ```
 
-Of course, you can also add the error bar on top of the other plots like the boxplot or violin plot.
+Its result is a small data frame with the mean as `y` and the two ends of the bar as `ymin` and `ymax`, equal to what we computed by hand. `stat_summary()` can apply such a function to every group. A function that returns one number goes into `fun`, as `mean` did above. A function that returns `y`, `ymin` and `ymax` goes into `fun.data`.
+
+```{r, warning=FALSE, fig.alt="The five continent means, each with a vertical line one standard error up and down. The line is shortest for Europe and clearly longest for Oceania."}
+p +
+  stat_summary(fun.data = mean_se) +
+  labs(caption = "Points: means. Lines: one standard error each way.")
+```
+
+One layer draws the point and its line. For Africa the line runs from `r round(mean(africa) - africa_se, 2)` to `r round(mean(africa) + africa_se, 2)` years. The line of Oceania is the longest, mainly because its mean rests on the fewest countries. The caption says what the lines are, a habit this section keeps and explains in a caution below.
+
+To get the familiar bars with caps, name the geom: `geom = "errorbar"`. Its argument `width` sets the width of the caps in units of the x-axis, where neighboring groups are 1 apart; without it the caps are 0.9 wide and almost touch. An error bar has no point of its own, so the layer of means stays.
+
+```{r, warning=FALSE, fig.alt="The same means with capped error bars of one standard error; the bar of Oceania is more than three times as long as the bar of Europe."}
+p +
+  stat_summary(fun = mean, geom = "point") +
+  stat_summary(fun.data = mean_se, geom = "errorbar", width = 0.2) +
+  labs(caption = "Bars: one standard error each way.")
+```
+
+### An approximate 95 percent interval
+
+A bar of one standard error is short. A more useful bar is an approximate **95 percent confidence interval** for the mean: the mean $\pm$ 1.96 standard errors. If the values are a sample from a larger population, an interval computed this way covers the mean of that population in about 95 of 100 samples. `mean_se()` has an argument `mult`, the multiplier of the standard error, and `stat_summary()` passes arguments to its function through the list `fun.args`.
+
+```{r, warning=FALSE, fig.alt="The five means with 95 percent error bars, about twice as long as before. The bar of Oceania is the longest and reaches the lower end of the bar of the Americas; the bar of Africa lies below all others."}
+p +
+  stat_summary(fun = mean, geom = "point") +
+  stat_summary(fun.data = mean_se, fun.args = list(mult = 1.96),
+               geom = "errorbar", width = 0.2) +
+  labs(caption = "Bars: approximate 95 percent intervals.")
+```
+
+The interval for Africa is `r round(mean_se(africa, mult = 1.96)$ymin, 1)` to `r round(mean_se(africa, mult = 1.96)$ymax, 1)` years. Two things keep this honest. The multiplier 1.96 is right for large groups; for a group of 10, such as Oceania, the correct multiplier is about `r round(qt(0.975, df = 9), 2)`, so that bar is still somewhat too short. And the interval treats the countries as a sample from a larger population, which is the usual reading for patients in a study and only a rough one for the countries of a continent.
+
+Error bars can be put over a plot of the data. Over the violins of Section \@ref(violin) they show how different the two questions are.
+
+```{r, warning=FALSE, fig.alt="Violins of life expectancy for the five continents with the mean and its 95 percent error bar inside each. Every violin is at least twice as tall as its error bar; the violin of Africa spans about 44 to 77 years."}
+p +
+  geom_violin() +
+  stat_summary(fun = mean, geom = "point") +
+  stat_summary(fun.data = mean_se, fun.args = list(mult = 1.96),
+               geom = "errorbar", width = 0.2) +
+  labs(caption = "Bars: approximate 95 percent intervals.")
+```
+
+The violin shows where the countries are, and the bar shows how precisely their mean is known. Many countries of every continent lie outside the bar, and in all but Oceania most of them do. That is no mistake: an error bar is not a range for the data.
+
+The same code works for any table. In the house sales of `sahp`, we keep the one-story and two-story houses with `%in%` (Section \@ref(subset-df)) and compare their mean sale prices.
+
+```{r, warning=FALSE, fig.alt="Mean sale price with 95 percent error bars for two house styles: about 183 thousand dollars for 1Story and about 198 for 2Story; the two bars overlap between about 170 and 201."}
+sahp_styles <- sahp[sahp$house_style %in% c("1Story", "2Story"), ]
+ggplot(sahp_styles, aes(x = house_style, y = sale_price)) +
+  stat_summary(fun = mean, geom = "point") +
+  stat_summary(fun.data = mean_se, fun.args = list(mult = 1.96),
+               geom = "errorbar", width = 0.2) +
+  labs(x = "House style", y = "Sale price ($1,000)",
+       caption = "Bars: approximate 95 percent intervals.")
+```
+
+The two bars overlap over much of their length, so these houses alone do not settle which style has the higher mean price.
+
+::: {.infobox .caution data-latex="{caution}"}
+An error bar is computed from the rows it is given, so the rows must be the units you mean. `gm2004` holds every country twice, once per gender, with the same life expectancy in both rows. In the figure below the wide grey bars come from `gm04_cont` and the narrow navy bars from the doubled table, a layer with its own data (Section \@ref(multi-geom)).
+
+```{r, warning=FALSE, fig.alt="For each continent a wide grey error bar and, inside it, a shorter navy bar with narrower caps, both centered on the same mean. Every navy bar is about seven tenths as long as its grey bar."}
+p +
+  stat_summary(fun.data = mean_se, geom = "errorbar", width = 0.4,
+               color = "grey40") +
+  stat_summary(data = gm2004[!is.na(gm2004$continent), ],
+               fun.data = mean_se, geom = "errorbar", width = 0.2,
+               color = "navy") +
+  labs(caption = "Bars: one standard error. Grey: one row per country. Navy: two rows.")
+```
+
+The means agree, but every navy bar is too short. Copying each country did not add information; it only doubled the count whose square root the standard error divides by.
+:::
+
+### Two groups side by side
+
+`gm2004` is the right table when women and men are compared. Its column `cholesterol` is the mean total cholesterol (a fat-like substance in the blood) of the women or of the men of a country, in millimoles per liter (mmol/L), so a row is a country and gender. As in Section \@ref(boxplots), we keep the rows with a known continent and a cholesterol value, and map `gender` to `color` and `shape`.
+
+```{r, fig.alt="Mean cholesterol with 95 percent lines for women and men, side by side within each of five continents. Women are higher than men in Africa, the Americas and Asia; in Europe and Oceania the two lines overlap almost fully. Africa is lowest, Europe highest."}
+chol_cont <- gm2004[!is.na(gm2004$continent) & !is.na(gm2004$cholesterol), ]
+ggplot(chol_cont, aes(x = continent, y = cholesterol,
+                      color = gender, shape = gender)) +
+  stat_summary(fun.data = mean_se, fun.args = list(mult = 1.96),
+               position = position_dodge(width = 0.4)) +
+  scale_color_viridis_d(end = 0.7) +
+  labs(x = "Continent", y = "Mean total cholesterol (mmol/L)",
+       color = "Gender", shape = "Gender",
+       caption = "Lines: approximate 95 percent intervals.")
+```
+
+`stat_summary()` now forms a group for every continent and gender. Without the `position` argument the two lines of a continent would be drawn at the same place, one over the other. `position_dodge(width = 0.4)` places them 0.4 / 2 = 0.2 apart, one to the left and one to the right of the continent's position, the dodging of Section \@ref(bar-aes). When you use two layers, a point and an error bar, give both the same `position`.
+
+### Error bars from numbers you already have
+
+Often the limits are already computed: a report gives each estimate with its interval. Then there is nothing for `stat_summary()` to do. Put the numbers in a data frame and map the two ends of the bar to the aesthetics `ymin` and `ymax` of `geom_errorbar()`. The table below is typed in, with invented numbers: the percent of adults who smoke in three districts, each with a 95 percent interval.
+
+```{r, fig.alt="Three points with error bars for the districts Central, North and South. Central is highest at 24.5 percent with a short bar; South has by far the longest bar, from 16.4 to 25.6 percent."}
+smoking_est <- data.frame(
+  district = c("North", "Central", "South"),
+  percent  = c(18.2, 24.5, 21.0),
+  lower    = c(15.9, 22.8, 16.4),
+  upper    = c(20.5, 26.2, 25.6)
+)
+ggplot(smoking_est, aes(x = district, y = percent)) +
+  geom_point() +
+  geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.2) +
+  labs(x = "District", y = "Adults who smoke (%)",
+       caption = "Bars: 95 percent intervals as reported.")
+```
+
+The bars need not be symmetric around the point; they are drawn where the table says. For horizontal bars, map the group to `y`, the estimate to `x` and the limits to `xmin` and `xmax`. Computing such a table of means and limits by group from raw data is a task for Chapter \@ref(data-manipulation).
+
+::: {.infobox .caution data-latex="{caution}"}
+Always say what a bar is. Three different bars are in common use, and they answer different questions: the standard deviation (how spread out are the values?), the standard error, and the 95 percent interval (both: how precisely is the mean known?). We compute all three for Africa and Oceania with the tools of Section \@ref(subset-df) and Section \@ref(df-missing).
+
 ```{r}
-g  + geom_boxplot() +
-  geom_point(stat = "summary",
-                fun = "mean") +
-  geom_errorbar(stat = "summary",
-                fun.data = "mean_se",
-                width = 0.2)
+le_af <- gm04_cont$life_expectancy[gm04_cont$continent == "Africa"]
+le_oc <- gm04_cont$life_expectancy[gm04_cont$continent == "Oceania"]
+le_mean <- c(mean(le_af), mean(le_oc, na.rm = TRUE))
+le_sd   <- c(sd(le_af), sd(le_oc, na.rm = TRUE))
+le_n    <- c(sum(!is.na(le_af)), sum(!is.na(le_oc)))
+le_bars <- data.frame(
+  continent = rep(c("Africa", "Oceania"), times = 3),
+  bar  = rep(c("SD", "SE", "95%"), each = 2),
+  mean = rep(le_mean, times = 3),
+  half = c(le_sd, le_sd / sqrt(le_n), 1.96 * le_sd / sqrt(le_n))
+)
+le_bars
 ```
 
-```{r}
-g  + geom_violin() +
-  geom_point(stat = "summary",
-                fun = "mean") +
-  geom_errorbar(stat = "summary",
-                fun.data = "mean_se",
-                width = 0.2)
+```{r, fig.alt="Two panels, Africa and Oceania, each with three error bars around the same mean. In Africa the standard deviation bar is about seven times as long as the standard error bar; in Oceania only about three times, and the 95 percent bar is more than half as long as the standard deviation bar."}
+ggplot(le_bars, aes(x = factor(bar, levels = c("SD", "SE", "95%")), y = mean)) +
+  geom_point() +
+  geom_errorbar(aes(ymin = mean - half, ymax = mean + half), width = 0.2) +
+  facet_wrap(~ continent) +
+  labs(x = "Kind of bar", y = "Life expectancy (years)")
 ```
 
-In this section, we introduced the error bar plot, which visualizes the uncertainty in a measurement. The standard error bar shows the mean $\pm$ one standard error, while a 95% confidence interval uses a multiplier of 1.96. Error bars can be overlaid on top of boxplots or violin plots to combine distribution information with uncertainty measures.
+The same data give bars of very different lengths, and a reader cannot tell from the picture which one was drawn. Name the bar in the caption or the axis title of every figure that has one.
+:::
+
+::: {.infobox .caution data-latex="{caution}"}
+You will often see means drawn as bars (Section \@ref(geom-col)) with an error bar on top. Points with intervals, as in this section, carry the same information and are usually the better choice. A bar must start at zero (Section \@ref(bar-charts)), which squeezes the differences between the means into the top of the plot, and the bar fills a range of values in which there may be no data at all.
+:::
 
 ### Exercises
 
-1. Using the `gm2004` dataset from the **r02pro** package, create a mean-error-bar plot for `cholesterol` grouped by `continent`, restricting to `"Africa"`, `"Americas"`, and `"Europe"`. Set the error bar width to 0.3.
+1.  `BMI_female` in `gm04_cont` is the mean body mass index (BMI, weight in kilograms divided by the square of height in meters) of the women of a country.
 
-2. Modify the plot from Exercise 1 to show a 95% confidence interval by setting `fun.args = list(mult = 1.96)` in `geom_errorbar()`.
+    a.  Draw the mean of `BMI_female` for each continent with error bars of one standard error and caps of width 0.3. Label the axes and say in the caption what the bars are.
+    b.  Which continent has the longest bar? Count the countries with a value in each continent and explain.
 
-3. Using the `sahp` dataset, create a mean-error-bar plot for `sale_price` grouped by `house_style` (restricting to `"1Story"` and `"2Story"`), and overlay a boxplot underneath the error bars.
+2.  We check the bar of Oceania in Exercise 1 by hand, starting from `gm04`.
 
-4. Manually verify the error bar bounds for the `"Africa"` group in Exercise 1 by computing the mean and standard error of `cholesterol` for African countries.
+    a.  Run `mean(gm04$BMI_female[gm04$continent == "Oceania"])`. Give two separate reasons why the result is `NA`.
+    b.  Use `which()` to extract the `BMI_female` values of Oceania. Compute their mean, the number of values that are not missing, and the standard error. Why is `length()` the wrong count here?
+    c.  Compute the two ends of the bar and compare them with the result of `mean_se()` on the same vector.
 
+3.  Predict, then check. The caution in the text drew life expectancy from the full `gm2004`, where every country appears twice.
+
+    a.  Before running any code: by what factor does the standard error of a continent change when every country is counted twice? And if every country were counted four times?
+    b.  Check your first prediction for Europe: apply `mean_se()` to the life expectancy of the European rows of `gm04` and of `gm2004`, and divide the length of one bar by the length of the other. Why is the ratio not exactly the factor you predicted?
+
+4.  A report gives the mean systolic blood pressure (the higher of the two numbers in a reading, in millimeters of mercury, mmHg) of three age groups with 95 percent intervals: 118 (115 to 121) for ages 20 to 39, 127 (123 to 131) for ages 40 to 59, and 139 (131 to 147) for ages 60 and over. The numbers are invented for this exercise.
+
+    a.  Type the estimates and their limits into a data frame and draw them as points with error bars, with axis titles and a caption.
+    b.  Draw the same plot with horizontal bars.
+    c.  Which age group was probably the smallest? Say what you base your answer on.
+
+5.  For the houses in `sahp`, draw the mean `sale_price` for each kitchen quality (`kit_qual`) with approximate 95 percent error bars. Put the four qualities in the order `"Fair"`, `"Average"`, `"Good"`, `"Excellent"` with `factor()` inside `aes()`, and label the plot with units. Which two groups have the longest bars, and how many houses are in each of them?

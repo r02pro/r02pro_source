@@ -1,82 +1,212 @@
-## Review of Basic Visualization {#review-basic-visualization}
+## Review: Choosing and Finishing a Plot {#review-basic-visualization}
 
-In this chapter, we have introduced the most commonly used plots for visualization. It is helpful to review what we have learned so far. 
+This chapter introduced one geom after another. A real analysis runs the other way: you start from a question and the variables that can answer it, choose a plot, and then finish the figure so that somebody else can read it. This section puts the chapter in that order. It has a table for choosing a plot, the template that all the plots share, one figure built from the first line to the saved file, and a checklist for a finished figure.
 
-### Summary of geoms
-
-```{r echo = FALSE, message=FALSE}
-library(kableExtra)
-Names <- c("Histogram",
-           "Density Plot",
-           "Boxplot",
-           "Bar Chart",
-           "Pie Chart",
-           "Scatterplot",
-           "Line Plot",
-           "Smoothline",
-           "Bar Chart",
-           "Boxplot")
-Type  <- c("One continuous variable","(e.g. `cholesterol`)","","","","One discrete variable","(e.g. `kit_qual`)", "Two continuous variables", "(e.g. `sugar` and `cholesterol`)", "","Two discrete variables", "(e.g. `kit_qual` and `heat_qual`)", "One continuous variable and one discrete variable")
-Funs <- c("`geom_histogram(aes(x = cholesterol))`", "`geom_density(aes(x = cholesterol))`", '`geom_boxplot(aes(x = "", y = sale_price))`',
- "`geom_bar(mapping = aes(x = kit_qual))`",'`geom_bar(aes(x = "", y = prop, fill = kit_qual), stat = "identity") + coord_polar("y")` ',
- "`geom_point(mapping = aes(x = sugar, y = cholesterol))`",
- "`geom_line(mapping = aes(x = dt_sold, y = sale_price))`",
- "`geom_smooth(mapping = aes(x = sugar, y = cholesterol))`",
- "`geom_bar(mapping = aes(x = kit_qual, fill = central_air))`","`geom_boxplot(aes(x = kit_qual, y = sale_price))`")
-Section <- c("\\@ref(histogram)","\\@ref(density-plot)","\\@ref(boxplots)","\\@ref(intro-bar-chart)","\\@ref(pie-charts)","\\@ref(scatterplot)","\\@ref(line-plot)","\\@ref(smoothline)","\\@ref(bar-aes)","\\@ref(boxplot-2)")
-
-
-
-d <- data.frame(Names, Funs, Section)
-kableExtra::kable(d) %>% 
-  kableExtra::row_spec(c(3, 5,8), hline_after = T)%>%
-  kableExtra::pack_rows("One continuous variable (e.g. `cholesterol` or `sale_price`)", 1, 3,background = "orange")%>%
-  pack_rows("One discrete variable (e.g. `kit_qual`)", 4, 5,background = "orange")%>%
-  pack_rows("Two continuous variables (e.g. `sugar` and `cholesterol`)", 6, 8,background = "orange")%>%
-  pack_rows("Two discrete variables (e.g. `kit_qual` and `central_air`):", 9, 9,background = "orange")%>%
-  pack_rows("One continuous variable and one discrete variable (e.g. `kit_qual` and `sale_price`):", 10, 10,background = "orange")
-#row_spec(4,hline_after = T)
-```
-
-
-### The grammatical structure of `ggplot()`
-
-Next, we review the grammatical structure of `ggplot()`.
-
-```{r echo = FALSE}
-Code  <- c("`ggplot(data = <DATA>) +`", "`<GEOM_FUNCTION>(`", "`mapping = aes(<MAPPINGS>),`", "`stat = <STAT>, `", "`position = <POSITION>) + `", "`<COORDINATE_FUNCTION> +`", "`<FACET_FUNCTION> +`","`<SCALE_FUNCTION> +`", "`<THEME_FUNCTION>`")
-Info <- c("data to be used", "geom for generating the desirable plot", "aesthetic mappings, this may include the x and y axes and other features like `color`, `shape`, `fill`, `linetype`, `size`, etc.", "statistical transformation, for example, when we create the errorbar", "position, like `stack`, `dodge`, `fill`", "such as flipping the x and y axes", "`facet_wrap()` and `facet_grid()`, create multiple plots for different subsets of the data", "customize the x and y breaks", "customize labels, title, and fonts")
-d <- data.frame(Code, Info)
-kableExtra::kable(d, format = "pipe") 
-```
-
-### A complex `ggplot()` example
-
-To conclude this chapter, let's look at an example with all components.
-
-```{r, message=FALSE}
+```{r}
+library(ggplot2)
 library(r02pro)
-library(tidyverse)
-ggplot(data = na.omit(sahp)) +
-  geom_bar(
-    mapping = aes(x = kit_qual, fill = oa_qual > 5),
-    stat = "count", 
-    position = "fill") +
-  coord_flip() +
-  facet_wrap(vars(house_style)) +
-  scale_y_continuous(breaks = seq(from = 0, to = 1, by = 0.2)) +
-  theme(plot.title = element_text(size = 24, color = "magenta")) +
-        xlab("Kitchen quality") +
-  ylab("Proportion") +
-  ggtitle('A bar chart in proportion of kitchen quality')
 ```
 
-This plot shows a bar chart using the data `sahp` for the variable `kit_qual`, map the variable `oa_qual > 5` to the fill aesthetic and with `fill` position, with the x and y coordinates flipped, faceted using the variable `house_style`, and with the breaks on the y axis, the title and its font, the label on the y axis being customized.
+### Which plot for which variables
+
+The plot follows from the kinds of variables you have: continuous (a measurement, such as `cholesterol`) or categorical (a group, such as `kit_qual`), and how many of each. The table lists the plots of this chapter in that way, each with its shortest code in the style of this book and the section that teaches it.
+
+```{r review-geoms, echo=FALSE}
+plot_table <- data.frame(
+  Plot = c("Histogram", "Density plot", "Boxplot",
+           "Bar chart, counted from the rows", "Bar chart, heights given", "Pie chart",
+           "Scatterplot", "Smooth curve over the points",
+           "Line plot",
+           "Bar chart with `fill`",
+           "Boxplots side by side", "Boxplots with jittered points", "Density curves",
+           "A mapped aesthetic", "Facets"),
+  Code = c('ggplot(gm2004, aes(x = cholesterol)) + geom_histogram(binwidth = 0.25)',
+           'ggplot(gm2004, aes(x = cholesterol)) + geom_density()',
+           'ggplot(sahp, aes(y = sale_price)) + geom_boxplot()',
+           'ggplot(sahp, aes(x = kit_qual)) + geom_bar()',
+           'ggplot(kit_count, aes(x = kit_qual, y = Freq)) + geom_col()',
+           'ggplot(kit_count, aes(x = "", y = prop, fill = kit_qual)) + geom_col() + coord_polar(theta = "y")',
+           'ggplot(gm2004, aes(x = sugar, y = cholesterol)) + geom_point()',
+           'ggplot(gm2004, aes(x = sugar, y = cholesterol)) + geom_point() + geom_smooth()',
+           'ggplot(jp, aes(x = year, y = life_expectancy)) + geom_line()',
+           'ggplot(sahp, aes(x = kit_qual, fill = central_air)) + geom_bar(position = "dodge")',
+           'ggplot(sahp, aes(x = kit_qual, y = sale_price)) + geom_boxplot()',
+           'ggplot(sahp, aes(x = kit_qual, y = sale_price)) + geom_boxplot(outlier.shape = NA) + geom_jitter(position = position_jitter(width = 0.2, height = 0, seed = 1), alpha = 0.5)',
+           'ggplot(gm2004, aes(x = cholesterol, fill = gender)) + geom_density(alpha = 0.5)',
+           'ggplot(gm2004, aes(x = sugar, y = cholesterol, color = gender)) + geom_point()',
+           'ggplot(gm2004, aes(x = sugar, y = cholesterol)) + geom_point() + facet_wrap(~ gender)'),
+  Label = c("histogram", "density-plot", "boxplot-1",
+            "intro-bar-chart", "geom-col", "pie-charts",
+            "scatterplot", "smoothline",
+            "line-plot",
+            "bar-aes",
+            "boxplot-2", "boxplot-jitter", "density-plot",
+            "aes-local-map", "arrange-multi-plots")
+)
+# Every code string of the table is run here, on the tables it names, so that
+# a row that stops working stops the build. Nothing is drawn and nothing is kept.
+local({
+  kit_count <- data.frame(table(kit_qual = sahp$kit_qual))
+  kit_count$prop <- kit_count$Freq / sum(kit_count$Freq)
+  jp <- gm[which(gm$country == "Japan" & gm$year >= 1950 & gm$year <= 2019), ]
+  for (code in plot_table$Code) {
+    suppressWarnings(suppressMessages(ggplot_build(eval(parse(text = code)))))
+  }
+})
+plot_shown <- data.frame(Plot = plot_table$Plot,
+                         Code = paste0("`", plot_table$Code, "`"),
+                         Section = paste0("\\@ref(", plot_table$Label, ")"))
+plot_kable <- knitr::kable(plot_shown,
+                           format = if (knitr::is_latex_output()) "latex" else "html")
+plot_kable <- kableExtra::pack_rows(plot_kable, "One continuous variable (`cholesterol`, `sale_price`)", 1, 3)
+plot_kable <- kableExtra::pack_rows(plot_kable, "One categorical variable (`kit_qual`)", 4, 6)
+plot_kable <- kableExtra::pack_rows(plot_kable, "Two continuous variables (`sugar` and `cholesterol`)", 7, 8)
+plot_kable <- kableExtra::pack_rows(plot_kable, "A variable over time (`life_expectancy` by `year`)", 9, 9)
+plot_kable <- kableExtra::pack_rows(plot_kable, "Two categorical variables (`kit_qual` and `central_air`)", 10, 10)
+plot_kable <- kableExtra::pack_rows(plot_kable, "One continuous and one categorical variable (`sale_price` or `cholesterol`, and a group)", 11, 13)
+plot_kable <- kableExtra::pack_rows(plot_kable, "One more variable, on any of the plots above", 14, 15)
+plot_kable
+```
+
+The code uses the tables `gm2004` and `sahp` of the r02pro package as they are. Three rows need a table built earlier: the two that use `kit_count`, the counts and proportions of kitchen quality from Section \@ref(geom-col), and the line plot, which uses `jp`, the rows of Japan from Section \@ref(line-plot). Each line is only the start of a figure, without labels, and most of the health plots drop rows with missing values. The rest of this section is about what comes after the first line.
+
+Two reminders go with the table. A numeric column that stands for groups, such as the number of bedrooms, is turned into groups with `factor()` (Section \@ref(aes-constant-value)). And in `gm2004` a row is a country and gender, so a plot of a column that is the same for women and men draws every country twice. For such columns use the one-row-per-country table `gm04` of Section \@ref(scatterplot).
+
+### The template of a ggplot
+
+Every plot of this chapter fits one template. Only the first two lines are required. Each of the others has a default, which is why the code in the table above is so short.
+
+```{r review-template, echo=FALSE}
+template <- data.frame(
+  Code = c("`ggplot(<DATA>, aes(<MAPPINGS>)) +`",
+           "`<GEOM_FUNCTION>(aes(<MAPPINGS>), <SETTINGS>,`",
+           "`stat = <STAT>,`",
+           "`position = <POSITION>) +`",
+           "`<SCALE_FUNCTION> +`",
+           "`<FACET_FUNCTION> +`",
+           "`<COORDINATE_FUNCTION> +`",
+           "`labs(<LABELS>) +`",
+           "`<THEME_FUNCTION>`"),
+  Meaning = c("the data, and the mappings that every layer inherits: `x`, `y`, and aesthetics such as `color`, `fill`, `shape`, `size` and `linetype`",
+              "a layer, one per geom; it can add mappings of its own, and it takes the values you set for the whole layer, such as `alpha = 0.5`",
+              "the statistic computed from the data before anything is drawn: `geom_bar()` counts the rows and `geom_smooth()` fits a curve; every geom has its default, so this is rarely written",
+              "where elements that share a place go: `\"stack\"`, `\"dodge\"`, `\"fill\"`, or `position_jitter()`",
+              "scales turn data values into positions and colors: `scale_x_log10()`, `scale_y_continuous(breaks = )`, `scale_color_viridis_d()`",
+              "facets draw one panel per group: `facet_wrap()`, `facet_grid()`",
+              "the coordinate system: `coord_cartesian()` zooms in without removing rows, `coord_polar()` bends a bar into a pie",
+              "the words: title, axis titles with units, legend titles, caption",
+              "themes control everything that is not data: `theme_minimal()`, `theme(legend.position = \"bottom\")`")
+)
+knitr::kable(template, format = "pipe")
+```
+
+The mappings are written in `ggplot()`, where every layer finds them. A layer can add its own or replace an inherited one (Section \@ref(multi-geom)). A fixed value, such as one color for all points, is set in the layer outside `aes()` (Section \@ref(aes-set)).
+
+### One figure, from the first line to the file
+
+The question is the one of Section \@ref(smoothline): do people in countries that eat more sugar have higher cholesterol? The plot will also show the HDI category of each country, one of four groups by the Human Development Index (a score that combines health, education and living standard). A row of `gm2004` is a country and gender, `sugar` is the sugar and sweeteners eaten per person in grams per day, and `cholesterol` is the mean total cholesterol in the blood of the women or of the men, in mmol/L (millimoles per liter). We first keep the rows with a known HDI category and put the categories in order, as in Section \@ref(legend-order), so that no scale has to deal with a missing group.
+
+```{r}
+gm2004_hdi <- gm2004[!is.na(gm2004$HDI_category), ]
+gm2004_hdi$HDI_category <- factor(gm2004_hdi$HDI_category,
+                                  levels = c("low", "medium", "high", "very high"))
+```
+
+**Step 1: data and mapping.** The first line says which table is used and which columns go on the axes. It draws the panel and the axes, and no data yet.
+
+```{r review-step-1, fig.alt = "An empty plot panel with sugar on the x-axis, from 0 to 200, and cholesterol on the y-axis, from below 4 to above 5.5; no data are drawn."}
+p1 <- ggplot(gm2004_hdi, aes(x = sugar, y = cholesterol))
+p1
+```
+
+**Step 2: layers.** We add the points, made half transparent so that the crowded places show, and a straight-line fit for the overall trend. Of the `r nrow(gm2004_hdi)` rows, `r sum(is.na(gm2004_hdi$sugar) | is.na(gm2004_hdi$cholesterol))` have no sugar or no cholesterol value and are left out by both layers.
+
+```{r review-step-2, warning = FALSE, message = FALSE, fig.alt = "Scatterplot of mean cholesterol against sugar per person with half-transparent black points and a rising blue straight line with a narrow grey band; the axis titles are still the column names."}
+p2 <- p1 +
+  geom_point(alpha = 0.5) +
+  geom_smooth(method = "lm")
+p2
+```
+
+**Step 3: one more variable.** The points are colored by HDI category, on a viridis scale. The mapping is written in `geom_point()`, so only the points are split into groups, and the line is set to black. The argument `end = 0.9` stops the scale before its pale yellow end, which is hard to see on the white background of step 4. The points now replace those of step 2, so we start again from `p1`.
+
+```{r review-step-3, warning = FALSE, message = FALSE, fig.alt = "The same scatterplot with the points colored by HDI category from dark purple for low to light green for very high, and one black straight line; the low category sits at the lower left, and the very high category along the top, from about 65 to 190 g of sugar."}
+p3 <- p1 +
+  geom_point(aes(color = HDI_category), alpha = 0.5) +
+  geom_smooth(method = "lm", color = "black") +
+  scale_color_viridis_d(end = 0.9)
+p3
+```
+
+The colors add something the line cannot show. The countries with a low HDI category sit at the lower left, with little sugar and low cholesterol. Those with a very high category lie along the top, although many of them eat no more sugar than the countries just below them. Facets (Section \@ref(arrange-multi-plots)) are the other way to show a group, and the better one when the groups overlap.
+
+**Step 4: labels and theme.** `labs()` gives a title that states the finding, axis titles with units, a legend title and a caption. A complete theme changes the look, and `legend.position` comes after it, because a complete theme would put the legend back on the right (Section \@ref(themes)).
+
+```{r review-step-4, warning = FALSE, message = FALSE, fig.alt = "The finished figure, titled Cholesterol is higher where more sugar is eaten: the colored points and the black line on a white background, axis titles with units, a caption naming the data, and the legend HDI category at the bottom."}
+p4 <- p3 +
+  labs(title = "Cholesterol is higher where more sugar is eaten",
+       x = "Sugar (g per person per day)",
+       y = "Mean total cholesterol (mmol/L)",
+       color = "HDI category",
+       caption = "One point per country and gender, 2004. Source: Gapminder, from the r02pro package") +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+p4
+```
+
+The line rises by about `r round(100 * coef(lm(cholesterol ~ sugar, data = gm2004_hdi))[["sugar"]], 1)` mmol/L for every 100 g of sugar per day. This is a pattern across countries. It does not say that sugar raises the cholesterol of a person, since richer countries differ from poorer ones in much more than sugar.
+
+**Save it.** The last step writes the figure to a file at a stated size (Section \@ref(ggsave)).
+
+```{r, message = FALSE, warning = FALSE}
+if (!dir.exists("data")) dir.create("data")
+ggsave("data/sugar_cholesterol.png", plot = p4, width = 6, height = 4, dpi = 300)
+file.exists("data/sugar_cholesterol.png")
+```
+
+### A checklist for a finished figure {#figure-checklist}
+
+Before a figure leaves your hands, check five things.
+
+1.  **Labels with units.** Every axis says what is measured and in which unit, the legend has a readable title, and the title states the finding (Section \@ref(labs)).
+2.  **Bars start at zero.** The length of a bar is its value. To show a small change, use points or a line on a zoomed axis (Section \@ref(geom-col)).
+3.  **Colors that everyone can read.** The viridis scales survive printing in grey and the common forms of color blindness. Do not set red against green, and give two groups a second cue, a shape or a line type, where telling them apart matters (Section \@ref(aes-scales)).
+4.  **Group sizes shown or stated.** A box, a curve or a bar looks equally sure of itself for the `r sum(sahp$kit_qual == "Fair", na.rm = TRUE)` houses with a fair kitchen and for the `r sum(sahp$kit_qual == "Average", na.rm = TRUE)` with an average one. Show the points, or give the counts in the text or the caption (Section \@ref(boxplot-jitter)).
+5.  **Saved with code at a stated size.** `ggsave()` with `plot`, `width` and `height` gives the same file every time, which a plot exported by hand does not.
 
 ### Exercises
 
-1. Using the `gm2004` dataset from the **r02pro** package, create a scatterplot of `sugar` (x-axis) vs. `cholesterol` (y-axis), colored by `continent`, with a smoothing line added via `geom_smooth()`. Customize the axis labels and add a title.
+1.  Predict, then check. Build `gm2004_cont <- gm2004[!is.na(gm2004$continent), ]`, the rows of `gm2004` with a known continent. Two plots of `sugar` (x-axis) against `cholesterol` (y-axis) are drawn from it, each with `geom_point()` and `geom_smooth(method = "lm")`. Plot A maps `color = continent` inside `ggplot()`. Plot B maps `color = continent` inside `geom_point()`.
 
-2. Using the `sahp` dataset, create a faceted histogram of `sale_price` with one panel per `house_style` (restrict to `"1Story"` and `"2Story"`). Customize the number of bins to 15.
+    a.  Before you run anything, predict how many lines each plot draws.
+    b.  Draw both plots and check. Explain the difference with the rules of Section \@ref(multi-geom).
+    c.  Finish the plot you would show to a reader: a viridis scale, axis titles with units, a legend title, and a title that states what you see.
 
-3. Recreate the complex example plot above, but replace `kit_qual` with `house_style` and facet by `kit_qual` instead. Add appropriate axis labels and a title.
+2.  The data `sahp` holds houses sold in Ames, Iowa, with the sale price `sale_price` in thousands of dollars.
+
+    a.  Build a table of the houses whose `house_style` is `"1Story"` or `"2Story"` with `sahp[sahp$house_style %in% c("1Story", "2Story"), ]`. How many houses does it have?
+    b.  Draw a histogram of `sale_price` from that table with 15 bins and one panel per house style, with labeled axes.
+    c.  Replace `bins = 15` by `binwidth = 25` and `boundary = 0`. Which of the two versions has bin edges you can name?
+    d.  Which house style has the higher typical price? Would `scales = "free_x"` make that comparison easier or harder?
+
+3.  The table below holds the median waiting time (in minutes) at four clinics; the numbers are invented. The figure drawn from it has three faults.
+
+    ```{r review-faults, fig.alt = "A faulty bar chart of the waiting times at four clinics: salmon bars on a y-axis cut to the range 40 to 48, axis titles clinic and wait, and a legend titled fill with the single key steelblue."}
+    waits <- data.frame(clinic = c("East", "North", "South", "West"),
+                        wait = c(44, 42, 45, 47))
+    ggplot(waits, aes(x = clinic, y = wait, fill = "steelblue")) +
+      geom_col() +
+      coord_cartesian(ylim = c(40, 48))
+    ```
+
+    a.  Name the three faults, and say which item of the checklist each one breaks (one of them is not on the checklist: find it in Section \@ref(aes-constant-value)).
+    b.  Measured in the figure from the bottom of the panel, about how many times as tall as the bar of North is the bar of West? What is the true ratio of the two waiting times?
+    c.  Write the code of the corrected figure.
+
+4.  For each question, say which plot you would draw and which columns you would map to which aesthetics. Then draw it, with labels and units. Parts d and e use `gm`, which has one row per country and year (Section \@ref(intro-dataset)); take the rows you need with `which()`.
+
+    a.  How are the living areas (`liv_area`, in square feet) of the houses in `sahp` distributed?
+    b.  How many houses of each `house_style` are there in `sahp`?
+    c.  Do houses with more bedrooms (`bedroom`) sell for more?
+    d.  How has the child mortality of India (`child_mortality`, deaths under age five per 1,000 births) changed from 1950 to 2019?
+    e.  In 2004, did people live longer (`life_expectancy`, in years) in countries with a higher GDP per person (`GDP_per_capita`, in $1,000), and was the pattern the same on every continent?

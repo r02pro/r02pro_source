@@ -1,111 +1,194 @@
 ## Violin Plots {#violin}
 
-In this section, we introduce how to combine music with R via creating **violin plots**. In fact, the violin plot elegantly combines density plot (Section \@ref(density-plot)) and boxplot (Section \@ref(boxplots)) and into a single plot. 
+A boxplot reduces each group to five numbers, so it cannot show the shape of a distribution: a group with two peaks can get the same box as a group with one (Section \@ref(boxplots)). A density plot shows the shape, but more than three or four curves on one plot are hard to read (Section \@ref(density-plot)). A **violin plot** draws one density curve per group and places the groups side by side, as a boxplot does. It is the plot to reach for when you compare the shapes of several distributions.
 
-### The basic violin plot
+Our example is one from Section \@ref(boxplots): the mean total cholesterol of a country (a fat-like substance in the blood, measured in millimoles per liter, mmol/L), which `gm2004` reports separately for women and for men. We keep the rows with a known continent and a cholesterol value, chosen with the base subsetting of Section \@ref(subset-df).
 
-Let's say we want to generate a basic violin plot for the variable `cholesterol` in the `gm2004` dataset.
-
-```{r, warning = FALSE}
-library(r02pro)
+```{r}
 library(ggplot2)
-ggplot(data = gm2004, 
-       aes(x = "", y = cholesterol)) + 
-  geom_violin()
+library(r02pro)
+chol_cont <- gm2004[!is.na(gm2004$continent) & !is.na(gm2004$cholesterol), ]
+nrow(chol_cont)
 ```
 
-To introduce the detail of the generation process of violin plot, it is helpful to review the density plot.
-```{r, warning = FALSE}
-ggplot(data = gm2004, 
-       aes(y = cholesterol)) +
-  geom_density()
-```
+Of the `r nrow(gm2004)` rows of `gm2004`, `r nrow(chol_cont)` remain. Each of them is one country and gender, so a country appears twice in what follows, once with the value of its women and once with the value of its men.
 
-Looking at these two plots, it is easy to see that the basic violin plot is nothing but a **Mirrored Density Plot** with the kernel density estimates on each side. 
+### A violin for each group
 
-### Violin plot with boxplot
+The mapping is the one of a grouped boxplot, the group on `x` and the measurement on `y`, and the geom is `geom_violin()`.
 
-Usually, the violin plot includes the boxplot inside it, providing extra information about the data. To do this, we just add the boxplot layer on top of the violin plot.
-
-```{r, warning = FALSE}
-ggplot(data = gm2004, 
-       aes(x = "", y = cholesterol)) + 
+```{r violin-continent, fig.alt="Violin plots of mean total cholesterol for five continents. Africa's violin sits lowest and is widest near 4.2 mmol/L, Europe's sits highest and is widest near 5.2, and the violins of Asia and Oceania are long and have no single clear bulge."}
+ggplot(chol_cont, aes(x = continent, y = cholesterol)) +
   geom_violin() +
-  geom_boxplot(width = 0.1)
+  labs(x = "Continent", y = "Mean total cholesterol (mmol/L)")
 ```
 
-Here, we set the aesthetic `width = 0.1` in the boxplot to make it thinner. 
+Read a violin by its width: it is wide at the cholesterol values that many rows have and narrow at the values that few have. Africa's violin is widest a little above 4 mmol/L (its median is `r median(chol_cont$cholesterol[chol_cont$continent == "Africa"])`) and Europe's a little above 5 (median `r median(chol_cont$cholesterol[chol_cont$continent == "Europe"])`), which a boxplot would also tell you. What a boxplot would not tell you is the shape. The violin of the Americas has one clear bulge, while the violin of Asia keeps a similar width from about 4.5 to 5.2 mmol/L, the sign of values spread over a wide range with no single typical value.
 
-Just like in the boxplot, we can compare the distributions of a continuous variable for different values of a discrete variable. We can achieve this by mapping the discrete variable to the x axis.
+Where does the outline come from? Take the `r sum(chol_cont$continent == "Africa")` rows of Africa and draw their density curve with `geom_density()`, with cholesterol mapped to `y` so that the curve lies on its side.
+
+```{r violin-density, fig.alt="A density curve of mean total cholesterol for the African rows, drawn sideways: cholesterol from about 3.8 to 5.2 mmol/L on the vertical axis and the density on the horizontal axis, with one peak near 4.2. The curve has the outline of the right half of Africa's violin."}
+ggplot(chol_cont[chol_cont$continent == "Africa", ], aes(y = cholesterol)) +
+  geom_density() +
+  labs(x = "Density", y = "Mean total cholesterol (mmol/L)")
+```
+
+This curve is the right half of Africa's violin, and the left half is its mirror image: a violin is a **mirrored density plot**. Look at the two ends of the curve. It stops at the smallest and at the largest value of the group, although the estimated density has not come down to zero there. `geom_violin()` does the same, which is why every violin is cut off flat at the top and at the bottom: by default it is trimmed to the range of its group's data. The argument `trim = FALSE` draws the tails to their end.
+
+```{r violin-trim, fig.alt="The five violins of mean total cholesterol by continent drawn with trim = FALSE: each violin now ends in a pointed tail at the top and at the bottom, and the tails reach beyond the range of the data, below 3.5 and close to 6 mmol/L."}
+ggplot(chol_cont, aes(x = continent, y = cholesterol)) +
+  geom_violin(trim = FALSE) +
+  labs(x = "Continent", y = "Mean total cholesterol (mmol/L)")
+```
+
+The untrimmed violins look more elegant, but their tips lie where there is no data: the lowest value in the table is `r min(chol_cont$cholesterol)` and the highest `r max(chol_cont$cholesterol)`. The trimmed form is the honest default, since its two flat ends show the smallest and the largest value of each group.
+
+To draw the violins horizontally, swap the two mappings: `aes(x = cholesterol, y = continent)`.
+
+### A boxplot inside the violin
+
+A violin shows the shape but not the median or the quartiles, and a boxplot shows those but not the shape. Because a plot is built in layers, you can have both: draw the violin, then a narrow boxplot on top of it.
+
+```{r violin-boxplot, fig.alt="Light blue violins of mean total cholesterol by continent, each with a narrow white boxplot in its middle. The median lines of the boxes rise from about 4.3 mmol/L in Africa to about 5.2 in Europe."}
+ggplot(chol_cont, aes(x = continent, y = cholesterol)) +
+  geom_violin(fill = "steelblue", alpha = 0.5) +
+  geom_boxplot(width = 0.2, fill = "white", outlier.shape = NA) +
+  labs(x = "Continent", y = "Mean total cholesterol (mmol/L)")
+```
+
+The two layers take four settings between them.
+
+- `fill = "steelblue"` and `alpha = 0.5` give the violin a light color, so the white box stands out against it (Section \@ref(aes-set)).
+- `width = 0.2` is an argument of `geom_boxplot()` that makes the box narrow enough to fit inside the violin. A box of the default width would cover most of it.
+- `fill = "white"` keeps the box readable on the colored violin.
+- `outlier.shape = NA` leaves out the points beyond the whiskers, as in Section \@ref(boxplot-jitter). The violin already reaches to the smallest and the largest value, so those points would add nothing.
+
+The order of the layers matters. ggplot2 draws them in the order in which you add them (Section \@ref(multi-geom)), so the violin comes first and the box second. In the opposite order each violin would be painted over its box.
+
+### A third variable
+
+As in a boxplot, a second discrete variable mapped to `fill` splits each group. Here it is `gender`, with a viridis scale for the two colors (Section \@ref(aes-scales)); `begin = 0.5` starts the scale at its middle, so both colors are light enough for the black median line to show. The boxplot now keeps its mapped fill, because the fill is what tells the two boxes of a continent apart.
+
+```{r violin-gender-misaligned, fig.alt="Violins of mean total cholesterol by continent, split by gender into a blue-green and a yellow violin side by side. The two narrow boxplots of each continent sit side by side at the middle of the continent, over the inner edges of its two violins instead of inside them."}
+ggplot(chol_cont, aes(x = continent, y = cholesterol, fill = gender)) +
+  geom_violin(alpha = 0.5) +
+  geom_boxplot(width = 0.2, outlier.shape = NA) +
+  scale_fill_viridis_d(begin = 0.5) +
+  labs(x = "Continent", y = "Mean total cholesterol (mmol/L)", fill = "Gender")
+```
+
+This is not what we wanted: the boxes are not inside their violins. Both layers place the two genders side by side, which is the `dodge` position of Section \@ref(bar-aes), but each layer moves its pieces apart by its own width. The violins are 0.9 wide in total, so their centers end up far apart. The boxes are 0.2 wide in total, so their centers stay close to the middle of the continent.
+
+The fix is to tell both layers to dodge by the same amount, with `position = position_dodge(0.9)`. The number is the width of the violin layer, so the boxes move out to where the violins already are.
+
+```{r violin-gender-dodged, fig.alt="The same violins of mean total cholesterol by continent and gender, now with each narrow boxplot centered inside its own violin. The medians of women and men differ by less than 0.2 mmol/L in every continent."}
+ggplot(chol_cont, aes(x = continent, y = cholesterol, fill = gender)) +
+  geom_violin(alpha = 0.5, position = position_dodge(0.9)) +
+  geom_boxplot(width = 0.2, outlier.shape = NA, position = position_dodge(0.9)) +
+  scale_fill_viridis_d(begin = 0.5) +
+  labs(x = "Continent", y = "Mean total cholesterol (mmol/L)", fill = "Gender")
+```
+
+In Africa, the Americas and Asia the median of the women lies a little above the median of the men, and in Europe and Oceania the two are almost equal. Either way, the gap between the lowest and the highest continent, Africa and Europe (about `r round(median(chol_cont$cholesterol[chol_cont$continent == "Europe"]) - median(chol_cont$cholesterol[chol_cont$continent == "Africa"]), 1)` mmol/L between their medians), is far larger than the gap between the genders in any continent.
+
+::: {.infobox .caution data-latex="{caution}"}
+Do not add `fill = "white"` to the boxplot of this figure. A value set in a layer replaces the mapping written in `ggplot()` for that layer (Section \@ref(multi-geom)), so the boxplot layer would no longer know about `gender`: it would draw one white box per continent, in the gap between the two violins, and nothing would tell you that it pools women and men.
+:::
+
+### Violin, boxplot or points?
+
+You now have three ways to compare a numeric variable across groups: the violin of the first figure of this section, the boxplot, and the boxplot with the observations drawn over it. Here are the other two for the same data, the second with the jitter layer of Section \@ref(boxplot-jitter).
+
+```{r violin-compare-box, fig.alt="Boxplots of mean total cholesterol for five continents, with medians rising from about 4.3 mmol/L in Africa to about 5.2 in Europe. The boxes of Asia and Oceania are the tallest, and a few single points lie beyond the whiskers."}
+ggplot(chol_cont, aes(x = continent, y = cholesterol)) +
+  geom_boxplot() +
+  labs(x = "Continent", y = "Mean total cholesterol (mmol/L)")
+```
+
+```{r violin-compare-jitter, fig.alt="The boxplots of mean total cholesterol by continent with every row drawn as a semi-transparent point spread sideways over its box. Africa has a dense cloud of 100 points and Oceania a sparse one of 22."}
+ggplot(chol_cont, aes(x = continent, y = cholesterol)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(position = position_jitter(width = 0.2, height = 0, seed = 1), alpha = 0.5) +
+  labs(x = "Continent", y = "Mean total cholesterol (mmol/L)")
+```
+
+Each of the three is the honest choice in a different situation. The boxplot is the most compact and the easiest to compare across many groups, as long as each group has one peak and enough values for quartiles to mean something. The violin is the one that shows the shape, and it needs the most data, because a density curve estimated from a handful of values is mostly guesswork. With small groups, the boxplot with jittered points is the safest: it hides nothing, and the reader sees at once how many observations stand behind each box.
+
+::: {.infobox .caution data-latex="{caution}"}
+A violin says nothing about the size of its group. By default every violin of a plot has the same area (before its tails are trimmed), whether it stands for many observations or for few.
 
 ```{r}
-ggplot(data = gm2004, 
-       aes(x = continent, 
-           y = cholesterol)) + 
+table(chol_cont$continent)
+```
+
+Africa has `r sum(chol_cont$continent == "Africa")` rows and Oceania `r sum(chol_cont$continent == "Oceania")`, yet their violins are about equally large. Drawing the observations over the violins shows the difference.
+
+```{r violin-equal-area, fig.alt="Light blue violins of mean total cholesterol by continent with every row drawn as a semi-transparent point over its violin. Africa's violin is filled with 100 points, while Oceania's, about as large, holds only 22 scattered points."}
+ggplot(chol_cont, aes(x = continent, y = cholesterol)) +
+  geom_violin(fill = "steelblue", alpha = 0.5) +
+  geom_jitter(position = position_jitter(width = 0.1, height = 0, seed = 1), alpha = 0.5) +
+  labs(x = "Continent", y = "Mean total cholesterol (mmol/L)")
+```
+
+The outline of Oceania's violin rests on `r sum(chol_cont$continent == "Oceania")` values from `r sum(chol_cont$continent == "Oceania") / 2` countries, so its bumps deserve little trust. When the groups differ much in size, show the points, or give the group sizes in the text or the caption. The argument `scale = "count"` of `geom_violin()` is another way: it makes the area of each violin proportional to its number of observations.
+:::
+
+::: {.infobox .caution data-latex="{caution}"}
+To show only some of the groups, subset the data. Do not use the limits of the axis as a filter. You will meet code that picks groups with `scale_x_discrete(limits = )`, and it seems to work:
+
+```{r violin-limits, warning=TRUE, fig.alt="Violin plots of mean total cholesterol for two continents only, Africa and Asia. Africa's violin is lower, widest near 4.2 mmol/L, and Asia's reaches from about 4.2 to 5.3 with two slight bulges."}
+ggplot(chol_cont, aes(x = continent, y = cholesterol)) +
   geom_violin() +
-  geom_boxplot(width = 0.1)
+  scale_x_discrete(limits = c("Africa", "Asia")) +
+  labs(x = "Continent", y = "Mean total cholesterol (mmol/L)")
 ```
 
-We can restrict the x-axis to a subset of the possible `continent` values. 
-```{r}
-ggplot(data = gm2004, 
-       aes(x = continent, 
-           y = cholesterol, 
-           color = continent)) + 
-  geom_violin() +
-  geom_boxplot(width = 0.1) + 
-  scale_x_discrete(limits=c("Africa", "Americas", "Asia"))
-```
-
-
-Similarly, we can map a third variable to an aesthetic.
+The plot shows two violins, and the warning tells what happened to the rest: the rows of the three other continents were treated as values outside the scale and removed. The rows are still in the table, so any count or summary you compute from `chol_cont` to go with the figure describes five continents, not two. In a report with warnings switched off, the rows would leave without a word. Choose the rows first, with `%in%` (Section \@ref(intro-logi-vector)), and give the smaller table to `ggplot()`.
 
 ```{r}
-ggplot(data = gm2004, 
-       aes(x = continent, 
-           y = cholesterol, 
-           fill = gender)) + 
-  geom_violin() +
-  geom_boxplot(width = 0.1) + 
-  scale_x_discrete(limits=c("Africa", "Americas", "Asia"))
+chol_two <- chol_cont[chol_cont$continent %in% c("Africa", "Asia"), ]
+table(chol_two$continent)
 ```
 
-As you can see, the boxplot doesn't align well inside the violin plot. To fix this issue, you can add the argument `position = position_dodge(0.9)` to both geoms. 
-
-```{r}
-ggplot(data = gm2004, 
-       aes(x = continent, 
-           y = cholesterol, 
-           fill = gender)) + 
-  geom_violin(position = position_dodge(0.9)) +
-  geom_boxplot(width = 0.1, position = position_dodge(0.9)) + 
-  scale_x_discrete(limits=c("Africa", "Americas", "Asia"))
-```
-
-You can also try to add other Constant-Valued Aesthetics to both geoms to change their appearances. 
-
-```{r}
-ggplot(data = gm2004,
-       aes(x = continent,
-           y = cholesterol,
-           color = continent)) +
-  geom_violin(color = "violet",
-              linewidth = 2) +
-  geom_boxplot(width = 0.1,
-               color = "blue",
-               linewidth = 1) +
-  scale_x_discrete(limits=c("Africa", "Americas", "Asia"))
-```
-
-In this section, we introduced the violin plot, which combines the density plot and boxplot into a single visualization. By layering `geom_violin()` and `geom_boxplot()`, you can simultaneously see the distribution shape and summary statistics. When comparing groups with a third variable, remember to use `position = position_dodge(0.9)` to properly align the plots.
+`ggplot(chol_two, aes(x = continent, y = cholesterol)) + geom_violin()` then draws the same two violins with no warning, and the table and the figure agree. Chapter \@ref(data-manipulation) does the same subsetting with `filter()`.
+:::
 
 ### Exercises
 
-1. Using the `sahp` dataset from the **r02pro** package, create a violin plot for `sale_price` grouped by `house_style`, restricting to `"1Story"` and `"2Story"`. Add a boxplot inside with `width = 0.1`.
+1.  The dataset `sahp` holds houses with their sale price (`sale_price`, in $1,000) and their style (`house_style`).
 
-2. Using the `gm2004` dataset, create a violin plot for `BMI` grouped by `continent`. Map `continent` to the `fill` aesthetic and add a boxplot inside with `width = 0.1` and `position = position_dodge(0.9)`.
+    a.  Build a table of the houses whose style is `"1Story"` or `"2Story"` and whose sale price is known. Choose the rows with `%in%` and `!is.na()`, not with a scale. How many houses of each style does it hold?
+    b.  Draw a violin plot of the sale price for the two styles, with a boxplot of `width = 0.1` inside each violin, and label the axes with units.
+    c.  Which style has the higher median price? Which has the longer upper tail?
 
-3. Modify your plot from Exercise 2 to only include `"Europe"` and `"Asia"`, and further group by `gender` using the `fill` aesthetic. Make sure both the violin and boxplot use `position = position_dodge(0.9)`.
+2.  The column `BMI` of `gm2004` is the mean body mass index (weight in kilograms divided by the square of height in meters) of the women or of the men of a country.
 
-4. Create a violin plot for `cholesterol` in the `gm2004` dataset. Customize the violin with `color = "darkgreen"` and `linewidth = 1.5`, and add a boxplot with `color = "red"` and `width = 0.1`.
+    a.  Build the table of the rows of `gm2004` with a known continent and a known `BMI`.
+    b.  Draw a violin plot of `BMI` by continent. Give the violins one light color of your choice, and put a narrow white boxplot without outlier points inside each.
+    c.  One continent has a violin that is far shorter than the others. Which one, and what does that say about its countries? Can you tell from the plot how many rows each violin stands for?
 
+3.  From your table of Exercise 2, keep the rows of Asia and Europe. Draw the violins of `BMI` for the two continents, split by `gender` with the `fill` aesthetic and a viridis scale, with a boxplot inside every violin. Make sure that each box sits inside its own violin. In each of the two continents, which gender has the higher median BMI?
+
+4.  The base R dataset `airquality` holds daily measurements taken in New York from May to September 1973. `Ozone` is the ozone concentration in parts per billion (ppb), and `Month` is the month as a number from 5 to 9.
+
+    a.  How many days have no ozone value? Build a table without those days.
+    b.  Draw a violin plot of `Ozone` by `factor(Month)`. Fill the violins by `factor(Month)` with `alpha = 0.5` and a viridis scale, and put inside each a boxplot with `width = 0.2`, `fill = "white"` and no outlier points. Give the axes labels with units, and give the legend a title.
+    c.  Why is `factor(Month)` needed? Draw the violins alone, without `fill`, once with `x = factor(Month)` and once with `x = Month`, and compare. Read the warning.
+    d.  Predict, then check: you swap the two layers, so that `geom_boxplot()` comes first and `geom_violin()` second. What becomes harder to see? What would be hidden completely if the violins were drawn without `alpha = 0.5`?
+
+5.  Look again at the first figure of this section, the violins of cholesterol by continent.
+
+    a.  Judge the spread by where most of each violin's area lies, not by its thin tips. Which continent has the widest spread of cholesterol values, and which the narrowest?
+    b.  Check your answer by computing the interquartile range, `IQR()`, of `cholesterol` for every continent. Which continent would have the widest spread if you compared the lengths of the violins instead?
+    c.  Does any violin have two peaks? Draw that continent's values as a histogram (Section \@ref(histogram)) with a bin width of 0.1 mmol/L. Do you still see two peaks?
+
+6.  Life expectancy (`life_expectancy`, in years) is a value of a whole country, so it is taken from the table with one row per country.
+
+    ```{r}
+    gm04 <- gm[which(gm$year == 2004), ]
+    gm04_cont <- gm04[!is.na(gm04$continent), ]
+    ```
+
+    a.  A few of these countries have no life expectancy. Remove them, then count the remaining rows per continent.
+    b.  Draw a violin plot of life expectancy by continent, and add the countries as jittered points with a seed, moved sideways only.
+    c.  Which violin would you distrust the most, and why? Which of the three plots of this section would you show for these data?

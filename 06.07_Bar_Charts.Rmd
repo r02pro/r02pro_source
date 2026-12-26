@@ -1,235 +1,281 @@
-## Bar Charts and Pie Charts via geom_bar() {#bar-charts}
+## Bar Charts: `geom_bar()` and `geom_col()` {#bar-charts}
 
-For visualizing the relationship between two **continuous variables**, we have learned various kinds of plots, including scatterplot (Sections \@ref(scatterplot) - \@ref(aes-local-map)), line plot (Section \@ref(line-plot)), and smoothline fit (Section \@ref(smoothline)), 
+The plots so far showed how two numeric variables go together: scatterplots (Section \@ref(scatterplot)), line plots (Section \@ref(line-plot)) and smooth curves (Section \@ref(smoothline)). This section is about a **categorical variable**, one whose values are group names, such as a continent or the quality of a kitchen. The first question about such a variable is how many observations fall into each group, and the plot that answers it is the **bar chart**: one bar per group, with a length proportional to the number it stands for.
 
-In this section, we will introduce two new kinds of plots for **discrete variables**, called **bar chart** and **pie chart**. A bar chart uses rectangular bars with heights or lengths proportional to the values they represent, in order to visualize a discrete variable. A pie chart divides a circle into slices to represent numerical proportions.
-
-### An Introduction to Bar Charts {#intro-bar-chart}
-
-In the `sahp` dataset, you may be interested in the distribution of kitchen quality of the house (denoted in the `kit_qual` variable). To generate a bar chart, you can use the function `geom_bar()`. 
+ggplot2 has two geoms for bars. `geom_bar()` counts the rows of your table for you, and `geom_col()` draws heights that you already have. This section uses three packages, and one table with one row per country, the 2004 rows of `gm` (Section \@ref(intro-dataset)).
 
 ```{r}
 library(ggplot2)
 library(r02pro)
-ggplot(data = sahp) + 
-  geom_bar(mapping = aes(x = kit_qual))
+library(forcats)
+gm04 <- gm[which(gm$year == 2004), ]
 ```
 
-In the bar chart, the x-axis displays different values of `kit_qual`, and the y-axis displays the number of observations with each `kit_qual` value. To verify this, let's check how many house have `kit_qual` equals "Excellent". 
+### Count the rows with `geom_bar()` {#intro-bar-chart}
+
+The column `HDI_category` sorts the countries into four groups by their Human Development Index (HDI), a score between 0 and 1 that combines health, education and living standard. To see how many countries are in each group, map the column to `x` and add `geom_bar()`.
+
+```{r, fig.alt = "Bar chart of the number of countries in each HDI category in 2004, with five bars in the order high, low, medium, very high and NA, each between 43 and 54 countries tall."}
+ggplot(gm04, aes(x = HDI_category)) +
+  geom_bar() +
+  labs(x = "HDI category", y = "Number of countries")
+```
+
+There is no `y` in `aes()`, and the table has no column named `count`. `geom_bar()` computes the heights itself: it counts the rows that share each value of `x`. In this respect a bar chart differs from a scatterplot, which draws the values of the table as they are. You can check the heights with `table()` (Section \@ref(first-look)).
+
+```{r}
+table(gm04$HDI_category, useNA = "ifany")
+```
+
+The numbers agree with the bars, the last one included.
+
+::: {.infobox .caution data-latex="{caution}"}
+A missing category gets a bar of its own. The bar labeled `NA` is not a fifth HDI category: it holds the `r sum(is.na(gm04$HDI_category))` of the `r nrow(gm04)` countries for which no category was recorded. If you want to show the known categories only, remove those rows from the data first (Section \@ref(subset-df)), and say in the text how many you removed.
+
+```{r, fig.alt = "Bar chart of the number of countries in each of the four known HDI categories in 2004: high 43, low 54, medium 45 and very high 43."}
+gm04_hdi <- gm04[!is.na(gm04$HDI_category), ]
+ggplot(gm04_hdi, aes(x = HDI_category)) +
+  geom_bar() +
+  labs(x = "HDI category", y = "Number of countries")
+```
+:::
+
+The bars stand in the order high, low, medium, very high. `HDI_category` is a character column, and ggplot2 arranges the values of a character column alphabetically. Section \@ref(reordering-bar-chart) shows how to choose the order.
+
+The second example is from the housing data `sahp`, in which every row is a house: `kit_qual` is the quality of its kitchen.
+
+```{r, fig.alt = "Bar chart of the number of houses by kitchen quality: Average 85, Excellent 14, Fair 9 and Good 57."}
+ggplot(sahp, aes(x = kit_qual)) +
+  geom_bar() +
+  labs(x = "Kitchen quality", y = "Number of houses")
+```
+
 ```{r}
 sum(sahp$kit_qual == "Excellent")
 ```
 
-We can see the answer `r sum(sahp$kit_qual == "Excellent")` matches the value on the bar chart. 
+The count of `r sum(sahp$kit_qual == "Excellent")` houses is the height of the second bar.
 
-You may have noticed that the y-axis count is not a variable in `sahp`! This is also the reason that we **don't** need to specify the `y` argument in the `aes()` function. In this sense, bar charts are very different from many other graphs like scatterplots, which plot the raw values of datasets. 
+#### Proportions in place of counts {-}
 
+Sometimes the share of each group says more than the count. `geom_bar()` computes that as well, under the name `prop`, and two additions to `aes()` put it on the y-axis.
 
-
-Sometimes, we would like to find out the proportion for each value of `x`, then we can display a bar chart of proportion, rather than count. To do this, we need to add `y = after_stat(prop)` and `group = 1` as additional arguments in the `aes()` function. The `after_stat(prop)` is a statistical function used to calculate proportions. The `group = 1` implies that all the observations belong to one single group when calculating the proportions. We will try to set `group` to another variable in the next part.
-
-```{r}
-ggplot(data = sahp) + 
-  geom_bar(mapping = aes(x = kit_qual, 
-                         y = after_stat(prop), 
-                         group = 1))
+```{r, fig.alt = "Bar chart of the share of houses by kitchen quality, on a percent axis: Average about 52 percent, Excellent 8, Fair 5 and Good 35 percent."}
+ggplot(sahp, aes(x = kit_qual, y = after_stat(prop), group = 1)) +
+  geom_bar() +
+  scale_y_continuous(labels = scales::label_percent()) +
+  labs(x = "Kitchen quality", y = "Share of houses")
 ```
 
+A value such as `prop` does not exist when the plot starts: it is computed by the layer, from your data. `after_stat()` delays the mapping until that computation is done, so `y = after_stat(prop)` means "use the computed proportion as the height". `count` is another computed value, and it is the one `geom_bar()` uses when you say nothing. `group = 1` puts all the rows into one group, so that each proportion is taken out of all `r nrow(sahp)` houses. Without it every bar is a group of its own, and each bar would show a proportion of 1. The line `scale_y_continuous(labels = scales::label_percent())` prints the axis in percent; it calls a function of the scales package, which is installed with ggplot2, without attaching the package. About `r round(100 * mean(sahp$kit_qual == "Average"))` percent of the houses have an average kitchen.
 
+### Heights you already have: `geom_col()` {#geom-col}
 
-
-In addition to relying on `geom_bar()` to compute the frequencies or the proportions, we can also manually use the frequencies or proportions if we have the information in a data frame. Let's first create a data frame that contains the frequencies and proportions of each `kit_qual` value.
-
-```{r}
-freq <- table(sahp$kit_qual)
-prop <- freq/nrow(sahp)
-kit_qual_stat <- data.frame(kit_qual = names(freq), 
-                       freq = as.vector(freq), 
-                       prop = as.vector(prop))
-kit_qual_stat
-```
-
-Now, you can directly use the data frame `kit_qual_stat` to generate the bar chart. Here, you need to set `x = kit_qual` and `y = freq` in `aes()`, and `stat = "identity"` as an argument in the `geom_bar()` function. To use proportions instead of frequencies, you can use `y = prop` instead of `y = freq`.
+Counts often reach you already made, in a report or in a table that somebody else computed. Then there is nothing left to count: the table has one row per bar, and a column with the heights. To have such a table, we build the counts of `kit_qual` with `table()` and `data.frame()`.
 
 ```{r}
-ggplot(kit_qual_stat) + 
-  geom_bar(aes(x = kit_qual, y = freq), 
-           stat = "identity")
-ggplot(kit_qual_stat) + 
-  geom_bar(aes(x = kit_qual, y = prop), 
-           stat = "identity")
+kit_count <- data.frame(table(kit_qual = sahp$kit_qual))
+kit_count$prop <- kit_count$Freq / sum(kit_count$Freq)
+kit_count
 ```
 
-You can easily check that the plots are identical to the previous bar charts. 
+`data.frame()` turns the table of counts into a data frame with one row per kitchen quality. The name `kit_qual =` inside `table()` becomes the name of the first column. The counts are in a column that R names `Freq`, and the second line adds the proportions. For this kind of table, the geom is `geom_col()`, which takes both `x` and `y` and draws the heights as they are.
 
-### Reordering Bars in Bar Charts {#reordering-bar-chart}
-In our bar chart example, the bars are ordered alphabetically by default. Sometimes, we may want to reorder the bars according to certain criterion. 
-
-***a. Reorder in ascending/descending order of heights***
-
-To order the bars in ascending/descending order of their heights, you can use the `fct_reorder()`  function in the **forcats** package to reorder the factor. 
-
-```{r}
-library(forcats)
-ggplot(data = sahp) + 
-  geom_bar(mapping = aes(x = fct_reorder(kit_qual, 
-                                         kit_qual, 
-                                         length))) #increasing order
+```{r, fig.alt = "Bar chart drawn with geom_col from the table of counts, identical to the earlier bar chart of kitchen quality: Average 85, Excellent 14, Fair 9 and Good 57 houses."}
+ggplot(kit_count, aes(x = kit_qual, y = Freq)) +
+  geom_col() +
+  labs(x = "Kitchen quality", y = "Number of houses")
 ```
 
-The above code reorders the bar chart to the increasing order of their heights. The `fct_reorder()` is a very powerful function used to reorder the levels of a factor according to a certain criterion. The function `fct_reorder(.f, .x, .fun = median)` has three arguments:
-
-- `.f`: the discrete variable/factor to reorder
-- `.x`: one variable
-- `.fun`: the function to be applied to `.x`
-
-The levels of `f` are reordered so that the values of `.fun(.x)`  are in ascending order. In our example, we reorder the levels of `kit_qual` such that the length of `kit_qual` is in ascending order, i.e. the bars are in ascending order of their heights. 
-
-To reorder in descending order of heights, you can add an additional argument `.desc = TRUE` in the `fct_reorder()` function. 
-```{r}
-ggplot(data = sahp) + 
-  geom_bar(mapping = aes(x = fct_reorder(kit_qual, 
-                                         kit_qual, 
-                                         length, 
-                                         .desc = TRUE))) #decreasing order
-```
-
-***b. Manual Reorder***
-
-In addition to reordering according to certain function values, you can use the function `fct_relevel()` to **manually reorder** the bars in a bar chart. In our example of `kit_qual`, perhaps a common thought is to order the levels from the worst quality to the best quality. 
-```{r}
-ggplot(data = sahp) +
-  geom_bar(mapping = aes(x = fct_relevel(kit_qual, 
-                                         c("Fair", 
-                                           "Average", 
-                                           "Good", 
-                                           "Excellent"))))
-```
-
-As you can imagine, the second argument of `fct_relevel()` contains the desired order of the factors, which will be reflected in the order of the bars. 
-
-### Aesthetics in Bar Charts {#bar-aes}
-
-As before, we can use aesthetics to control the appearance of bar charts. 
-
-First, let's look at a new aesthetic called **fill**, which fills the bar with different colors according to the value of the mapped variable (usually another discrete variable). 
+The picture is the one `geom_bar()` drew from the `r nrow(sahp)` rows of `sahp`, and with `y = prop` you get the chart of proportions. The rule is short: **`geom_bar()` for raw rows, `geom_col()` for one row per bar**. Chapter \@ref(data-manipulation) builds a table like `kit_count` in one line. In older code you will meet `geom_bar()` with the argument `stat` set to `"identity"`, which is `geom_col()` written the long way.
 
 ::: {.infobox .caution data-latex="{caution}"}
-From this section on, we will not separately discuss the constant-valued aesthetics and aesthetics mappings. If necessary, you are welcome to review the previous sections on aesthetics for scatterplots, line plots, and smoothline fits. 
+The two geoms cannot stand in for each other. `geom_bar()` wants to count, so it stops when you map `y` to a column of heights as well as `x`. (The mapping `y = after_stat(prop)` above is allowed, because it names a value that `geom_bar()` computes itself.)
+
+```{r, error = TRUE, fig.show = "hide"}
+ggplot(kit_count, aes(x = kit_qual, y = Freq)) +
+  geom_bar()
+```
+
+`geom_col()` does not count, so it stops when `y` is missing.
+
+```{r, error = TRUE, fig.show = "hide"}
+ggplot(sahp, aes(x = kit_qual)) +
+  geom_col()
+```
 :::
 
-Here, we want to look at the distribution of `kit_qual` for different values of `central_air`.
-
-
-```{r}
-ggplot(data = sahp) + 
-  geom_bar(mapping = aes(x = kit_qual, 
-                         fill = central_air))
-```
-
-
-
-We can see that each bar is divided into stacked sub-bars with different colors. The different colors in each sub-bar correspond to the value of `central_air`. And the height of each sub-bar represents the count for the cases with a particular value of `kit_qual` and another value of `central_air`.
-
-Let's verify the first bar.
-```{r}
-sum(sahp$kit_qual == "Average" & sahp$central_air == "Y")
-```
-
-Clearly, the result matches the height of the sub-bar for `central_air = "Y"` in the first bar. 
-
-
-When we map a variable to the `fill` aesthetic, the appearance of different subbars can be customized using the `position` argument as a constant-valued aesthetic in `geom_bar()`. 
-
-***a. Stacked Bars***
-
-The default value of the `position` argument is `"stack"`, which generated a collection of stacked bars with different colors. 
-
-```{r, eval = FALSE}
-ggplot(data = sahp) + 
-  geom_bar(mapping = aes(x = kit_qual, 
-                         fill = central_air), 
-           position = "stack")
-```
-
-
-***b. Dodged Bars***
-
-Using the stacked bars, it is sometimes difficult to compare the counts for different sub-bars. To make the comparison easier, you can use `position = "dodge"`.
+::: {.infobox .caution data-latex="{caution}"}
+**Bars start at zero.** The table below holds an invented death rate of one region for five years, in deaths per 100,000 people.
 
 ```{r}
-ggplot(data = sahp) + 
-  geom_bar(mapping = aes(x = kit_qual, 
-                         fill = central_air), 
-           position = "dodge")
+rates <- data.frame(year = 2019:2023,
+                    rate = c(49.8, 50.1, 50.4, 50.2, 50.9))
 ```
 
-Now, the plot places the sub-bars beside one another, which makes it easier to compare individual counts for each combination of `kit_qual` and `central_air`.
+The rate hardly moves: from 2019 to 2023 it rises by `r round(100 * (rates$rate[5] - rates$rate[1]) / rates$rate[1], 1)` percent. Now cut the y-axis to the range from 48 to 52 with `coord_cartesian()` (Section \@ref(zoom)).
 
-***c. Filled Bars***
-
-```{r}
-ggplot(data = sahp) + 
-  geom_bar(mapping = aes(x = kit_qual, fill = central_air), 
-           position = "fill")
+```{r, fig.alt = "Bar chart of five yearly death rates on a y-axis cut to the range 48 to 52, in which the bar of 2023 looks much taller than the bar of 2019."}
+ggplot(rates, aes(x = year, y = rate)) +
+  geom_col() +
+  coord_cartesian(ylim = c(48, 52)) +
+  labs(x = "Year", y = "Deaths per 100,000 people")
 ```
 
-`position = "fill"` works like stacking, but makes each set of stacked bars the same height. Perhaps the `y` axis should be labeled as "proportion" rather than "count". This makes it easier to compare proportions of different values of `central_air` for different values of `kit_qual`. For example, we can see that the proportion of `central_air = "Y"` is much higher for `kit_qual = "Good"`  than that for `kit_qual = "Fair"`. 
+The bar of 2023 is now `r round((rates$rate[5] - 48) / (rates$rate[1] - 48), 1)` times as tall as the bar of 2019, and the small change looks like a surge. The same table on an axis that starts at zero tells the truth: five bars of nearly the same height.
 
-
-Lastly, you can also use the polar coordinates. 
-```{r}
-ggplot(data = sahp) + 
-  geom_bar(mapping = aes(x = kit_qual)) +
-  coord_polar()
+```{r, fig.alt = "Bar chart of the same five yearly death rates on a y-axis that starts at zero, in which the five bars have nearly the same height, close to 50."}
+ggplot(rates, aes(x = year, y = rate)) +
+  geom_col() +
+  labs(x = "Year", y = "Deaths per 100,000 people")
 ```
 
-### Pie Charts {#pie-charts}
+A reader compares the lengths of bars, so the length must be the value. Points and lines are read by their position and need not start at zero. If a small change matters, show it with points or a line on a zoomed axis, not with cut bars.
+:::
 
-It turns out **pie charts** can be generated in a similar fashion as bar charts, by adding an argument in the `geom_bar()` function. Let's try to generate a pie chart for `kit_qual`. The idea is to first generate a single stacked bar with each sub-bar corresponding to different `kit_qual` values.
+### Reorder the bars {#reordering-bar-chart}
 
-```{r}
-ggplot(kit_qual_stat) +
-  geom_bar(aes(x = "", 
-               y = prop, 
-               fill = kit_qual),
-           stat = "identity")
+A character column is drawn in alphabetical order, which is rarely the order you want. The order of the bars is the order of the levels of a factor (Section \@ref(factors)), and the **forcats** package, loaded at the top of this section, has functions that change it. Each of them takes a character vector or a factor and returns a factor, so it can be used inside `aes()`, and the data stay as they are.
+
+`fct_infreq()` orders the levels by how often they occur, the most frequent first.
+
+```{r, fig.alt = "Bar chart of the number of houses by kitchen quality, with the bars in decreasing order of height: Average, Good, Excellent, Fair."}
+ggplot(sahp, aes(x = fct_infreq(kit_qual))) +
+  geom_bar() +
+  labs(x = "Kitchen quality", y = "Number of houses")
 ```
 
-Then, to get a pie chart, you just need to add an additional layer to change the coordinates from Cartesian coordinates into polar coordinates using the `coord_polar()` function.
+Without `labs(x = )` the axis title would be the code itself, `fct_infreq(kit_qual)`, so every plot that transforms a variable inside `aes()` needs its own label. `fct_rev()` reverses the order of the levels, and `fct_rev(fct_infreq(kit_qual))` gives the bars from the shortest to the tallest.
+
+Ordering by frequency suits categories that have no order of their own. The HDI categories do have one, from low to very high, and neither the alphabet nor the counts respect it. `fct_relevel()` puts the levels in the order in which you name them.
+
+```{r, fig.alt = "Bar chart of the number of countries by HDI category with the bars in the order low 54, medium 45, high 43 and very high 43."}
+ggplot(gm04_hdi, aes(x = fct_relevel(HDI_category,
+                                     "low", "medium", "high", "very high"))) +
+  geom_bar() +
+  labs(x = "HDI category", y = "Number of countries")
+```
+
+In the same way, `fct_relevel(kit_qual, "Fair", "Average", "Good", "Excellent")` orders the kitchens from the worst to the best. The base R equivalent is `factor(HDI_category, levels = c("low", "medium", "high", "very high"))` from Section \@ref(factors); it does the same job and needs no package.
+
+With `geom_col()` the heights are a column of the table, so the bars can be ordered by that column. `fct_reorder()` takes two arguments here: the factor to reorder, and the variable to order it by.
+
+```{r, fig.alt = "Bar chart from the table of counts with the bars in increasing order of height: Fair 9, Excellent 14, Good 57 and Average 85 houses."}
+ggplot(kit_count, aes(x = fct_reorder(kit_qual, Freq), y = Freq)) +
+  geom_col() +
+  labs(x = "Kitchen quality", y = "Number of houses")
+```
+
+The levels of `kit_qual` now follow the increasing values of `Freq`. Section \@ref(boxplots) adds a third argument for tables in which a group has more than one row.
+
+To draw horizontal bars, map the variable to `y`; ggplot2 then counts along the x-axis. Horizontal bars leave room for long group names, and the eye runs down the list as in a table. The example counts the countries of each continent, on the rows of `gm04` with a known continent (otherwise the `r sum(is.na(gm04$continent))` countries without one would get an `NA` bar, as above).
+
+```{r, fig.alt = "Horizontal bar chart of the number of countries by continent, with the longest bar on top: Africa 50, Asia 46, Europe 38, Americas 36 and Oceania 12."}
+gm04_cont <- gm04[!is.na(gm04$continent), ]
+ggplot(gm04_cont, aes(y = fct_rev(fct_infreq(continent)))) +
+  geom_bar() +
+  labs(x = "Number of countries", y = "Continent")
+```
+
+On a vertical axis the first level is at the bottom, which is why the frequency order is reversed here: the largest group ends up on top.
+
+### A second variable: `fill` and `position` {#bar-aes}
+
+A bar chart can show a second categorical variable through the **fill** aesthetic, the color of the inside of a bar (`color` is only its outline). The question for this part: how do the HDI categories differ between the continents? The table for it holds the countries with a known continent and a known HDI category, and `HDI_category` is made a factor with its levels in order (Section \@ref(factors)), so that the legend and the colors follow that order.
 
 ```{r}
-ggplot(kit_qual_stat, 
-       aes(x = "", 
-           y = prop, 
-           fill = kit_qual)) +
-  geom_bar(stat = "identity")  +
-  coord_polar("y") +
+gm04_groups <- gm04[!is.na(gm04$continent) & !is.na(gm04$HDI_category), ]
+gm04_groups$HDI_category <- factor(gm04_groups$HDI_category,
+                                   levels = c("low", "medium", "high", "very high"))
+nrow(gm04_groups)
+```
+
+Map `continent` to `x` and `HDI_category` to `fill`. The viridis scale of Section \@ref(aes-constant-value) has a fill version, `scale_fill_viridis_d()`, and `labs(fill = )` sets the title of the legend.
+
+```{r, fig.alt = "Stacked bar chart of the number of countries by continent, each bar divided by HDI category. Africa has the tallest bar, 50 countries, most of them low; Europe's bar of 37 is mostly very high."}
+ggplot(gm04_groups, aes(x = continent, fill = HDI_category)) +
+  geom_bar() +
+  scale_fill_viridis_d() +
+  labs(x = "Continent", y = "Number of countries", fill = "HDI category")
+```
+
+Each bar is cut into pieces, one per HDI category, and the height of a piece is the number of countries with that continent and that category. The exact numbers come from `table()` with two variables.
+
+```{r}
+table(gm04_groups$continent, gm04_groups$HDI_category)
+```
+
+In Africa, `r sum(gm04_groups$continent == "Africa" & gm04_groups$HDI_category == "low")` of the `r sum(gm04_groups$continent == "Africa")` countries are in the low category; in Europe, `r sum(gm04_groups$continent == "Europe" & gm04_groups$HDI_category == "very high")` of `r sum(gm04_groups$continent == "Europe")` are in the very high one.
+
+How the pieces of one bar are arranged is decided by the argument `position` of `geom_bar()`. It is an argument, not an aesthetic, so it is written outside `aes()`. The default is `position = "stack"`, the plot above: the pieces stand on top of each other. Stacked bars show the total of each continent well, but only the lowest pieces start from a common line, so the others are hard to compare.
+
+`position = "dodge"` puts the pieces side by side, each starting at zero.
+
+```{r, fig.alt = "Dodged bar chart of the number of countries by continent and HDI category, with the bars of each continent side by side. The tallest bar is Africa and low with 38 countries, the next is Europe and very high with 26."}
+ggplot(gm04_groups, aes(x = continent, fill = HDI_category)) +
+  geom_bar(position = "dodge") +
+  scale_fill_viridis_d() +
+  labs(x = "Continent", y = "Number of countries", fill = "HDI category")
+```
+
+Now every count can be read and compared, at the price of the totals. Look at Europe: it has no country in the low category, so it has three bars where the others have four, and the three are drawn wider to fill the space.
+
+`position = "fill"` stacks the pieces and stretches every bar to the same height, so that the pieces show proportions within each continent.
+
+```{r, fig.alt = "Filled bar chart in which every continent's bar has the same height, 100 percent, divided by HDI category. About three quarters of Africa's bar is low and about 70 percent of Europe's bar is very high."}
+ggplot(gm04_groups, aes(x = continent, fill = HDI_category)) +
+  geom_bar(position = "fill") +
+  scale_y_continuous(labels = scales::label_percent()) +
+  scale_fill_viridis_d() +
+  labs(x = "Continent", y = "Share of countries", fill = "HDI category")
+```
+
+The y-axis is no longer a count, so it gets a new label and a percent scale. This version makes the continents comparable although they differ in size: the low category takes `r round(100 * mean(gm04_groups$HDI_category[gm04_groups$continent == "Africa"] == "low"))` percent of Africa's bar and `r round(100 * mean(gm04_groups$HDI_category[gm04_groups$continent == "Asia"] == "low"))` percent of Asia's. What it hides is the size of the groups: the bar of Oceania looks as solid as the others, and it stands for `r sum(gm04_groups$continent == "Oceania")` countries.
+
+The three positions answer three questions: stack for totals, dodge for single counts, fill for proportions. They work in the same way in `geom_col()` and in the histograms of Section \@ref(histogram).
+
+### Pie charts {#pie-charts}
+
+A pie chart shows the shares of a whole as slices of a circle. ggplot2 has no geom for it. A pie is a single stacked bar drawn in polar coordinates: `geom_col()` stacks the proportions of `kit_count` in one bar (`x = ""` gives the bar a place without a name), `coord_polar(theta = "y")` bends that bar into a circle, and the complete theme `theme_void()` removes the axes, which mean nothing here.
+
+```{r, fig.alt = "Pie chart of kitchen quality with four slices: Average is a little more than half of the circle, Good about a third, Excellent and Fair two thin slices, Excellent the wider one."}
+ggplot(kit_count, aes(x = "", y = prop, fill = kit_qual)) +
+  geom_col() +
+  coord_polar(theta = "y") +
+  scale_fill_viridis_d() +
+  labs(fill = "Kitchen quality") +
   theme_void()
 ```
 
-Sometimes, you may want to add texts on to the pie chart to represent the percentages of each category. You can do that by using the `geom_text()` function with `label` and `position` arguments specified.
-
-```{r}
-ggplot(kit_qual_stat, 
-       aes(x = "", 
-           y = prop,
-           fill = kit_qual)) +
-  geom_bar(stat = "identity") +
-  geom_text(aes(label = round(100*prop, 2)),
-            position = position_stack(vjust = 0.5)) +
-  coord_polar("y") +
-  theme_void()
-```
+A pie chart asks the reader to compare angles, and angles are judged less well than lengths. You can see that the slice of the excellent kitchens is larger than the slice of the fair ones, but not by how much, while the bars show it at a glance (`r kit_count$Freq[kit_count$kit_qual == "Excellent"]` houses against `r kit_count$Freq[kit_count$kit_qual == "Fair"]`). With more than three or four slices, or with slices of similar size, a bar chart reads better, and so this book uses bars.
 
 ### Exercises
 
-Use the `sahp` data set to answer the following questions.
+1.  In the `sahp` data, `gar_car` is the size of a house's garage, in cars.
 
-1. Create a bar chart to represent the distribution of the number of available car spaces in the garage (`gar_car`).
+    a.  Draw a bar chart of `gar_car` with `aes(x = gar_car)` and label both axes. Which garage size is the most common? Check the height of its bar with `table()`.
+    b.  `gar_car` is a numeric column, and one house has no value in it. Run `table(sahp$gar_car, useNA = "ifany")`. Does the bar chart of part a show that house? What does R tell you when it draws the plot?
+    c.  Draw the chart again with `aes(x = factor(gar_car))`. What has changed on the x-axis, and where is the house without a value now?
+    d.  Build a table of the houses with a known `gar_car` and draw the chart from it, with a factor on the x-axis.
 
-2. For the bar chart in Q1, divide each bar into sub-bars according to whether `oa_qual > 5`. What findings do you have in this plot? 
+2.  Use the houses with a known `gar_car` and a known overall quality `oa_qual` (a score from 1 to 10). Draw the bar chart of `factor(gar_car)` and divide each bar by whether the overall quality is above 5, with `fill = oa_qual > 5`. Give the legend a title that a reader understands. What do you find?
 
-3. For the bar chart in Q2, change the position of the sub-bar to reflect the proportion for `oa_qual > 5` for each value of `gar_car`. 
+3.  Change the position of the bars of Exercise 2 so that each garage size shows the proportion of houses with an overall quality above 5, and print the y-axis in percent. For which garage sizes is that proportion above one half? Which bar would you trust least, and why?
 
-4. Create a pie chart to represent the distribution of the number of available car spaces in the garage (`gar_car`) with the corresponding percentages displays inside the pie chart.
+4.  A hospital network reports its admissions of one month by region: 120 in the North, 340 in the South and 210 in the West.
+
+    a.  Type the three rows into a data frame with the columns `region` and `admissions`, and draw the bar chart with labeled axes.
+    b.  Order the bars by the number of admissions, with the smallest first.
+    c.  Draw the chart of part b with horizontal bars.
+
+5.  Build the table `gm04_groups` of this section.
+
+    a.  Draw a bar chart of the number of countries by continent, with the bars ordered by frequency, the most frequent first.
+    b.  Fill the bars by `HDI_category` with `position = "fill"`, keeping the order of part a, and label the y-axis as a proportion.
+    c.  Write one sentence that says what the plot shows about Europe and Africa.
+
+6.  Predict, then check. Use the data frame of Exercise 4.
+
+    a.  What does `ggplot(adm, aes(x = region)) + geom_bar()` draw, if `adm` is the name of your data frame? Predict the height of each bar before you run it.
+    b.  What happens when you give `geom_bar()` the count column as `y`, with `aes(x = region, y = admissions)`?
+    c.  Which geom draws the admissions, and what is the rule for choosing between the two?

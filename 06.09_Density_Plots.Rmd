@@ -1,120 +1,163 @@
 ## Density Plots {#density-plot}
 
-In Section \@ref(histogram), we have learned to use `geom_histogram()` as a way to visualize the distribution of a continuous variable. In addition, we also showed that it can be used to generate a piece-wise constant estimate of the probability density function. Today, we will introduce another popular visualization method for continuous data, namely the **density plots**. First, let's review the `geom_histogram()` for estimating the density function. 
+A histogram (Section \@ref(histogram)) shows the distribution of a continuous variable as bars, and its picture depends on where the bins start and how wide they are. A **density plot** shows the same distribution as one smooth curve. It has no bins, and several curves fit on one plot far better than several histograms do, which makes it a good tool for comparing a few groups.
 
-```{r}
+This section uses ggplot2, forcats and the data of the r02pro package. The first chunk loads them and builds the one table the grouped plots need.
+
+```{r density-setup}
 library(ggplot2)
-library(r02pro)
-ggplot(data = gm2004) + 
-  geom_histogram(mapping = aes(x = cholesterol,
-                               y = after_stat(density)))
-```
-
-There are 30 bins by default. You may notice that this density estimate is not smooth, sometimes we may prefer a smoothed estimate. Then, we can use the `geom_density()` function to achieve this. 
-
-```{r}
-ggplot(data = gm2004) + 
-  geom_density(aes(x = cholesterol))
-```
-
-This plot shows the so-called "kernel density estimate", a popular way to estimate the probability density function from sample. The density estimate can be viewed as a smoothed version of the histogram. We can combine the two plots together using global aesthetic mapping. 
-
-```{r}
-ggplot(data = gm2004, 
-       aes(x = cholesterol)) +
-  geom_histogram(aes(y = after_stat(density))) +
-  geom_density(color = "red", linewidth = 2)
-```
-
-Here, we added some constant-valued aesthetics in `geom_density()` to make the density plot red and to set the line width with `linewidth = 2`. It is clear that the density plot is a useful alternative to the histogram for visualizing continuous data. 
-
-### Aesthetics in Density Plots
-
-Now, let's introduce some commonly used aesthetics for density plots.
-
-***a. Color***
-
-```{r}
-ggplot(data = remove_missing(gm2004, 
-                             vars = "HDI_category")) +  
-  geom_density(aes(x = cholesterol, 
-                   color = HDI_category))
-```
-
-Here, we divide the data into four groups according to the value of `HDI_category` (human development index category), then generate separate density estimates with different colors. It is interesting to observe that the countries with very high HDI values have higher cholesterol values compared with countries with lower HDI values.
-
-Here, we can also manually reorder the factor levels just like in Bar Chart:
-
-```{r}
 library(forcats)
-my_gm2004 <- remove_missing(gm2004, 
-                             vars = "HDI_category")
-my_gm2004$HDI_category <- fct_relevel(my_gm2004$HDI_category,
-                                       c("low", "medium", "high", "very high"))
-ggplot(data = my_gm2004) +  
-  geom_density(aes(x = cholesterol, 
-                   color = HDI_category)) 
+library(r02pro)
+gm2004_hdi <- gm2004[!is.na(gm2004$HDI_category), ]
+gm2004_hdi$HDI_category <- fct_relevel(gm2004_hdi$HDI_category,
+                                       "low", "medium", "high", "very high")
+nrow(gm2004_hdi)
+levels(gm2004_hdi$HDI_category)
 ```
 
-Here, a copy of the original dataset was created with the missing value of `HDI_category` removed and the level reordered manually. 
+`gm2004_hdi` holds the rows of `gm2004` with a known `HDI_category`, as in Section \@ref(aes-constant-value). The column groups countries by their Human Development Index (HDI), a score that combines health, education and living standard. It is a character column, and R would list its four values in alphabetical order: high, low, medium, very high. The third line stores it as a factor in the order that means something, with `fct_relevel()` from Section \@ref(reordering-bar-chart). Base R does the same with `factor(x, levels = )` (Section \@ref(factors)):
 
-***b. Fill***
-
-Another way to generate different density estimates is to use the `fill` aesthetic. Let's see the following example.
-
-```{r}
-ggplot(data = remove_missing(gm2004, 
-                             vars = "HDI_category")) +  
-  geom_density(aes(x = cholesterol, 
-                   fill = HDI_category))
+```{r density-base-factor}
+identical(gm2004_hdi$HDI_category,
+          factor(gm2004$HDI_category[!is.na(gm2004$HDI_category)],
+                 levels = c("low", "medium", "high", "very high")))
 ```
 
-The `fill` aesthetic also divides the data into groups according to `HDI_category`, then generate separate density estimates. The difference between  `fill` and  `color` aesthetics is that `fill`  generates shaded areas below each density curve with different colors while `color` generates density curves with different colors.  As we can see from the plot, there is a substantial overlap of the shaded areas. To fix this issue, we can change the transparency of the shades by adjusting the value of the `alpha` aesthetic.
+Because the order is stored in the table, every legend on this page comes out in order without further work. `gm2004` itself is not changed.
 
-```{r}
-ggplot(data = remove_missing(gm2004, 
-                             vars = "HDI_category")) +  
-  geom_density(aes(x = cholesterol, 
-                   fill = HDI_category), 
-               alpha = 0.5)
+### A smooth curve with `geom_density()`
+
+The variable is `cholesterol`, the mean total cholesterol in the blood, in mmol/L (millimoles per liter). `gm2004` has one row per country and gender, and cholesterol differs between women and men, so each row is a value of its own. `geom_density()` needs only `x`.
+
+```{r density-first, warning=FALSE, fig.alt="Density curve of mean total cholesterol for the country-and-gender rows of gm2004, with a peak near 4.7 mmol/L and a second, slightly lower one near 5.1."}
+ggplot(gm2004, aes(x = cholesterol)) +
+  geom_density() +
+  labs(x = "Mean total cholesterol (mmol/L)", y = "Density")
 ```
 
-We can now see all shaded areas in a clear way. 
+The curve is a **kernel density estimate**. Each observation contributes a small bump centered at its value, and the curve is the sum of the bumps, scaled so that the total area under it is 1. Read it as you read a histogram: the curve is high where the values are common. Most values lie between 4 and 5.5 mmol/L, with a peak near 4.7 and a second, slightly lower one near 5.1. The `r sum(is.na(gm2004$cholesterol))` rows with no cholesterol value are left out, with the warning that Section \@ref(histogram) explained.
 
-***c. Linetype***
+The y-axis is a density, not a count. It is the scale of a histogram drawn with `after_stat(density)` (Section \@ref(histogram)), so the two can share one plot. Both layers use `x = cholesterol` from `ggplot()`, and the histogram adds its own `y`.
 
-We can also use different linetypes for different curves.
-
-```{r}
-ggplot(data = remove_missing(gm2004, 
-                             vars = "HDI_category")) +  
-  geom_density(aes(x = cholesterol, 
-                   linetype = HDI_category))
+```{r density-overlay, warning=FALSE, fig.alt="Histogram of mean total cholesterol on the density scale in light grey bars, with a black density curve on top that follows the heights of the bars."}
+ggplot(gm2004, aes(x = cholesterol)) +
+  geom_histogram(aes(y = after_stat(density)),
+                 binwidth = 0.1, boundary = 3.5,
+                 fill = "grey70", color = "white") +
+  geom_density(color = "black", linewidth = 1) +
+  labs(x = "Mean total cholesterol (mmol/L)", y = "Density")
 ```
 
+The curve runs through the tops of the bars and smooths over their steps: a density plot is a smoothed histogram. The curve's color and `linewidth` are set outside `aes()`, so they are fixed values and there is no legend.
 
-***d. Constant-Valued Aesthetics***
+### How smooth: `adjust`
 
-As usual, we can also set constant-valued aesthetics for `geom_density()` and combine it with the mapped aesthetics. 
+A histogram has `binwidth`. A density curve has a **bandwidth**, the width of the bump each observation contributes. `geom_density()` chooses one from the data, and the argument `adjust` multiplies it: `adjust = 0.5` halves the bandwidth, `adjust = 2` doubles it.
 
-```{r}
-ggplot(data = remove_missing(gm2004, 
-                             vars = "HDI_category")) +  
-  geom_density(aes(x = cholesterol, 
-                   linetype = HDI_category), 
-               linewidth = 1, 
-               color = "red")
+```{r density-adjust-small, warning=FALSE, fig.alt="Density curve of mean total cholesterol with adjust = 0.5: a wiggly curve with five peaks, at about 3.9, 4.3, 4.7, 4.9 and 5.2 mmol/L."}
+ggplot(gm2004, aes(x = cholesterol)) +
+  geom_density(adjust = 0.5) +
+  labs(x = "Mean total cholesterol (mmol/L)", y = "Density")
 ```
 
-Here, `linewidth` controls the width of the density curve. 
+```{r density-adjust-large, warning=FALSE, fig.alt="Density curve of mean total cholesterol with adjust = 2: one smooth hill with a single peak near 4.8 mmol/L."}
+ggplot(gm2004, aes(x = cholesterol)) +
+  geom_density(adjust = 2) +
+  labs(x = "Mean total cholesterol (mmol/L)", y = "Density")
+```
 
+The lesson is the one of the bins in Section \@ref(histogram). A small bandwidth follows every cluster of a few values and draws peaks that mean nothing. A large one can iron out features that are real: here the second, lower peak near 5.1 is gone, and one curve alone cannot tell us whether that peak was real or chance. Start with the default, then try a smaller and a larger value before you describe the shape of a distribution.
+
+### One curve per group
+
+Map a categorical variable to `color` and `geom_density()` draws one curve for each group. Here we use `gm2004_hdi`.
+
+```{r density-color, warning=FALSE, fig.alt="Four density curves of mean total cholesterol, one per HDI category, colored from low to very high; each curve lies further to the right than the one before."}
+ggplot(gm2004_hdi, aes(x = cholesterol, color = HDI_category)) +
+  geom_density(linewidth = 1) +
+  scale_color_viridis_d(end = 0.9) +
+  labs(x = "Mean total cholesterol (mmol/L)", y = "Density",
+       color = "HDI category")
+```
+
+The four curves are ordered like the categories: the higher the HDI category, the further to the right the curve. Countries with a higher level of development tend to have a higher mean cholesterol. (`end = 0.9` stops the viridis scale before its lightest yellow, which is hard to see as a thin line.) The medians of the four groups say the same in numbers. Each line picks the values of one group with a logical index (Section \@ref(subset-df)).
+
+```{r density-medians}
+median(gm2004_hdi$cholesterol[gm2004_hdi$HDI_category == "low"], na.rm = TRUE)
+median(gm2004_hdi$cholesterol[gm2004_hdi$HDI_category == "medium"], na.rm = TRUE)
+median(gm2004_hdi$cholesterol[gm2004_hdi$HDI_category == "high"], na.rm = TRUE)
+median(gm2004_hdi$cholesterol[gm2004_hdi$HDI_category == "very high"], na.rm = TRUE)
+```
+
+Chapter \@ref(data-manipulation) computes such a summary for all groups in one step.
+
+Mapping the variable to `fill` shades the area under each curve. The areas overlap, so `alpha` is set to make them transparent; without it, the curve drawn last hides the others.
+
+```{r density-fill, warning=FALSE, fig.alt="The same four density curves with the areas under them filled in transparent colors, so the overlap between neighboring HDI categories is visible."}
+ggplot(gm2004_hdi, aes(x = cholesterol, fill = HDI_category)) +
+  geom_density(alpha = 0.5) +
+  scale_fill_viridis_d() +
+  labs(x = "Mean total cholesterol (mmol/L)", y = "Density",
+       fill = "HDI category")
+```
+
+The overlap is now the message: neighboring categories share much of their range, while "low" and "very high" share almost nothing.
+
+Every curve is scaled to a total area of 1, whatever the size of its group. A group of 10 values and a group of 1,000 look equally important, so a density plot compares where the groups lie and how they are spread, not how large they are. Give the group sizes in the text or count them.
+
+```{r density-group-sizes}
+table(gm2004_hdi$HDI_category)
+```
+
+Three or four curves are about as many as one plot can carry. For more groups, use boxplots (Section \@ref(boxplots)) or violin plots (Section \@ref(violin)).
+
+::: {.infobox .caution data-latex="{caution}"}
+A density curve always looks smooth and sure of itself, even when it rests on a handful of values. In `sahp`, `liv_area` is the living area of a house in square feet and `kit_qual` is the quality of its kitchen.
+
+```{r density-caution, fig.alt="Four density curves of living area by kitchen quality; the curve for Fair, which rests on 9 houses, is as smooth as the others and stays above zero well beyond the largest Fair house."}
+ggplot(sahp, aes(x = liv_area,
+                 color = fct_relevel(kit_qual, "Fair", "Average",
+                                     "Good", "Excellent"))) +
+  geom_density(linewidth = 1) +
+  scale_color_viridis_d(end = 0.9) +
+  labs(x = "Living area (square feet)", y = "Density",
+       color = "Kitchen quality")
+```
+
+```{r density-caution-check}
+table(sahp$kit_qual)
+sort(sahp$liv_area[sahp$kit_qual == "Fair"])
+```
+
+The curve for "Fair" is drawn from `r sum(sahp$kit_qual == "Fair")` houses, and nothing in the picture says so. It also runs past its data: the largest "Fair" house has `r format(max(sahp$liv_area[sahp$kit_qual == "Fair"]), big.mark = ",")` square feet, yet the curve is still well above zero at 2,400, where the group has no house at all. The bumps on the right of "Good" and "Excellent" come from a few large houses each. Count the observations of each group before you read a density curve, and do not read much into its tails and small bumps.
+
+The y-axis shows very small numbers here, such as 9e-04, which is 0.0009 in the scientific notation of Section \@ref(Calculator). That is correct: the total area under each curve is 1 and the x-axis spans about 3,000 square feet, so the curves must be low. (ggplot2 draws the curves only between the smallest and the largest value in the whole plot, so the left tail of "Fair" is cut off at the edge, and the part you see has an area below 1.)
+:::
 
 ### Exercises
 
-Use the `sahp` data set to answer the following questions.
+1.  Use `sahp`.
 
-1. Create density plot on the living area (`liv_area`) with dashed lines and different colors for different values of `kit_qual`. What conclusions can you draw from the plot? 
+    a.  Draw density curves of the living area (`liv_area`), one per kitchen quality (`kit_qual`), with color mapped to `kit_qual` and all curves dashed. Label the axes with units and give the legend a title. Is the line type mapped or set?
+    b.  Count the houses in each group. Which two curves are the least reliable?
+    c.  Keep only the houses whose kitchen quality is "Average" or "Good", using `%in%`, and draw the plot again. What can you say about the living area of the two groups?
 
-2. Try to create density plot for `kit_qual`. Do you think this plot is informative? If not, create a plot that captures the distribution of `kit_qual`.    
+2.  Predict, then check. `kit_qual` is a character column with four values.
 
+    a.  Before you run it, say what you expect `ggplot(sahp, aes(x = kit_qual)) + geom_density()` to draw: an error, four spikes, or something else?
+    b.  Run it. Does R give an error or a warning? Explain why the picture does not describe the data.
+    c.  Draw the plot that does show the distribution of `kit_qual`, with the categories in the order Fair, Average, Good, Excellent.
 
+3.  The data frame `airquality`, which comes with R, has daily measurements in New York from May to September 1973. `Temp` is the highest temperature of the day in degrees Fahrenheit and `Month` is the month as a number from 5 to 9.
+
+    a.  Draw density curves of `Temp` with `fill` mapped to `factor(Month)` and `alpha = 0.4`. Label the x-axis with its unit and give the legend the title "Month".
+    b.  Why is `factor(Month)` needed? Try `fill = Month` and describe what changes.
+    c.  Which month is the coolest? Which two months are hardest to tell apart?
+
+4.  Draw the plot of Exercise 3 twice more, once with `adjust = 0.5` and once with `adjust = 2`. Which of the three versions would you show to a reader, and why? Name one feature that appears in the first version only.
+
+5.  In `gm2004`, `BMI` is the mean body mass index of the women or the men of a country: weight in kilograms divided by the square of height in meters (kg/m^2^).
+
+    a.  Draw a histogram of `BMI` on the density scale with a bin width of 0.5, and add the density curve on top in a color that stands out from the bars.
+    b.  Describe the shape of the distribution in one sentence.
+    c.  Draw a new plot of `BMI` with density curves only, one per gender: map `gender` to `fill` and set `alpha = 0.4`. Which group has the wider spread of mean BMI?
