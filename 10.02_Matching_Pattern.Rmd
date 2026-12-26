@@ -78,7 +78,7 @@ str_view(sample_names, "pie$")
 
 Sometimes, we may want to match the characters with a specific class or a group of values instead of exact values. Here is a table of the commonly used classes.
 
-```{r, echo=FALSE}
+```{r, echo=FALSE, message=FALSE}
 library(kableExtra)
 
 df <- data.frame(
@@ -114,7 +114,7 @@ Here, `\\d` indicates that as long as the string contains a digit, it will be ma
 
 To match a character or group of characters multiple times in a row, you can use quantifiers:
 
-```{r, echo=FALSE}
+```{r, echo=FALSE, message=FALSE}
 library(knitr)
 library(kableExtra)
 
@@ -165,7 +165,7 @@ Finally, `"[a-z1-9]{4,}"` indicates that the string should contain at least four
 
 You can combine multiple patterns using logical operators:
 
-```{r, echo=FALSE}
+```{r, echo=FALSE, message=FALSE}
 library(kableExtra)
 
 df <- data.frame(

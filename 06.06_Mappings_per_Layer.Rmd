@@ -1,0 +1,195 @@
+## Mappings per Layer and in `ggplot()` {#multi-geom}
+
+Since Section \@ref(scatterplot) you have written the mapping inside `ggplot()`, and in Sections \@ref(line-plot) and \@ref(smoothline) you put two geoms on one plot, a line or a smooth curve with points. Each geom you add is a **layer**. This section states the rules you have been using without naming them: which layers a mapping reaches, how one layer can differ from the others, and what happens when a mapping and a set value ask for different things.
+
+The example is the one of Section \@ref(smoothline): the sugar and sweeteners eaten per person in a country against the mean total cholesterol of its adults (cholesterol is a fat-like substance in the blood, and a high level raises the risk of heart disease). We use the full `gm2004`, since cholesterol is recorded for women and for men: a point is a country and gender. Where continent is mapped, we use the rows with a known continent and a cholesterol value, so that no group is dropped by the color scale without a word (Section \@ref(aes-constant-value)).
+
+```{r}
+library(ggplot2)
+library(r02pro)
+chol_cont <- gm2004[!is.na(gm2004$continent) & !is.na(gm2004$cholesterol), ]
+nrow(chol_cont)
+```
+
+### Layers are drawn in the order you add them
+
+Each `+ geom_*()` adds a layer on top of the ones before it. Here the curve comes first, so the points are drawn over its band.
+
+```{r mg-order, message=FALSE, warning=FALSE, fig.alt="Scatterplot of sugar against mean total cholesterol with a smooth curve; the half-transparent points lie on top of the grey band of the curve."}
+ggplot(gm2004, aes(x = sugar, y = cholesterol)) +
+  geom_smooth(color = "navy") +
+  geom_point(alpha = 0.5) +
+  labs(x = "Sugar (g per person per day)",
+       y = "Mean total cholesterol (mmol/L)")
+```
+
+Swap the two geoms and the band covers the points instead. As a rule, add the layer that the reader should see best last. Both layers drop the same `r sum(is.na(gm2004$sugar) | is.na(gm2004$cholesterol))` rows with a missing value. The warning about them (Section \@ref(scatterplot)) is printed on this page in one caution only, and the message of `geom_smooth()` (Section \@ref(smoothline)) is not printed at all.
+
+### Mappings written in `ggplot()` {#global-aes-map}
+
+Neither geom above has an `aes()` of its own. Both use the mapping written in `ggplot()`, which is the first rule: **a mapping in `ggplot()` reaches every layer.** Such a mapping is often called a *global* mapping, and the first edition of this book used that name. Add `color = gender` there, and the points and the curves are both split and colored by gender, with one legend for the two layers. (The argument `end` is explained in Section \@ref(line-group).)
+
+```{r mg-inherit, message=FALSE, warning=FALSE, fig.alt="The same scatterplot with points and two smooth curves colored by gender; one legend serves both layers, and the curve for men lies below the curve for women."}
+ggplot(gm2004, aes(x = sugar, y = cholesterol, color = gender)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth() +
+  scale_color_viridis_d(end = 0.8) +
+  labs(x = "Sugar (g per person per day)",
+       y = "Mean total cholesterol (mmol/L)",
+       color = "Gender")
+```
+
+The second rule: **a layer can add a mapping of its own,** with `aes()` inside the geom, and that mapping stays in that layer. This is how you draw one curve over colored points: map the color in `geom_point()` only. The curve inherits `x` and `y`, knows nothing of gender, and is fitted to all the rows.
+
+```{r mg-own, message=FALSE, warning=FALSE, fig.alt="Points colored by gender with a single black smooth curve fitted to all the points together."}
+ggplot(gm2004, aes(x = sugar, y = cholesterol)) +
+  geom_point(aes(color = gender), alpha = 0.5) +
+  geom_smooth(color = "black") +
+  scale_color_viridis_d(end = 0.8) +
+  labs(x = "Sugar (g per person per day)",
+       y = "Mean total cholesterol (mmol/L)",
+       color = "Gender")
+```
+
+The third rule: **a mapping in a layer replaces the inherited mapping of the same aesthetic,** in that layer only.
+
+::: {.infobox .caution data-latex="{caution}"}
+Replacing a mapping puts two variables on one scale. Below, `color = gender` is inherited by the curves, and the points replace it with `color = continent`. A plot has one color scale, shared by all its layers, so the legend, under the title of one of the two variables, lists the five continents and the two genders in alphabetical order as if they were seven levels of one variable.
+
+```{r mg-replace, message=FALSE, warning=FALSE, fig.alt="Points colored by continent and two smooth curves colored by gender; a single legend titled continent lists Africa, Americas, Asia, Europe, female, male and Oceania."}
+ggplot(chol_cont, aes(x = sugar, y = cholesterol, color = gender)) +
+  geom_point(aes(color = continent), alpha = 0.5) +
+  geom_smooth(se = FALSE) +
+  scale_color_viridis_d() +
+  labs(x = "Sugar (g per person per day)",
+       y = "Mean total cholesterol (mmol/L)")
+```
+
+This is how ggplot2 is designed to work, not a fault, but the reader has to guess which entries belong to the points and which to the curves. Avoid it: give the second variable another aesthetic, such as `linetype = gender` for the curves (Section \@ref(line-plot)).
+:::
+
+### A value set in a layer
+
+A value set outside `aes()` in a geom belongs to that layer, as in Section \@ref(aes-constant-value), and it wins over a mapping of the same aesthetic, inherited or not. The mapping it replaces is gone from that layer, and so is the split into groups that the mapping made. That gives a second way to draw one curve over colored points while keeping `color = gender` in `ggplot()`: `color = "black"` sets the color of the curve, and `aes(group = 1)` says in the code that all the rows of this layer form one group (Section \@ref(line-plot)).
+
+```{r mg-group1, message=FALSE, warning=FALSE, fig.alt="Points colored by gender, the mapping written in ggplot(), with a single black smooth curve obtained with group = 1 and a set color."}
+ggplot(gm2004, aes(x = sugar, y = cholesterol, color = gender)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(aes(group = 1), color = "black") +
+  scale_color_viridis_d(end = 0.8) +
+  labs(x = "Sugar (g per person per day)",
+       y = "Mean total cholesterol (mmol/L)",
+       color = "Gender")
+```
+
+With `aes(group = 1)` alone, the single curve cannot have both colors of the inherited mapping, and ggplot2 warns that the color aesthetic was dropped. The set color alone already gives one curve here, since no other mapping splits the rows. Writing the group as well keeps the curve single if you later map, say, `linetype = gender` in `ggplot()`.
+
+::: {.infobox .caution data-latex="{caution}"}
+A value can be set in a geom, never in `ggplot()`. Written there, outside `aes()`, it is not passed to any layer. The first warning below says that the argument was not used (the other two report the rows with missing values, Section \@ref(scatterplot)), and the plot comes out in the default colors.
+
+```{r mg-ignored, message=FALSE, warning=TRUE, fig.alt="Scatterplot with a smooth curve in the default colors, black points and a blue curve: the color written in ggplot() had no effect."}
+ggplot(gm2004, aes(x = sugar, y = cholesterol), color = "navy") +
+  geom_point() +
+  geom_smooth() +
+  labs(x = "Sugar (g per person per day)",
+       y = "Mean total cholesterol (mmol/L)")
+```
+
+The fix is to set the value in each geom that should have it.
+
+```{r mg-fixed, message=FALSE, warning=FALSE, fig.alt="The same scatterplot with navy points and a navy smooth curve."}
+ggplot(gm2004, aes(x = sugar, y = cholesterol)) +
+  geom_point(color = "navy") +
+  geom_smooth(color = "navy") +
+  labs(x = "Sugar (g per person per day)",
+       y = "Mean total cholesterol (mmol/L)")
+```
+
+Writing the value inside `aes()` instead, as in `aes(color = "navy")`, is the mistake of Section \@ref(aes-constant-value): it maps and does not set.
+:::
+
+### A layer with its own data
+
+A layer can also bring its own table, with the argument `data` of the geom. The layer still inherits the mapping of `ggplot()`, so its table needs the columns named there. This is the way to highlight a few observations: draw all the points in grey, then draw the chosen rows again, larger and darker. We pick the rows with `%in%` (Section \@ref(subset-df)); Chapter \@ref(data-manipulation) gives another way to choose rows.
+
+```{r mg-data, warning=FALSE, fig.alt="All countries as small grey points, with Germany, India and Nigeria drawn again as large black points of three shapes, two points per country, one for women and one for men."}
+three <- gm2004[gm2004$country %in% c("Germany", "India", "Nigeria"), ]
+ggplot(gm2004, aes(x = sugar, y = cholesterol)) +
+  geom_point(color = "grey60") +
+  geom_point(data = three, aes(shape = country), size = 3) +
+  labs(x = "Sugar (g per person per day)",
+       y = "Mean total cholesterol (mmol/L)",
+       shape = "Country")
+```
+
+The second layer has `r nrow(three)` rows, two per country (women and men), with `x` and `y` inherited, the shape mapped in the layer and the size set in it.
+
+### Summary
+
+The three places where an aesthetic can be written, and what each one does:
+
+```{r mg-summary, echo=FALSE}
+mapping_rules <- data.frame(
+  c("`ggplot(data, aes(color = gender))`",
+    "`geom_point(aes(color = gender))`",
+    "`geom_point(color = \"navy\")`"),
+  c("a mapping in `ggplot()`", "a mapping in a layer", "a value set in a layer"),
+  c("every layer, unless the layer replaces it", "that layer only", "that layer only"),
+  c("yes", "yes", "no")
+)
+names(mapping_rules) <- c("Written as", "What it is", "Which layers get it", "Legend")
+knitr::kable(mapping_rules)
+```
+
+In a layer, a set value wins over a mapping of the same aesthetic, and the layer's own mapping wins over an inherited one. The last plot uses all three: `x`, `y` and `color` are mapped in `ggplot()` and reach both layers, `linetype` is mapped in the curve's layer only, and `alpha` is set for the points. Color and line type show the same variable, so the two curves can be told apart without color, and ggplot2 merges them into one legend when they have the same title.
+
+```{r mg-all, message=FALSE, warning=FALSE, fig.alt="Half-transparent points and two smooth curves without bands, colored by gender; the curve for women is solid and the curve for men is dashed, in one legend."}
+ggplot(gm2004, aes(x = sugar, y = cholesterol, color = gender)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(aes(linetype = gender), se = FALSE) +
+  scale_color_viridis_d(end = 0.8) +
+  labs(x = "Sugar (g per person per day)",
+       y = "Mean total cholesterol (mmol/L)",
+       color = "Gender", linetype = "Gender")
+```
+
+### Exercises
+
+Label the axes of every plot, with units. In `sahp`, `liv_area` is the living area in square feet and `sale_price` the sale price in $1,000.
+
+1.  Use the table `chol_cont` of this section, with `sugar` on the x-axis and `cholesterol` on the y-axis. Draw the points and smooth curves on one plot, so that the color of the points shows whether the country is in Africa (`continent == "Africa"`) and the line type of the curves shows the gender. Give both legends a readable title. Which of your mappings are written in a layer?
+
+2.  A plot built in steps (Section \@ref(plot-object)).
+
+    a.  Store `ggplot(gm2004, aes(x = sugar, y = cholesterol))` with its axis labels in an object named `p`, and print it. What do you see?
+    b.  Draw `p + geom_point()`.
+    c.  Draw `p + geom_point(aes(color = gender))`. Did `p` itself change? Print it again to check.
+    d.  Add a smooth curve to the plot of part c. How many curves do you expect, and why?
+
+3.  With `sahp`, plot `liv_area` on the x-axis against `sale_price` on the y-axis, with points and smooth curves. Use color in both layers to show whether the house has more than 3 bedrooms, writing the mapping only once, and make all points size 2. Give the legend a readable title.
+
+4.  Predict, then check. Look at the code below.
+
+    ```{r, eval=FALSE}
+    ggplot(sahp, aes(x = liv_area, y = sale_price), color = "steelblue") +
+      geom_point() +
+      geom_smooth()
+    ```
+
+    a.  Without running it, say whether the points and the curve will be steel blue, and why. Then run it and read the warnings.
+    b.  Change the code so that both layers are steel blue.
+
+5.  Look at the code below, in which `house_style` is mapped to color in `ggplot()`.
+
+    ```{r, eval=FALSE}
+    ggplot(sahp, aes(x = liv_area, y = sale_price, color = house_style)) +
+      geom_point(aes(color = bedroom > 3)) +
+      geom_smooth(aes(color = bedroom > 3))
+    ```
+
+    a.  Run it. Why do you see only two colors, although `house_style` has more than two values?
+    b.  Which rule of this section explains it? Would the plot change if you removed `color = house_style`?
+
+6.  Choose three countries for which both sugar and cholesterol are recorded (check their rows of `gm2004` first), and highlight them on the plot of sugar against cholesterol, with a second `geom_point()` layer that has its own data. Map `country` to color in that layer only, and set a size that makes the six points stand out.
+
+7.  The data frame `airquality`, which comes with R, holds daily measurements in New York from May to September 1973. Plot `Solar.R` (solar radiation, in langleys) on the x-axis against `Ozone` (in parts per billion) on the y-axis, with `color = Wind` (wind speed, in miles per hour) mapped in `ggplot()`. Add points with `alpha = 0.7` and `size = 3`, and then `geom_smooth(method = "loess", color = "darkblue")`. The plot shows one dark blue curve, not one curve for every value of `Wind`. Give two reasons, one from this section and one from Section \@ref(smoothline).

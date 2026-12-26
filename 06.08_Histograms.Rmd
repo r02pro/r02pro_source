@@ -1,0 +1,206 @@
+## Histograms {#histogram}
+
+A bar chart (Section \@ref(bar-charts)) shows the distribution of a categorical variable: one bar per category. A continuous variable has no categories to count, so we make them. A **histogram** cuts the range of the variable into intervals of equal width, called **bins**, and draws over each bin a bar whose height is the number of observations that fall into it. Which bins you choose is up to you, and the choice changes the picture. That is the lesson of this section.
+
+We use two tables: `gm2004` (Section \@ref(intro-dataset)), with one row per country and gender, and `gm04` (Section \@ref(scatterplot)), the 2004 rows of `gm`, with one row per country.
+
+```{r}
+library(ggplot2)
+library(r02pro)
+gm04 <- gm[which(gm$year == 2004), ]
+```
+
+### A first histogram
+
+The column `cholesterol` of `gm2004` is the mean total cholesterol in the blood of the women or of the men of a country, in millimoles per liter (mmol/L). A histogram needs one variable, mapped to `x`, and the geom `geom_histogram()`. The heights of the bars are computed for us, as `geom_bar()` computed its counts.
+
+```{r, message=TRUE, warning=TRUE, fig.alt="Histogram of mean cholesterol with the default 30 narrow bins. Most values lie between 4 and 5.5 mmol/L and the tops of the bars are ragged."}
+ggplot(gm2004, aes(x = cholesterol)) +
+  geom_histogram() +
+  labs(x = "Mean total cholesterol (mmol/L)", y = "Number of rows")
+```
+
+R drew the histogram and added two lines. Take the second one first. It is the warning of Section \@ref(scatterplot) in the wording used when a statistic, here the counting into bins (`stat_bin()`), has to drop rows: a "non-finite" value is one that is missing or infinite. `r sum(is.na(gm2004$cholesterol))` of the `r nrow(gm2004)` rows of `gm2004` have no cholesterol value. From here on we work with the rows that have one, so the warning does not come back.
+
+```{r}
+chol <- gm2004[!is.na(gm2004$cholesterol), ]
+nrow(chol)
+table(chol$gender)
+```
+
+Remember what a row of this table is: a country and a gender. Each bar counts such rows, so every country with data is counted twice, once with the value of its women and once with the value of its men.
+
+::: {.infobox .caution data-latex="{caution}"}
+The first line is a message, and it is still there after the missing values are gone. (To save space, the plot is not drawn again.)
+
+```{r, message=TRUE, fig.show="hide"}
+ggplot(chol, aes(x = cholesterol)) +
+  geom_histogram()
+```
+
+You did not say which bins you want, so `geom_histogram()` took 30 of them. No dataset is behind the number 30. Read the message as a request to choose, not as a default to accept.
+:::
+
+### Choose the bins
+
+There are three arguments for choosing the bins: `binwidth`, `bins` and `breaks`. They are set in `geom_histogram()`, outside `aes()`, since they are settings of the geom and not variables of the data.
+
+**`binwidth`** is the width of every bin, in the unit of the variable. It is the argument to reach for first, because a width such as 0.25 mmol/L means something, and it goes together with `boundary`, a value at which one bin must start. All other bin edges follow from the two. We also set `color = "white"`, which outlines every bar in white so that neighboring bars can be told apart.
+
+```{r, fig.alt="Histogram of mean cholesterol with bins of width 0.25 mmol/L starting at 3.75. Eight bars with white outlines; the four bars between 4.25 and 5.25 are the tallest, at about 70 to 77 rows each."}
+p <- ggplot(chol, aes(x = cholesterol)) +
+  labs(x = "Mean total cholesterol (mmol/L)",
+       y = "Number of country and gender rows")
+p + geom_histogram(binwidth = 0.25, boundary = 3.5, color = "white")
+```
+
+The bins are now 3.5 to 3.75, 3.75 to 4, and so on. The smallest value is `r min(chol$cholesterol)`, so the bin from 3.5 to 3.75 is empty and is not drawn. The distribution has one broad hump: most values are between 4.25 and 5.25 mmol/L, and few are below 4 or above 5.5. We stored the data, the mapping and the labels in `p` (Section \@ref(plot-object)), so the next histograms only add a layer to it.
+
+**`bins`** is the number of bins. It is quick, but you do not control where the bins start. With `bins = 5` and no `boundary`, the first bin of this histogram would start at `r layer_data(p + geom_histogram(bins = 5))$xmin[1]`, an edge nobody would choose.
+
+**`breaks`** is a vector with all the bin edges, for full control. Here are five bins of width 0.5 from 3.5 to 6.
+
+```{r, fig.alt="Histogram of mean cholesterol with five bins of width 0.5 from 3.5 to 6 mmol/L. The middle bar, from 4.5 to 5, is the tallest with about 150 rows; the first and the last bar are very low."}
+p + geom_histogram(breaks = seq(from = 3.5, to = 6, by = 0.5),
+                   color = "white")
+```
+
+You can repeat the computation behind a histogram yourself. The height of a bar is a count, so we can check the first two bars with the logical vectors of Section \@ref(intro-logi-vector).
+
+```{r}
+sum(chol$cholesterol <= 4)
+sum(chol$cholesterol > 4 & chol$cholesterol <= 4.5)
+```
+
+The code shows a detail worth knowing: a value that lies exactly on an edge is counted in the bin to its **left**, so the second bin holds the values above 4 and up to 4.5.
+
+::: {.infobox .caution data-latex="{caution}"}
+The picture depends on the bins. Here are the same `r nrow(chol)` values with a binwidth that is too wide and with one that is too narrow.
+
+```{r, fig.alt="Histogram of mean cholesterol with bins of width 1 mmol/L. Only three bars: about 125 rows from 3.5 to 4.5, about 265 from 4.5 to 5.5, and a handful above 5.5."}
+p + geom_histogram(binwidth = 1, boundary = 3.5, color = "white")
+```
+
+```{r, fig.alt="Histogram of mean cholesterol with bins of width 0.02 mmol/L. About a hundred thin bars of very uneven height, with many gaps and spikes."}
+p + geom_histogram(binwidth = 0.02, boundary = 3.5, color = "white")
+```
+
+Three bars hide the shape: we can no longer see where the hump is, or whether there is one hump or two. A hundred thin bars invent detail instead: the spikes and gaps are chance, since each bar holds only a few rows, and another sample of countries would put them elsewhere. The binwidth of 0.25 above sits between the two. There is no single correct value. Try several, and keep the widest one that still shows the shape.
+:::
+
+### Describe the shape
+
+A histogram answers questions that a mean or a median cannot: where the values pile up, how far they spread, and whether the two sides look alike. Three words cover most cases. A distribution is **symmetric** when the left half mirrors the right half, as cholesterol roughly does. It is **skewed** when one side has a long tail, and the skew is named after the side of the tail. It has **two peaks** (it is bimodal) when the values pile up in two places, which often means that two different groups were mixed.
+
+Life expectancy, the number of years a newborn would live if the mortality of that year stayed as it is, is a country-level variable, so we take it from `gm04`, where each country appears once. (`r sum(is.na(gm04$life_expectancy))` countries have no value in 2004. They are dropped with the warning explained above, which this book does not print again.)
+
+```{r, warning=FALSE, fig.alt="Histogram of life expectancy in 2004 with bins of 5 years from 40 to 85. The tallest bar is at 70 to 75 years with 50 countries, and a long tail of low bars runs to the left, down to 40 years."}
+ggplot(gm04, aes(x = life_expectancy)) +
+  geom_histogram(binwidth = 5, boundary = 40, color = "white") +
+  labs(x = "Life expectancy in 2004 (years)", y = "Number of countries")
+```
+
+The distribution is **left-skewed**. The countries pile up between 70 and 80 years, no country is far above that, and a long tail reaches down to the low 40s. In a skewed distribution the mean is pulled toward the tail:
+
+```{r}
+mean(gm04$life_expectancy, na.rm = TRUE)
+median(gm04$life_expectancy, na.rm = TRUE)
+```
+
+### Compare groups
+
+To compare the distribution of women with that of men, map `gender` to `fill`. In Section \@ref(aes-constant-value) we mapped `color`; for bars, `color` is the outline and `fill` is the inside, as in Section \@ref(bar-aes).
+
+```{r, fig.alt="Stacked histogram of mean cholesterol filled by gender, bins of width 0.25 mmol/L. In each bar the count for women sits on top of the count for men, so only the shape for men, at the bottom, can be read."}
+p + geom_histogram(aes(fill = gender), binwidth = 0.25, boundary = 3.5,
+                   color = "white") +
+  scale_fill_viridis_d() +
+  labs(fill = "Gender")
+```
+
+As in a bar chart, the default position is `"stack"`: in every bin the count of the women is put on top of the count of the men. The total height is the histogram we had before. The men, at the bottom, can be read. The women cannot, because their pieces start at a different height in every bar.
+
+With `position = "identity"` nothing is stacked. Both histograms start at zero and are drawn in the same place, and `alpha = 0.5` makes them transparent so that neither hides the other.
+
+```{r, fig.alt="Two overlapping transparent histograms of mean cholesterol, one for women and one for men, bins of width 0.25 mmol/L. The histogram of the men reaches further left, below 4 mmol/L, and that of the women is higher between 4.75 and 5.5."}
+p + geom_histogram(aes(fill = gender), binwidth = 0.25, boundary = 3.5,
+                   position = "identity", alpha = 0.5, color = "white") +
+  scale_fill_viridis_d() +
+  labs(fill = "Gender")
+```
+
+Now both shapes are visible, and the third shade is where they overlap. The two distributions are similar, with the women sitting a little higher: their bars are the taller ones between 4.75 and 5.5 mmol/L, and those of the men are clearly taller below 4.25. (The few rows above 5.5 are an exception: most of them are men.) The lowest bin belongs to the men alone:
+
+```{r}
+table(chol$gender[chol$cholesterol <= 4])
+```
+
+Overlapping histograms work for two groups, and with three or more they turn into mud. `position = "dodge"` puts the bars of a bin side by side, as in Section \@ref(bar-aes), which is hard to read for more than a few bins. The better tools come next: density curves (Section \@ref(density-plot)) and one panel per group (Section \@ref(arrange-multi-plots)).
+
+### The density scale
+
+The y-axis of a histogram can show a **density** in place of a count. The bars are rescaled so that their areas add up to 1, and the area of a bar is then the proportion of the observations in its bin. The shape does not change. What changes is that histograms of groups of different size, or with different binwidths, become comparable, and that a density curve can be drawn on top (Section \@ref(density-plot)).
+
+The density is computed by the same statistic that computes the counts. As in Section \@ref(intro-bar-chart), `after_stat()` tells ggplot2 to map `y` to one of the computed values, here `density`.
+
+```{r, fig.alt="Histogram of mean cholesterol on the density scale, five bins of width 0.5 from 3.5 to 6 mmol/L. Same shape as the count histogram; the y-axis runs from 0 to about 0.75 and the tallest bar, from 4.5 to 5, reaches about 0.74."}
+p_density <- p +
+  geom_histogram(aes(y = after_stat(density)),
+                 breaks = seq(from = 3.5, to = 6, by = 0.5),
+                 color = "white") +
+  labs(y = "Density")
+p_density
+```
+
+Let us compute the height of the first bar by hand. Its area is the proportion of the values up to 4, and the height is the area divided by the width of the bin, 0.5.
+
+```{r}
+sum(chol$cholesterol <= 4) / nrow(chol)          # area of the first bar
+sum(chol$cholesterol <= 4) / nrow(chol) / 0.5    # its height
+```
+
+That is the height of the first bar in the figure. The function `layer_data()` returns the numbers ggplot2 computed for a layer of a stored plot, one row per bar, so we can also check that all the areas, height times width, add up to 1.
+
+```{r}
+bars <- layer_data(p_density)
+bars[, c("xmin", "xmax", "count", "density")]
+sum(bars$density * 0.5)
+```
+
+A density is not a proportion: it is a proportion per unit of `x`. A bar may well be higher than 1 when the bins are narrower than one unit.
+
+### Base R: `hist()` (optional)
+
+This subsection is optional. You will meet `hist()` in older code; it takes a vector and chooses the bins itself. `breaks` gives the bin edges or a suggested number of bins, and `xlab` and `main` set the axis label and the title.
+
+```{r, fig.alt="Base R histogram of mean cholesterol with grey bars of width 0.2 mmol/L from 3.6 to 5.8 and the y-axis labeled Frequency."}
+hist(chol$cholesterol, xlab = "Mean total cholesterol (mmol/L)",
+     main = "Cholesterol by country and gender, 2004")
+```
+
+### Exercises
+
+1.  The column `liv_area` of `sahp` is the living area of a house in square feet. Draw three histograms of it, each with axis labels that name the unit:
+
+    a.  with 10 bins;
+    b.  with a binwidth of 300 square feet;
+    c.  with bins from 0 to 3,500 in steps of 500, set by `breaks`.
+
+    In which of the three are the bin edges multiples of the binwidth (for a binwidth of 100, that would be 0, 100, 200 and so on)? Add `boundary` to the second histogram so that its edges are multiples of 300.
+
+2.  Draw a histogram of `liv_area` with a binwidth of 500 and `boundary = 0`, and map `kit_qual`, the quality of the kitchen, to `fill`. Then draw the same histogram with `position = "identity"` and `alpha = 0.5`. Is either of the two easy to read, and for which kitchen qualities can you describe the distribution of the living area? Compare with the two histograms by gender in the text and say what is different here.
+
+3.  Predict, then check. `airquality`, a data frame that comes with R, has the daily maximum temperature (`Temp`, in degrees Fahrenheit) in New York for 153 days from May to September 1973. The temperatures run from 56 to 97 degrees.
+
+    a.  Without running it, say how many bars `geom_histogram(binwidth = 5, boundary = 55)` draws for `Temp`. Then draw the histogram, with labels, and count.
+    b.  Draw the histogram again with a binwidth of 1 and with a binwidth of 20, keeping `boundary = 55`. Which of the three hides peaks, and which invents them?
+
+4.  Describe a shape in one sentence, twice.
+
+    a.  Draw the histogram of `life_expectancy` in `gm04` with a binwidth of 2 years in place of 5. Describe the shape in one sentence. Does the description in the text still hold?
+    b.  Draw a histogram of `child_mortality` in `gm04`, the number of children per 1,000 live births who die before the age of five, with a binwidth you choose. Describe the shape in one sentence. Before you compute them, say which is larger, the mean or the median. Then compute both.
+
+5.  Draw the histogram of `liv_area` from Exercise 1c on the density scale.
+
+    a.  Compute by hand, as in the text, the height of the bar from 1,000 to 1,500 square feet, and compare it with the figure.
+    b.  The heights are all far below 1. Explain why, and check with `layer_data()` that the areas of the bars still add up to 1.

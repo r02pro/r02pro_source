@@ -1,0 +1,312 @@
+## Aesthetics: Map a Variable or Set a Value {#aes-constant-value}
+
+In Section \@ref(scatterplot), two variables decided where each point sits. A point has more properties that you can see: its color, its size, its shape and how transparent it is. Each visual property of a geom is called an **aesthetic**. The positions `x` and `y` are aesthetics too, and `geom_point()` understands seven more: `color`, `size`, `shape`, `alpha` (transparency), `fill`, `stroke` and `group`.
+
+There are two ways to give an aesthetic its value, and telling them apart is the subject of this section.
+
+-   You **set** an aesthetic to one value, written **outside** `aes()`, as an argument of the geom. Every point gets that value.
+-   You **map** a variable to an aesthetic, written **inside** `aes()`. The value then differs from row to row, and ggplot2 adds a legend that explains it.
+
+The first edition of this book called the two "constant-valued aesthetics" and "local mappings".
+
+```{r}
+library(ggplot2)
+library(r02pro)
+```
+
+The examples use `gm2004` (Section \@ref(intro-gapminder)), which has one row per country and gender. We plot `BMI`, the body mass index (weight in kilograms divided by the square of height in meters), against `cholesterol`, the total cholesterol in the blood in mmol/L. Both are means over the women or over the men of a country, so every point is the women or the men of one country. `r sum(is.na(gm2004$BMI) | is.na(gm2004$cholesterol))` of the `r nrow(gm2004)` rows lack one of the two values and are left out whenever these two variables are plotted, with the warning explained in Section \@ref(scatterplot).
+
+### Set a value {#aes-set}
+
+To give all points the same look, write the aesthetics as arguments of `geom_point()`.
+
+```{r, warning=FALSE, fig.alt="Scatterplot of mean cholesterol against mean BMI in which every point is a large, half-transparent navy triangle."}
+ggplot(gm2004, aes(x = BMI, y = cholesterol)) +
+  geom_point(color = "navy", size = 3, alpha = 0.7, shape = 17) +
+  labs(x = "Mean BMI (kg/m^2)", y = "Mean total cholesterol (mmol/L)")
+```
+
+Four values were set, and there is no legend, because nothing needs explaining: all points are alike.
+
+-   `color` takes a color name in quotation marks. R knows `r length(colors())` names (run `colors()` to see them), and it also accepts a hex code such as `"#000080"`, which is the same navy.
+-   `size` is the diameter of the point in millimeters. The default is 1.5.
+-   `alpha` runs from 0 (invisible) to 1 (solid, the default).
+-   `shape` is a number from 0 to 25. Figure \@ref(fig:all-shapes) shows shapes 0 to 24 (shape 25 is shape 24 turned upside down); the default is 19, and 17 is a filled triangle.
+
+```{r all-shapes, echo=FALSE, fig.align='center', fig.cap="All Possible Shapes", fig.alt="The 25 point shapes of R in a grid, each drawn next to its number from 0 to 24."}
+shapes <- data.frame(
+  shape = c(0:19, 22, 21, 24, 23, 20),
+  x = 0:24 %/% 5,
+  y = -(0:24 %% 5)
+)
+ggplot(shapes, aes(x = x, y = y)) +
+  geom_point(aes(shape = shape), size = 5, fill = "steelblue") +
+  geom_text(aes(label = shape), hjust = 0, nudge_x = 0.15) +
+  scale_shape_identity() +
+  expand_limits(x = 4.1) +
+  theme_void()
+```
+
+Shapes 0 to 14 are outlines, and shapes 15 to 20 are solid. Shapes 21 to 25 have two colors: `color` is their border, and the aesthetic `fill` is their inside (blue in the figure).
+
+::: {.infobox .caution data-latex="{caution}"}
+Where the triangles of the first figure look darker, several points lie on top of each other. This is called **overplotting**, and a plot with solid points hides it: one point and twenty points in the same place look the same. A value of `alpha` below 1 shows where the points pile up. Section \@ref(jitter-count) treats the problem in full.
+:::
+
+### Map a variable {#aes-local-map}
+
+Each point is the women or the men of a country, and so far the plot does not say which. To show it, map the variable `gender` to `color`. The mapping goes inside `aes()`, next to `x` and `y`, and the variable name has no quotation marks.
+
+```{r, warning=FALSE, fig.alt="Scatterplot of mean cholesterol against mean BMI with points colored by gender; a legend titled Gender shows one color for female and one for male."}
+ggplot(gm2004, aes(x = BMI, y = cholesterol, color = gender)) +
+  geom_point() +
+  labs(x = "Mean BMI (kg/m^2)", y = "Mean total cholesterol (mmol/L)",
+       color = "Gender")
+```
+
+We did not choose the colors. ggplot2 gave each value of `gender` a color and drew the legend. The legend title is the variable name unless you give a better one in `labs()`, under the name of the aesthetic (`color = "Gender"`). The plot now shows something that the plain one hid: most of the points to the right of a BMI of 30 are women.
+
+A numeric variable can be mapped to `color` as well. Here it is `life_expectancy`, the number of years a newborn is expected to live.
+
+```{r, warning=FALSE, fig.alt="The same scatterplot with points colored by life expectancy on a scale from dark blue for low values to light blue for high values, explained by a color bar."}
+ggplot(gm2004, aes(x = BMI, y = cholesterol, color = life_expectancy)) +
+  geom_point() +
+  labs(x = "Mean BMI (kg/m^2)", y = "Mean total cholesterol (mmol/L)",
+       color = "Life expectancy\n(years)")
+```
+
+The legend is now a color bar, from dark for low values to light for high ones (`\n` in a label starts a new line). Most points with low cholesterol are dark: these are mainly countries where life is short. The few grey points are rows with no life expectancy on record.
+
+`size` takes a numeric variable too. The column `population` is in thousands of people, and nothing stops us from setting `alpha` in the same call.
+
+```{r, warning=FALSE, fig.alt="The same scatterplot with point size showing population; nearly all points are small and two pairs of points are far larger than the rest."}
+ggplot(gm2004, aes(x = BMI, y = cholesterol, size = population)) +
+  geom_point(alpha = 0.5) +
+  labs(x = "Mean BMI (kg/m^2)", y = "Mean total cholesterol (mmol/L)",
+       size = "Population\n(thousands)")
+```
+
+Population is strongly skewed: China and India, each drawn once for women and once for men, are the four large circles, and most other countries can hardly be told apart by size. A mapping is only as useful as the spread of its variable. This plot also leaves out `r sum(is.na(gm2004$population) & !is.na(gm2004$BMI) & !is.na(gm2004$cholesterol))` more points than the ones before it, the rows with no population on record: a missing value in a variable mapped to `size` removes the point too.
+
+`shape` separates a small number of groups, here the continents. The table also holds rows with no continent. We leave them out with a logical subset (Section \@ref(subset-df)); the last caution of this section explains why this is done in the data.
+
+```{r, warning=FALSE, fig.alt="Scatterplot of mean cholesterol against mean BMI with a different point shape for each of the five continents."}
+ggplot(gm2004[!is.na(gm2004$continent), ],
+       aes(x = BMI, y = cholesterol, shape = continent)) +
+  geom_point() +
+  labs(x = "Mean BMI (kg/m^2)", y = "Mean total cholesterol (mmol/L)",
+       shape = "Continent")
+```
+
+Several aesthetics can be mapped at once, to the same variable or to different ones, and each mapped variable gets its own legend.
+
+```{r, warning=FALSE, fig.alt="Scatterplot of mean cholesterol against mean BMI with color showing life expectancy and circles for women and triangles for men, with a color bar and a shape legend."}
+ggplot(gm2004, aes(x = BMI, y = cholesterol,
+                   color = life_expectancy, shape = gender)) +
+  geom_point() +
+  labs(x = "Mean BMI (kg/m^2)", y = "Mean total cholesterol (mmol/L)",
+       color = "Life expectancy\n(years)", shape = "Gender")
+```
+
+### Two mistakes with `aes()`
+
+Whether an aesthetic is written inside or outside `aes()` decides how ggplot2 reads it, and each wrong placement has its own symptom.
+
+::: {.infobox .caution data-latex="{caution}"}
+**A value inside `aes()`.** The first call below is meant to draw blue points. The second one does.
+
+```{r, warning=FALSE, fig.show="hold", out.width="50%", fig.width=4, fig.height=3.2, fig.alt=c("Scatterplot with salmon-colored points and a legend titled colour whose single key is labeled blue.", "The same scatterplot with blue points and no legend.")}
+ggplot(gm2004, aes(x = BMI, y = cholesterol, color = "blue")) +
+  geom_point() +
+  labs(x = "Mean BMI (kg/m^2)", y = "Mean total cholesterol (mmol/L)")
+ggplot(gm2004, aes(x = BMI, y = cholesterol)) +
+  geom_point(color = "blue") +
+  labs(x = "Mean BMI (kg/m^2)", y = "Mean total cholesterol (mmol/L)")
+```
+
+Inside `aes()`, `"blue"` is not a color. It is read as data: a variable that holds the word "blue" in every row. ggplot2 maps this one-group variable to the first color of its own palette, a salmon red, and draws a legend titled "colour" with the single key "blue". A legend with one entry that you did not ask for is the sign of a value that belongs outside `aes()`.
+:::
+
+::: {.infobox .caution data-latex="{caution}"}
+**A variable outside `aes()`.** The mirror image stops with an error. Outside `aes()`, R looks for an object named `gender` in your workspace, not for a column of the data, and finds none.
+
+```{r, error=TRUE}
+ggplot(gm2004, aes(x = BMI, y = cholesterol)) +
+  geom_point(color = gender)
+```
+:::
+
+### Discrete and continuous variables
+
+A variable that names groups, such as `gender` or `continent`, is **discrete**. A variable that is measured on a scale, such as `life_expectancy`, is **continuous**. The two plots colored above show that `color` takes both kinds, with separate keys for a discrete variable and a color bar for a continuous one. Other aesthetics are choosier. Shapes have no order and there are only a few of them, so `shape` refuses a continuous variable.
+
+```{r, error=TRUE}
+ggplot(gm2004, aes(x = BMI, y = cholesterol, shape = BMI)) +
+  geom_point()
+```
+
+`size` has the opposite preference. Sizes are ordered, so mapping `size` to groups without an order suggests a ranking that is not there. ggplot2 draws the plot (not shown here) and says so.
+
+```{r, warning=TRUE, fig.show="hide"}
+ggplot(gm2004[!is.na(gm2004$BMI) & !is.na(gm2004$cholesterol), ],
+       aes(x = BMI, y = cholesterol, size = gender)) +
+  geom_point()
+```
+
+The shape palette has six shapes. With a seventh group, ggplot2 warns and leaves the points of the extra groups out.
+
+::: {.infobox .caution data-latex="{caution}"}
+ggplot2 decides by the type of the column, not by its meaning. In `sahp` (Section \@ref(sahp)), `bedroom` is the number of bedrooms of a house, stored as a number, so it gets a color bar, as if a house could have 2.5 bedrooms. Wrapped in `factor()` (Section \@ref(factors)), it is treated as groups, one key per value.
+
+```{r, warning=FALSE, fig.show="hold", out.width="50%", fig.width=4, fig.height=3.2, fig.alt=c("Scatterplot of sale price against living area with points colored by number of bedrooms on a continuous blue color bar.", "The same scatterplot with one distinct color and one legend key for each number of bedrooms from 0 to 5.")}
+ggplot(sahp, aes(x = liv_area, y = sale_price, color = bedroom)) +
+  geom_point() +
+  labs(x = "Living area (square feet)", y = "Sale price ($1,000)",
+       color = "Bedrooms")
+ggplot(sahp, aes(x = liv_area, y = sale_price, color = factor(bedroom))) +
+  geom_point() +
+  labs(x = "Living area (square feet)", y = "Sale price ($1,000)",
+       color = "Bedrooms")
+```
+:::
+
+### Choose colors and shapes {#aes-scales}
+
+How the values of a mapped variable are turned into colors, shapes or sizes is the work of a **scale**. Every mapped aesthetic has one, and until now ggplot2 chose it. To choose it yourself, add a scale function to the plot. The names follow one pattern, `scale_<aesthetic>_<type>()`: `scale_color_manual()`, `scale_shape_manual()`, `scale_size_continuous()`. The positions have scales as well (`scale_x_continuous()`), which are the subject of Section \@ref(customization).
+
+The **viridis** scales are a good first choice for color: they run from dark purple to yellow, stay readable for people with the common forms of color blindness, and survive printing in grey. `scale_color_viridis_c()` is for a continuous variable and `scale_color_viridis_d()` for a discrete one. They come with ggplot2, and after this section the book uses them for most mapped colors.
+
+```{r, warning=FALSE, fig.alt="Scatterplot of mean cholesterol against mean BMI colored by life expectancy on the viridis scale, from dark purple for short lives to yellow for long ones."}
+ggplot(gm2004, aes(x = BMI, y = cholesterol, color = life_expectancy)) +
+  geom_point() +
+  scale_color_viridis_c() +
+  labs(x = "Mean BMI (kg/m^2)", y = "Mean total cholesterol (mmol/L)",
+       color = "Life expectancy\n(years)")
+```
+
+For a gradient between two colors of your own, `scale_color_gradient()` takes the color of the lowest and of the highest value. Pick two that both stand out from the background and from the grey of the missing values.
+
+```{r, warning=FALSE, fig.alt="The same scatterplot colored by life expectancy on a gradient from sky blue for short lives to navy for long ones."}
+ggplot(gm2004, aes(x = BMI, y = cholesterol, color = life_expectancy)) +
+  geom_point() +
+  scale_color_gradient(low = "skyblue", high = "navy") +
+  labs(x = "Mean BMI (kg/m^2)", y = "Mean total cholesterol (mmol/L)",
+       color = "Life expectancy\n(years)")
+```
+
+For a discrete variable, `scale_color_manual()` and `scale_shape_manual()` take one value per group in the argument `values`. Give a **named** vector, so that the code itself says which group gets which color. The next plot maps `gender` to color and to shape at once. The two legends merge into one, and a reader who cannot tell the colors apart still has the shapes.
+
+```{r, warning=FALSE, fig.alt="Scatterplot of mean cholesterol against mean BMI with orange circles for women and navy triangles for men, explained by one legend."}
+ggplot(gm2004, aes(x = BMI, y = cholesterol, color = gender, shape = gender)) +
+  geom_point() +
+  scale_color_manual(values = c(female = "darkorange", male = "navy")) +
+  scale_shape_manual(values = c(female = 16, male = 17)) +
+  labs(x = "Mean BMI (kg/m^2)", y = "Mean total cholesterol (mmol/L)",
+       color = "Gender", shape = "Gender")
+```
+
+### Missing groups and the order of a legend {#legend-order}
+
+The column `HDI_category` sorts the countries into four groups by their Human Development Index, a score that combines health, education and living standard. We map it to `color` and keep ggplot2's default scale for a moment.
+
+```{r, warning=FALSE, fig.alt="Scatterplot of mean cholesterol against mean BMI colored by HDI category; the legend lists high, low, medium, very high and a grey key labeled NA."}
+ggplot(gm2004, aes(x = BMI, y = cholesterol, color = HDI_category)) +
+  geom_point() +
+  labs(x = "Mean BMI (kg/m^2)", y = "Mean total cholesterol (mmol/L)",
+       color = "HDI category")
+```
+
+The pattern is clear (cholesterol rises with development), but the legend has two flaws. It ends with a grey key "NA", for the rows whose category is missing. And its order is high, low, medium, very high: `HDI_category` is a character column, and character values are put in alphabetical order (Section \@ref(ordering-rules)).
+
+::: {.infobox .caution data-latex="{caution}"}
+Do not ask the scale to deal with the missing group. Below, the same plot is built three times: with the default scale, with a viridis scale, and with the argument `na.translate = FALSE`, which is offered as the way to remove the "NA" key. The figures are not shown; read the warnings.
+
+```{r, warning=TRUE, fig.show="hide"}
+p <- ggplot(gm2004, aes(x = BMI, y = cholesterol, color = HDI_category)) +
+  geom_point()
+p
+p + scale_color_viridis_d()
+p + scale_color_discrete(na.translate = FALSE)
+```
+
+The last two plots lose more rows than the first. They have no color for a missing category, so they drop the `r sum(!is.na(gm2004$BMI) & !is.na(gm2004$cholesterol) & is.na(gm2004$HDI_category))` points that have both a BMI and a cholesterol value but no category. The viridis legend keeps an "NA" key with no point in it, and with `na.translate = FALSE` nothing in the picture shows the loss. A mapping to `shape` behaves like the viridis scale. Decide in the data which rows the plot shows, and say so in the text.
+:::
+
+So we remove the rows first, with a logical subset.
+
+```{r}
+gm2004_hdi <- gm2004[!is.na(gm2004$HDI_category), ]
+nrow(gm2004_hdi)
+```
+
+`r nrow(gm2004) - nrow(gm2004_hdi)` rows without a category have left the table (Chapter \@ref(data-manipulation) offers `filter()` for this step). For the order, every discrete scale has the argument `breaks`, which lists the legend keys in the order you want.
+
+```{r, warning=FALSE, fig.alt="Scatterplot of mean cholesterol against mean BMI colored by HDI category on the viridis scale; the legend runs low, medium, high, very high, but the colors do not follow that order."}
+ggplot(gm2004_hdi, aes(x = BMI, y = cholesterol, color = HDI_category)) +
+  geom_point() +
+  scale_color_viridis_d(breaks = c("low", "medium", "high", "very high")) +
+  labs(x = "Mean BMI (kg/m^2)", y = "Mean total cholesterol (mmol/L)",
+       color = "HDI category")
+```
+
+The legend is in order and the "NA" key is gone, but look at the colors: `breaks` only rearranges the keys. The colors are still handed out alphabetically, so "high" has the darkest one and "very high" the lightest. To change which color each group gets, change the order of the groups themselves, with `factor()` and its argument `levels` (Section \@ref(factors)) inside `aes()`.
+
+```{r, warning=FALSE, fig.alt="The same scatterplot with legend and colors both in the order low, medium, high, very high, from dark purple to yellow."}
+ggplot(gm2004_hdi,
+       aes(x = BMI, y = cholesterol,
+           color = factor(HDI_category,
+                          levels = c("low", "medium", "high", "very high")))) +
+  geom_point() +
+  scale_color_viridis_d() +
+  labs(x = "Mean BMI (kg/m^2)", y = "Mean total cholesterol (mmol/L)",
+       color = "HDI category")
+```
+
+Now the colors go from dark to light as development rises. Without `color = ` in `labs()`, the legend title would be the whole `factor()` call.
+
+### Logical expressions in `aes()`
+
+A mapping need not be a column. Any expression that gives one value per row will do, and a comparison is the most useful kind: it splits the points into `FALSE` and `TRUE`. An adult with a BMI of 25 or more counts as overweight, so we ask where the mean BMI reaches that value.
+
+```{r, warning=FALSE, fig.alt="Scatterplot of mean cholesterol against mean BMI in which the points with a mean BMI of 25 or more have a different color from those below 25, explained by a legend with the keys FALSE and TRUE."}
+ggplot(gm2004[!is.na(gm2004$BMI), ],
+       aes(x = BMI, y = cholesterol, color = BMI >= 25)) +
+  geom_point() +
+  scale_color_viridis_d() +
+  labs(x = "Mean BMI (kg/m^2)", y = "Mean total cholesterol (mmol/L)",
+       color = "Mean BMI 25 or more")
+```
+
+The rows without a BMI were removed in the data, as the last caution advises. A comparison with a missing value gives `NA`, and with those rows left in, the legend would carry an empty "NA" key.
+
+### Exercises
+
+1.  Map or set. In `sahp`, `lot_area` is the lot size in square feet and `sale_price` the sale price in $1,000.
+
+    a.  Draw a scatterplot of `lot_area` (x-axis) against `sale_price` (y-axis) in which all points are solid steel blue diamonds of size 3 with `alpha = 0.3`. Find the number of the solid diamond (one color, no separate border) in Figure \@ref(fig:all-shapes), and label both axes with their units.
+    b.  Which parts of your call set a value, and which map a variable? Why does the plot have no legend?
+
+2.  Using `sahp`, draw a scatterplot of `liv_area` (living area in square feet, x-axis) against `sale_price` (y-axis). Use a different color for each `house_style` and a different shape for the houses with and without central air conditioning (`central_air`), and give all points the size 2. Label the axes with their units and give both legends a title in plain words.
+
+3.  Using `gm2004`, draw a scatterplot of `BMI` against `cholesterol` in which all points are navy and the size of a point is mapped to `BMI`. What does the size add to this plot? Suggest a variable that would be a better use of `size`.
+
+4.  In `gm2004`, `sugar` is the sugar consumed in grams per person per day.
+
+    a.  Draw a scatterplot of `sugar` (x-axis) against `cholesterol` (y-axis) that shows two groups of countries in two colors: those whose `HDI_category` is "high" or "very high", and those where it is "low" or "medium". Build the grouping inside `aes()` with `%in%`, and map `population` to the size of the points. The legend must have no "NA" key, and no row may be dropped without your knowing.
+    b.  Choose the two colors yourself with a named vector (dark orange and navy are a pair that most readers can tell apart), and give both legends a title, the one for size with its unit. The two groups are called `TRUE` and `FALSE`; as names in the vector they need quotation marks, `c("TRUE" = ..., "FALSE" = ...)`.
+    c.  How many rows did you remove before plotting, and what do you conclude from the plot?
+
+5.  Predict, then check. Each of the four calls below draws a scatterplot of `sahp`, in which `kit_qual` is the quality of the kitchen, stored as words such as "Average" and "Good". Decide for each one whether the plot has a legend, and if so, what the legend's title and keys are. Then run them.
+
+    a.  `ggplot(sahp, aes(x = liv_area, y = sale_price)) + geom_point(color = "navy", size = 2)`
+    b.  `ggplot(sahp, aes(x = liv_area, y = sale_price, color = kit_qual)) + geom_point(size = 2)`
+    c.  `ggplot(sahp, aes(x = liv_area, y = sale_price, size = lot_area)) + geom_point(alpha = 0.5)`
+    d.  `ggplot(sahp, aes(x = liv_area, y = sale_price, alpha = 0.5)) + geom_point()`
+
+6.  Fix this code. The call `ggplot(gm2004, aes(x = sugar, y = cholesterol, color = "navy")) + geom_point()` was written to draw navy points. Run it. What color are the points, what does the legend say, and why? Correct the call and add axis labels with units.
+
+7.  The data frame `airquality`, which comes with R, holds daily measurements in New York from May to September 1973. In an exercise of Section \@ref(scatterplot) you plotted `Solar.R` (solar radiation, in langleys) against `Ozone` (ozone, in parts per billion).
+
+    a.  Draw that scatterplot again, with the wind speed `Wind` (in miles per hour) mapped to the color of the points on a viridis scale, and with `alpha = 0.7` and `size = 3` for all points. Label the axes and the legend with units.
+    b.  Your call chooses five aesthetics: `x`, `y`, `color`, `alpha` and `size`. Which of them are mapped and which are set?
+    c.  On what kind of day is the ozone level highest? Describe it by its solar radiation and its wind.

@@ -1,0 +1,267 @@
+## Boxplots {#boxplots}
+
+A histogram (Section \@ref(histogram)) and a density plot (Section \@ref(density-plot)) show the whole shape of a distribution. A **boxplot** shows less: five numbers and the unusual points. Because it is so compact, many boxplots fit side by side, which makes it the usual plot for comparing a numeric variable across groups.
+
+This section uses ggplot2, forcats for ordering the groups, and three tables that we build once, with the subsetting of Section \@ref(subset-df). `sahp_price` holds the houses of `sahp` with a known sale price. `chol_cont` holds the rows of `gm2004` (one row per country and gender, Section \@ref(intro-dataset)) with a known continent and cholesterol value. `gm2004_hdi` holds the rows with a known HDI category, and the category is made a factor in its natural order (Section \@ref(factors)).
+
+```{r}
+library(ggplot2)
+library(forcats)
+library(r02pro)
+sahp_price <- sahp[!is.na(sahp$sale_price), ]
+chol_cont <- gm2004[!is.na(gm2004$continent) & !is.na(gm2004$cholesterol), ]
+gm2004_hdi <- gm2004[!is.na(gm2004$HDI_category), ]
+gm2004_hdi$HDI_category <- factor(gm2004_hdi$HDI_category,
+                                  levels = c("low", "medium", "high", "very high"))
+```
+
+### Read one boxplot {#boxplot-1}
+
+To draw one box for one variable, map the variable to `y` and add `geom_boxplot()`.
+
+```{r, fig.alt="A single boxplot of house sale prices: a box from about 130 to 200 thousand dollars with a line near 158, whiskers down to 44 and up to about 308, and twelve separate points above the upper whisker."}
+ggplot(sahp_price, aes(y = sale_price)) +
+  geom_boxplot() +
+  labs(y = "Sale price ($1,000)")
+```
+
+With a single box, the numbers on the x-axis mean nothing; only the y-axis is read. The plot consists of a box with a line inside it, two vertical lines called **whiskers**, and separate points. Each part is one of the summary statistics of Section \@ref(numeric-vector-statistics), so we can compute them ourselves.
+
+```{r}
+price <- sahp_price$sale_price
+summary(price)
+q1 <- quantile(price, 0.25)
+q3 <- quantile(price, 0.75)
+IQR(price)
+```
+
+- The **line inside the box** is the median, `r median(price)`.
+- The **lower edge of the box**, called the lower hinge, is the first quartile Q1, `r q1`.
+- The **upper edge of the box**, the upper hinge, is the third quartile Q3, `r q3`. The box therefore holds the middle half of the houses, and its height is the interquartile range (IQR), Q3 - Q1.
+- The **whiskers** reach to the most extreme values within 1.5 IQR of the box. The upper whisker ends at the largest price that is not above Q3 + 1.5 IQR, and the lower whisker at the smallest price that is not below Q1 - 1.5 IQR.
+
+```{r}
+upper_limit <- q3 + 1.5 * IQR(price)
+lower_limit <- q1 - 1.5 * IQR(price)
+max(price[price <= upper_limit])
+min(price[price >= lower_limit])
+```
+
+The whiskers end at observed prices, not at the two limits: the upper limit is `r round(upper_limit, 2)`, and the most expensive house below it sold for `r max(price[price <= upper_limit])`. The lower limit, `r round(lower_limit, 2)`, lies below every price, so the lower whisker ends at the cheapest house.
+
+- Every value beyond the whiskers is drawn as a **separate point**.
+
+```{r}
+sum(price > upper_limit)
+sum(price < lower_limit)
+```
+
+There are `r sum(price > upper_limit)` such houses above the box, and the second count says that no house lies below the lower whisker. These points are often called outliers. They are flagged by the 1.5 IQR rule and by nothing else: they are expensive houses, not errors, and the rule gives no reason to delete them. Here they also tell us that the distribution has a long upper tail.
+
+### Compare groups {#boxplot-2}
+
+To compare groups, map the grouping variable to `x`. Here is the sale price for each kitchen quality.
+
+```{r, fig.alt="Four boxplots of sale price by kitchen quality in alphabetical order: Average, Excellent, Fair, Good. The Excellent box is far higher than the others and the Fair box is the lowest."}
+ggplot(sahp_price, aes(x = kit_qual, y = sale_price)) +
+  geom_boxplot() +
+  labs(x = "Kitchen quality", y = "Sale price ($1,000)")
+```
+
+Each box is computed from the houses of its own group, with its own quartiles, whiskers and flagged points. Houses with an excellent kitchen sell for much more than the others: even the cheapest of them cost more than the most expensive house with a fair kitchen.
+
+::: {.infobox .caution data-latex="{caution}"}
+A box hides the number of observations behind it. All boxes have the same width, whether they summarize 9 values or 900. Count the groups before you trust a comparison.
+
+```{r}
+table(sahp_price$kit_qual)
+```
+
+The box for `Fair` rests on `r sum(sahp_price$kit_qual == "Fair")` houses and the box for `Average` on `r sum(sahp_price$kit_qual == "Average")`. The quartiles of `r sum(sahp_price$kit_qual == "Fair")` values are rough estimates. Section \@ref(boxplot-jitter) shows one way to make the group sizes visible.
+:::
+
+#### Add the mean {-}
+
+A boxplot shows medians. To add the mean of each group, let a second layer compute it: `stat_summary()` applies the function given as `fun` to the `y` values of each group and draws the result with the geom named in `geom`. All the mean points should look the same, so their color, shape and size are set outside `aes()`: a `"navy"` diamond (shape 18, Figure \@ref(fig:all-shapes)).
+
+```{r, fig.alt="The four boxplots of sale price by kitchen quality with a navy diamond marking the mean of each group; every diamond lies above the median line of its box."}
+ggplot(sahp_price, aes(x = kit_qual, y = sale_price)) +
+  geom_boxplot() +
+  stat_summary(fun = mean, geom = "point", shape = 18, size = 3, color = "navy") +
+  labs(x = "Kitchen quality", y = "Sale price ($1,000)")
+```
+
+In every group the mean lies above the median, since a few expensive houses pull the mean up. `stat_summary()` needs an `x` to form its groups, so it works on a grouped boxplot and not on the single box of Section \@ref(boxplot-1). Section \@ref(errorbar) uses it again to draw error bars.
+
+#### Order the boxes {-}
+
+`kit_qual` is a character vector, so the boxes stand in alphabetical order, with `Excellent` between `Average` and `Fair`. In Section \@ref(reordering-bar-chart) we ordered bars with `fct_reorder()`, giving it the factor and the variable to order by. For a boxplot there are many values of that variable in each group, so `fct_reorder()` has a third argument, the function that reduces them to one number per group. It is `median` unless you say otherwise; we write it out to make the choice visible.
+
+```{r, fig.alt="Boxplots of sale price by kitchen quality ordered by median price: Fair, Average, Good, Excellent, each box higher than the one before."}
+ggplot(sahp_price, aes(x = fct_reorder(kit_qual, sale_price, median), y = sale_price)) +
+  geom_boxplot() +
+  labs(x = "Kitchen quality", y = "Sale price ($1,000)")
+```
+
+The groups now run from the lowest median to the highest, which here is also the order of the qualities themselves. The `labs(x = )` line matters: without it the axis title would be the forcats call.
+
+For a horizontal boxplot, swap `x` and `y`. This helps when the group names are long. (Older code draws the vertical plot and adds `coord_flip()`; swapping the two mappings does the same and is easier to read.)
+
+```{r, fig.alt="Horizontal boxplots of sale price by kitchen quality, with Fair at the bottom and Excellent at the top, and sale price on the x-axis."}
+ggplot(sahp_price, aes(x = sale_price, y = fct_reorder(kit_qual, sale_price, median))) +
+  geom_boxplot() +
+  labs(x = "Sale price ($1,000)", y = "Kitchen quality")
+```
+
+When the groups have an order of their own, use that order instead of an order computed from the data. Each country is placed in one of four categories of the Human Development Index (HDI), a United Nations measure that combines life expectancy, schooling and income. In `gm2004_hdi` we stored `HDI_category` as a factor with the levels from low to very high (`fct_relevel()` of Section \@ref(reordering-bar-chart) gives the same result), and a boxplot follows the levels of a factor. The y variable is the mean body mass index (BMI: weight in kilograms divided by the square of height in meters) of the women or of the men of a country, so each box holds two values per country.
+
+```{r, warning=FALSE, fig.alt="Boxplots of mean BMI by HDI category in the order low, medium, high, very high. The low box is centered near 22 and the other three near 26."}
+ggplot(gm2004_hdi, aes(x = HDI_category, y = BMI)) +
+  geom_boxplot() +
+  labs(x = "HDI category", y = "Mean BMI (kg/m^2)")
+```
+
+The step is between the low category and the rest: the medians of the three higher categories are close to each other and above 25, the value from which an adult counts as overweight.
+
+::: {.infobox .caution data-latex="{caution}"}
+The grouping variable must be discrete. If `x` is numeric, ggplot2 does not form groups: it draws **one** box for all rows and warns. The overall quality of a house, `oa_qual`, is a number from 1 to 10 (one house has no value and is left out first).
+
+```{r, warning=TRUE, fig.alt="One wide boxplot of sale price placed over the whole quality axis from 2 to 10, instead of one box per quality value."}
+sahp_qual <- sahp_price[!is.na(sahp_price$oa_qual), ]
+ggplot(sahp_qual, aes(x = oa_qual, y = sale_price)) +
+  geom_boxplot() +
+  labs(x = "Overall quality (1 to 10)", y = "Sale price ($1,000)")
+```
+
+The second warning names the problem ("Continuous x aesthetic"). The fix is to turn the numbers into groups with `factor()`.
+
+```{r, fig.alt="Nine boxplots of sale price, one for each overall quality from 2 to 10. From quality 3 on, each median is higher than the one before; quality 3 is a flat line for a single house."}
+ggplot(sahp_qual, aes(x = factor(oa_qual), y = sale_price)) +
+  geom_boxplot() +
+  labs(x = "Overall quality (1 to 10)", y = "Sale price ($1,000)")
+```
+:::
+
+`factor()` suits a numeric variable with a few distinct values. For a truly continuous one, such as the living area, ggplot2 has helpers that cut it into ranges first: `cut_number(liv_area, 3)` makes three groups with about the same number of houses, and `cut_interval(liv_area, 3)` three ranges of equal length.
+
+### Show the data behind the box {#boxplot-jitter}
+
+A box is a summary. When the groups are not large, you can draw the observations on top of it, so that the reader sees both. Plain points would all sit on the center line of their box and cover each other, so we use `geom_jitter()`, which moves each point by a small random amount.
+
+```{r, fig.alt="Boxplots of sale price by kitchen quality, ordered by median, with every house drawn as a semi-transparent point spread sideways over its box. Fair has 9 points and Excellent 14, while Average and Good have dense clouds."}
+ggplot(sahp_price, aes(x = fct_reorder(kit_qual, sale_price, median), y = sale_price)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(position = position_jitter(width = 0.2, height = 0, seed = 1), alpha = 0.5) +
+  labs(x = "Kitchen quality", y = "Sale price ($1,000)")
+```
+
+Three things are new.
+
+- `position_jitter()` holds the amount of jitter and a seed, so the figure is the same every time. `width = 0.2` spreads the points sideways within their box, and `height = 0` leaves the prices exactly where they are. Without a seed, the points would land in new places at every run.
+- `alpha = 0.5` makes the points half transparent, so that the box stays visible under them (Section \@ref(aes-constant-value)).
+- `outlier.shape = NA` tells `geom_boxplot()` not to draw its own points beyond the whiskers. The jitter layer already draws every house.
+
+The group sizes that the caution of Section \@ref(boxplot-2) had to count are now visible: a handful of points for `Fair` and `Excellent`, a dense cloud for `Average`. Section \@ref(jitter-count) has more on jitter.
+
+::: {.infobox .caution data-latex="{caution}"}
+If you leave `outlier.shape` at its default, every flagged house is drawn twice: once by the boxplot, on the center line, and once by the jitter layer, moved sideways. The plot then shows more extreme points than there are houses.
+
+```{r, fig.alt="The boxplots with jittered points, drawn without outlier.shape = NA: beyond the whiskers each flagged house appears twice, as a solid black point on the center line of its box and as a semi-transparent point beside it."}
+ggplot(sahp_price, aes(x = fct_reorder(kit_qual, sale_price, median), y = sale_price)) +
+  geom_boxplot() +
+  geom_jitter(position = position_jitter(width = 0.2, height = 0, seed = 1), alpha = 0.5) +
+  labs(x = "Kitchen quality", y = "Sale price ($1,000)")
+```
+
+Every group has at least one such pair: a solid point on the center line and a paler twin at the same height. `Average` has one below its lower whisker too.
+:::
+
+A second, weaker hint at the group sizes is the argument `varwidth = TRUE` of `geom_boxplot()`, which makes the width of each box proportional to the square root of its number of observations.
+
+A boxplot is a poor choice in two situations. With very few values per group, the quartiles mean little, and the points alone say more. With a distribution that has two peaks, the box looks the same as for one peak, because five numbers cannot show the shape. The violin plots of Section \@ref(violin) keep the shape.
+
+### A third variable
+
+Mapping a second discrete variable to `fill` splits every box into one box per value, side by side, as `position = "dodge"` does for bars (Section \@ref(bar-aes)). Our example is the mean total cholesterol of a country (a fat-like substance in the blood, measured in millimoles per liter, mmol/L), which `gm2004` reports for women and for men.
+
+```{r, fig.alt="Boxplots of mean total cholesterol by continent, with a box for women and a box for men side by side in each continent in two viridis colors. Africa is lowest, near 4.3 mmol/L, and Europe highest, near 5.2; the two boxes within a continent are close to each other."}
+ggplot(chol_cont, aes(x = continent, y = cholesterol, fill = gender)) +
+  geom_boxplot() +
+  scale_fill_viridis_d(begin = 0.4) +
+  labs(x = "Continent", y = "Mean total cholesterol (mmol/L)", fill = "Gender")
+```
+
+Each box holds one value per country: the women's box of Africa summarizes `r sum(chol_cont$continent == "Africa" & chol_cont$gender == "female")` countries. (`begin = 0.4` starts the viridis colors at a lighter shade, so the black median lines stay visible.) The difference between the lowest continent, Africa, and the highest, Europe, is much larger than the difference between women and men within any continent. We check the reading with the medians of these two.
+
+```{r}
+median(chol_cont$cholesterol[chol_cont$continent == "Africa"])
+median(chol_cont$cholesterol[chol_cont$continent == "Europe"])
+```
+
+The median rises from about `r round(median(chol_cont$cholesterol[chol_cont$continent == "Africa"]), 1)` mmol/L in Africa to about `r round(median(chol_cont$cholesterol[chol_cont$continent == "Europe"]), 1)` in Europe.
+
+The second example asks whether central air conditioning goes with a higher price within each kitchen quality.
+
+```{r, fig.alt="Boxplots of sale price by kitchen quality, split by central air conditioning. Fair and Average have two boxes each, with the houses with central air higher. Good has a single line for houses without central air beside a full box, and Excellent has one wide box, for houses with central air only."}
+ggplot(sahp_price, aes(x = fct_reorder(kit_qual, sale_price, median), y = sale_price,
+                       fill = central_air)) +
+  geom_boxplot() +
+  scale_fill_viridis_d(begin = 0.4) +
+  labs(x = "Kitchen quality", y = "Sale price ($1,000)", fill = "Central air")
+```
+
+Among the houses with a fair or an average kitchen, those with central air sell for more. (For the fair kitchens this rests on `r sum(sahp_price$kit_qual == "Fair" & sahp_price$central_air == "N")` houses without and `r sum(sahp_price$kit_qual == "Fair" & sahp_price$central_air == "Y")` with central air, so it is only a hint.) The other two groups show the problem at its extreme. No house with an excellent kitchen lacks central air, so that group has a single box, drawn at full width. Among the houses with a good kitchen only one lacks central air, and its "box" is a flat line. `table(sahp_price$central_air, sahp_price$kit_qual)` gives the counts.
+
+Mapping the grouping variable itself to `fill` or `color`, as in `aes(x = kit_qual, y = sale_price, fill = kit_qual)`, colors the boxes but tells the reader nothing new: the legend repeats the x-axis. To give all boxes one color, set it outside `aes()`, for example `geom_boxplot(fill = "grey90")`.
+
+### Notched boxplots (optional)
+
+You can skip this subsection. With `notch = TRUE`, each box is narrowed around its median. The notch reaches from the median minus 1.58 times the IQR divided by the square root of the number of observations to the median plus the same amount, which is roughly a 95 percent confidence interval for the median. When the notches of two boxes do not overlap, the data give evidence that the two medians differ.
+
+```{r, message=TRUE, fig.alt="Notched boxplots of sale price by kitchen quality ordered by median. The notches of Average and Good are short and do not overlap; the notches of Fair and Excellent reach below their boxes, so the lower corners of those two boxes fold back."}
+ggplot(sahp_price, aes(x = fct_reorder(kit_qual, sale_price, median), y = sale_price)) +
+  geom_boxplot(notch = TRUE) +
+  labs(x = "Kitchen quality", y = "Sale price ($1,000)")
+```
+
+The notches of `Average` and `Good` are short and far apart. For `Fair` and `Excellent`, with `r sum(sahp_price$kit_qual == "Fair")` and `r sum(sahp_price$kit_qual == "Excellent")` houses, the interval reaches below the lower hinge, and the box folds back on itself. The message "Notch went outside hinges" reports this, once for each of the two boxes. It is the small-group problem of Section \@ref(boxplot-2) again, now visible in the plot.
+
+### Base R: `boxplot()` (optional)
+
+You can skip this subsection; you will meet `boxplot()` in older code. Given one vector, it draws one box. For groups it takes a formula, `y ~ group`, read as "y by group", and the table as `data`.
+
+```{r, fig.alt="Base R boxplots of sale price by kitchen quality in alphabetical order, with open circles for the points beyond the whiskers."}
+boxplot(sale_price ~ kit_qual, data = sahp_price,
+        xlab = "Kitchen quality", ylab = "Sale price ($1,000)")
+```
+
+The boxes are not exactly those of `geom_boxplot()`. Base R computes the hinges in a slightly different way from `quantile()`: for all houses together its upper hinge is `r fivenum(price)[4]`, not `r q3`, so its upper whisker ends at `r boxplot.stats(price)$stats[5]` and it flags `r length(boxplot.stats(price)$out)` points, not `r sum(price > upper_limit)`.
+
+### Exercises
+
+1.  Use `sahp` and its living area, `liv_area` (in square feet).
+
+    a.  Draw one boxplot of the living area, with a y-axis label that gives the unit.
+    b.  Compute, in code, the five values the boxplot draws: the line inside the box, the two hinges, and the ends of the two whiskers.
+    c.  How many houses lie beyond each whisker? Check your two counts against the plot.
+
+2.  Draw boxplots of the living area for each kitchen quality (`kit_qual`), with labels on both axes. What do you conclude about kitchen quality and living area? Before you answer, use `table()` to see how many houses each box summarizes, and say which box you trust least.
+
+3.  Change the plot of Exercise 2 in two steps.
+
+    a.  Order the boxes by the median living area of each group, and make sure the axis title still reads "Kitchen quality".
+    b.  Draw the ordered plot with horizontal boxes.
+
+4.  Start from the plot of Exercise 2 and compare, within each kitchen quality, the houses with an overall quality above 5 (`oa_qual > 5`) with the others, by mapping that condition to `fill`. One house has no overall quality: remove it from the data first. Give the legend a title that a reader understands, with `labs(fill = )`. Which kitchen qualities have only one box, and why?
+
+5.  Predict, then check. The number of bedrooms of a house, `bedroom`, takes the values 0 to 5 in `sahp`.
+
+    a.  Without running it, say how many boxes `ggplot(sahp, aes(x = bedroom, y = liv_area)) + geom_boxplot()` draws and whether R prints a warning.
+    b.  Run the code to check. Then change it so that there is one box for each number of bedrooms, and add labels with units.
+    c.  One of the boxes in your corrected plot is a single flat line. Why?
+
+6.  Build `chol_cont` as at the top of this section.
+
+    a.  Draw boxplots of cholesterol by continent with the observations on top as jittered points, spread sideways only, half transparent and with a seed. Use `outlier.shape = NA` in the boxplot layer.
+    b.  Why are the outlier points of the boxplot removed in this plot? Draw the plot once without `outlier.shape = NA` and describe what changes.
+    c.  Each point is one country and gender. Which continent has the fewest points, and what does that say about its box?

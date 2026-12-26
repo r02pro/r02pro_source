@@ -1,25 +1,43 @@
-# Basic Data Visualization {#data-visualization}
+# Visualization {#data-visualization}
 
 ::: {.objectives}
 **Learning Objectives**
 
 After completing this chapter, you will be able to:
 
-- Create scatterplots, line plots, bar charts, histograms, density plots, and boxplots
-- Use both base R `plot()` and **ggplot2** to produce visualizations
-- Map variables to aesthetics such as color, shape, and size
-- Customize plot labels, themes, and legends
-- Arrange multiple plots in a single figure
+- Build a plot in layers with **ggplot2**: a dataset, a mapping of variables to aesthetics, and one or more geoms
+- Draw scatterplots, line plots, smooth trend curves, bar charts, histograms, density plots, and boxplots, and choose among them
+- Tell mapping a variable inside `aes()` from setting a value outside it
+- Label every axis and legend with the quantity and its unit, and choose colors that every reader can tell apart
+- Split a plot into one panel per group with facets
+- Finish a figure with scales and a theme, and save it with `ggsave()`
 :::
 
-Equipped with the knowledge of different R objects in Chapters \@ref(basic-vectors), \@ref(advanced-vectors), and \@ref(object-other-type), and knowing how to import data sets in Chapter \@ref(import-export), we are ready to dive into the colorful world of **data visualization**. In this chapter, you will learn the most commonly used kinds of plots that can be generated in R.
+A table with hundreds of rows cannot be read row by row, but a plot of it can be read at a glance. Now that you know the objects of R (Chapters \@ref(basic-vectors) to \@ref(object-other-type)) and how to bring data into it (Chapter \@ref(import-export)), this chapter teaches you to draw **data visualizations** with the package **ggplot2**. With ggplot2 you describe what the plot should show, and the package does the drawing. A plot is built in layers that are joined with `+`, it is an object that you can store and add to later, and legends and panels per group come without extra work. Every plot in this chapter follows one template, `ggplot(data, aes(mapping)) + geom`: a data frame, a mapping that says which column goes to which feature of the plot (an **aesthetic**, such as the position on the x-axis or the color), and a **geom**, the kind of mark that is drawn, such as a point, a line, or a bar.
+
+The examples use three tables of the **r02pro** package, all introduced in Section \@ref(intro-dataset): `gm`, health and development measurements of the countries of the world by year, `gm2004`, its measurements for 2004, and `sahp`, a sample of houses sold in Ames, Iowa. Many plots need exactly one row per country, and for those the chapter takes the 2004 rows of `gm`.
+
+```{r}
+library(r02pro)
+gm04 <- gm[which(gm$year == 2004), ]
+nrow(gm04)
+nrow(gm2004)
+```
+
+The table `gm04` has `r nrow(gm04)` rows, one for each country. `which()` is needed because `r sum(is.na(gm$year))` rows of `gm` have a missing year (Section \@ref(df-missing)). The table `gm2004` has `r nrow(gm2004)` rows for the same `r length(unique(gm2004$country))` countries, because one of its rows is one country and one gender. It is used for variables that are measured separately for women and men, such as `BMI` (body mass index, weight relative to height) and `cholesterol` (a fat-like substance in the blood); for a variable with one value per country it would draw every country twice. Each section builds the tables it needs at its top, so you can start reading at any section.
+
+**Three house rules.** Every finished figure with axes has labels that name the quantity and its unit, from the first plot on. Base R graphics, which you will meet in older code, appear only in optional subsections at the end of a section, and you can skip them. Nothing from Chapter \@ref(data-manipulation) or later is needed: rows are chosen with the brackets of Section \@ref(dataframe).
+
+**Packages in this chapter.** Every section loads **ggplot2** and **r02pro** with its own `library()` calls, and Sections \@ref(bar-charts), \@ref(density-plot), and \@ref(boxplots) also load **forcats**, which puts the levels of a factor in a chosen order. Both ggplot2 and forcats are among the tidyverse packages; install a missing package once in the Console with `install.packages()` (Section \@ref(install-packages)).
 
 > **At a glance – Chapter ROADMAP**
-> 
-> Section \@ref(scatterplot). **Scatterplots**: Visualize relationships between two continuous variables.  
-> Section \@ref(aes-constant-value) & Section \@ref(aes-local-map). **Aesthetics**: Customize plot appearance by mapping variables to color, shape, and size.  
-> Section \@ref(line-plot). **Line Plots**: Trace trends over time or ordered sequences.  
-> Section \@ref(smoothline). **Smoothline Fits**: Add regression lines and confidence intervals.  
-> Section \@ref(bar-charts) & Section \@ref(pie-charts). **Discrete Variables**: Create bar charts and pie charts for categorical data.  
-> Section \@ref(histogram), Section \@ref(density-plot), & Section \@ref(boxplots). **Distributions**: Explore the spread of continuous data using various plot types.  
-> Section \@ref(arrange-multi-plots). **Composite Figures**: Arrange multiple plots into a single layout.
+>
+> Section \@ref(scatterplot). **Scatterplots**: Draw your first plot, two numeric variables against each other, and label it.
+> Section \@ref(aes-constant-value). **Aesthetics**: Map a variable to color, size, or shape, or set a fixed value, and choose the colors.
+> Section \@ref(customization). **Labels, scales, themes and saving**: Finish a figure step by step, and save it with code.
+> Sections \@ref(line-plot) and \@ref(smoothline). **Lines and trend curves**: Follow a variable over time, and add a smooth curve to a scatterplot.
+> Section \@ref(multi-geom). **Mappings per layer**: Learn the rules by which several layers share or replace a mapping.
+> Section \@ref(bar-charts). **Bar charts**: Show the counts of a categorical variable, or heights you already have.
+> Sections \@ref(histogram), \@ref(density-plot), and \@ref(boxplots). **Distributions**: Show how a numeric variable is spread out, and compare groups.
+> Section \@ref(arrange-multi-plots). **Facets**: Draw one panel per group.
+> Section \@ref(review-basic-visualization). **Review**: Choose the right plot for your variables, and check a figure before you share it.

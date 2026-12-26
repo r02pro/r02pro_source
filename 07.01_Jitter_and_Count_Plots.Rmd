@@ -1,62 +1,188 @@
-## Jitter and Count Plots {#jitter-count}
+## Overplotting: Transparency, Jitter and Count Plots {#jitter-count}
 
-In Section \@ref(scatterplot), we have seen that scatterplot is a useful tool to visualization the relationship between two continuous variables. You may be wondering what will happen if we use it on two discrete variables. 
-
-### Overplotting
-
-As an example, let's look at the `gm2004` dataset, and generate a scatterplot between `continent` and `HDI_category`. 
+A scatterplot draws one point per row (Section \@ref(scatterplot)). When several rows have the same values, or nearly the same, their points land on top of each other, and one point looks the same as fifty. This is **overplotting**, first met in Section \@ref(aes-constant-value). This section shows three ways to make the hidden points visible: move them a little (jitter), draw one circle per position whose size is the number of rows (a count plot), or make the points transparent.
 
 ```{r}
+library(ggplot2)
 library(r02pro)
-library(tidyverse)
-ggplot(data = remove_missing(gm2004, vars = c("continent", "HDI_category"))) + 
-  geom_point(mapping = aes(x = continent, 
-                           y = HDI_category)) #overplotting
+gm04 <- gm[which(gm$year == 2004), ]
+gm04_groups <- gm04[!is.na(gm04$continent) & !is.na(gm04$HDI_category), ]
+gm04_groups$HDI_category <- factor(gm04_groups$HDI_category,
+                                   levels = c("low", "medium", "high", "very high"))
 ```
 
-From the plot, you may immediately realize that there are many possible overlapping data points. Indeed, there will be at most 20 distinct points on the plot since there are 5 continents and 4 different HDI categories. This phenomenon is called **overplotting**. Overplotting is not desirable since it hides useful information about the joint distribution. For example, we don't know which value pairs out of the 20 possibilities appear more frequently in the data. 
+`gm04` holds the 2004 rows of `gm`, one row per country. The Human Development Index (HDI) is a score that combines health, education and living standard, and `HDI_category` sorts the countries by it into four groups from low to very high. `gm04_groups` keeps the `r nrow(gm04_groups)` countries for which both the continent and the HDI category are known, with the category as a factor, so that the plots show it in its order and not in alphabetical order (Section \@ref(factors)).
 
-To solve the overplotting issues, we introduce two solutions, namely **jittering** and **count plots**. 
+### Overplotting {#overplotting}
+
+How does human development differ between the continents? Both variables are categorical, and a scatterplot of them fails.
+
+```{r, fig.alt="Scatterplot of HDI category against continent: 19 solid points sit on a grid of five continents by four categories, and nothing shows how many countries each point stands for."}
+ggplot(gm04_groups, aes(x = continent, y = HDI_category)) +
+  geom_point() +
+  labs(x = "Continent", y = "HDI category")
+```
+
+There are `r length(unique(gm04_groups$continent))` continents and `r nlevels(gm04_groups$HDI_category)` categories, so the `r nrow(gm04_groups)` countries can only fall on `r length(unique(gm04_groups$continent)) * nlevels(gm04_groups$HDI_category)` positions. The plot tells us which combinations occur, but not how often. A table gives the exact answer.
+
+```{r}
+tab <- table(gm04_groups$continent, gm04_groups$HDI_category)
+tab
+```
+
+Of the `r length(tab)` cells, `r sum(tab > 0)` are occupied, and the largest (Africa and low) holds `r max(tab)` countries behind a single point. The plots of the next two subsections show these counts to the eye.
 
 ### Jittering {#jitter}
 
-The first method for solving the overplotting issue is to add a small random perturbation to all datapoints, i.e., **jittering**. You can use the `geom_jitter()` function which works by first perturb the data points and then generate a scatterplot. 
+**Jittering** moves every point by a small random amount, so that points with the same values spread into a cloud. Section \@ref(boxplot-jitter) used it over a boxplot. `geom_jitter()` draws the points, and `position_jitter()` says how far they may move.
 
-
-```{r}
-ggplot(data = remove_missing(gm2004, 
-                             vars = c("continent", "HDI_category"))) + 
-  geom_jitter(mapping = aes(x = continent, 
-                            y = HDI_category))
+```{r, fig.alt="The same plot with jittered points: each of the 19 positions is now a small cloud of points, dense for Africa and low and for Europe and very high, with one or two points in several others."}
+ggplot(gm04_groups, aes(x = continent, y = HDI_category)) +
+  geom_jitter(position = position_jitter(width = 0.2, height = 0.2, seed = 1)) +
+  labs(x = "Continent", y = "HDI category")
 ```
 
-For the jittered plot, we can clearly see which pair of `continent` and `HDI_category` have more observations. By default, the perturbation will be performed both vertically and horizontally with the same amount  of 40% of the resolution of the data. To customize the amount of jittering, you can specify the arguments `width` as the amount of horizontal jittering and `height` as the amount of vertical jittering in the unit of the resolution of the data. To turn off the horizontal jittering, you can specify `width = 0`. 
+Now the eye can compare the clouds: most African countries are in the low category, and most European ones in the very high category. The arguments of `position_jitter()` are
 
-```{r}
-ggplot(data = remove_missing(gm2004, 
-                             vars = c("continent", "HDI_category"))) + 
-  geom_jitter(mapping = aes(x = continent, 
-                            y = HDI_category),
-              width = 0.1, 
-              height = 0.1)
-```
-Now, we can see that Africa has a large number of countries with low HDI category while Europe has almost all countries in the high or very high HDI category. 
+- `width`, the largest move to the left or to the right, and `height`, the largest move up or down. Both are in units of the axis, on which neighboring categories are 1 apart, so 0.2 keeps every cloud well inside its cell. Left out, each is 40 percent of the resolution of the data, which here leaves only a narrow gap between the clouds of two neighbors.
+- `seed`, which fixes the random moves, so that the figure is the same at every run.
 
-### Counts Plots {#count}
+A value of 0 switches one direction off. Here the points move only sideways.
 
-When we want to visualize the distribution of a pair of discrete variables, another method to solve the overplotting issue is the **count plot**, which uses circles of different sizes to represent the frequency of each value pair. You can use the function `geom_count()` to generate a count plot. 
-```{r}
-ggplot(data = remove_missing(gm2004,
-                             vars = c("continent", "HDI_category"))) +
-  geom_count(mapping = aes(x = continent,
-                            y = HDI_category))
+```{r, fig.alt="Jitter in the horizontal direction only: the countries of each cell lie on one horizontal line at the height of their HDI category, and in the fullest cells the points overlap."}
+ggplot(gm04_groups, aes(x = continent, y = HDI_category)) +
+  geom_jitter(position = position_jitter(width = 0.3, height = 0, seed = 1)) +
+  labs(x = "Continent", y = "HDI category")
 ```
 
-From this plot, you can clearly tell the frequency of each value pair by the legend showing the relationship between the size of the circle and the count. 
+For two categorical variables this wastes half of the room, and the `r max(tab)` African countries overlap again. One direction only is the right choice when the other axis is measured, as we will see below.
+
+In other people's code you will often meet the shortcut `geom_jitter(width = 0.2, height = 0.2)`. It draws the same kind of plot but cannot take a seed, and giving `geom_jitter()` both the shortcut arguments and a `position` stops with an error. `geom_jitter()` itself is short for `geom_point(position = "jitter")`: jitter is a position, like the `"stack"` and `"dodge"` of Section \@ref(bar-aes).
+
+::: {.infobox .caution data-latex="{caution}"}
+Jitter is random. The plot below is the first jittered plot again, with `seed = 2` in place of `seed = 1`.
+
+```{r, fig.alt="The jittered plot of HDI category against continent drawn with a second seed: the same 19 clouds with the same numbers of points, but every point sits in a different place within its cloud."}
+ggplot(gm04_groups, aes(x = continent, y = HDI_category)) +
+  geom_jitter(position = position_jitter(width = 0.2, height = 0.2, seed = 2)) +
+  labs(x = "Continent", y = "HDI category")
+```
+
+The data are the same and each cloud has the same number of points, but no point is where it was. So the place of a point inside its cloud means nothing; only the cell and the size of the cloud do. Without a seed you get a new picture at every run, and the figure in your report changes each time you render it. Give a seed.
+:::
+
+### Count plots {#count}
+
+A **count plot** does not move anything. `geom_count()` counts the rows at each position and draws one circle there, with a size that shows the count.
+
+```{r, fig.alt="Count plot of HDI category against continent: one circle per occupied cell, the largest for Africa and low and the next for Europe and very high, with a legend titled Countries for the circle sizes."}
+ggplot(gm04_groups, aes(x = continent, y = HDI_category)) +
+  geom_count() +
+  labs(x = "Continent", y = "HDI category", size = "Countries")
+```
+
+The layer computes a value named `n` and maps it to `size`, which is why a legend appears although we mapped nothing to `size`; `labs(size = )` gives the legend a title. The plot is tidier than the jittered one and shows the same pattern. The area of a circle can only be read roughly, though: you see at once that Africa and low is the largest cell, but not that it holds `r tab["Africa", "low"]` countries against `r tab["Europe", "very high"]` for Europe and very high. When the reader needs the numbers, show the table as well.
+
+### Many points on two measured axes
+
+Overplotting also happens when both variables are measured and there are simply too many points. Take every country in every year from 1950 to 2019. (`gm` also holds historical estimates back to 1799 and projections for years to come, which we leave out.) We plot the life expectancy, the average number of years a newborn would live if the death rates of that year stayed as they are, against `income_per_person`, the income per person in international dollars per year (dollars adjusted for what they buy in each country). Income is right-skewed, so it goes on the log scale of Section \@ref(axis-scales). The stored plot `p` holds everything but the points.
+
+```{r, warning=TRUE, fig.alt="Scatterplot of life expectancy against income per person on a log scale for all countries and years from 1950 to 2019: the solid black points merge into one black band that rises from lower left to upper right."}
+gm_obs <- gm[which(gm$year >= 1950 & gm$year <= 2019), ]
+p <- ggplot(gm_obs, aes(x = income_per_person, y = life_expectancy)) +
+  scale_x_log10(labels = scales::label_comma()) +
+  labs(x = "Income per person (international dollars per year, log scale)",
+       y = "Life expectancy (years)")
+p + geom_point()
+```
+
+The middle of the plot is solid black. A place with five points and a place with five hundred look the same, so we cannot see where most of the points are. Jitter does not help, since there is no room to move the points into. Setting `alpha` does (Section \@ref(aes-set)): with `alpha = 0.1` a single point is a faint grey, and each further point on the same spot makes it darker. Ten points there are still grey, and only a few dozen look black.
+
+```{r, warning=FALSE, fig.alt="The same scatterplot with alpha set to 0.1: a dark core runs along the middle of the band, the edges are pale grey, a few faint points lie below 30 years, and faint thin streaks lie under the band at high incomes."}
+p + geom_point(alpha = 0.1)
+```
+
+Now darkness means many points. Most country-years lie in a dark core that narrows as income grows, and the pale points outside it are seen as the exceptions they are. The few points below 30 years are single countries in years of war, genocide or famine, such as Cambodia in the 1970s, and the pale streaks at the lower right are mostly oil producers, whose income was much higher than their life expectancy would suggest. Lower `alpha` as the number of points grows; `size`, set to a value below the default of 1.5, helps as well.
+
+::: {.infobox .caution data-latex="{caution}"}
+The warning above the first figure is the one explained in Section \@ref(scatterplot): rows with a missing `x` or `y` are not drawn. Find out what was left out before you read the plot.
+
+```{r}
+dropped <- gm_obs[is.na(gm_obs$income_per_person) | is.na(gm_obs$life_expectancy), ]
+nrow(dropped)
+length(unique(dropped$country))
+head(unique(dropped$country), 6)
+```
+
+The `r nrow(gm_obs)` rows of `gm_obs` give `r nrow(gm_obs) - nrow(dropped)` points, and the missing rows come from `r length(unique(dropped$country))` of the `r length(unique(gm_obs$country))` countries, of which the first six are listed. Of these countries, `r sum(table(dropped$country) == 70)` have no complete row in any of the 70 years, so the plot says nothing about them. A missing category is treated differently: it is not dropped, and no warning tells you. Drawn from `gm04`, the plots of this section would get a row and a column labeled `NA` for the `r sum(is.na(gm04$continent) | is.na(gm04$HDI_category))` countries without a continent or an HDI category. That is why we built `gm04_groups` first.
+:::
+
+### One categorical and one measured axis
+
+The most common use of jitter is a measured variable in a few groups, where the points of a group would all lie on one vertical line. Section \@ref(boxplot-jitter) drew them over a boxplot, and we do the same for life expectancy by continent.
+
+```{r, fig.alt="Boxplots of life expectancy by continent with every country drawn as a half-transparent point spread sideways over its box: Africa is lowest with the widest spread, Europe is highest, and Oceania has only ten points."}
+ggplot(gm04_groups, aes(x = continent, y = life_expectancy)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(position = position_jitter(width = 0.2, height = 0, seed = 1), alpha = 0.5) +
+  labs(x = "Continent", y = "Life expectancy (years)")
+```
+
+The points show what a box hides: the number of countries in each group (`r sum(gm04_groups$continent == "Africa")` in Africa, `r sum(gm04_groups$continent == "Oceania")` in Oceania) and where they lie inside the box. The arguments are those of Section \@ref(boxplot-jitter).
+
+::: {.infobox .caution data-latex="{caution}"}
+Jitter belongs on a categorical axis. Along a measured axis it changes the values that the reader takes from the plot. Here are the houses of `sahp` by kitchen quality and number of bedrooms, with `height` left at its default.
+
+```{r, fig.alt="Jittered plot of the number of bedrooms by kitchen quality with the default vertical jitter: the points form wide horizontal bands around each whole number, so houses appear to have about 2.7 or 3.3 bedrooms."}
+ggplot(sahp, aes(x = factor(kit_qual, levels = c("Fair", "Average", "Good", "Excellent")),
+                 y = bedroom)) +
+  geom_jitter(position = position_jitter(width = 0.2, seed = 1), alpha = 0.5) +
+  labs(x = "Kitchen quality", y = "Bedrooms")
+```
+
+A number of bedrooms is a whole number, but the points lie anywhere between 2.6 and 3.4 for a house with three. With `height = 0` every point is at its true value.
+
+```{r, fig.alt="The same plot with height set to 0: the points lie exactly on the horizontal lines of 0 to 5 bedrooms and are spread only sideways within each kitchen quality."}
+ggplot(sahp, aes(x = factor(kit_qual, levels = c("Fair", "Average", "Good", "Excellent")),
+                 y = bedroom)) +
+  geom_jitter(position = position_jitter(width = 0.2, height = 0, seed = 1), alpha = 0.5) +
+  labs(x = "Kitchen quality", y = "Bedrooms")
+```
+
+For a variable with decimals the default move is small (40 percent of the smallest gap between two values), but it is still a move. Set `height = 0` whenever `y` is measured, and `width = 0` when the measured variable is on `x`.
+:::
+
+To sum up: for two categorical variables use a count plot or jitter in both directions, next to a table; for a measured variable in groups, jitter along the group axis only; for many points on two measured axes, set `alpha`.
 
 ### Exercises
-For the `sahp` dataset, answer the following questions.
 
-1. Create a scatterplot between `bedroom` and `bathroom`.
+1.  In `sahp`, `bedroom` and `bathroom` are the numbers of bedrooms and bathrooms of a house (a bathroom without a bath or shower counts as a half).
 
-2. What issue do you think this plot have? Provide two different plots to address this issue.
+    a.  Draw a scatterplot of `bathroom` (on `y`) against `bedroom` (on `x`), with axis labels. How many points do you see, and how many houses does `sahp` have? What is this problem called?
+    b.  Draw two other plots of the same two variables that show where most of the houses are. For one of them, choose the amounts of movement so that the groups of points stay apart, and make the plot the same at every run.
+    c.  Which combination of bedrooms and bathrooms is the most common? Confirm your reading with `table()`.
+
+2.  `sanitation` is the percentage of people who use at least basic sanitation services (a toilet that is not shared with other households), and `child_mortality` is the number of deaths of children under five per 1,000 live births. Use the rows of `gm` from 1950 to 2019.
+
+    a.  Draw `child_mortality` (on `y`) against `sanitation` (on `x`) with `alpha = 0.2` and axis labels with units. Where is the plot darkest, and what does that say?
+    b.  Draw it again without `alpha`. Which feature of the first plot can you no longer see?
+    c.  The rows cover 70 years. With `range()` and a logical subset, find the years that the points really come from.
+
+3.  With `gm04_groups`, draw `child_mortality` by `HDI_category` as jittered points that move only sideways, half transparent, with a seed and with labels. Why should `height` be 0 here? Describe in one sentence how child mortality changes from the low to the very high category.
+
+4.  Draw a count plot of `kit_qual` (kitchen quality, on `y`) against `house_style` (on `x`) for `sahp`, and give the size legend a title.
+
+    a.  From the plot alone: which combination holds the most houses? Name one combination that does not occur.
+    b.  Estimate from the circle sizes how many houses are `1Story` with a `Good` kitchen, and how many are `2Story` with a `Good` kitchen. Then check both cells against `table(sahp$kit_qual, sahp$house_style)`. How close were you, and could you tell from the circles alone which of the two cells is larger?
+
+5.  Predict, then check. Someone draws the first jittered plot of this section with the shortcut form, `geom_jitter(width = 0.2, height = 0.2)`, in place of the jitter layer of the text.
+
+    a.  If you run this code twice, will the two pictures be the same? Will the number of points in each cloud be the same? Write down your answers, then run it twice.
+    b.  Change the code so that every run gives the same picture.
+    c.  A friend suggests `geom_jitter(width = 0.2, height = 0.2, seed = 1)`. Does this stop with an error, and does it give the same picture every time? Predict, then run it twice and read the message.
+
+6.  `BMI_female` in `gm04` is the mean body mass index (BMI: weight in kilograms divided by the square of height in meters) of the women of a country.
+
+    a.  Build a table of the countries of `gm04` with a known continent and a known `BMI_female`. How many rows does it have?
+    b.  Draw boxplots of `BMI_female` by continent with every country as a jittered point on top, moved sideways only, and without drawing any country twice. The label of the y-axis should say that this is the mean BMI of women.
+    c.  A BMI of 25 or more counts as overweight. On which continents is the middle half of the countries entirely above 25? For any continent where the plot is too close to call, compute the first quartile with `quantile()`. Which continent has the fewest countries, and how does the plot show it?
