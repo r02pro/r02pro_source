@@ -1,178 +1,185 @@
-## Anonymous Functions and Scoping {#anonymous-and-scoping}
+## Scoping and Anonymous Functions {#anonymous-and-scoping}
 
-### Anonymous Functions
-
-An anonymous function is a function that is not assigned a name. These functions are often used when you need a simple one-off computation, typically as an argument to higher-order functions like `apply`, `lapply`, or `sapply`. 
-
-**Key Features of Anonymous Functions**
-
-- They are defined inline without assigning a name.
-- Useful for short, temporary tasks.
-- Simplify code by avoiding unnecessary function declarations.
-
-**Example: Anonymous Function in `sapply`**
+When a function uses a name, where does R look for its value? The answer is called **scoping**, and it explains why a function can give a new answer although nobody changed it. This section turns it into one simple rule. The second half is about short functions that need no name.
 
 ```{r}
-# Using an anonymous function to compute squares
-squared_values <- sapply(1:5, function(x) x^2)
-print(squared_values)
+library(r02pro)
+library(dplyr)
 ```
 
-Here, the `function(x) x^2` is an anonymous function that computes the square of its input.
+### Everything a function uses arrives through its arguments {#scoping}
 
-**Example: Filtering with an Anonymous Function**
-
-```{r}
-# Filter elements greater than 2 using an anonymous function
-filtered_values <- Filter(function(x) x > 2, c(1, 2, 3, 4, 5))
-print(filtered_values)
-```
-
-Here, the anonymous function `function(x) x > 2` filters elements greater than 2 from the input vector.
-
-### Advanced Use Cases for Anonymous Functions
-
-Anonymous functions can also handle more complex operations, such as interacting with external variables or embedding control structures.
-
-**Example: Combining Multiple Operations**
+`flag_high()` marks systolic blood pressures (the upper number of a reading, in millimeters of mercury, mmHg) that reach a threshold. The threshold is an object in the workspace (the objects listed in the Environment tab). Later, someone changes it for another purpose.
 
 ```{r}
-# Anonymous function to calculate square and add a constant
-constant <- 10
-calculated_values <- sapply(1:5, function(x) (x^2) + constant)
-print(calculated_values)
-```
-
-
-**Example: Conditional Logic in Anonymous Functions**
-
-```{r}
-# Apply a conditional operation using an anonymous function
-conditional_results <- sapply(1:5, function(x) if (x %% 2 == 0) "Even" else "Odd")
-print(conditional_results)
-```
-
-Here, the anonymous function checks if a number is even or odd and returns the corresponding string.
-
-### Scoping in R
-
-Scoping rules determine how variables are resolved in functions. R uses **lexical scoping**, meaning the value of a variable is searched in the environment where the function was created.
-
-
-**Key Concepts of Scoping**
-
-1. **Local Scope**: Variables defined within a function are accessible only inside that function.
-2. **Global Scope**: Variables in the global environment are accessible unless shadowed by local variables.
-3. **Nested Scope**: Functions can access variables from their parent environment.
-
-
-
-**Example: Local Scope**
-
-```{r}
-local_scope_example <- function() {
-  local_var <- 5
-  return(local_var)
+threshold <- 140
+flag_high <- function(sbp) {
+  sbp >= threshold
 }
-
-# Test the function
-print(local_scope_example())
-
+flag_high(c(120, 135, 150))
+threshold <- 130
+flag_high(c(120, 135, 150))
 ```
 
-Attempting to access `local_var` outside the function results in an error.
+The same call gives two different answers. R looks for a name **inside the function first**, among its arguments and the objects it has created. If the name is not there, R looks **where the function was made**, here the workspace, and then in the packages you loaded with `library()` and those R loads at startup. `threshold` is not an argument, so its value is whatever the workspace holds at the moment of the call. On a computer without that object, the function stops.
+
+So follow this rule: **everything a function uses arrives through its arguments.** A usual value becomes a default.
+
+```{r}
+flag_high <- function(sbp, threshold = 140) {
+  sbp >= threshold
+}
+flag_high(c(120, 135, 150))
+flag_high(c(120, 135, 150), threshold = 130)
+```
+
+The first call no longer depends on the workspace, and the second one shows its threshold. The rule is about data and settings: functions such as `mean()` are found in the same way and need not be passed in. (The cut-offs are not medical advice.)
+
+::: {.infobox .caution data-latex="{caution}"}
+**Do not name an argument like a column.** Inside `filter()` and the other dplyr verbs, a name means the column first. This function should return the rows of one year.
+
+```{r}
+rows_of_year <- function(data, year) {
+  data |> filter(year == year)
+}
+rows_of_year(gm, 2008) |> nrow()
+```
+
+Both sides of `year == year` are the column, so the condition is true for every row that has a year. Of the `r format(nrow(gm), big.mark = ",")` rows of `gm`, only the `r sum(is.na(gm$year))` without a year are dropped. The 2008 is never used, and there is no message. Give the argument a name that is not a column. The same holds for a loop variable that you use in `filter()`.
+
+```{r}
+rows_of_year <- function(data, yr) {
+  data |> filter(year == yr)
+}
+rows_of_year(gm, 2008) |> nrow()
+```
+:::
+
+### What happens inside stays inside
+
+An assignment inside a function creates a new object that belongs to this call. An object of the same name outside is not touched.
+
+```{r}
+total <- 100
+add_cases <- function(new_cases) {
+  total <- total + new_cases
+  total
+}
+add_cases(20)
+total
+total <- add_cases(20)
+total
+```
+
+On the right of the arrow, `total` is found in the workspace and is 100. The arrow then makes a second `total` inside the function, with the value `r 100 + 20`, which is returned. The one outside is still 100 after the call. To keep the result, assign it, as in the last two lines. (By the rule above, the old total should be an argument too. We left it out to show the two objects.)
+
+An object made inside a function is gone when the call ends.
 
 ```{r, error=TRUE}
-print(local_var)
+mean_per_day <- function(cases) {
+  n_days <- length(cases)
+  sum(cases) / n_days
+}
+mean_per_day(c(12, 20, 31))
+n_days
 ```
 
-Here, `local_var` is a local variable within the function `local_scope_example`, so it does not exist outside the function.
-
-**Example: Global Scope**
+::: {.infobox .caution data-latex="{caution}"}
+**`<<-` changes an object outside the function.** You may meet this arrow in other people's code. We start again at 100 and make the same call twice.
 
 ```{r}
-global_var <- 10
-global_scope_example <- function() {
-  print(global_var)
+total <- 100
+add_cases_outside <- function(new_cases) {
+  total <<- total + new_cases
+  total
 }
-global_scope_example()
+add_cases_outside(20)
+add_cases_outside(20)
+total
 ```
 
-Here, `global_var` is a global variable accessible inside the function `global_scope_example`.
+The same call gives two different answers, because each one changes `total` in the workspace. The result depends on how often you ran the line, and nothing in the call shows it. Return the value and assign it instead.
+:::
 
+### Functions without a name {#anonymous-functions}
 
-
-**Scoping Diagram**
-
-```plaintext
-Global Environment
- ├── outer_function()
- │    ├── a (local to outer_function)
- │    └── inner_function()
- │         └── b (local to inner_function)
-```
-
-- `outer_function()` defines `a` in its local environment.
-- `inner_function()` accesses `a` from its parent (lexical) environment while using its local `b`.
-
-**Example: Nested Scope**
+Some functions take another function as an argument. `summarize_with()` of Section \@ref(functional-arguments) removes the missing values of `x` and then calls the function `f`. We use it to find the share of readings of 140 mmHg or more among six invented patients, in three ways.
 
 ```{r}
-# Nested scoping example
-outer_function <- function(a) {
-  inner_function <- function(b) {
-    return(a + b)
-  }
-  return(inner_function(5))
+sbp_values <- c(118, 152, 141, 129, 183, NA)
+summarize_with <- function(x, f) {
+  x <- x[!is.na(x)]
+  f(x)
 }
-outer_function(10)
+share_high <- function(x) mean(x >= 140)
+summarize_with(sbp_values, share_high)
+summarize_with(sbp_values, function(x) mean(x >= 140))
+summarize_with(sbp_values, \(x) mean(x >= 140))
 ```
 
-Here, the inner function `inner_function` accesses the variable `a` from the outer function `outer_function`.
+If `share_high()` is used only here, it needs no name: write the function where it is used, as in the last two lines. Such a function is called **anonymous**. `\(x)` is short for `function(x)` and needs R 4.1 or later. Read it as "for a given `x`, compute". Use it for a function that fits on one line and is used once. Anything longer deserves a name, so that you can test it.
 
-
-
-**Example: Global Variables**
+There is one exception to the rule of this section. A short `\(x)` may use a value defined just above it, because you see both at once.
 
 ```{r}
-global_var <- 10
-modify_global_var <- function() {
-  print(global_var)
-  global_var <- 20
-  print(global_var)
-}
-modify_global_var()
-print(global_var)
+limit <- 150
+summarize_with(sbp_values, \(x) mean(x >= limit))
 ```
-Here, the function `modify_global_var` first prints the global variable `global_var`. The assignment inside the function then creates a new local variable with the same name, so the second `print()` shows 20, but the global variable is not affected: it is still 10 after the call. If you want to change the global variable from inside the function, you need to use the `<<-` operator.
 
-**Modifying Global Variables**
+Optional: "where the function was made" can also be another function. `above()` of Section \@ref(functional-arguments) returns a function.
 
 ```{r}
-global_var <- 10
-modify_global_var <- function() {
-  print(global_var)
-  global_var <<- 20
-  print(global_var)
+above <- function(limit) {
+  function(x) x >= limit
 }
-modify_global_var()
-print(global_var)
+is_high <- above(140)
+is_high(c(120, 145, 183))
 ```
 
-Now, the global variable `global_var` is modified using the `<<-` operator. Instead of creating a local variable, `<<-` looks for an existing variable of that name in the enclosing environments (here, the global environment) and assigns to it.
+The workspace has a `limit` of `r limit`, but 145 is marked as high. `is_high()` was made inside the call `above(140)`, so it finds the limit of that call and remembers it.
+
+### One summary for several columns {#across}
+
+With `\(x)` you can summarize several columns without writing a line for each. Inside `summarize()`, `across()` takes the columns, chosen as in `select()`, and a function to call on each of them. Here are three means for the countries of 2008: life expectancy in years, child mortality (deaths before the age of five per 1,000 live births), and the sugar supply in grams per person per day.
+
+```{r}
+gm08 <- gm |> filter(year == 2008)
+known08 <- gm08 |> filter(!is.na(continent))
+known08 |>
+  group_by(continent) |>
+  summarize(across(c(life_expectancy, child_mortality, sugar),
+                   \(x) mean(x, na.rm = TRUE)))
+```
+
+In each group, `x` is first the life expectancies, then the child mortalities, then the sugar supplies. The new columns keep the old names. Older code writes `across(cols, mean, na.rm = TRUE)`, which dplyr now discourages: put `na.rm = TRUE` inside the `\(x)`.
 
 ### Exercises
 
-1. **Using Anonymous Functions**:
-   - Use an anonymous function to compute the factorial of numbers in a vector using `sapply`.
-   - Test the function with `c(5, 6, 7, 8)`.
+1.  Predict, then check. Set `total <- 100`, and take `add_cases()` from this section (the version with `<-`, not `<<-`). You call `add_cases(25)` twice, without assigning the result. What does the second call return, and what is `total` afterwards? Write down both numbers first.
 
-2. **Scoping Challenge**:
-   - Create a nested function where the inner function uses a variable from the outer function.
-   - Test the behavior when you modify the variable in the global environment.
+2.  Take the repaired `flag_high(sbp, threshold = 140)` from this section. Then create the object `threshold <- 200` in the workspace. Does the answer of `flag_high(150)` change? Explain why, using the order in which R looks for a name.
 
-3. **Conditional Anonymous Functions**:
-   - Write an anonymous function to check if elements of a vector are prime numbers.
+3.  This function gives the share of countries whose life expectancy reaches a cut-off.
 
-4. **Scoping Debugging**:
-   - Write a function with a local variable having the same name as a global variable. Print the value of the variable inside and outside the function to observe scoping behavior.
+    ```{r}
+    le_table <- gm |> filter(year == 2008)
+    share_above <- function(cutoff) {
+      mean(le_table$life_expectancy >= cutoff, na.rm = TRUE)
+    }
+    ```
+
+    a.  Call it for 70 years. Then fill `le_table` with the rows of 1990 and make the same call again. What are the two answers?
+    b.  Rewrite the function as `share_above(x, cutoff)`, and compute both shares again, so that each call shows which year it is about.
+
+4.  A colleague counts the Asian countries of 2008 and gets `r nrow(known08)`.
+
+    ```{r}
+    countries_of <- function(data, continent) {
+      data |> filter(continent == continent)
+    }
+    gm |> filter(year == 2008) |> countries_of("Asia") |> nrow()
+    ```
+
+    What did the function count? Repair it. How many Asian countries are there?
+
+5.  Use `across()` on `known08` to compute the median of `life_expectancy`, `child_mortality` and `sugar` for each continent. Compare with the means in this section. In which continent do the mean and the median of child mortality differ most, and what does this say about its countries?

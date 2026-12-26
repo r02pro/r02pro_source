@@ -1,216 +1,229 @@
-## Conditional Statements via `if`, `else`, and `switch()` {#ifelse}
+## Decisions with `if` and `ifelse()` {#ifelse}
 
-Conditional statements are a type of control statement that execute specific blocks of code depending on the value of a **condition**.
+A nurse takes one patient's blood pressure, and the reading decides what happens next. A table holds the readings of a thousand patients, and each of them needs a label. These are two different tasks in R: `if` makes **one** decision, and `ifelse()` makes one decision **for each element** of a vector.
 
-### The Structure of Conditional Statements
+```{r}
+library(r02pro)
+library(dplyr)
+```
 
-The general structure of a simple conditional statement is:
+### One decision with `if`
 
-```{r, eval=FALSE}
-if(condition) {   
-  true_code_1
-  true_code_2
+One patient has a systolic blood pressure (the upper number of a reading) of 165 mmHg. Which message should be printed?
+
+```{r}
+sbp <- 165
+if (sbp >= 180) {
+  cat("Very high: call a doctor now\n")
+} else if (sbp >= 140) {
+  cat("High: refer to a doctor\n")
 } else {
-  false_code_1
-  false_code_2
-  false_code_3
+  cat("Not high: routine check\n")
 }
 ```
 
-- `condition` is usually a **logical statement**.
-- `true_code_1`, `true_code_2`, etc., are the code blocks executed when `condition` evaluates to `TRUE`.
-- `false_code_1`, `false_code_2`, etc., are the code blocks executed when `condition` evaluates to `FALSE`.
+After `if` comes a **condition** in parentheses, which must be a single `TRUE` or `FALSE`. The code in the braces `{ }` after it runs only when the condition is `TRUE`. `else if` adds another condition, and you can use as many of them as you need. `else` has no condition: it takes whatever is left. The cut-offs are those of this example, not medical advice.
 
-The `else` block is optional.
+R reads the branches from the top, runs the first one whose condition is true, and skips the rest. The order therefore matters, exactly as in `case_when()` (Section \@ref(case-when)). Write `else` on the same line as the closing brace `}` before it. On a new line in the Console, R takes the `if` as finished and reports an error at `else`.
 
-### Example: Checking Even or Odd Numbers
-
-Let’s check whether a number `x` is even or odd and print the corresponding message:
+An `if` can also give a value, which you can store. When each branch is one short value, the braces can be left out.
 
 ```{r}
-x <- 3
-if(x %% 2 == 0) { 
-  cat("x is an even number\n")
-} else {
-  cat("x is an odd number\n")
-}
+action <- if (sbp >= 140) "refer" else "routine"
+action
 ```
 
-### Using `ifelse()`
+Without `else`, a false condition gives `NULL`.
 
-The `ifelse()` function allows you to select values based on whether a condition is `TRUE` or `FALSE`:
-
-```{r}
-x_type <- ifelse(x %% 2 == 0, "even", "odd")
-x_type
-```
-
-Here, `ifelse()` evaluates `x %% 2 == 0` and assigns `"even"` if `TRUE` and `"odd"` otherwise.
-
-### Multiple Conditions with `else if`
-
-You can chain multiple conditions using `else if`:
-
-```{r}
-x <- 9
-if(x %% 3 == 1) {
-  cat("The remainder of x divided by 3 is 1.\n")
-} else if(x %% 3 == 2) {
-  cat("The remainder of x divided by 3 is 2.\n")
-} else {
-  cat("x is divisible by 3.\n")
-}
-```
-
-### Using `switch()` for Multiple Choices
-
-The `switch()` function selects and returns a value based on an expression. 
-
-#### Numeric Indexing
-
-If the first argument is an integer, `switch()` returns the value corresponding to the indexed position:
-
-```{r}
-switch(2, "sheep", "pig", "monkey")  # Returns "pig"
-switch(4, "sheep", "pig", "monkey")  # Returns nothing
-```
-
-#### Character Matching
-
-If the first argument is a character, `switch()` matches it to the names of the elements:
-
-```{r}
-switch("pig", sheep = 2, pig = 3, monkey = 4)       # Returns 3
-switch("pi", sheep = 2, pig = 3, monkey = 4)       # Returns NULL (no match)
-switch("monkey", sheep = 2, pig = 3, monkey = "mona")  # Returns "mona"
-```
-
-### Logical Operators in Conditional Statements
-
-Logical operators like `&` (AND) and `|` (OR) work element-wise on logical vectors. However, in `if` statements, their counterparts `&&` and `||` are typically used:
-
-- `&&` (AND): Works on single `TRUE`/`FALSE` values and stops evaluation as soon as the result is determined.
-- `||` (OR): Similarly works on single values and short-circuits evaluation when the result is determined.
-
-#### Example: Comparing Operators
-
-```{r, error=TRUE}
-logi_1 <- c(TRUE, FALSE, TRUE, FALSE)
-logi_2 <- c(FALSE, TRUE, TRUE, FALSE)
-
-# Element-wise operations
-logi_1 & logi_2  # Returns c(FALSE, FALSE, TRUE, FALSE)
-logi_1 | logi_2  # Returns c(TRUE, TRUE, TRUE, FALSE)
-
-# && and || need single values: these two lines give an error
-logi_1 && logi_2
-logi_1 || logi_2
-```
-
-The last two lines above raise an error, since `logi_1` and `logi_2` have length greater than one. (In R 4.2 and earlier, they returned a single logical value computed from just the first element of each vector.)
+### What stops an `if` {#if-traps}
 
 ::: {.infobox .caution data-latex="{caution}"}
-**Common pitfall.** Use `&&` and `||` **only** in `if` / `else` conditions, where you need a single `TRUE`/`FALSE` answer. For data operations that should apply to every row of a vector or data frame, such as inside `filter()`, always use the single-character versions `&` and `|`. Writing `filter(df, x == 1 || y == 2)` is a mistake because `||` does not work element by element. Write `filter(df, x == 1 | y == 2)` instead.
+**An `if` cannot decide about a vector.** Three readings give three answers, but `if` needs one.
 
-Starting with R 4.3.0, using `&&` or `||` on vectors of length greater than one raises an error, which helps catch this mistake. In earlier versions, such code used only the first elements and returned the wrong rows.
+```{r, error=TRUE}
+if (c(120, 165, 190) >= 140) {
+  cat("High\n")
+}
+```
+
+To label every reading, use `ifelse()`, shown below. To ask one question about all of them, use `any()` or `all()` (Section \@ref(functions-logi)), which return a single value.
 :::
 
-#### Short-Circuit Evaluation
+Before the second trap, you need a tool. Inside an `if`, combine conditions with `&&` (AND) and `||` (OR). They mean the same as `&` and `|`, with two differences: they accept only single values, and they **stop as soon as the answer is known**. If the left side of `&&` is `FALSE`, the result must be `FALSE`, so R does not look at the right side. In the same way, `||` stops when its left side is `TRUE`.
 
-Short-circuit evaluation with `&&` and `||` avoids unnecessary computation. Consider the following example:
+This lets you put a guard on the left. Here no glucose value (blood sugar, in mg/dL) was supplied at all, so `glucose` is `NULL` (Section \@ref(null)).
 
-```{r, error=TRUE}
-undefined_object  # Throws an error
-TRUE || undefined_object  # Returns TRUE
-TRUE | undefined_object   # Throws an error
+```{r}
+glucose <- NULL
+!is.null(glucose) && glucose >= 126
+!is.null(glucose) & glucose >= 126
 ```
 
-For `||`, since `TRUE ||` guarantees a `TRUE` result, the evaluation stops early without checking `undefined_object`.
-
-#### Another Example: AND Operator
+`&&` stops at the guard and answers `FALSE`. `&` looks at both sides, and the comparison with `NULL` has no elements, so the result has none either. An `if` cannot use it.
 
 ```{r, error=TRUE}
-FALSE && undefined_object  # Returns FALSE
-FALSE & undefined_object   # Throws an error
+if (!is.null(glucose) & glucose >= 126) {
+  cat("High glucose\n")
+}
 ```
 
-Here, `FALSE &&` stops evaluation immediately, as the result is already determined. In contrast, `&` attempts full evaluation and fails.
+::: {.infobox .caution data-latex="{caution}"}
+**An `if` cannot decide about a missing value.** Now the glucose was asked for, but not measured.
+
+```{r, error=TRUE}
+glucose <- NA
+if (glucose >= 126) {
+  cat("High glucose\n")
+}
+```
+
+The comparison with `NA` gives `NA`, which is neither `TRUE` nor `FALSE`. A guard with `&&` prevents the error.
+
+```{r}
+if (!is.na(glucose) && glucose >= 126) {
+  cat("High glucose\n")
+} else {
+  cat("Glucose is not high\n")
+}
+```
+
+But look at the message. The condition is `FALSE`, so the `else` branch runs, and it says something about a patient nobody has measured. The guard stops the error, not the wrong conclusion. A missing value deserves a branch of its own.
+:::
+
+### One decision per element with `ifelse()` {#vectorized-decisions}
+
+`ifelse()` takes a condition, the value where it is `TRUE`, and the value where it is `FALSE`. The condition can be a whole vector. Here are the six invented readings of Section \@ref(case-when).
+
+```{r}
+sbp_values <- c(118, 152, 141, 129, 183, NA)
+ifelse(sbp_values >= 140, "refer", "routine")
+```
+
+The result has one label for each reading, and the missing reading stays `NA`. Because it works on vectors, `ifelse()` also works on the columns of a table. We label the countries of 2008 by child mortality, the number of children who die before the age of five, per 1,000 live births.
+
+```{r}
+gm08 <- gm |> filter(year == 2008)
+gm08 |>
+  mutate(mortality = ifelse(child_mortality > 50, "high", "low")) |>
+  count(mortality)
+```
+
+```{r, include=FALSE}
+n_high <- sum(gm08$child_mortality > 50, na.rm = TRUE)
+n_low <- sum(gm08$child_mortality <= 50, na.rm = TRUE)
+n_none <- sum(is.na(gm08$child_mortality))
+```
+
+`r n_high` countries are "high", `r n_low` are "low", and the `r n_none` countries without a value have no label. No loop and no `if` is needed for all `r nrow(gm08)` rows.
+
+::: {.infobox .caution data-latex="{caution}"}
+**`ifelse()` turns dates into numbers.** Two patients were offered an appointment. The second has no date yet and should get February 2.
+
+```{r}
+visit <- as.Date(c("2026-01-05", NA))
+ifelse(is.na(visit), as.Date("2026-02-02"), visit)
+if_else(is.na(visit), as.Date("2026-02-02"), visit)
+```
+
+R stores a date as the number of days since January 1, 1970. `ifelse()` returns that number and forgets that it was a date, so January 5, 2026 comes back as `r format(as.numeric(visit[1]))`. The function `if_else()` of dplyr keeps the date. It also stops when the two values are of different types, such as a number and a text. In a table, prefer `if_else()`.
+:::
+
+::: {.infobox .caution data-latex="{caution}"}
+**Use `|` and `&` in `filter()`, not `||` and `&&`.** `filter()` needs an answer for every row, and `||` accepts only single values.
+
+```{r, error=TRUE}
+gm08 |> filter(continent == "Africa" || continent == "Asia")
+```
+
+The message says that `||` met `r nrow(gm08)` values where it needs one. With `|`, R compares row by row and finds the countries of both continents.
+
+```{r}
+gm08 |>
+  filter(continent == "Africa" | continent == "Asia") |>
+  nrow()
+```
+:::
+
+Which tool fits depends on how many decisions there are. The last column shows what happens when the condition is `NA`.
+
+```{r, echo=FALSE}
+tick <- function(x) if (knitr::is_latex_output()) x else paste0("`", x, "`")
+na_result <- function(code) {
+  tryCatch(tick(eval(parse(text = code))), error = function(e) "stops with an error")
+}
+knitr::kable(data.frame(
+  c("one value", "each element of a vector", "each row of a table, two outcomes",
+    "each row of a table, more outcomes"),
+  tick(c("if", "ifelse()", "if_else()", "case_when()")),
+  c(na_result('if (NA) "yes" else "no"'), na_result('ifelse(NA, "yes", "no")'),
+    na_result('if_else(NA, "yes", "no")'),
+    na_result('case_when(NA ~ "yes", !NA ~ "no")'))),
+  col.names = c("You decide about", "Use", "If the condition is NA"),
+  caption = "One decision or many.")
+rm(tick, na_result)
+```
+
+Section \@ref(case-when) explains `if_else()` and `case_when()`, and shows that a `.default` in `case_when()` also catches the missing values.
+
+### Choose from a list with `switch()` (optional) {#switch}
+
+This subsection can be skipped for now; the case study in Chapter \@ref(case-study) uses `switch()`.
+
+When one text value decides between several answers, a long chain of `else if` is hard to read. `switch()` looks for the name that equals its first argument and returns the value next to it. How is a medicine given?
+
+```{r}
+form <- "tablet"
+switch(form,
+       tablet = ,
+       capsule = "by mouth",
+       injection = "by needle",
+       "ask the pharmacist")
+```
+
+The entry `tablet = ,` is empty, so it shares the next answer, that of `capsule`. The last value has no name. It is the default, returned when no name matches, for example for `"cream"`. Without a default, the result is `NULL`, and nothing is printed.
+
+If the first argument is a number, `switch()` chooses by position. There is no default then: a position beyond the list gives `NULL`.
+
+```{r}
+switch(2, "low", "medium", "high")
+```
+
+Like `if`, `switch()` makes one decision: its first argument must be a single value.
 
 ### Exercises
 
-1. Checking Positive, Negative, or Zero
+1.  A patient is weighed at two visits, and `change` is the difference in kilograms. Write a chain with `if`, `else if` and `else` that prints one message for a gain, one for a loss, and one for no change. Run it with `change` equal to -2.4, 0 and 1.1.
 
-Write an `if-else` statement that checks whether a given number `y` is:
+2.  Oxygen saturation is the percentage of the red blood pigment that carries oxygen. In this example 95 or more is normal, below 95 is low, and below 90 is very low.
 
-1. Positive,
-2. Negative, or
-3. Zero.
+    ```{r, eval=FALSE}
+    spo2 <- 86
+    if (spo2 >= 95) {
+      cat("normal\n")
+    } else if (spo2 < 95) {
+      cat("low\n")
+    } else if (spo2 < 90) {
+      cat("very low\n")
+    }
+    ```
 
-Print an appropriate message for each case.
+    a.  What does this code print for a saturation of 86, and why?
+    b.  Repair the chain. Then test it with 89, 90, 94 and 95, and compare each message with the rule above.
 
-**Example Input:**
-```r
-y <- -5
-```
+3.  Predict, then check. Which of these four lines stop with an error, and what does each message say? Write down your answers before you run them, one line at a time. For the first, recall how R converts between numbers and logical values (Section \@ref(coercion-rule)).
 
-**Expected Output:**
-```plaintext
-"y is a negative number."
-```
+    ```{r, eval=FALSE}
+    if (3) cat("ran\n")
+    if (logical(0)) cat("ran\n")
+    if (NA > 5) cat("ran\n")
+    if (c(TRUE, FALSE)) cat("ran\n")
+    ```
 
-2. Determine the Grade
+4.  The object `glucose` holds one blood glucose value in mg/dL, or `NA` if it was not measured.
 
-Create a program that uses `if`, `else if`, and `else` to assign a grade based on a student's score. Use the following grading scheme:
+    a.  Write a chain that prints "not measured", "high" (126 or more) or "not high". Test it with `NA`, 125 and 126.
+    b.  Why must the branch for "not measured" come first? Move it to the end and run the chain with `NA`.
 
-- A: 90 and above
-- B: 80-89
-- C: 70-79
-- D: 60-69
-- F: Below 60
+5.  In `gm`, `sugar` is the supply of sugar and sweeteners in grams per person per day. Label the countries of 2008 with `ifelse()`: `"high"` for 100 g or more, `"lower"` otherwise. Then count the three outcomes. What is the third?
 
-**Example Input:**
-```r
-score <- 85
-```
-
-**Expected Output:**
-```plaintext
-"Your grade is B."
-```
-
-3. Choose a Pet Using `switch()`
-
-Use the `switch()` function to match an input string to a pet and return its description. For example:
-
-- `"dog"`: "Dogs are loyal and friendly."
-- `"cat"`: "Cats are independent and curious."
-- `"fish"`: "Fish are calming and easy to care for."
-- Default case: "Pet type not recognized."
-
-**Example Input:**
-```r
-pet <- "cat"
-```
-
-**Expected Output:**
-```plaintext
-"Cats are independent and curious."
-```
-
-4. Maximum of Three Numbers
-
-Write a program that uses nested `if-else` statements to find the largest of three numbers, `a`, `b`, and `c`.
-
-**Example Input:**
-```r
-a <- 7
-b <- 15
-c <- 10
-```
-
-**Expected Output:**
-```plaintext
-"The largest number is 15."
-```
-
-
+6.  Optional. The objects `weight <- 154` and `unit <- "lb"` describe one patient. Use `switch()` to convert the weight to kilograms when the unit is `"kg"`, `"g"` or `"lb"` (one pound is 0.4536 kg). Any other unit, such as `"stone"`, should give `NA`. Test all four units.

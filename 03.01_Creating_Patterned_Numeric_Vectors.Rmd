@@ -145,7 +145,7 @@ A related function, `seq_along()`, takes a vector and returns the positions of i
 seq_along(visit_day)
 ```
 
-Both functions are mostly used when writing loops, which Section \@ref(loop) introduces. You will see `seq_along()` in a loop in Section \@ref(apply-purrr).
+Both functions are mostly used when writing loops, which Section \@ref(loop) introduces.
 
 ::: {.infobox .caution data-latex="{caution}"}
 `1:length(visit_day)` gives the same result as `seq_along(visit_day)`, but only when the vector has at least one element. For a vector with no elements, `1:length()` becomes `1:0`, which counts down from 1 to 0. `seq_along()` correctly returns no positions, which R prints as `integer(0)`.

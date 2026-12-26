@@ -1,130 +1,131 @@
-## Going Beyond Basics: Advanced R Functions {#functions-advanced}
+## Return Several Values {#functions-advanced}
 
-Functions are a fundamental building block in R, and mastering them allows for efficient and modular programming. This section explores advanced concepts, including returning multiple values, nested functions, higher-order functions, and error handling.
-
-
-### Returning Multiple Values Using Lists
-
-Sometimes, you may need to return more than one value from a function. In R, this is commonly done by returning a list that contains all the values you want to output. A list in R can hold different types of data, including vectors, matrices, and even other lists.
-
-#### Example: Returning a List
-
-Let’s create a function that calculates the mean and variance of a numeric vector and returns both values in a list:
+A function returns one object. If you want several results, put them into one object: a vector, a list, or a table with one row. The function `mean_limits()` of Section \@ref(early-return) returns three numbers in a named vector: a mean and its approximate 95 percent limits. We now want to know as well how many values are behind the mean. The readings are those of Section \@ref(case-when): systolic blood pressures (the upper number of a reading, in millimeters of mercury, mmHg) of six invented patients, one of them not measured.
 
 ```{r}
-# Define the function
-summary_stats <- function(x) {
-  mean_value <- mean(x)         # Calculate the mean
-  variance_value <- var(x)      # Calculate the variance
-  
-  # Return the results as a list
-  return(list(mean = mean_value, variance = variance_value))
-}
-
-# Test the function
-results <- summary_stats(c(1, 2, 3, 4, 5))
-print(results)
+library(r02pro)
+library(dplyr)
+sbp_values <- c(118, 152, 141, 129, 183, NA)
 ```
 
-Here, the function `summary_stats()` calculates the mean and variance of the input vector `x` and returns both values as a list. The returned list contains two elements: `mean` and `variance`.
+### A list
 
-You can access the elements of the returned list using the `$` operator or by indexing:
-
-```{r}
-# Access elements by name
-results$mean
-results$variance
-
-# Access elements by index
-results[[1]]  # Mean
-results[[2]]  # Variance
-```
-
-### Nested Functions
-
-Functions can be defined within other functions in R. Nested functions are useful for encapsulating helper functions that are only relevant within a specific context.
-
-**Example: Nested Function**
+A list can hold pieces of any kind and length (Section \@ref(list)). Only the two lines that build the result differ from Section \@ref(early-return): each now calls `list()` and includes `n`.
 
 ```{r}
-# Outer function
-outer_function <- function(x) {
-  
-  # Inner function
-  inner_function <- function(y) {
-    return(y^2)
+mean_limits <- function(x, mult = 1.96) {
+  x <- x[!is.na(x)]
+  n <- length(x)
+  if (n < 2) {
+    return(list(n = n, mean = NA_real_, lower = NA_real_, upper = NA_real_))
   }
-  
-  result <- inner_function(x) + x
-  return(result)
+  m <- mean(x)
+  margin <- mult * sd(x) / sqrt(n)
+  list(n = n, mean = m, lower = m - margin, upper = m + margin)
 }
-
-# Test the function
-outer_function(5)
+limits_list <- mean_limits(sbp_values)
+str(limits_list)
 ```
 
-Here, the function `outer_function()` contains an inner function `inner_function()`. The inner function squares the input `y`, and the outer function calculates the sum of the squared input and the original input.
-
-### Higher-Order Functions
-
-A higher-order function is a function that takes other functions as arguments or returns a function as its output. This concept is widely used in functional programming.
-
-**Example: Function as an Argument**
+Take out one piece with `$` or `[[ ]]`, as from any list.
 
 ```{r}
-apply_function <- function(func, x) {
-  return(func(x))
-}
-
-# Test with built-in functions
-apply_function(mean, c(1, 2, 3, 4, 5))
-apply_function(sum, c(1, 2, 3, 4, 5))
+limits_list$mean
+limits_list[["n"]]
 ```
 
-Here, the function `apply_function()` takes another function `func` and an input `x`. It applies the function `func` to the input `x` and returns the result. This allows you to pass different functions as arguments to `apply_function()`.
+As in Section \@ref(early-return), both ways out return the same names and types.
 
-Another common use of higher-order functions is to return a function as output. This is useful for creating functions that can be customized based on the input arguments.
+::: {.infobox .caution data-latex="{caution}"}
+**`c()` cannot mix kinds.** Four numbers would also fit into a vector. But add the unit, which is text, and `c()` turns everything into text.
+
 ```{r}
-# Define a higher-order function
-power_function <- function(power) {
-  return(function(x) x^power)
-}
-power_of_2 <- power_function(2)
-power_of_3 <- power_function(3)
-power_of_2(5)
-power_of_3(5)
+known_sbp <- sbp_values[!is.na(sbp_values)]
+c(n = length(known_sbp), mean = mean(known_sbp), unit = "mmHg")
 ```
 
-Here, the function `power_function()` returns a function that raises its input to the specified power. You can create custom functions like `power_of_2` and `power_of_3` by calling `power_function()` with different power values.
+The quotes show that the number of values and the mean are no longer numbers, and you cannot compute with them. There is no warning. Use a list or a table when the pieces are of different kinds.
+:::
 
-### Error Handling in Functions
+### A table with one row {#return-tibble}
 
-When writing functions, it's important to handle errors gracefully to ensure that your code runs smoothly even when unexpected input is encountered.
+If every piece is a single value, a tibble with one row is often more useful. Replace `list()` by `tibble()` in both places.
 
-**Example: Adding Error Handling**
-
-```{r, error=TRUE}
-safe_division <- function(a, b) {
-  if (b == 0) {
-    stop("Error: Division by zero is not allowed!")
+```{r}
+mean_limits <- function(x, mult = 1.96) {
+  x <- x[!is.na(x)]
+  n <- length(x)
+  if (n < 2) {
+    return(tibble(n = n, mean = NA_real_, lower = NA_real_, upper = NA_real_))
   }
-  return(a / b)
+  m <- mean(x)
+  margin <- mult * sd(x) / sqrt(n)
+  tibble(n = n, mean = m, lower = m - margin, upper = m + margin)
 }
-
-# Test the function
-safe_division(10, 2)  # Valid
-safe_division(10, 0)  # Error
+limits_table <- mean_limits(sbp_values)
+limits_table
 ```
 
-Here, the function `safe_division()` checks if the divisor `b` is zero and raises an error if division by zero is attempted. Without the check, `10 / 0` would quietly return `Inf` in R, which could go unnoticed in later computations.
+This is the version we use from now on. It pays off inside `summarize()`. Here is the life expectancy (the number of years a newborn would live on average if death rates stayed as they are) of the countries of each continent in 2008.
+
+```{r}
+gm08 <- gm |> filter(year == 2008)
+known08 <- gm08 |> filter(!is.na(continent))
+le_limits <- known08 |>
+  group_by(continent) |>
+  summarize(mean_limits(life_expectancy))
+le_limits
+```
+
+`summarize()` calls the function once per continent and stacks the one-row tables. Because we gave the result no name, the columns of the small tables become columns of the large one. Here `n` counts the countries with a known life expectancy. The mean of the `r le_limits$n[le_limits$continent == "Africa"]` African countries has limits of `r round(le_limits$lower[le_limits$continent == "Africa"], 1)` and `r round(le_limits$upper[le_limits$continent == "Africa"], 1)` years. For Oceania they are much wider, `r round(le_limits$lower[le_limits$continent == "Oceania"], 1)` to `r round(le_limits$upper[le_limits$continent == "Oceania"], 1)`, and with `n` = `r le_limits$n[le_limits$continent == "Oceania"]` even these are a little too narrow, since 1.96 is meant for large groups (Section \@ref(intro-functions)).
+
+Which one should you choose? Return a **list** when the pieces differ in length or are objects of different kinds, such as a table and a plot. Return a **one-row table** when you will stack the results of many calls.
+
+### Functions as arguments and as results (optional) {#functional-arguments}
+
+This subsection can be skipped for now. A function is an object like any other, so you can pass it to another function. `summarize_with()` removes the missing values and then calls whichever function it was given under the name `f`.
+
+```{r}
+summarize_with <- function(x, f) {
+  x <- x[!is.na(x)]
+  f(x)
+}
+summarize_with(sbp_values, mean)
+summarize_with(sbp_values, median)
+summarize_with(sbp_values, sd)
+```
+
+Write `mean`, not `mean()`: the name alone hands over the function, while the parentheses would call it at once. The functions of Section \@ref(apply-purrr) work in this way.
+
+A function can also *return* a function. `above()` takes a limit and makes a function that compares readings with it.
+
+```{r}
+above <- function(limit) {
+  function(x) x >= limit
+}
+is_high <- above(140)
+is_high(sbp_values)
+```
+
+`is_high()` is now an ordinary function with one argument, `x`. `above(180)` would make another one, for very high readings. The two cut-offs are those of this example, not medical advice.
 
 ### Exercises
 
-1. Write a function `log_transform()` that takes a numeric vector and a base for the logarithm. The function should handle cases where the input contains non-positive values by returning an error message.
+1.  Predict, then check. `limits_list` and `limits_table` hold the same four results. What do `length(limits_list)`, `length(limits_table)` and `nrow(limits_table)` return? Write down three numbers before you run the code, and explain the second one.
 
-2. Write a higher-order function `repeat_n()` that takes a function and a number `n`, and applies the function `n` times to the initial input.
+2.  These are the new cases on seven days of an invented outbreak.
 
-3. Write a function `safe_sqrt()` that calculates the square root of a numeric input. The function should return `NA` with a warning (see `warning()`) if the input is negative.
+    ```{r}
+    daily_cases <- c(3, 7, 12, 20, 31, 26, 18)
+    ```
 
-4. Write a higher-order function `apply_n_times()` that takes a function and a number `n`, and applies the function `n` times to the initial input. If `n` is not a positive integer, the function should return an error message.
+    a.  Write `outbreak_summary(cases)`, which returns the total, the number of the day with the most cases, and the running total of the cases.
+    b.  Call it on `daily_cases`, and take the running total out of the result.
+    c.  Why is a list the right choice here, and not a one-row table?
 
+3.  `child_mortality` is the number of children who die before the age of five, per 1,000 live births.
+
+    a.  Write `range_info(x)`, which returns a one-row table with the smallest value, the largest value and the number of missing values of `x`.
+    b.  Use it on `known08` to get one row per continent. Which continent has the largest distance between its smallest and its largest value?
+
+4.  Optional. Write `apply_n_times(f, x, n)`, which calls the function `f` on `x`, then on the result, and so on, `n` times in all. Use a loop. Check that taking the square root (`sqrt`) of 256 three times gives 2. What should the function return for `n = 0`, and does yours do so?

@@ -68,7 +68,7 @@ The second argument can also be a vector of dimensions. Keeping dimensions 1 and
 apply(icu_weeks, c(1, 2), sum)
 ```
 
-Section \@ref(apply-purrr) covers `apply()` and its relatives in full.
+Section \@ref(apply-purrr) returns to `apply()` and its relatives.
 
 ### A three-way table is an array
 
