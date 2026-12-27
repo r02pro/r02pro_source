@@ -24,7 +24,7 @@ Countries where men have a high mean BMI are also countries where women do (`r s
 
 `geom_abline()` draws the line $y = a + b \times x$ from its `intercept` $a$ and its `slope` $b$. The line of equality has intercept 0 and slope 1.
 
-```{r, warning=FALSE, fig.alt="The same scatterplot with a dashed grey diagonal line where the two means are equal. Most points lie above the line."}
+```{r, warning=FALSE, fig.alt="The same scatterplot with a dashed gray diagonal line where the two means are equal. Most points lie above the line."}
 p +
   geom_abline(intercept = 0, slope = 1, linetype = "dashed", color = "grey40") +
   geom_point()
@@ -38,7 +38,7 @@ sum(both)
 sum(gm04$BMI_female[both] > gm04$BMI_male[both])
 ```
 
-Three choices in the last plot are worth copying. The line is added **before** the points, so the points are drawn on top of it (layers are drawn in the order you add them). Its color is a muted grey, because the line is there to help read the data and should not compete with it. And its line type is set by name, `"dashed"`, as for the lines of Section \@ref(line-plot). When a plot has several reference lines in different colors, do not pair red with green: many readers cannot tell the two apart.
+Three choices in the last plot are worth copying. The line is added **before** the points, so the points are drawn on top of it (layers are drawn in the order you add them). Its color is a muted gray, because the line is there to help read the data and should not compete with it. And its line type is set by name, `"dashed"`, as for the lines of Section \@ref(line-plot). When a plot has several reference lines in different colors, do not pair red with green: many readers cannot tell the two apart.
 
 ### Thresholds with `geom_vline()` and `geom_hline()`
 

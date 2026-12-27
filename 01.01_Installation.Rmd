@@ -97,7 +97,7 @@ To install an R package, you use a built-in R **function**, `install.packages()`
 
 R has many built-in functions, packages add more, and you can also write your own, as you will see in Chapter \@ref(functions).  
 
-With `install.packages()`, the argument is the package name with **a pair of quotation marks** around it. Here, you will install the companion package for this book, named `r02pro`, a.k.a. *R Zero to Pro*. It contains the datasets used throughout the book. Type the line below in the **Console**.
+With `install.packages()`, the argument is the package name with **a pair of quotation marks** around it. Here, you will install the companion package for this book, named `r02pro`, a.k.a. *R Zero to Pro*. It contains the main datasets of the book. Type the line below in the **Console**.
 
 ```{r, eval=FALSE}
 install.packages("r02pro")

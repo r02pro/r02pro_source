@@ -111,14 +111,14 @@ survey_sav <- read_sav("data/survey.sav")
 survey_sav
 ```
 
-The type `<dbl+lbl>` means "a double with value labels". It is the type that `arm` and `health` had in `clinic_dta`: R factors are written to Stata and SPSS files as labelled codes. The labels are stored as attributes (Section \@ref(vector-subsetting)) of the column, and `attr()` extracts them.
+The type `<dbl+lbl>` means "a double with value labels". It is the type that `arm` and `health` had in `clinic_dta`: R factors are written to Stata and SPSS files as labeled codes. The labels are stored as attributes (Section \@ref(vector-subsetting)) of the column, and `attr()` extracts them.
 
 ```{r}
 attr(survey_sav$sex, "label")
 attr(survey_sav$sex, "labels")
 ```
 
-A labelled column is a stop on the way, not a type to analyze. You choose between two conversions: `as_factor()` uses the labels and gives a factor, and `zap_labels()` removes the labels and keeps the codes. Both accept a single column or a whole table, in which case they convert every labelled column.
+A labeled column is a stop on the way, not a type to analyze. You choose between two conversions: `as_factor()` uses the labels and gives a factor, and `zap_labels()` removes the labels and keeps the codes. Both accept a single column or a whole table, in which case they convert every labeled column.
 
 ```{r}
 table(as_factor(survey_sav$sex))
@@ -128,7 +128,7 @@ head(zap_labels(survey_sav), 3)
 Applied to `clinic_dta`, `as_factor()` brings back the two factors of `clinic`, with the levels of `health` in the right order. But `health` returns as a plain factor (its class is `r paste(class(as_factor(clinic_dta)$health), collapse = ", ")`), not an ordered one: the file does not record that. If the order matters for your analysis, rebuild the column with `factor()` and `ordered = TRUE` (Section \@ref(factors)).
 
 ::: {.infobox .caution data-latex="{caution}"}
-Two traps with labelled columns.
+Two traps with labeled columns.
 
 Arithmetic uses the codes. The mean below is computed from the numbers 1 and 2. R gives no warning, and the result has no meaning for a variable such as sex.
 

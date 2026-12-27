@@ -1,4 +1,4 @@
-**Chapter and section** (e.g. 3.10 Missing Values):
+**Chapter and section** (e.g. 3.4 Missing Values):
 
 **One-line summary of the change:**
 

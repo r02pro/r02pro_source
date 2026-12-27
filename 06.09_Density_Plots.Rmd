@@ -39,7 +39,7 @@ The curve is a **kernel density estimate**. Each observation contributes a small
 
 The y-axis is a density, not a count. It is the scale of a histogram drawn with `after_stat(density)` (Section \@ref(histogram)), so the two can share one plot. Both layers use `x = cholesterol` from `ggplot()`, and the histogram adds its own `y`.
 
-```{r density-overlay, warning=FALSE, fig.alt="Histogram of mean total cholesterol on the density scale in light grey bars, with a black density curve on top that follows the heights of the bars."}
+```{r density-overlay, warning=FALSE, fig.alt="Histogram of mean total cholesterol on the density scale in light gray bars, with a black density curve on top that follows the heights of the bars."}
 ggplot(gm2004, aes(x = cholesterol)) +
   geom_histogram(aes(y = after_stat(density)),
                  binwidth = 0.1, boundary = 3.5,

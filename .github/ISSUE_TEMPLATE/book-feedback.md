@@ -5,7 +5,7 @@ title: "[Ch X.Y] Short description"
 labels: []
 ---
 
-**Chapter and section** (e.g. 3.10 Missing Values):
+**Chapter and section** (e.g. 3.4 Missing Values):
 
 **Quote the problematic text or code** (copy it from the published book):
 

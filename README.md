@@ -6,7 +6,7 @@ The companion R package is **r02pro**, available on [CRAN](https://cran.r-projec
 
 ## Building the book
 
-The book is written in R Markdown and built with [bookdown](https://bookdown.org/). From the repository root:
+The book is written in R Markdown and built with [bookdown](https://bookdown.org/). It needs R 4.2.0 or later and the packages listed in the step "Install R packages" of `.github/workflows/bookdown.yml`. Install them once, then run from the repository root:
 
 ```r
 bookdown::render_book("index.Rmd", "bookdown::gitbook")

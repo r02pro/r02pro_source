@@ -96,9 +96,9 @@ p <- ggplot(gm_obs, aes(x = income_per_person, y = life_expectancy)) +
 p + geom_point()
 ```
 
-The middle of the plot is solid black. A place with five points and a place with five hundred look the same, so we cannot see where most of the points are. Jitter does not help, since there is no room to move the points into. Setting `alpha` does (Section \@ref(aes-set)): with `alpha = 0.1` a single point is a faint grey, and each further point on the same spot makes it darker. Ten points there are still grey, and only a few dozen look black.
+The middle of the plot is solid black. A place with five points and a place with five hundred look the same, so we cannot see where most of the points are. Jitter does not help, since there is no room to move the points into. Setting `alpha` does (Section \@ref(aes-set)): with `alpha = 0.1` a single point is a faint gray, and each further point on the same spot makes it darker. Ten points there are still gray, and only a few dozen look black.
 
-```{r, warning=FALSE, fig.alt="The same scatterplot with alpha set to 0.1: a dark core runs along the middle of the band, the edges are pale grey, a few faint points lie below 30 years, and faint thin streaks lie under the band at high incomes."}
+```{r, warning=FALSE, fig.alt="The same scatterplot with alpha set to 0.1: a dark core runs along the middle of the band, the edges are pale gray, a few faint points lie below 30 years, and faint thin streaks lie under the band at high incomes."}
 p + geom_point(alpha = 0.1)
 ```
 
