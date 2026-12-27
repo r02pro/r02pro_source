@@ -74,7 +74,7 @@ These are the percentages of women and of men who smoke. The gender is a variabl
 
 A wide table is not a mistake. It is good for typing data in and for reading, because the values you want to compare stand side by side. The aim is not to make every table tidy, but to give it the shape that your next step needs.
 
-**Packages in this chapter.** Every section loads **dplyr** and **tidyr**, the package with the reshaping functions, and **ggplot2** where a figure is drawn. All three are among the tidyverse packages; install a missing package once in the Console with `install.packages()` (Section \@ref(install-packages)).
+**Packages in this chapter.** Every section loads **r02pro**, **dplyr** and **tidyr**, the package with the reshaping functions, and **ggplot2** where a figure is drawn. The last three are among the tidyverse packages; install a missing package once in the Console with `install.packages()` (Section \@ref(install-packages)).
 
 > **At a glance – Chapter ROADMAP**
 >

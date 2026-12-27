@@ -116,7 +116,7 @@ ggplot(linetypes, aes(x, y)) +
   theme_void()
 ```
 
-Color alone does not reach every reader: a figure may be printed in grey, and many people cannot tell some colors apart. Mapping the same variable to `color` and `linetype` lets the lines be told apart either way. When both get the same title in `labs()`, ggplot2 merges them into one legend.
+Color alone does not reach every reader: a figure may be printed in gray, and many people cannot tell some colors apart. Mapping the same variable to `color` and `linetype` lets the lines be told apart either way. When both get the same title in `labs()`, ggplot2 merges them into one legend.
 
 ```{r line-color-linetype, fig.alt="The three lines of life expectancy again, each country with its own color and its own line type, one solid and two dashed with dashes of different length, in one legend."}
 ggplot(gm3, aes(x = year, y = life_expectancy, color = country, linetype = country)) +

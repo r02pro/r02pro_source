@@ -2,7 +2,7 @@
 
 Since Section \@ref(scatterplot) you have written the mapping inside `ggplot()`, and in Sections \@ref(line-plot) and \@ref(smoothline) you put two geoms on one plot, a line or a smooth curve with points. Each geom you add is a **layer**. This section states the rules you have been using without naming them: which layers a mapping reaches, how one layer can differ from the others, and what happens when a mapping and a set value ask for different things.
 
-The example is the one of Section \@ref(smoothline): the sugar and sweeteners eaten per person in a country against the mean total cholesterol of its adults (cholesterol is a fat-like substance in the blood, and a high level raises the risk of heart disease). We use the full `gm2004`, since cholesterol is recorded for women and for men: a point is a country and gender. Where continent is mapped, we use the rows with a known continent and a cholesterol value, so that no group is dropped by the color scale without a word (Section \@ref(aes-constant-value)).
+The example is the one of Section \@ref(smoothline): the sugar and sweeteners eaten per person in a country against the mean total cholesterol of its adults (cholesterol is a fat-like substance in the blood, and a high level raises the risk of heart disease). We use the full `gm2004`, since cholesterol is recorded for women and for men: a point is a country and gender. Where continent is mapped, we use the rows with a known continent and a cholesterol value, so that the color scale has no missing group to drop (Section \@ref(aes-constant-value)).
 
 ```{r}
 library(ggplot2)
@@ -15,7 +15,7 @@ nrow(chol_cont)
 
 Each `+ geom_*()` adds a layer on top of the ones before it. Here the curve comes first, so the points are drawn over its band.
 
-```{r mg-order, message=FALSE, warning=FALSE, fig.alt="Scatterplot of sugar against mean total cholesterol with a smooth curve; the half-transparent points lie on top of the grey band of the curve."}
+```{r mg-order, message=FALSE, warning=FALSE, fig.alt="Scatterplot of sugar against mean total cholesterol with a smooth curve; the half-transparent points lie on top of the gray band of the curve."}
 ggplot(gm2004, aes(x = sugar, y = cholesterol)) +
   geom_smooth(color = "navy") +
   geom_point(alpha = 0.5) +
@@ -110,9 +110,9 @@ Writing the value inside `aes()` instead, as in `aes(color = "navy")`, is the mi
 
 ### A layer with its own data
 
-A layer can also bring its own table, with the argument `data` of the geom. The layer still inherits the mapping of `ggplot()`, so its table needs the columns named there. This is the way to highlight a few observations: draw all the points in grey, then draw the chosen rows again, larger and darker. We pick the rows with `%in%` (Section \@ref(subset-df)); Chapter \@ref(data-manipulation) gives another way to choose rows.
+A layer can also bring its own table, with the argument `data` of the geom. The layer still inherits the mapping of `ggplot()`, so its table needs the columns named there. This is the way to highlight a few observations: draw all the points in gray, then draw the chosen rows again, larger and darker. We pick the rows with `%in%` (Section \@ref(subset-df)); Chapter \@ref(data-manipulation) gives another way to choose rows.
 
-```{r mg-data, warning=FALSE, fig.alt="All countries as small grey points, with Germany, India and Nigeria drawn again as large black points of three shapes, two points per country, one for women and one for men."}
+```{r mg-data, warning=FALSE, fig.alt="All countries as small gray points, with Germany, India and Nigeria drawn again as large black points of three shapes, two points per country, one for women and one for men."}
 three <- gm2004[gm2004$country %in% c("Germany", "India", "Nigeria"), ]
 ggplot(gm2004, aes(x = sugar, y = cholesterol)) +
   geom_point(color = "grey60") +

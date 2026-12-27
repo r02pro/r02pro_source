@@ -1,6 +1,6 @@
 ## Creating Patterned Vectors {#patterned-numeric-vectors-creation}
 
-In Chapter \@ref(basic-vectors), you built every vector by typing its values inside `c()`. That works for five values, but not for the hours of a three-day dosing schedule or the group labels of 200 study participants. When the values follow a pattern, R can generate them for you. This section covers the two most common patterns: values that are equally spaced, and values that repeat.
+In Chapter \@ref(basic-vectors), you built most vectors by typing their values inside `c()`. That works for five values, but not for the hours of a three-day dosing schedule or the group labels of 200 study participants. When the values follow a pattern, R can generate them for you. This section covers the two most common patterns: values that are equally spaced, and values that repeat.
 
 ### The colon operator `:`
 

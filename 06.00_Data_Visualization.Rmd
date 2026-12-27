@@ -32,12 +32,12 @@ The table `gm04` has `r nrow(gm04)` rows, one for each country. `which()` is nee
 
 > **At a glance – Chapter ROADMAP**
 >
-> Section \@ref(scatterplot). **Scatterplots**: Draw your first plot, two numeric variables against each other, and label it.
-> Section \@ref(aes-constant-value). **Aesthetics**: Map a variable to color, size, or shape, or set a fixed value, and choose the colors.
-> Section \@ref(customization). **Labels, scales, themes and saving**: Finish a figure step by step, and save it with code.
-> Sections \@ref(line-plot) and \@ref(smoothline). **Lines and trend curves**: Follow a variable over time, and add a smooth curve to a scatterplot.
-> Section \@ref(multi-geom). **Mappings per layer**: Learn the rules by which several layers share or replace a mapping.
-> Section \@ref(bar-charts). **Bar charts**: Show the counts of a categorical variable, or heights you already have.
-> Sections \@ref(histogram), \@ref(density-plot), and \@ref(boxplots). **Distributions**: Show how a numeric variable is spread out, and compare groups.
-> Section \@ref(arrange-multi-plots). **Facets**: Draw one panel per group.
+> Section \@ref(scatterplot). **Scatterplots**: Draw your first plot, two numeric variables against each other, and label it.  
+> Section \@ref(aes-constant-value). **Aesthetics**: Map a variable to color, size, or shape, or set a fixed value, and choose the colors.  
+> Section \@ref(customization). **Labels, scales, themes and saving**: Finish a figure step by step, and save it with code.  
+> Sections \@ref(line-plot) and \@ref(smoothline). **Lines and trend curves**: Follow a variable over time, and add a smooth curve to a scatterplot.  
+> Section \@ref(multi-geom). **Mappings per layer**: Learn the rules by which several layers share or replace a mapping.  
+> Section \@ref(bar-charts). **Bar charts**: Show the counts of a categorical variable, or heights you already have.  
+> Sections \@ref(histogram), \@ref(density-plot), and \@ref(boxplots). **Distributions**: Show how a numeric variable is spread out, and compare groups.  
+> Section \@ref(arrange-multi-plots). **Facets**: Draw one panel per group.  
 > Section \@ref(review-basic-visualization). **Review**: Choose the right plot for your variables, and check a figure before you share it.

@@ -44,7 +44,7 @@ The rows of the heat map are in alphabetical order, from the bottom up, because 
 
 `geom_tile()` draws the values as they are. It does not rescale them and it does not reorder the rows or columns so that similar ones sit together; the base R function at the end of this section does both.
 
-### Missing values are grey tiles
+### Missing values are gray tiles
 
 Not every variable of `gm` was measured in all of these years. The mean body mass index of women (BMI: weight in kilograms divided by the square of height in meters) is one example.
 
@@ -53,9 +53,9 @@ sum(!is.na(gm8$BMI_female))
 range(gm8$year[!is.na(gm8$BMI_female)])
 ```
 
-Only `r sum(!is.na(gm8$BMI_female))` of the `r nrow(gm8)` rows hold a value. The rows without one are still rows of the table, so they are still drawn: a tile whose `fill` is `NA` gets the color `na.value` of the scale, grey by default.
+Only `r sum(!is.na(gm8$BMI_female))` of the `r nrow(gm8)` rows hold a value. The rows without one are still rows of the table, so they are still drawn: a tile whose `fill` is `NA` gets the color `na.value` of the scale, gray by default.
 
-```{r heat-bmi, fig.height=4, fig.alt="Heat map of the mean BMI of women for eight countries and the years 1950 to 2019: colored tiles only from 1979 to 2007 and grey tiles before and after; South Africa and the United States are lightest, India, Japan and China darkest."}
+```{r heat-bmi, fig.height=4, fig.alt="Heat map of the mean BMI of women for eight countries and the years 1950 to 2019: colored tiles only from 1979 to 2007 and gray tiles before and after; South Africa and the United States are lightest, India, Japan and China darkest."}
 ggplot(gm8, aes(x = year, y = country, fill = BMI_female)) +
   geom_tile() +
   scale_fill_viridis_c() +
@@ -64,7 +64,7 @@ ggplot(gm8, aes(x = year, y = country, fill = BMI_female)) +
        fill = "Mean BMI of women\n(kg/m^2)")
 ```
 
-The grey blocks are honest: they say "no value" for the years before `r min(gm8$year[!is.na(gm8$BMI_female)])` and after `r max(gm8$year[!is.na(gm8$BMI_female)])`. A scatterplot or a line plot would leave these rows out, and you would have to notice their absence. To choose another color for them, write `scale_fill_viridis_c(na.value = "white")`.
+The gray blocks are honest: they say "no value" for the years before `r min(gm8$year[!is.na(gm8$BMI_female)])` and after `r max(gm8$year[!is.na(gm8$BMI_female)])`. A scatterplot or a line plot would leave these rows out, and you would have to notice their absence. To choose another color for them, write `scale_fill_viridis_c(na.value = "white")`.
 
 ### Counts of two categorical variables
 

@@ -173,7 +173,7 @@ A density is not a proportion: it is a proportion per unit of `x`. A bar may wel
 
 This subsection is optional. You will meet `hist()` in older code; it takes a vector and chooses the bins itself. `breaks` gives the bin edges or a suggested number of bins, and `xlab` and `main` set the axis label and the title.
 
-```{r, fig.alt="Base R histogram of mean cholesterol with grey bars of width 0.2 mmol/L from 3.6 to 5.8 and the y-axis labeled Frequency."}
+```{r, fig.alt="Base R histogram of mean cholesterol with gray bars of width 0.2 mmol/L from 3.6 to 5.8 and the y-axis labeled Frequency."}
 hist(chol$cholesterol, xlab = "Mean total cholesterol (mmol/L)",
      main = "Cholesterol by country and gender, 2004")
 ```

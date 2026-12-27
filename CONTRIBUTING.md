@@ -1,6 +1,6 @@
 # Contributing to R Programming: Zero to Pro
 
-Thank you for helping improve this book! Every merged contribution earns you a permanent spot in the book's [Acknowledgment section](https://r02pro.github.io/acknowledgement.html). If you are enrolled in GPH-GU 2182 at NYU, merged pull requests and accepted issues also earn extra credit; see your course syllabus for details.
+Thank you for helping improve this book! Every merged pull request and every accepted issue earns you a permanent spot in the book's [Acknowledgement section](https://r02pro.github.io/acknowledgement.html). If you are enrolled in GPH-GU 2182 at NYU, merged pull requests and accepted issues also earn extra credit; see your course syllabus for details.
 
 ## Before you submit anything
 

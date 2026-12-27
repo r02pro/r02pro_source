@@ -14,23 +14,23 @@ always_allow_html: true
 ---
 ```{r, include=FALSE}
 knitr::opts_chunk$set(
-  comment = "#>", echo = TRUE, eval = TRUE, error = FALSE, fig.width = 6, warning = FALSE, collapse = TRUE
+  comment = "#>", echo = TRUE, eval = TRUE, error = FALSE, fig.width = 6, warning = TRUE, collapse = TRUE
 )
 ```
 
 # Preface {-}
 
-```{r sheep, echo=FALSE, fig.cap="", out.width = '25%'}
+```{r sheep, echo=FALSE, fig.cap="", fig.alt="Drawing of a sheep whose fleece follows a blue bell-shaped curve above an arrow labeled x.", out.width = '25%'}
 knitr::include_graphics("pics/sheep.jpg")
 ```
 
 This book is designed for learners and practitioners in public health, statistics, data science, and related fields who want to develop practical skills in R. Whether you're a beginner or looking to refine your analytical toolkit, this book takes you on a structured journey through essential R programming concepts, data manipulation, visualization, modeling, and reproducible research using the **tidyverse** ecosystem.
 
-Each chapter builds logically on the previous one, emphasizing clear explanations, real-world datasets, and hands-on coding examples that reinforce key ideas and methods.
+The first chapters build on one another, and the later ones use what you learned there. New ideas are often shown first on a small example whose result you can check by hand, and then on real data. Exercises at the end of most sections let you practice each step.
 
-To support your learning, we’ve developed a companion R package, [**r02pro**](https://cran.rstudio.com/web/packages/r02pro/index.html), which includes all datasets used throughout the book. With this package, you can easily follow along with the code and complete exercises in a reproducible workflow.
+To support your learning, we have developed a companion R package, [**r02pro**](https://cran.r-project.org/package=r02pro), which holds the main datasets of the book: health and development measurements of the countries of the world, and houses sold in Ames, Iowa. The other data are small tables that you type in yourself or datasets that come with R, so you can run every example on your own computer. Besides **r02pro**, the book uses other free packages, most of them from the tidyverse; each chapter or section shows which ones to load.
 
-This book is open-source and continuously evolving. We welcome contributions and feedback via the GitHub repository.
+This book is open-source and continuously evolving. We welcome contributions and feedback through the [GitHub repository](https://github.com/r02pro/r02pro_source); see [Contributing to the Book](contributing-to-the-book.html) for how to take part.
 
 Let’s code, analyze, and explore the world of data, together.
 
@@ -40,7 +40,9 @@ If you are an instructor and would like to use this book in your course, we are 
 
 ### Who this book is for {-}
 
-This book assumes **no prior programming experience**. If you've never written a line of code before, you are in the right place: we start from installing R and progress gradually. Readers with programming experience in other languages (Python, MATLAB, SAS, SPSS, or Stata) will find the book familiar; feel free to skim Chapters 1–3 and focus on the tidyverse workflow starting in Chapter 5.
+This book assumes **no prior programming experience**. If you've never written a line of code before, you are in the right place: we start from installing R and progress gradually.
+
+If you know another language or statistics program (Python, MATLAB, SAS, SPSS, or Stata), you can move quickly through Chapters \@ref(introduction) to \@ref(advanced-vectors), but do not skip projects and Quarto (Sections \@ref(projects) and \@ref(first-quarto)), subsetting (Section \@ref(subsetting-and-modify-values)) and missing values (Section \@ref(missing-values)). Read Chapter \@ref(object-other-type) with care, because R's lists and data frames have rules of their own. Plotting with **ggplot2** starts in Chapter \@ref(data-visualization), and work with tables in Chapter \@ref(data-manipulation).
 
 A basic familiarity with algebra and descriptive statistics (means, medians, percentages) is helpful but not required. We introduce more advanced statistical ideas gently as they come up.
 
@@ -48,15 +50,18 @@ A basic familiarity with algebra and descriptive statistics (means, medians, per
 
 By the end of this book, you will be able to:
 
-- Install and configure R, RStudio, and R packages on your own computer.
-- Create and manipulate R's core data structures: atomic vectors, matrices, lists, data frames, and tibbles.
-- Import data from CSV, Excel, SPSS, SAS, and Stata files.
-- Produce publication-quality static and interactive graphics with **ggplot2** and **plotly**.
-- Wrangle and tidy data using the **dplyr** and **tidyr** verbs (`filter()`, `select()`, `mutate()`, `summarize()`, `pivot_longer()`, etc.).
+- Install R, RStudio, and R packages on your own computer.
+- Keep each analysis in its own project, with relative paths that work on any computer, and write reproducible reports with Quarto.
+- Create and use R's core objects: vectors, factors, matrices, lists, data frames, and tibbles.
+- Read and write CSV, Excel, SPSS, SAS, and Stata files, and check the data after you read them.
+- Draw clear, well-labeled plots with **ggplot2**, and turn them into interactive ones with **plotly**.
+- Choose, compute, and summarize data with **dplyr**, and write the steps as one pipeline with the pipe `|>`.
+- Join tables by a key, and check that the join did what you meant.
+- Reshape data into tidy form with **tidyr**, and decide what to do with missing values.
 - Work with strings, regular expressions, and dates.
-- Write your own functions, handle errors, and organize code with control flow.
-- Apply fundamental statistical methods (distributions, hypothesis tests, linear regression).
-- Produce reproducible reports with Quarto.
+- Control what your code does with conditions and loops.
+- Write your own functions, check their inputs, handle errors, and apply a function to many columns or list elements with **purrr**.
+- Compute probabilities, draw random samples, run common hypothesis tests, and fit linear regression models.
 
 ### How chapters are organized {-}
 
@@ -67,18 +72,29 @@ Most chapters follow the same structure:
 3. **Caution boxes** that highlight common pitfalls or subtle points.
 4. **Exercises** at the end of most sections, designed for active practice.
 
-Chapters 1 through 7 form a sequential foundation, so please read them in order. From Chapter 8 onward, the chapters can be read more independently, though the tidyverse chapters (8–10) are the most useful next step after the visualization chapters. Chapters 11 and 12 cover the core programming tools (control statements and functions), and Chapters 13 and 14 cover probability and statistics. Chapter 15 puts the programming tools together in a case study.
+Sections and subsections marked **(optional)** can be skipped at a first reading.
+
+### In which order to read {-}
+
+- **Chapters \@ref(introduction) to \@ref(data-visualization)** form the foundation, so please read them in order. Chapter \@ref(adv-visual) adds more kinds of plots, and its sections can be read in any order, now or later.
+- **Chapter \@ref(data-manipulation)** teaches the pipe and the main tools for working with tables. Read it before Chapter \@ref(tidy-data) (tidy data), Chapter \@ref(control-statements) (control flow) and Chapter \@ref(functions) (functions and iteration), which use them.
+- **Chapters \@ref(control-statements) and \@ref(functions)** belong together, in this order. Chapter \@ref(case-study), a case study that puts loops and functions together in one program, needs both, including two optional parts of Chapter \@ref(control-statements): `switch()` (Section \@ref(switch)) and nested loops (Section \@ref(nested-loops)).
+- **Chapters \@ref(strings) and \@ref(statistics)** (strings and dates, probability and simulation) need only the foundation. Chapter \@ref(inference-modeling) (inference and modeling) follows Chapter \@ref(statistics).
 
 ### Conventions {-}
 
-- Package names appear in **bold** (e.g., **r02pro**, **ggplot2**).
-- Inline code, function names, and variables appear in `monospace` font (e.g., `1 + 2`, `mean()`). We always include parentheses after a function name (e.g., `ggplot()`).
-- Datasets used throughout the book come from the companion **r02pro** package. Before running any example that uses data, make sure to load the package with `library(r02pro)`.
+- The book needs **R 4.2.0 or later** and current versions of the packages. If you installed R some time ago, install the newest version before you start (Section \@ref(download-install)). To see which version you have, run `R.version.string` in the Console.
+- Package names appear in **bold** where they are introduced (e.g., **r02pro**, **ggplot2**), and often in plain text after that.
+- Inline code, function names, and variables appear in `monospace` font (e.g., `1 + 2`, `mean()`). A function name is followed by parentheses (e.g., `ggplot()`), except where the function itself is handed to another function, as in `map(x, mean)`.
+- From Chapter \@ref(data-manipulation) on, steps are joined with the pipe `|>`, which is part of R. Older code often uses another pipe, which does nearly the same job (Section \@ref(magrittr-pipe)).
+- The main datasets, `gm`, `gm2004`, `sahp` and `ahp`, come from the companion **r02pro** package. A few examples and exercises use a dataset that comes with R, such as `airquality`, and the text says so.
+- Small tables that are typed in, such as the blood pressures of a few patients, are invented to show how the code works. Do not read them as medical facts.
+- Run the `library()` calls of a section before its other code. They load the packages that the section needs. If R says that there is no package with that name, install it once in the Console with `install.packages()` (Section \@ref(install-packages)).
 - Cross-references to other sections use numbered links (e.g., *Section \@ref(Installation)*).
 
 # Contributing to the Book  {-}
 
-To improve the book, we would like to ask for your help. Every contributor is added to the Acknowledgement section to show our gratitude. Full instructions live in the [contributing guide](https://github.com/r02pro/r02pro_source/blob/main/CONTRIBUTING.md); the short version follows.
+To improve the book, we would like to ask for your help. Everyone whose pull request is merged or whose issue is accepted is added to the Acknowledgement section to show our gratitude. Full instructions live in the [contributing guide](https://github.com/r02pro/r02pro_source/blob/main/CONTRIBUTING.md); the short version follows.
 
 ### Typos, Grammar, or Code Issues {-}
 
@@ -90,7 +106,7 @@ For confusing explanations, incorrect output, or suggestions, please [open an is
 
 ### General Questions or Feedback  {-}
 
-If you have more general questions or feedback about any materials in the book, we greatly appreciate if you can write to us at yang.feng@nyu.edu.
+If you have more general questions or feedback about any materials in the book, please write to us at yang.feng@nyu.edu.
 
 
 # Acknowledgement {-}

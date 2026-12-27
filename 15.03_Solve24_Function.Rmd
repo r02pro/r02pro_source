@@ -69,7 +69,7 @@ for(j in 1:nrow(op_mat)){ #loop over all possible operator sequences
   num_cur <- nums_perm[i, ] #get the current permutation
   op_cur <- op_mat[j, ] #get the current operator sequence
   sol <- num_op(num_cur, op_cur) #get the steps for the chain shape
-  if(isTRUE(abs(sol[n_nums] - goal) < 1e-5 & all(sol >= 0))){ #check if it is a solution
+  if(isTRUE(abs(sol[n_nums] - goal) < 1e-5 && all(sol >= 0))){ #check if it is a solution
     n_sols <- n_sols + 1 #increase the solution counter
     cat("Solution #", n_sols, "\n")
     print_sol(num_cur, sol, op_cur) #print the solution
@@ -81,7 +81,7 @@ for(j in 1:nrow(op_mat)){ #loop over all possible operator sequences
     sol_pair <- num_op_pair(num_cur, op_cur)
     #isTRUE() guards against NA/NaN, which can arise here (e.g. 0/0)
     #since left and right are independently computed, unlike the chain shape
-    if(isTRUE(abs(sol_pair[3] - goal) < 1e-5 & all(sol_pair >= 0))){ #check if it is a solution
+    if(isTRUE(abs(sol_pair[3] - goal) < 1e-5 && all(sol_pair >= 0))){ #check if it is a solution
       n_sols <- n_sols + 1 #increase the solution counter
       cat("Solution #", n_sols, "\n")
       print_sol_pair(num_cur, sol_pair, op_cur) #print the solution

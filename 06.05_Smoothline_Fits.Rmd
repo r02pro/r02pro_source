@@ -15,7 +15,7 @@ sahp_price <- sahp[!is.na(sahp$sale_price), ]
 
 Do people in countries that eat more sugar have higher cholesterol? In `gm2004`, `sugar` is the sugar and sweeteners eaten per person, in grams per day, and `cholesterol` is the mean total cholesterol of women or of men, in mmol/L (millimoles per liter). Cholesterol is a fat-like substance in the blood, and a high level raises the risk of heart disease. We draw the points as in Section \@ref(scatterplot), made half transparent with `alpha = 0.5` (Section \@ref(aes-constant-value)), and add one more layer.
 
-```{r smooth-first, message=TRUE, warning=FALSE, fig.alt="Scatterplot of mean total cholesterol against sugar per person for the country-and-gender rows of gm2004, with a blue curve and a grey band: the curve rises from about 4.1 to about 5.1 mmol/L and flattens above 130 g of sugar per day."}
+```{r smooth-first, message=TRUE, warning=FALSE, fig.alt="Scatterplot of mean total cholesterol against sugar per person for the country-and-gender rows of gm2004, with a blue curve and a gray band: the curve rises from about 4.1 to about 5.1 mmol/L and flattens above 130 g of sugar per day."}
 ggplot(gm2004, aes(x = sugar, y = cholesterol)) +
   geom_point(alpha = 0.5) +
   geom_smooth() +
@@ -27,7 +27,7 @@ The curve says what the points only suggest: cholesterol rises with sugar up to 
 
 R printed a message with the plot. It is not an error. `geom_smooth()` was not told how to compute the curve, so it reports what it chose: the method **loess** (locally estimated scatterplot smoothing), which fits the curve piece by piece from the nearby points, and the formula `y ~ x`, which says that `y` is modeled from `x`. Loess is the default for fewer than 1,000 observations. For larger data the default changes to a method called `"gam"`, and the message tells you so. The later chunks of this section hide the message with the chunk option `message = FALSE`.
 
-The grey band is a 95% confidence band. It shows how uncertain the *curve* is, that is, the fitted mean cholesterol at each value of sugar. It does not show the spread of the countries: most of the points lie outside it. The band widens at the right end, where only a few points guide the curve.
+The gray band is a 95% confidence band. It shows how uncertain the *curve* is, that is, the fitted mean cholesterol at each value of sugar. It does not show the spread of the countries: most of the points lie outside it. The band widens at the right end, where only a few points guide the curve.
 
 Each point of this plot is a country and gender, and `sugar` is one value per country, copied to its two rows, while `cholesterol` differs between women and men. Here are the two rows of Japan.
 
@@ -104,7 +104,7 @@ ggplot(gm2004, aes(x = sugar, y = cholesterol,
        color = "Gender", linetype = "Gender")
 ```
 
-This is the plot to read, since each curve now belongs to one gender. In countries that eat little sugar, women have a higher mean cholesterol than men, and the gap narrows as sugar increases. (The argument `end = 0.8` stops the viridis scale before its pale yellow end, which is hard to see on a grey panel.)
+This is the plot to read, since each curve now belongs to one gender. In countries that eat little sugar, women have a higher mean cholesterol than men, and the gap narrows as sugar increases. (The argument `end = 0.8` stops the viridis scale before its pale yellow end, which is hard to see on a gray panel.)
 
 The legend comes from `color` and `linetype`. The splitting itself is done by the **group** aesthetic of Section \@ref(line-plot), which they imply. Map `gender` to `group` alone, and you get the two curves with no legend and no way to tell which is which.
 

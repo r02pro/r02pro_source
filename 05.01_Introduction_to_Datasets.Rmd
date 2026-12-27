@@ -43,7 +43,7 @@ range(gm$year, na.rm = TRUE)
 sum(is.na(gm$year))
 ```
 
-In `gm`, one row is one country in one year, with `r format(nrow(gm), big.mark = ",")` rows and `r ncol(gm)` columns. Gender is not a column here: it sits in the column names, such as `smoking_female` and `smoking_male`. The years run from `r min(gm$year, na.rm = TRUE)` to `r max(gm$year, na.rm = TRUE)`, the later ones are projections, and `r sum(is.na(gm$year))` rows have no year at all. Most measurements exist for only some of the years, so expect many `NA`s.
+In `gm`, one row is one country in one year, with `r format(nrow(gm), big.mark = ",")` rows and `r ncol(gm)` columns. Gender is not a column here: it sits in the column names, such as `smoking_female` and `smoking_male`. The years run from `r min(gm$year, na.rm = TRUE)` to `r max(gm$year, na.rm = TRUE)`, the later ones are projections, and `r sum(is.na(gm$year))` rows have no year at all. Most measurements exist for only some of the years, so expect many `NA`s: `smoking_male`, for example, has values only for `r paste(sort(unique(gm$year[!is.na(gm$smoking_male)])), collapse = " and ")`.
 
 What a column means and which unit it uses is not in the table. It is in the help page (Section \@ref(get-help)): type `?gm2004` or `?gm` in the Console. To see which datasets a package contains, use `data()`.
 
@@ -51,7 +51,7 @@ What a column means and which unit it uses is not in the table. It is in the hel
 data(package = "r02pro")$results[, c("Item", "Title")]
 ```
 
-The fourth, `ahp`, is the full housing table of `r format(nrow(ahp), big.mark = ",")` houses, of which `sahp` is a small version; this book uses the small one.
+The one you have not met yet, `ahp`, is the full housing table of `r format(nrow(ahp), big.mark = ",")` houses, of which `sahp` is a small version with fewer rows and columns. The examples of this book use the small one; some exercises, mainly in Chapter \@ref(data-manipulation), use the full table.
 
 ::: {.infobox .caution data-latex="{caution}"}
 **Check the units.** The help page says that `population` is counted in thousands of people. Confirm a unit with one value you know, for example China, a country of more than one billion people.
@@ -153,7 +153,7 @@ In 2004, life expectancy averaged `r round(mean(hdi_low$life_expectancy, na.rm =
 
 ### Ames housing prices {#sahp}
 
-The other dataset of the package that this book uses, `sahp`, is a sample of houses sold in Ames, Iowa, between 2006 and 2010. You saw its first rows in Section \@ref(Installation). One row is one sold house.
+The small housing table, `sahp`, is a sample of houses sold in Ames, Iowa, between 2006 and 2010. You saw its first rows in Section \@ref(Installation). One row is one sold house.
 
 ```{r}
 sahp

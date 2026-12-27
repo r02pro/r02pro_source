@@ -214,7 +214,7 @@ colMeans(icu_masked)
 colMeans(icu_masked, na.rm = TRUE)
 ```
 
-You will meet matrices in places where you did not create one: `table()` with two vectors returns a two-way table of counts that is subset like a matrix, a set of correlations between several variables comes as a matrix, and some functions, such as the heat maps of Section \@ref(heat-map), need a table converted with `as.matrix()` first.
+You will meet matrices in places where you did not create one: `table()` with two vectors returns a two-way table of counts that is subset like a matrix, a set of correlations between several variables comes as a matrix, and some functions, such as the base R function `heatmap()` at the end of Section \@ref(heat-map), need a table converted with `as.matrix()` first.
 
 ### Apply a function to each row or column (optional) {#apply-matrix}
 

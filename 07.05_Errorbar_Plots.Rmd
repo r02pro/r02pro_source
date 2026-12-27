@@ -110,16 +110,16 @@ ggplot(sahp_styles, aes(x = house_style, y = sale_price)) +
 The two bars overlap over much of their length, so these houses alone do not settle which style has the higher mean price.
 
 ::: {.infobox .caution data-latex="{caution}"}
-An error bar is computed from the rows it is given, so the rows must be the units you mean. `gm2004` holds every country twice, once per gender, with the same life expectancy in both rows. In the figure below the wide grey bars come from `gm04_cont` and the narrow navy bars from the doubled table, a layer with its own data (Section \@ref(multi-geom)).
+An error bar is computed from the rows it is given, so the rows must be the units you mean. `gm2004` holds every country twice, once per gender, with the same life expectancy in both rows. In the figure below the wide gray bars come from `gm04_cont` and the narrow navy bars from the doubled table, a layer with its own data (Section \@ref(multi-geom)).
 
-```{r, warning=FALSE, fig.alt="For each continent a wide grey error bar and, inside it, a shorter navy bar with narrower caps, both centered on the same mean. Every navy bar is about seven tenths as long as its grey bar."}
+```{r, warning=FALSE, fig.alt="For each continent a wide gray error bar and, inside it, a shorter navy bar with narrower caps, both centered on the same mean. Every navy bar is about seven tenths as long as its gray bar."}
 p +
   stat_summary(fun.data = mean_se, geom = "errorbar", width = 0.4,
                color = "grey40") +
   stat_summary(data = gm2004[!is.na(gm2004$continent), ],
                fun.data = mean_se, geom = "errorbar", width = 0.2,
                color = "navy") +
-  labs(caption = "Bars: one standard error. Grey: one row per country. Navy: two rows.")
+  labs(caption = "Bars: one standard error. Gray: one row per country. Navy: two rows.")
 ```
 
 The means agree, but every navy bar is too short. Copying each country did not add information; it only doubled the count whose square root the standard error divides by.

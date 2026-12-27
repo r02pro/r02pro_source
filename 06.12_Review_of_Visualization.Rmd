@@ -90,7 +90,7 @@ template <- data.frame(
   Meaning = c("the data, and the mappings that every layer inherits: `x`, `y`, and aesthetics such as `color`, `fill`, `shape`, `size` and `linetype`",
               "a layer, one per geom; it can add mappings of its own, and it takes the values you set for the whole layer, such as `alpha = 0.5`",
               "the statistic computed from the data before anything is drawn: `geom_bar()` counts the rows and `geom_smooth()` fits a curve; every geom has its default, so this is rarely written",
-              "where elements that share a place go: `\"stack\"`, `\"dodge\"`, `\"fill\"`, or `position_jitter()`",
+              "where elements that share a place go: `\"stack\"`, `\"dodge\"`, `\"fill\"`, `\"identity\"` (drawn over each other, nothing moved), or `position_jitter()`",
               "scales turn data values into positions and colors: `scale_x_log10()`, `scale_y_continuous(breaks = )`, `scale_color_viridis_d()`",
               "facets draw one panel per group: `facet_wrap()`, `facet_grid()`",
               "the coordinate system: `coord_cartesian()` zooms in without removing rows, `coord_polar()` bends a bar into a pie",
@@ -119,30 +119,30 @@ p1 <- ggplot(gm2004_hdi, aes(x = sugar, y = cholesterol))
 p1
 ```
 
-**Step 2: layers.** We add the points, made half transparent so that the crowded places show, and a straight-line fit for the overall trend. Of the `r nrow(gm2004_hdi)` rows, `r sum(is.na(gm2004_hdi$sugar) | is.na(gm2004_hdi$cholesterol))` have no sugar or no cholesterol value and are left out by both layers.
+**Step 2: layers.** We add the points, made half transparent so that the crowded places show, and a smooth curve for the overall trend. Of the `r nrow(gm2004_hdi)` rows, `r sum(is.na(gm2004_hdi$sugar) | is.na(gm2004_hdi$cholesterol))` have no sugar or no cholesterol value and are left out by both layers.
 
-```{r review-step-2, warning = FALSE, message = FALSE, fig.alt = "Scatterplot of mean cholesterol against sugar per person with half-transparent black points and a rising blue straight line with a narrow grey band; the axis titles are still the column names."}
+```{r review-step-2, warning = FALSE, message = FALSE, fig.alt = "Scatterplot of mean cholesterol against sugar per person with half-transparent black points and a blue curve with a gray band; the curve rises up to about 130 g of sugar and then levels off, and the axis titles are still the column names."}
 p2 <- p1 +
   geom_point(alpha = 0.5) +
-  geom_smooth(method = "lm")
+  geom_smooth()
 p2
 ```
 
-**Step 3: one more variable.** The points are colored by HDI category, on a viridis scale. The mapping is written in `geom_point()`, so only the points are split into groups, and the line is set to black. The argument `end = 0.9` stops the scale before its pale yellow end, which is hard to see on the white background of step 4. The points now replace those of step 2, so we start again from `p1`.
+**Step 3: one more variable.** The points are colored by HDI category, on a viridis scale. The mapping is written in `geom_point()`, so only the points are split into groups, and the curve is set to black. The argument `end = 0.9` stops the scale before its pale yellow end, which is hard to see on the white background of step 4. The points now replace those of step 2, so we start again from `p1`.
 
-```{r review-step-3, warning = FALSE, message = FALSE, fig.alt = "The same scatterplot with the points colored by HDI category from dark purple for low to light green for very high, and one black straight line; the low category sits at the lower left, and the very high category along the top, from about 65 to 190 g of sugar."}
+```{r review-step-3, warning = FALSE, message = FALSE, fig.alt = "The same scatterplot with the points colored by HDI category from dark purple for low to light green for very high, and one black curve; the low category sits at the lower left, and the very high category along the top, from about 65 to 190 g of sugar."}
 p3 <- p1 +
   geom_point(aes(color = HDI_category), alpha = 0.5) +
-  geom_smooth(method = "lm", color = "black") +
+  geom_smooth(color = "black") +
   scale_color_viridis_d(end = 0.9)
 p3
 ```
 
-The colors add something the line cannot show. The countries with a low HDI category sit at the lower left, with little sugar and low cholesterol. Those with a very high category lie along the top, although many of them eat no more sugar than the countries just below them. Facets (Section \@ref(arrange-multi-plots)) are the other way to show a group, and the better one when the groups overlap.
+The colors add something the curve cannot show. The countries with a low HDI category sit at the lower left, with little sugar and low cholesterol. Those with a very high category lie along the top, although many of them eat no more sugar than the countries just below them. Facets (Section \@ref(arrange-multi-plots)) are the other way to show a group, and the better one when the groups overlap.
 
 **Step 4: labels and theme.** `labs()` gives a title that states the finding, axis titles with units, a legend title and a caption. A complete theme changes the look, and `legend.position` comes after it, because a complete theme would put the legend back on the right (Section \@ref(themes)).
 
-```{r review-step-4, warning = FALSE, message = FALSE, fig.alt = "The finished figure, titled Cholesterol is higher where more sugar is eaten: the colored points and the black line on a white background, axis titles with units, a caption naming the data, and the legend HDI category at the bottom."}
+```{r review-step-4, warning = FALSE, message = FALSE, fig.alt = "The finished figure, titled Cholesterol is higher where more sugar is eaten: the colored points and the black curve on a white background, axis titles with units, a caption naming the data, and the legend HDI category at the bottom."}
 p4 <- p3 +
   labs(title = "Cholesterol is higher where more sugar is eaten",
        x = "Sugar (g per person per day)",
@@ -154,7 +154,7 @@ p4 <- p3 +
 p4
 ```
 
-The line rises by about `r round(100 * coef(lm(cholesterol ~ sugar, data = gm2004_hdi))[["sugar"]], 1)` mmol/L for every 100 g of sugar per day. This is a pattern across countries. It does not say that sugar raises the cholesterol of a person, since richer countries differ from poorer ones in much more than sugar.
+The curve rises up to about 130 g of sugar per day and then levels off, as in Section \@ref(smoothline). This is a pattern across countries. It does not say that sugar raises the cholesterol of a person, since richer countries differ from poorer ones in much more than sugar.
 
 **Save it.** The last step writes the figure to a file at a stated size (Section \@ref(ggsave)).
 
@@ -170,7 +170,7 @@ Before a figure leaves your hands, check five things.
 
 1.  **Labels with units.** Every axis says what is measured and in which unit, the legend has a readable title, and the title states the finding (Section \@ref(labs)).
 2.  **Bars start at zero.** The length of a bar is its value. To show a small change, use points or a line on a zoomed axis (Section \@ref(geom-col)).
-3.  **Colors that everyone can read.** The viridis scales survive printing in grey and the common forms of color blindness. Do not set red against green, and give two groups a second cue, a shape or a line type, where telling them apart matters (Section \@ref(aes-scales)).
+3.  **Colors that everyone can read.** The viridis scales survive printing in gray and the common forms of color blindness. Do not set red against green, and give two groups a second cue, a shape or a line type, where telling them apart matters (Section \@ref(aes-scales)).
 4.  **Group sizes shown or stated.** A box, a curve or a bar looks equally sure of itself for the `r sum(sahp$kit_qual == "Fair", na.rm = TRUE)` houses with a fair kitchen and for the `r sum(sahp$kit_qual == "Average", na.rm = TRUE)` with an average one. Show the points, or give the counts in the text or the caption (Section \@ref(boxplot-jitter)).
 5.  **Saved with code at a stated size.** `ggsave()` with `plot`, `width` and `height` gives the same file every time, which a plot exported by hand does not.
 

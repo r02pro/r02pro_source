@@ -12,7 +12,7 @@ gm04_cont <- gm04[!is.na(gm04$continent), ]
 nrow(gm04_cont)
 ```
 
-`gm04` is the one-row-per-country table of Section \@ref(scatterplot). The points will be colored by continent, so `gm04_cont` keeps only the countries with a known continent: Section \@ref(aes-constant-value) showed that a viridis scale drops the rows of a missing group without a word, and it is better to remove them yourself and know it.
+`gm04` is the one-row-per-country table of Section \@ref(scatterplot). The points will be colored by continent, so `gm04_cont` keeps only the countries with a known continent: Section \@ref(aes-constant-value) showed that a viridis scale drops the rows of a missing group, and it is better to remove them yourself and say so.
 
 Recall from Section \@ref(scatterplot) that a plot is an object: you can store it under a name and add to it later. We store the bare plot as `p`, so that each step below is one short line.
 
@@ -144,7 +144,7 @@ Another function of the same family, `coord_flip()`, exchanges the two axes, and
 
 ### Themes {#themes}
 
-Labels and scales describe the data. Everything else on the page (the grey panel, the grid lines, the fonts, the place of the legend) belongs to the **theme**. A **complete theme** changes all of it at once. `theme_minimal()` removes the grey background, `theme_bw()` draws a white panel with a frame, and `theme_classic()` shows axis lines and no grid. Each takes an argument `base_size`, the size of the text in points (11 by default).
+Labels and scales describe the data. Everything else on the page (the gray panel, the grid lines, the fonts, the place of the legend) belongs to the **theme**. A **complete theme** changes all of it at once. `theme_minimal()` removes the gray background, `theme_bw()` draws a white panel with a frame, and `theme_classic()` shows axis lines and no grid. Each takes an argument `base_size`, the size of the text in points (11 by default).
 
 Single elements are changed with `theme()`. The one you will use most often is `legend.position`, which takes `"bottom"`, `"top"`, `"left"`, `"right"` or `"none"` (no legend at all).
 

@@ -169,7 +169,7 @@ You can combine multiple patterns using logical operators:
 library(kableExtra)
 
 df <- data.frame(
-  Symbol = c("\\|", "()"),
+  Symbol = c("|", "()"),
   Description = c(
     "Matches either the pattern on the left or the right (OR).",
     "Groups patterns to control the scope of operators."

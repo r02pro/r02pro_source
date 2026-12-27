@@ -84,7 +84,7 @@ paste(drug, dose_mg, sep = ": ", collapse = "; ")
 
 The first call returns `r length(paste(drug, dose_mg, sep = " "))` strings, and the other two return `r length(paste(drug, dose_mg, collapse = "; "))` string each.
 
-The stringr package has a function `str_c()` that works like `paste0()` and has the same two arguments, `sep` and `collapse`. You will meet it in Section \@ref(combine-subset-strings).
+The stringr package has a function `str_c()` that puts nothing between the pieces by default, like `paste0()`, and has the arguments `sep` and `collapse`, like `paste()`. You will meet it in Section \@ref(combine-subset-strings).
 
 ### Print text with `cat()`
 

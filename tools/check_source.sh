@@ -3,9 +3,13 @@
 #   bash tools/check_source.sh
 # Prints "file:line: rule" for every problem and exits 1 if any is found.
 # Rules: no em-dash; no cross-reference to a missing label; no deprecated
-# or superseded function names in code chunks.
+# or superseded function names in code chunks; no %>% or setwd() outside the
+# section that explains it; no results = TRUE; no text tied to one course or
+# to an AI tool; no short row in contributors.csv.
 
 set -u
+# Compare bytes, so that a file in another encoding cannot stop awk.
+export LC_ALL=C
 cd "$(dirname "$0")/.."
 
 # Problems are collected in a file, not a variable: report() is used at the
@@ -26,16 +30,27 @@ grep -n $'\xe2\x80\x94' ./*.Rmd | sed 's|^\./||' | report "em-dash"
 # Rule 2: every section cross-reference \@ref(id) points at an existing {#id}.
 # Figure, table and equation references (fig:, tab:, eq:) use chunk labels
 # and are checked by the build instead.
-tmp=$(mktemp)
-labels=$(grep -ohE '\{#[A-Za-z0-9_:.-]+' ./*.Rmd | sed 's/^{#//' | sort -u)
-grep -noE '\\@ref\([A-Za-z0-9_:.-]+\)' ./*.Rmd | sed 's|^\./||' |
-while IFS= read -r hit; do
-  id=$(printf '%s' "$hit" | sed -E 's/.*\\@ref\(([^)]*)\)/\1/')
-  case "$id" in fig:*|tab:*|eq:*) continue ;; esac
-  printf '%s\n' "$labels" | grep -qxF -- "$id" || printf '%s\n' "$hit"
-done > "$tmp"
-report "cross-reference to a missing label" < "$tmp"
-rm -f "$tmp"
+# The files are read twice: first to collect the labels, then to look up
+# every reference.
+awk '
+  pass == 1 {
+    s = $0
+    while (match(s, /\{#[A-Za-z0-9_:.-]+/)) {
+      label[substr(s, RSTART + 2, RLENGTH - 2)] = 1
+      s = substr(s, RSTART + RLENGTH)
+    }
+    next
+  }
+  {
+    s = $0
+    while (match(s, /\\@ref\([A-Za-z0-9_:.-]+\)/)) {
+      id = substr(s, RSTART + 6, RLENGTH - 7)
+      if (id !~ /^(fig|tab|eq):/ && !(id in label)) printf "%s:%d:%s\n", FILENAME, FNR, id
+      s = substr(s, RSTART + RLENGTH)
+    }
+  }
+' pass=1 ./*.Rmd pass=2 ./*.Rmd | sed 's|^\./||' |
+  report "cross-reference to a missing label"
 
 # Rule 3: no deprecated or superseded function names inside code chunks.
 # Prose may still name an old function (for readers who meet it in older
@@ -65,6 +80,38 @@ in_chunks '(^|[^a-zA-Z0-9_.])(aes_string|qplot)\\(' |
   report "deprecated ggplot2 function"
 in_chunks '(^|[^a-zA-Z0-9_.])require\\(' |
   report "require(): use library(), or pkg::fun() inside a function"
+
+# Rule 4: the book pipes with |>. Only Section 8.1 shows the older %>%.
+grep -n '%>%' ./*.Rmd | sed 's|^\./||' | grep -v '^08\.01_The_Pipe\.Rmd:' |
+  report "%>%: use |> (only 08.01_The_Pipe.Rmd explains the older pipe)"
+
+# Rule 5: projects and relative paths, not setwd(). Only Section 1.4 names it,
+# to say why not to use it.
+grep -n 'setwd(' ./*.Rmd | sed 's|^\./||' | grep -v '^01\.04_Working_in_Projects\.Rmd:' |
+  report "setwd(): use a project and relative paths (Section 1.4)"
+
+# Rule 6: results = TRUE is not a value knitr knows.
+grep -nE '(^|[^A-Za-z0-9_.])results *= *(TRUE|T)([^A-Za-z]|$)' ./*.Rmd | sed 's|^\./||' |
+  report "results = TRUE: leave the option out"
+
+# Rule 7: the text serves every reader, so it names no course. The
+# Acknowledgement in index.Rmd thanks the courses the book grew out of.
+awk '
+  FNR == 1 { ack = 0 }
+  FILENAME ~ /index\.Rmd$/ && /^# / { ack = ($0 ~ /^# Acknowledgement/) }
+  !ack && /(^|[^A-Za-z])(NYU|New York University|GPH-GU|Brightspace|(GitHub|Google) Classroom|Classroom ?50)([^A-Za-z]|$)/ {
+    printf "%s:%d:%s\n", FILENAME, FNR, $0
+  }
+' ./*.Rmd | sed 's|^\./||' | report "text tied to one course"
+
+# Rule 8: no advice about AI tools, which dates too quickly for a book.
+grep -nE '(^|[^A-Za-z])(AI|OpenAI|LLMs?|GPT-?[0-9]|ChatGPT|Copilot|Claude|Gemini)([^A-Za-z]|$)|[Aa]rtificial [Ii]ntelligence|[Ll]anguage [Mm]odels?' ./*.Rmd |
+  sed 's|^\./||' | report "mention of an AI tool"
+
+# Rule 9: every row of contributors.csv has its four fields. A shorter row
+# would print a warning on the Acknowledgement page.
+awk -F, '!/^[[:space:]]*$/ && NF < 4 { printf "%s:%d:%s\n", FILENAME, FNR, $0 }' contributors.csv |
+  report "contributors.csv: a row needs four fields, login,n,name,blog"
 
 if [ -s "$found" ]; then
   cat "$found"

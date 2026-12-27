@@ -31,6 +31,6 @@ You will then meet your first truly *R-native* skill: **creating and assigning o
 
 Each subsequent chapter builds on this foundation. Chapter \@ref(basic-vectors) introduces vectors, Chapter \@ref(advanced-vectors) covers the everyday work you do with them, and Chapter \@ref(object-other-type) introduces the other kinds of objects, including matrices, lists, data frames and tibbles. Later chapters tackle visualization, data wrangling, and programming patterns. 
 
-Feel free to read linearly or jump straight to the topic you need; every section is written so that examples run independently once you have completed the installation step.
+Please read the first six chapters in order, since each one uses what came before. The page [How to Use This Book](how-to-use-this-book.html) says which of the later chapters you can read on their own.
 
 Happy coding!

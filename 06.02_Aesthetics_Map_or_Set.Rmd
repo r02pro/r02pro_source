@@ -75,7 +75,7 @@ ggplot(gm2004, aes(x = BMI, y = cholesterol, color = life_expectancy)) +
        color = "Life expectancy\n(years)")
 ```
 
-The legend is now a color bar, from dark for low values to light for high ones (`\n` in a label starts a new line). Most points with low cholesterol are dark: these are mainly countries where life is short. The few grey points are rows with no life expectancy on record.
+The legend is now a color bar, from dark for low values to light for high ones (`\n` in a label starts a new line). Most points with low cholesterol are dark: these are mainly countries where life is short. The few gray points are rows with no life expectancy on record.
 
 `size` takes a numeric variable too. The column `population` is in thousands of people, and nothing stops us from setting `alpha` in the same call.
 
@@ -174,7 +174,7 @@ ggplot(sahp, aes(x = liv_area, y = sale_price, color = factor(bedroom))) +
 
 How the values of a mapped variable are turned into colors, shapes or sizes is the work of a **scale**. Every mapped aesthetic has one, and until now ggplot2 chose it. To choose it yourself, add a scale function to the plot. The names follow one pattern, `scale_<aesthetic>_<type>()`: `scale_color_manual()`, `scale_shape_manual()`, `scale_size_continuous()`. The positions have scales as well (`scale_x_continuous()`), which are the subject of Section \@ref(customization).
 
-The **viridis** scales are a good first choice for color: they run from dark purple to yellow, stay readable for people with the common forms of color blindness, and survive printing in grey. `scale_color_viridis_c()` is for a continuous variable and `scale_color_viridis_d()` for a discrete one. They come with ggplot2, and after this section the book uses them for most mapped colors.
+The **viridis** scales are a good first choice for color: they run from dark purple to yellow, stay readable for people with the common forms of color blindness, and survive printing in gray. `scale_color_viridis_c()` is for a continuous variable and `scale_color_viridis_d()` for a discrete one. They come with ggplot2, and after this section the book uses them for most mapped colors.
 
 ```{r, warning=FALSE, fig.alt="Scatterplot of mean cholesterol against mean BMI colored by life expectancy on the viridis scale, from dark purple for short lives to yellow for long ones."}
 ggplot(gm2004, aes(x = BMI, y = cholesterol, color = life_expectancy)) +
@@ -184,7 +184,7 @@ ggplot(gm2004, aes(x = BMI, y = cholesterol, color = life_expectancy)) +
        color = "Life expectancy\n(years)")
 ```
 
-For a gradient between two colors of your own, `scale_color_gradient()` takes the color of the lowest and of the highest value. Pick two that both stand out from the background and from the grey of the missing values.
+For a gradient between two colors of your own, `scale_color_gradient()` takes the color of the lowest and of the highest value. Pick two that both stand out from the background and from the gray of the missing values.
 
 ```{r, warning=FALSE, fig.alt="The same scatterplot colored by life expectancy on a gradient from sky blue for short lives to navy for long ones."}
 ggplot(gm2004, aes(x = BMI, y = cholesterol, color = life_expectancy)) +
@@ -209,14 +209,14 @@ ggplot(gm2004, aes(x = BMI, y = cholesterol, color = gender, shape = gender)) +
 
 The column `HDI_category` sorts the countries into four groups by their Human Development Index, a score that combines health, education and living standard. We map it to `color` and keep ggplot2's default scale for a moment.
 
-```{r, warning=FALSE, fig.alt="Scatterplot of mean cholesterol against mean BMI colored by HDI category; the legend lists high, low, medium, very high and a grey key labeled NA."}
+```{r, warning=FALSE, fig.alt="Scatterplot of mean cholesterol against mean BMI colored by HDI category; the legend lists high, low, medium, very high and a gray key labeled NA."}
 ggplot(gm2004, aes(x = BMI, y = cholesterol, color = HDI_category)) +
   geom_point() +
   labs(x = "Mean BMI (kg/m^2)", y = "Mean total cholesterol (mmol/L)",
        color = "HDI category")
 ```
 
-The pattern is clear (cholesterol rises with development), but the legend has two flaws. It ends with a grey key "NA", for the rows whose category is missing. And its order is high, low, medium, very high: `HDI_category` is a character column, and character values are put in alphabetical order (Section \@ref(ordering-rules)).
+The pattern is clear (cholesterol rises with development), but the legend has two flaws. It ends with a gray key "NA", for the rows whose category is missing. And its order is high, low, medium, very high: `HDI_category` is a character column, and character values are put in alphabetical order (Section \@ref(ordering-rules)).
 
 ::: {.infobox .caution data-latex="{caution}"}
 Do not ask the scale to deal with the missing group. Below, the same plot is built three times: with the default scale, with a viridis scale, and with the argument `na.translate = FALSE`, which is offered as the way to remove the "NA" key. The figures are not shown; read the warnings.

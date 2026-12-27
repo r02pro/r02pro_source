@@ -92,7 +92,7 @@ For the ${\bf \mu}$, you can directly use the sample mean as the estimate which 
 $$\hat {\bf\mu} = [\hat\mu_j],$$
 where $$\hat\mu_j = \frac{1}{n}\sum_{i=1}^nx_{ij}.$$
 ```{r}
-mu_hat <- apply(x, 2, mean)
+mu_hat <- colMeans(x)    # the mean of each column
 mu_hat
 ```
 

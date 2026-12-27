@@ -128,8 +128,9 @@ prob_1_sd <- pnorm(1) - pnorm(-1)
 prob_2_sd <- pnorm(2) - pnorm(-2)
 # Probability within 3 SD of the mean
 prob_3_sd <- pnorm(3) - pnorm(-3)
-cat(sprintf("%% within 1 SD: %.3f\n%% within 2 SD: %.3f\n%% within 3 SD: %.3f\n", 
-            prob_1_sd, prob_2_sd, prob_3_sd))
+cat("Percent within 1 SD:", round(100 * prob_1_sd, 1), "\n")
+cat("Percent within 2 SD:", round(100 * prob_2_sd, 1), "\n")
+cat("Percent within 3 SD:", round(100 * prob_3_sd, 1), "\n")
 ```
 
 ### Quantile Function  {#qf}
